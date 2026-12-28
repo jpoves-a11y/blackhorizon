@@ -12,6 +12,7 @@ Shader "Hidden/BlackHorizon/Trees"
 
             HLSLPROGRAM
             #pragma target 4.5
+            #pragma editor_sync_compilation
             #pragma vertex Vertex
             #pragma fragment Fragment
             #include "Include/View.hlsl"

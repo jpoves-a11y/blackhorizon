@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.World;
 using NUnit.Framework;
@@ -111,6 +112,29 @@ namespace BlackHorizon.Tests
 
             Assert.That(worst, Is.LessThan(900), "memory stays bounded");
             Assert.That(removed, Is.GreaterThan(100), "chunks left behind are released");
+        }
+
+        [Test]
+        public void Nothing_is_pending_only_once_the_ground_has_its_full_detail()
+        {
+            var streamer = new TerrainStreamer();
+            var mesher = new TerrainMesher(Terrain);
+            int frame = 0;
+            do
+            {
+                Assert.That(++frame, Is.LessThan(30), "loading ends");
+                streamer.Update(0, 0, 60);
+                // Everything that was asked for arrives within the frame, as it can on a fast phone.
+                while (streamer.TryTakeRequest(out ChunkKey key))
+                {
+                    streamer.Submit(mesher.Build(key));
+                }
+            }
+            while (streamer.PendingCount > 0);
+
+            // The airfield itself has another surface, so look at the ground next to it.
+            int[] near = streamer.Visible.Where(c => Math.Abs(c.Key.North - 1280) < 300 && Math.Abs(c.Key.East) < 600).Select(c => c.Key.Level).ToArray();
+            Assert.That(near, Is.Not.Empty.And.All.Zero);
         }
 
         private static void AssertCoverage(TerrainStreamer streamer)

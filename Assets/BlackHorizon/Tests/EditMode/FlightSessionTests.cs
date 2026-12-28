@@ -194,7 +194,7 @@ namespace BlackHorizon.Tests
             TestContext.WriteLine($"{pilot.Seconds:F0} s; " + string.Join(", ", steps));
             TestContext.WriteLine($"{session.LastLanding.grade} {session.LastLanding.score}, sink {session.LastLanding.sinkFpm:F0} fpm");
             Assert.That(finished, Is.True, $"stuck at {session.Guide.Step}, {session.Position}, {session.CrashCause}, {pilot.See.calibratedKnots:F0} kt");
-            Assert.That(steps, Does.Contain(GuideStep.Lighthouse).And.Contain(GuideStep.LowerGear).And.Contain(GuideStep.Brake));
+            Assert.That(new[] { GuideStep.Lighthouse, GuideStep.LowerGear, GuideStep.Brake }, Is.SubsetOf(steps));
         }
 
         [Test]

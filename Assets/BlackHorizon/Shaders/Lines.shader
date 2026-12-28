@@ -11,6 +11,7 @@ Shader "Hidden/BlackHorizon/Lines"
 
         HLSLINCLUDE
         #pragma target 4.5
+        #pragma editor_sync_compilation
         #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
         #include "Library/Common.hlsl"
         #include "Library/Lines.hlsl"

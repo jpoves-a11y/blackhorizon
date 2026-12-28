@@ -80,8 +80,8 @@ namespace BlackHorizon.Game.Rendering
         internal ShadowMaps Shadows => _shadows;
         internal View Mirror => _mirrorShare > 0 ? _mirror : null;
 
-        /// <summary>Pieces of ground still missing at the detail wanted; the loading screen waits for them.</summary>
-        public int Pending => _terrain.Pending;
+        /// <summary>Zero to one. The loading screen waits for one.</summary>
+        public float Loaded => _terrain.Loaded;
 
         /// <summary>
         /// Prepares everything one picture needs. Call it once per frame, after the flight has moved on and before Unity renders.

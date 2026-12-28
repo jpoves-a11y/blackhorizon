@@ -33,8 +33,13 @@ namespace BlackHorizon.World
         /// <summary>Chunk size times this is the distance at which it splits. Larger means more detail.</summary>
         public double DetailFactor { get; set; } = 1.7;
         public IReadOnlyList<ChunkMesh> Visible => _visible;
-        public int PendingCount => _queue.Count + _requested.Count;
         public int LoadedCount => _nodes.Count;
+
+        /// <summary>
+        /// Chunks that the last update found missing. Counted there and not while chunks arrive, because each of them may be the one that
+        /// allows four finer ones: zero means that the ground is there in full detail.
+        /// </summary>
+        public int PendingCount { get; private set; }
 
         /// <summary>The renderer should release whatever it created for this chunk.</summary>
         public event Action<ChunkMesh> Removed;
@@ -64,6 +69,7 @@ namespace BlackHorizon.World
                 }
             }
 
+            PendingCount = _queue.Count + _requested.Count;
             _queue.Sort(_byPriority);
             if (_frame % 60 == 0)
             {

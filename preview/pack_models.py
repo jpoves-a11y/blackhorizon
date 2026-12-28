@@ -2,7 +2,8 @@
 
     python3 preview/pack_models.py <folder with Kestrel.glb, KestrelParked.glb, AirbaseKit.glb, Trees.glb>
 
-Writes preview/assets/models.bin and models.json, which are committed: rebuilding the preview needs no Blender.
+Writes preview/assets/models.bin and models.json, which are committed: rebuilding the preview needs no Blender. Also writes the size and
+place of every model to Assets/BlackHorizon/Game/Editor/ModelBounds.json, against which Unity checks what it imported.
 Coordinates change from glTF (right-handed, nose towards +z, v down) to Unity's (left-handed, v up), and triangles from
 counter-clockwise to clockwise.
 """
@@ -15,7 +16,13 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-RIG = HERE.parent / "Assets/BlackHorizon/Data/Aircraft/kestrel_rig.json"
+ROOT = HERE.parent / "Assets/BlackHorizon"
+RIG = ROOT / "Data/Aircraft/kestrel_rig.json"
+# The same models as FBX files, for Unity.
+FILES = {
+    "Kestrel": "Art/Aircraft/Kestrel/Kestrel.fbx", "KestrelParked": "Art/Aircraft/Kestrel/KestrelParked.fbx",
+    "AirbaseKit": "Art/Environment/Buildings/AirbaseKit.fbx", "Trees": "Art/Environment/Vegetation/Trees.fbx",
+}
 TYPES = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 SIZE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
@@ -43,7 +50,7 @@ def signed(v):
 def main():
     source = Path(sys.argv[1])
     bones = [b["name"] for b in json.loads(RIG.read_text())["bones"]]
-    blob, meshes = bytearray(), {}
+    blob, meshes, bounds = bytearray(), {}, []
 
     def put(array):
         while len(blob) % 4:
@@ -52,14 +59,16 @@ def main():
         blob.extend(array.tobytes())
         return at
 
-    for name in ["Kestrel", "KestrelParked", "AirbaseKit", "Trees"]:
+    for name, file in FILES.items():
         glb = Glb(source / f"{name}.glb")
         joints = [glb.json["nodes"][n]["name"] for n in glb.json["skins"][0]["joints"]] if glb.json.get("skins") else []
         to_bone = np.array([bones.index(j) for j in joints], np.uint16) if joints else None
         for mesh in glb.json["meshes"]:
+            corners = []
             for p in mesh["primitives"]:
                 a = p["attributes"]
                 position = glb.read(a["POSITION"]) * np.float32([-1, 1, 1])
+                corners += [position.min(axis=0), position.max(axis=0)]
                 normal = glb.read(a["NORMAL"]) * np.float32([-1, 1, 1])
                 uv = glb.read(a["TEXCOORD_0"]).copy()
                 uv[:, 1] = 1 - uv[:, 1]
@@ -90,10 +99,14 @@ def main():
                     "indices": len(indices), "indexAt": put(indices.astype(np.uint16)),
                     "low": [round(float(v), 3) for v in position.min(axis=0)], "high": [round(float(v), 3) for v in position.max(axis=0)],
                 }
+            low, high = (dict(zip("xyz", (round(float(v), 3) for v in f(corners, axis=0)))) for f in (np.min, np.max))
+            bounds.append({"file": file, "name": mesh["name"], "low": low, "high": high})
     out = HERE / "assets"
     out.mkdir(exist_ok=True)
     (out / "models.bin").write_bytes(blob)
     (out / "models.json").write_text(json.dumps(meshes, indent=1) + "\n")
+    lines = ",\n".join("  " + json.dumps(b) for b in bounds)
+    (ROOT / "Game/Editor/ModelBounds.json").write_text(f'{{"models": [\n{lines}\n]}}\n')
     print(f"{len(meshes)} meshes, {len(blob) / 1e6:.2f} MB")
 
 

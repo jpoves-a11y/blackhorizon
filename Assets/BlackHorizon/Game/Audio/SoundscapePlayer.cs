@@ -40,6 +40,7 @@ namespace BlackHorizon.Game.Audio
             _moments = AddSource("Moments", parent, null);
             _music = AddSource("Music", parent, sounds.theme);
             _music.Play();
+            parent.gameObject.AddComponent<MasterLimiter>();
         }
 
         /// <summary>Call once per frame.</summary>

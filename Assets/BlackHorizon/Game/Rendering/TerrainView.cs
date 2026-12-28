@@ -10,6 +10,8 @@ namespace BlackHorizon.Game.Rendering
     /// <summary>The ground: builds chunks around the viewer in the background and draws those in the picture.</summary>
     internal sealed class TerrainView : IDisposable
     {
+        // Chunks that a viewer on the ground needs, for the loading bar.
+        private const float UsualCount = 320;
         private const MeshUpdateFlags Trusted = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
         private static readonly VertexAttributeDescriptor[] Layout = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3) };
         private static readonly ushort[] StandardIndices = Array.ConvertAll(TerrainMesher.StandardIndices, i => (ushort)i);
@@ -30,8 +32,8 @@ namespace BlackHorizon.Game.Rendering
             _streamer.Removed += Release;
         }
 
-        /// <summary>Chunks that are still missing at the detail wanted.</summary>
-        public int Pending => _streamer.PendingCount;
+        /// <summary>Share of the ground around the viewer that is there. Exactly one when nothing is missing, not even detail.</summary>
+        public float Loaded => _streamer.PendingCount == 0 ? 1 : Mathf.Min(0.99f, _streamer.LoadedCount / UsualCount);
 
         /// <param name="uploads">How many finished chunks may be handed to the graphics chip in this frame.</param>
         public void Update(in CameraPose viewer, double detail, int uploads)

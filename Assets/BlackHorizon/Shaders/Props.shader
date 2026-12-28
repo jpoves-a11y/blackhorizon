@@ -7,6 +7,7 @@ Shader "Hidden/BlackHorizon/Props"
 
         HLSLINCLUDE
         #pragma target 4.5
+        #pragma editor_sync_compilation
         #include "Include/View.hlsl"
         #include "Include/Shadows.hlsl"
         #include "Include/Placement.hlsl"

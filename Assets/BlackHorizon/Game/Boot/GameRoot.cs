@@ -36,7 +36,6 @@ namespace BlackHorizon.Game.Boot
         private GameMenus _menus;
         private SoundscapePlayer _sound;
         private PanelSettings _panel;
-        private int _loadingStart;
 
         private void Awake()
         {
@@ -148,10 +147,8 @@ namespace BlackHorizon.Game.Boot
         // The first pictures are drawn behind the loading screen, while the ground around the airfield is being built.
         private void Load()
         {
-            int pending = _world.Pending;
-            _loadingStart = Mathf.Max(_loadingStart, pending);
-            _menus.ShowProgress(_loadingStart > 0 ? 1 - (float)pending / _loadingStart : 0);
-            if (_loadingStart > 0 && pending == 0)
+            _menus.ShowProgress(_world.Loaded);
+            if (_world.Loaded >= 1)
             {
                 _flow.OpenMenu();
             }
