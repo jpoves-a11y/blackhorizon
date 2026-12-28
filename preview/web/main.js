@@ -483,9 +483,10 @@ async function boot(kept = {}) {
     const started = loadLibrary('shaders/').then(library => G.startPrograms(buildSources(library)));
     const [aircraft, rig] = await Promise.all([files.text('data/kestrel.json'), files.text('data/kestrel_rig.json')]);
     const [textures, models, blob, core] = await Promise.all([
-      loadTextures(renderer.gl, files), files.json('art/models.json'), files.binary('art/models.bin'),
+      loadTextures(renderer.gl, files), files.json('art/models.json'), files.raw('art/models.txt'),
       startGame({ aircraft, rig, texts, settings: saved.settings ?? '', log: saved.log ?? '', onProgress: files.group('runtime/') }),
       sound.load(files),
+      ...['400 1em Barlow', '500 1em Barlow', '600 1em "Barlow Condensed"'].map(face => document.fonts.load(face).catch(() => {})),
     ]);
     $('loadnote').textContent = t('loading.prepare');
     const programs = await started;

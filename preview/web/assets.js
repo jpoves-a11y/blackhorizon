@@ -43,6 +43,15 @@ export class Files {
     return data;
   }
 
+  /** Raw data travels as base64 text: not every host serves files of an unknown type. */
+  async raw(name) {
+    const text = await this.text(name);
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text).buffer;
+    const letters = atob(text), data = new Uint8Array(letters.length);
+    for (let i = 0; i < data.length; i++) data[i] = letters.charCodeAt(i);
+    return data.buffer;
+  }
+
   async json(name) {
     const data = await (await this.response(name)).json();
     this.done(name);
@@ -116,12 +125,12 @@ export async function loadTextures(gl, files) {
   };
 
   await Promise.all([
-    files.binary('art/noise.bin').then(data => {
+    files.raw('art/noise.txt').then(data => {
       t.noise = G.texture('2d', { aniso: 2 });
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data));
       gl.generateMipmap(gl.TEXTURE_2D);
     }),
-    files.binary('art/clouds.bin').then(data => {
+    files.raw('art/clouds.txt').then(data => {
       t.clouds = G.texture('3d', { filter: 'LINEAR' });
       gl.texImage3D(gl.TEXTURE_3D, 0, gl.RG8, 64, 64, 64, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(data));
     }),

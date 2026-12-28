@@ -8,6 +8,7 @@
 Needs Python 3.10+ with numpy and pillow, ffmpeg, and for the runtime the .NET 10 SDK with the wasm-tools workload.
 """
 
+import base64
 import json
 import re
 import shutil
@@ -66,6 +67,10 @@ def runtime():
         for f in (Path(t) / "wwwroot/_framework").iterdir():
             if f.suffix in (".wasm", ".js"):
                 shutil.copy(f, folder / f.name)
+        # The runtime's own licence travels with it.
+        sdk = Path(shutil.which("dotnet")).resolve().parent
+        for f in ["LICENSE.txt", "ThirdPartyNotices.txt"]:
+            shutil.copy(sdk / f, folder / f)
 
 
 def art():
@@ -88,6 +93,10 @@ def art():
             image.save(folder / f"{name}.jpg", quality=quality, subsampling=0, optimize=True)
         else:
             image.save(folder / f"{name}.webp", lossless=True, method=6)
+
+    def raw(name, data):
+        """As text: hosts that check file types refuse unknown binary files."""
+        (folder / f"{name}.txt").write_bytes(base64.b64encode(data))
 
     kestrel = "Aircraft/Kestrel"
     for name, base, detail in [("Kestrel", 2048, 2048), ("KestrelCockpit", 2048, 1024)]:
@@ -132,13 +141,13 @@ def art():
     store(load(f"{sky}/WaterNormal.png"), "water", "exact")
     store(load(f"{sky}/RunwayNumbers.png"), "numbers", "exact")
     noise = np.asarray(load(f"{sky}/Noise.png"))[::-1]
-    (folder / "noise.bin").write_bytes(noise.tobytes())
+    raw("noise", noise.tobytes())
     slices = np.asarray(load(f"{sky}/CloudNoise.png"))[..., :2]
     volume = slices.reshape(64, 64, 64, 2).transpose(1, 0, 2, 3)[:, ::-1]
-    (folder / "clouds.bin").write_bytes(volume.tobytes())
+    raw("clouds", volume.tobytes())
 
-    for f in ["models.bin", "models.json"]:
-        shutil.copy(HERE / "assets" / f, folder / f)
+    raw("models", (HERE / "assets/models.bin").read_bytes())
+    shutil.copy(HERE / "assets/models.json", folder / "models.json")
     folder = fresh("sound")
     for f in (ART.parent / "Audio").glob("*.wav"):
         shutil.copy(f, folder / f.name)
