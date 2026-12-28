@@ -1,0 +1,36 @@
+using System;
+using UnityEngine;
+
+namespace BlackHorizon.Game.Data
+{
+    /// <summary>
+    /// Every sound of the prototype. All of them are synthesised placeholders; docs/ASSET_REQUIREMENTS.md says what should replace them.
+    /// </summary>
+    [Serializable]
+    public sealed class SoundSet
+    {
+        [Header("Seamless loops, in the order of Audio/SoundLayer")]
+        public AudioClip[] loops;
+
+        [Header("Single moments")]
+        public AudioClip click;
+        public AudioClip throttleGate;
+        public AudioClip throttleGateThrough;
+        public AudioClip gearMoving;
+        public AudioClip gearLocked;
+        public AudioClip gearBlocked;
+        public AudioClip liftoff;
+        public AudioClip touchdown;
+        public AudioClip scrape;
+        public AudioClip overStress;
+        public AudioClip crash;
+        public AudioClip splash;
+        public AudioClip landed;
+        public AudioClip guideStep;
+        public AudioClip caution;
+        public AudioClip pullUp;
+
+        [Header("Music")]
+        public AudioClip theme;
+    }
+}

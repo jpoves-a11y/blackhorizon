@@ -1,0 +1,452 @@
+/* The menus: dark, quiet, over the live view of the game. Sizes are points. Unity's default theme lies underneath, which is why some
+   rules here name the states :hover:enabled and so on: they have to beat the theme's own. */
+
+:root {
+    --ground: #0b1014;
+    --panel: rgba(11, 16, 20, 0.86);
+    --ink: #f2f0ea;
+    --soft: #b9c0c3;
+    --rule: rgba(242, 240, 234, 0.16);
+    --faint: rgba(242, 240, 234, 0.07);
+    --touched: rgba(242, 240, 234, 0.13);
+    --pressed: rgba(242, 240, 234, 0.2);
+    --accent: #9fd8e6;
+    --accent-touched: #b9e6f1;
+    --accent-pressed: #86c6d5;
+}
+
+.interface {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--ink);
+    font-size: 16px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Regular.ttf");
+}
+
+.cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* --- Text ------------------------------------------------------------------------------------------------------------------- */
+
+.interface Label {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.interface .title {
+    font-size: 52px;
+    margin-bottom: 14px;
+    white-space: nowrap;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .heading {
+    font-size: 30px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .legend {
+    color: var(--soft);
+    margin-bottom: 5px;
+}
+
+.interface .value {
+    color: var(--soft);
+}
+
+.interface .prose {
+    max-width: 480px;
+    margin-bottom: 14px;
+}
+
+/* --- Buttons ---------------------------------------------------------------------------------------------------------------- */
+
+.interface Button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ink);
+    -unity-text-align: middle-left;
+}
+
+.interface Button:hover:enabled {
+    background-color: var(--touched);
+}
+
+.interface Button:active:enabled {
+    background-color: var(--pressed);
+}
+
+.interface Button.lead {
+    background-color: var(--accent);
+    color: var(--ground);
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface Button.lead:hover:enabled {
+    background-color: var(--accent-touched);
+}
+
+.interface Button.lead:active:enabled {
+    background-color: var(--accent-pressed);
+}
+
+/* The frame around the focused button only appears for keyboards and game controllers. */
+.by-keys Button:focus:enabled {
+    border-width: 2px;
+    border-color: var(--accent);
+}
+
+.by-keys Button.lead:focus:enabled {
+    border-color: var(--ink);
+}
+
+/* --- Main menu -------------------------------------------------------------------------------------------------------------- */
+
+.menu {
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.interface .menu Button {
+    min-width: 190px;
+    font-size: 18px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.menu .lead {
+    margin-bottom: 6px;
+}
+
+/* The entries line up with the title, not their invisible frames. */
+.menu .entry {
+    margin-left: -16px;
+}
+
+.language-switch {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    flex-direction: row;
+}
+
+.interface .language-switch .choice {
+    margin: 0;
+    background-color: rgba(11, 16, 20, 0.55);
+}
+
+.interface .language-switch .chosen {
+    background-color: var(--ink);
+}
+
+/* --- Panels ----------------------------------------------------------------------------------------------------------------- */
+
+.panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 60%;
+    max-width: 580px;
+    background-color: var(--panel);
+}
+
+.header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    padding-right: 12px;
+    flex-shrink: 0;
+}
+
+.body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-right: 20px;
+}
+
+.footer {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 8px 0 10px 0;
+}
+
+.footer .lead {
+    min-width: 160px;
+}
+
+.choices {
+    flex-direction: row;
+    margin-right: -6px;
+    margin-bottom: 8px;
+}
+
+.choices.tall {
+    flex-wrap: wrap;
+}
+
+.interface .choice {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: auto;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    padding: 6px 12px;
+    justify-content: center;
+    background-color: var(--faint);
+}
+
+.interface .choices.tall .choice {
+    flex-basis: 44%;
+    padding: 9px 13px;
+    justify-content: flex-start;
+}
+
+.interface .chosen, .interface .chosen:hover:enabled {
+    background-color: var(--ink);
+    color: var(--ground);
+}
+
+.interface .choice-note {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.caption {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.interface .slide {
+    height: 40px;
+    margin: 0 0 8px 0;
+}
+
+.interface .slide .unity-base-slider__tracker, .interface .slide .unity-base-slider__tracker:hover:enabled {
+    height: 3px;
+    margin-top: -1px;
+    border-width: 0;
+    background-color: rgba(242, 240, 234, 0.3);
+}
+
+.interface .slide .unity-base-slider__dragger, .interface .slide .unity-base-slider__dragger:hover:enabled {
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: var(--ink);
+}
+
+.interface .switch {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+}
+
+.switch-track {
+    width: 44px;
+    height: 26px;
+    margin-left: 12px;
+    padding: 3px;
+    border-radius: 13px;
+    flex-shrink: 0;
+    background-color: rgba(242, 240, 234, 0.22);
+}
+
+.switch-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background-color: var(--ink);
+    transition-property: translate;
+    transition-duration: 0.15s;
+}
+
+.on .switch-track {
+    background-color: var(--accent);
+}
+
+.on .switch-knob {
+    translate: 18px 0;
+    background-color: var(--ground);
+}
+
+.figure {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-top-width: 1px;
+    border-color: var(--rule);
+}
+
+.interface .figure-name {
+    color: var(--soft);
+}
+
+.interface .figure-value {
+    margin-left: 16px;
+    -unity-text-align: upper-right;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+/* --- Pause and results ------------------------------------------------------------------------------------------------------ */
+
+.card-place {
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 46%;
+    justify-content: center;
+}
+
+.card-place.wide {
+    width: 66%;
+}
+
+.card {
+    max-width: 540px;
+    padding: 16px 20px 18px 20px;
+    border-radius: 4px;
+    background-color: var(--panel);
+}
+
+.interface .card-text {
+    color: var(--soft);
+    margin-top: 5px;
+}
+
+.card-figures {
+    margin-top: 10px;
+}
+
+.card-figures .figure {
+    padding: 4px 0;
+}
+
+.card-buttons {
+    margin-top: 12px;
+}
+
+.card-buttons Button {
+    margin-bottom: 3px;
+}
+
+.wide .card-buttons {
+    flex-direction: row;
+}
+
+.wide .card-buttons Button {
+    flex-grow: 1;
+    margin-right: 4px;
+}
+
+/* --- In flight -------------------------------------------------------------------------------------------------------------- */
+
+.arrange-place {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 8px;
+    align-items: center;
+}
+
+.arrange {
+    max-width: 62%;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 6px 6px 16px;
+    border-radius: 4px;
+    background-color: var(--panel);
+}
+
+.lesson-place {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 13%;
+    align-items: center;
+}
+
+.interface .lesson {
+    max-width: 44%;
+    padding: 5px 14px 6px 14px;
+    border-radius: 3px;
+    font-size: 19px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+    background-color: rgba(11, 16, 20, 0.62);
+}
+
+.hint-place {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    align-items: center;
+}
+
+.interface .hint {
+    max-width: 70%;
+    padding: 8px 16px;
+    border-radius: 3px;
+    -unity-text-align: middle-center;
+    background-color: var(--panel);
+}
+
+.interface .lesson, .interface .hint {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+
+.interface .shown {
+    opacity: 1;
+}
+
+/* --- Loading ---------------------------------------------------------------------------------------------------------------- */
+
+.loading {
+    padding-left: 88px;
+    justify-content: center;
+    background-color: var(--ground);
+}
+
+.bar {
+    width: 260px;
+    height: 3px;
+    margin-top: 6px;
+    background-color: var(--rule);
+}
+
+.bar-fill {
+    width: 0;
+    height: 100%;
+    background-color: var(--accent);
+}
+
+.interface .loading-note {
+    margin-top: 12px;
+    color: var(--soft);
+}

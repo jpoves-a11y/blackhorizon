@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using System.IO;
+using BlackHorizon.AircraftSystems;
+using BlackHorizon.FlightPhysics;
+using BlackHorizon.Game.Audio;
+using BlackHorizon.Game.Controls;
+using BlackHorizon.Game.Data;
+using BlackHorizon.Game.Performance;
+using BlackHorizon.Game.Rendering;
+using BlackHorizon.Game.UI;
+using BlackHorizon.Gameplay;
+using BlackHorizon.Localisation;
+using BlackHorizon.World;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace BlackHorizon.Game.Boot
+{
+    /// <summary>
+    /// The one object of the game scene. Creates every part of the game, connects them, and runs them once per frame in a fixed order:
+    /// input, flight, screens, picture, sound.
+    /// </summary>
+    public sealed class GameRoot : MonoBehaviour
+    {
+        [SerializeField] private GameContent content;
+        [SerializeField] private Camera view;
+        [SerializeField] private UIDocument interfaceDocument;
+
+        private readonly List<SessionEvent> _events = new List<SessionEvent>();
+        private readonly ScreenPoints _screen = new ScreenPoints();
+        private FlightSession _session;
+        private WorldRenderer _world;
+        private PictureQuality _picture;
+        private DeviceInput _input;
+        private GameFlow _flow;
+        private GameMenus _menus;
+        private SoundscapePlayer _sound;
+        private PanelSettings _panel;
+        private int _loadingStart;
+
+        private void Awake()
+        {
+            if (content == null || content.fighter == null)
+            {
+                Debug.LogError("The game has no content yet. Choose Black Horizon > Set Up Project in the menu bar.", this);
+                enabled = false;
+                return;
+            }
+
+            var profile = new Profile(Path.Combine(Application.persistentDataPath, "Profile"));
+            var aircraft = JsonUtility.FromJson<AircraftConfig>(content.fighter.flightModel.text);
+            var rig = new AirframeRig(JsonUtility.FromJson<RigDefinition>(content.fighter.rig.text));
+            var terrain = new CalderCoast();
+            _session = new FlightSession(aircraft, profile.Settings.controls, profile.Log, terrain) { Model = rig.Definition };
+            // Collected here and handled after the flight has finished its step.
+            _session.EventRaised += _events.Add;
+            _picture = new PictureQuality(profile.Settings);
+            _world = new WorldRenderer(content, content.fighter, rig, terrain);
+            _flow = new GameFlow(_session, profile, _picture, JsonUtility.FromJson<TextFile>(content.texts.text));
+
+            // A copy, because its scale changes while the game runs and the original is a file of the project.
+            _panel = Instantiate(interfaceDocument.panelSettings);
+            interfaceDocument.panelSettings = _panel;
+            _menus = new GameMenus(interfaceDocument.rootVisualElement, _flow);
+            _input = new DeviceInput(_session, _screen, _menus.Covers);
+            _input.CommandRaised += _flow.Command;
+            _sound = new SoundscapePlayer(content.sounds, profile.Settings, view.transform);
+            _flow.ChooseLanguage(profile.Settings.language);
+            FitScreen();
+            _flow.OpenBackdrop();
+            if (profile.Lost)
+            {
+                _flow.Notice("hint.saveLost");
+            }
+        }
+
+        private void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            FitScreen();
+            _input.Steering = _flow.Flying || _flow.Screen == GameScreen.Arranging;
+            SessionInput input = _input.Read(_flow.Settings.controls, _flow.Flying, dt);
+            if (_flow.InMenu && !_input.Touching)
+            {
+                // The camera walks slowly around the aircraft.
+                _session.Camera.Look(-7 * dt, 0, true);
+            }
+
+            _session.Update(input, dt);
+            foreach (SessionEvent e in _events)
+            {
+                _sound.Play(e);
+                Tap(e);
+                _flow.React(e);
+            }
+
+            _events.Clear();
+            _flow.Update(dt);
+            _picture.Update(_flow.Flying, Time.unscaledDeltaTime);
+            _world.Prepare(_session, _picture.Level, _screen.Size, _picture.Scale, Time.timeAsDouble, dt, _flow.Screen == GameScreen.Loading);
+            _world.Place(view);
+            _sound.Update(_session, _flow.InMenu, dt);
+            _menus.Update();
+            if (_flow.Screen == GameScreen.Loading)
+            {
+                Load();
+            }
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && _flow != null)
+            {
+                _input.Release();
+                if (_flow.Flying)
+                {
+                    _flow.Pause();
+                }
+            }
+        }
+
+        // iOS may end a game in the background without telling it.
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                _flow?.Save();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _input?.Dispose();
+            _world?.Dispose();
+            Destroy(_panel);
+        }
+
+        private void FitScreen()
+        {
+            if (_screen.Refresh())
+            {
+                _panel.scale = _screen.PixelsPerPoint;
+                _session.SetLayout(_screen.Layout);
+                _menus.SetLayout(_screen.Layout);
+            }
+        }
+
+        // The first pictures are drawn behind the loading screen, while the ground around the airfield is being built.
+        private void Load()
+        {
+            int pending = _world.Pending;
+            _loadingStart = Mathf.Max(_loadingStart, pending);
+            _menus.ShowProgress(_loadingStart > 0 ? 1 - (float)pending / _loadingStart : 0);
+            if (_loadingStart > 0 && pending == 0)
+            {
+                _flow.OpenMenu();
+            }
+        }
+
+        private void Tap(in SessionEvent e)
+        {
+            if (!_flow.Settings.controls.haptics)
+            {
+                return;
+            }
+
+            switch (e.cue)
+            {
+                case SessionCue.Click: Device.Tap(TapWeight.Light, 0.6f); break;
+                case SessionCue.ThrottleGate: Device.Tap(TapWeight.Medium, 0.7f); break;
+                case SessionCue.ThrottleGateThrough: Device.Tap(TapWeight.Heavy, 0.9f); break;
+                case SessionCue.GearLocked: Device.Tap(TapWeight.Medium, 0.6f); break;
+                case SessionCue.Touchdown: Device.Tap(TapWeight.Heavy, Mathf.Clamp01(0.3f + 0.2f * (float)e.value)); break;
+                case SessionCue.Scrape: Device.Tap(TapWeight.Heavy, 0.8f); break;
+                case SessionCue.Crash: Device.Tap(TapWeight.Heavy, 1); break;
+            }
+        }
+    }
+}

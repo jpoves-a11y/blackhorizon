@@ -147,6 +147,8 @@
   { "key": "loading.retry", "en": "Load again", "es": "Volver a cargar" },
   { "key": "loading.contextLost", "en": "The browser took the graphics memory back. Load the page again to go on.", "es": "El navegador liberó la memoria gráfica. Vuelve a cargar la página para seguir." },
   { "key": "hint.noTilt", "en": "No motion sensor here, so the stick is on", "es": "Aquí no hay sensor de movimiento; se activa la palanca" },
+  { "key": "hint.notSaved", "en": "Could not save. The storage of the phone may be full.", "es": "No se pudo guardar. Puede que el teléfono no tenga espacio libre." },
+  { "key": "hint.saveLost", "en": "The saved settings could not be read, so the game starts fresh.", "es": "No se pudieron leer los ajustes guardados; el juego empieza de cero." },
   { "key": "about.tagline", "en": "Playable preview of the flight prototype", "es": "Vista previa jugable del prototipo de vuelo" },
   { "key": "about.what", "en": "This page runs the flight prototype of Black Horizon, an iPhone game in development. Flight model, controls, head-up display, world, effects and shading are the game's own code. Only the renderer around them is made for the browser.", "es": "Esta página ejecuta el prototipo de vuelo de Black Horizon, un juego para iPhone en desarrollo. El modelo de vuelo, los controles, el HUD, el mundo, los efectos y el sombreado son código del propio juego. Solo el motor gráfico que los envuelve está hecho para el navegador." },
   { "key": "about.canHead", "en": "What you can do", "es": "Qué puedes hacer" },

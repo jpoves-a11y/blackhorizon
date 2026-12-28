@@ -59,5 +59,8 @@ namespace BlackHorizon.Game.Data
         public Mesh[] conifers;
         [Tooltip("Near and far.")]
         public Mesh[] broadleaves;
+
+        [Header("Sound")]
+        public SoundSet sounds;
     }
 }

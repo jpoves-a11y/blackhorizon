@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BlackHorizon.AircraftSystems;
+using BlackHorizon.Audio;
 using BlackHorizon.Controls;
 using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
@@ -277,6 +278,57 @@ namespace BlackHorizon.Tests
             Assert.That(count, Is.GreaterThan(10));
             Assert.That(output.Take(count).All(p => p.shade > 0.9f), Is.True, "water, not smoke");
             Assert.That(session.CloudDrift.Magnitude, Is.GreaterThan(50));
+        }
+
+        [TestCase("iPhone12,1", QualityTier.Low, 30, TestName = "iPhone 11")]
+        [TestCase("iPhone12,8", QualityTier.Low, 30, TestName = "iPhone SE, second generation")]
+        [TestCase("iPhone14,6", QualityTier.Low, 30, TestName = "iPhone SE, third generation")]
+        [TestCase("iPhone13,2", QualityTier.Medium, 60, TestName = "iPhone 12")]
+        [TestCase("iPhone14,5", QualityTier.Medium, 60, TestName = "iPhone 13")]
+        [TestCase("iPhone14,2", QualityTier.High, 60, TestName = "iPhone 13 Pro")]
+        [TestCase("iPhone15,2", QualityTier.High, 60, TestName = "iPhone 14 Pro")]
+        [TestCase("iPhone17,3", QualityTier.High, 60, TestName = "iPhone 16")]
+        [TestCase("iPhone16,1", QualityTier.Ultra, 60, TestName = "iPhone 15 Pro")]
+        [TestCase("iPhone17,1", QualityTier.Ultra, 60, TestName = "iPhone 16 Pro")]
+        [TestCase("iPhone21,1", QualityTier.Ultra, 60, TestName = "A phone that does not exist yet")]
+        [TestCase("MacBookPro18,3 (Apple Inc.)", QualityTier.High, 60, TestName = "The editor on a computer")]
+        [TestCase("iPhone", QualityTier.High, 60, TestName = "An incomplete name")]
+        [TestCase(null, QualityTier.High, 60, TestName = "No name")]
+        public void Each_device_gets_its_quality(string model, QualityTier tier, int frameRate)
+        {
+            Assert.That(DeviceTiers.For(model), Is.EqualTo(tier));
+            Assert.That(DeviceTiers.FrameRate(tier), Is.EqualTo(frameRate));
+        }
+
+        [Test]
+        public void The_limiter_holds_loud_moments_and_leaves_quiet_ones_alone()
+        {
+            const int Rate = 48000;
+            var limiter = new PeakLimiter();
+            float[] Tone(double loudness, double seconds)
+            {
+                var block = new float[2 * (int)(Rate * seconds)];
+                for (int i = 0; i < block.Length; i += 2)
+                {
+                    block[i] = (float)(loudness * Math.Sin(i * 0.031));
+                    block[i + 1] = -0.5f * block[i];
+                }
+
+                return block;
+            }
+
+            float[] quiet = Tone(0.5, 0.1), before = (float[])quiet.Clone();
+            limiter.Process(quiet, 2, Rate);
+            Assert.That(quiet, Is.EqualTo(before));
+
+            float[] loud = Tone(3, 0.5);
+            limiter.Process(loud, 2, Rate);
+            Assert.That(loud.Max(Math.Abs), Is.LessThanOrEqualTo(PeakLimiter.Ceiling + 1e-5).And.GreaterThan(0.9 * PeakLimiter.Ceiling));
+            Assert.That(loud[1001] / loud[1000], Is.EqualTo(-0.5).Within(1e-4), "both sides keep their balance");
+
+            float[] after = Tone(0.5, 2), wanted = (float[])after.Clone();
+            limiter.Process(after, 2, Rate);
+            Assert.That(after[after.Length - 1], Is.EqualTo(wanted[after.Length - 1]).Within(1e-3), "the volume comes back");
         }
     }
 }

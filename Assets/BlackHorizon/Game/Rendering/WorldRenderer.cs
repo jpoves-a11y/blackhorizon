@@ -112,6 +112,15 @@ namespace BlackHorizon.Game.Rendering
             PlaceMirror(f);
         }
 
+        /// <summary>Moves a Unity camera to the player's eye. Our own passes do not need it, but anything else placed in the scene does.</summary>
+        public void Place(Camera camera)
+        {
+            View v = Frame.View;
+            camera.transform.SetPositionAndRotation(v.Eye, Quaternion.LookRotation(v.Forward, v.Up));
+            camera.fieldOfView = 2 * Mathf.Atan(v.TanY) * Mathf.Rad2Deg;
+            camera.nearClipPlane = v.Near;
+        }
+
         internal void Record(RenderGraph graph, TextureHandle target, Rect targetPixels, bool targetIsSrgb) => _passes.Record(graph, target, targetPixels, targetIsSrgb);
 
         /// <summary>Makes the following draw calls look through a camera.</summary>
