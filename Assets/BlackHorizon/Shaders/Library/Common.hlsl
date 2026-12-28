@@ -41,6 +41,13 @@ float BHSquare(float x) { return x * x; }
 float3 BHPower(float3 v, float p) { return pow(max(v, float3(0.0, 0.0, 0.0)), float3(p, p, p)); }
 float BHLuminance(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
+// Colours as they are written down for a screen (sRGB), back to amounts of light.
+float3 BHFromScreen(float3 c)
+{
+    float3 low = c / 12.92, high = BHPower((c + 0.055) / 1.055, 2.4);
+    return float3(c.r <= 0.04045 ? low.r : high.r, c.g <= 0.04045 ? low.g : high.g, c.b <= 0.04045 ? low.b : high.b);
+}
+
 float4 BHNoise(float2 metres, float size) { return SAMPLE_TEXTURE2D(_BH_Noise, sampler_BH_Noise, metres / size); }
 
 // Share of [lo, hi] covered by a window of width w around x: a stripe that never flickers, however far away.

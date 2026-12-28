@@ -1,0 +1,91 @@
+// Metal, paint and cockpit of an aircraft. Pass 0 poses the 32 parts of the rig, pass 1 draws parked aircraft by the dozen.
+Shader "Hidden/BlackHorizon/Aircraft"
+{
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+        Cull Back
+
+        HLSLINCLUDE
+        #pragma target 4.5
+        #include "Include/View.hlsl"
+        #include "Include/Shadows.hlsl"
+        #include "Include/Placement.hlsl"
+        #include "Library/Surface.hlsl"
+        #include "Library/FieldLight.hlsl"
+
+        TEXTURE2D(_BH_Base);
+        SAMPLER(sampler_BH_Base);
+        TEXTURE2D(_BH_Bump);
+        SAMPLER(sampler_BH_Bump);
+        TEXTURE2D(_BH_Mask);        // metal, occlusion, unused, smoothness
+        SAMPLER(sampler_BH_Mask);
+        TEXTURE2D(_BH_Lit);         // lamps, screens and edge light
+        SAMPLER(sampler_BH_Lit);
+        float4 _BH_Finish;          // x strength of the lit parts, y 1 inside the cockpit
+
+        struct Varyings
+        {
+            float4 positionCS : SV_Position;
+            float3 position : TEXCOORD0;
+            float3 normal : TEXCOORD1;
+            float2 uv : TEXCOORD2;
+        };
+
+        float4 Fragment(Varyings i) : SV_Target
+        {
+            BHCutAtMirror(i.position.y);
+            float4 mask = SAMPLE_TEXTURE2D(_BH_Mask, sampler_BH_Mask, i.uv);
+            float3 bump = SAMPLE_TEXTURE2D(_BH_Bump, sampler_BH_Bump, i.uv).rgb * 2.0 - 1.0;
+            float3 view = normalize(_BH_Eye.xyz - i.position), normal = normalize(i.normal);
+            BHSurface s;
+            s.albedo = SAMPLE_TEXTURE2D(_BH_Base, sampler_BH_Base, i.uv).rgb;
+            s.metal = mask.r;
+            s.occlusion = mask.g;
+            s.smoothness = mask.a;
+            s.normal = BHBumpedNormal(normal, i.position, i.uv, bump);
+            s.emission = SAMPLE_TEXTURE2D(_BH_Lit, sampler_BH_Lit, i.uv).rgb * _BH_Finish.x
+                + s.albedo * BHFieldLight(i.position + float3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
+            float3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * lerp(1.0, 0.25, _BH_Finish.y);
+            float3 color = BHLit(s, view, BHSunlight(i.position, normal), mirrored);
+            return float4(BHApplyHaze(color, i.position), 1.0);
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "Rigged"
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            Varyings Vertex(float3 vertex : POSITION, float3 normal : NORMAL, float2 uv : TEXCOORD0, float3 parts : TEXCOORD1)
+            {
+                Varyings o;
+                BHPose(vertex, normal, parts, o.position, o.normal);
+                o.uv = uv;
+                o.positionCS = BHToClip(o.position);
+                return o;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Parked"
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            Varyings Vertex(float3 vertex : POSITION, float3 normal : NORMAL, float2 uv : TEXCOORD0, uint instance : SV_InstanceID)
+            {
+                BHPlace place = _BH_Places[BHInstance(instance)];
+                Varyings o;
+                o.position = BHTurn(vertex * place.position.w, place.turn.xy) + place.position.xyz + _BH_At.xyz;
+                o.normal = BHTurn(normal, place.turn.xy);
+                o.uv = uv;
+                o.positionCS = BHToClip(o.position);
+                return o;
+            }
+            ENDHLSL
+        }
+    }
+}

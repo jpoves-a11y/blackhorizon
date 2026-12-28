@@ -58,7 +58,7 @@ float4 BHOcean(float3 position, float2 screen, float depth, float shadow)
     float lost = saturate(log2(1.0 + distance / 70.0) * 0.115);
     float roughness = lerp(0.055, 0.30, lost) * (0.72 + 0.5 * _BH_Sea.x);
     float facing = saturate(dot(normal, view));
-    float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0 * exp(-2.0 * roughness)) / (1.0 + 18.0 * pow(roughness, 1.5));
+    float fresnel = 0.02 + 0.98 * pow(max(1.0 - facing, 0.0), 5.0 * exp(-2.0 * roughness)) / (1.0 + 18.0 * roughness * sqrt(roughness));
 
     float3 mirrorDir = reflect(-view, normal);
     mirrorDir.y = abs(mirrorDir.y) + 0.02;
