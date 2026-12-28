@@ -271,7 +271,7 @@ namespace BlackHorizon.World
 
             double n = north * 0.001, e = east * 0.001;
             double wx = e + 0.5 * Noise.Value(e * 0.8, n * 0.8, Seed + 62), wy = n + 0.5 * Noise.Value(e * 0.8 + 9, n * 0.8, Seed + 63);
-            double patches = Noise.Fractal(0.62 * wx + 0.5 * wy + 3, 0.62 * wy - 0.5 * wx, Seed + 60, 4);
+            double patches = Noise.Fractal(0.62 * wx + 0.5 * wy + 3, 0.62 * wy - 0.5 * wx, Seed + 60, 6);
             double upland = SimMath.SmoothStep(90, 320, height);
             double cover = SimMath.SmoothStep(0.10 - 0.42 * upland, 0.26 - 0.36 * upland, patches);
             cover *= 1 - SimMath.SmoothStep(700, 980, height + 120 * patches);

@@ -216,5 +216,36 @@ namespace BlackHorizon.Tests
                 last = level;
             }
         }
+
+        [Test]
+        public void Farmland_keeps_to_gentle_open_ground()
+        {
+            var cover = new LandCover(Terrain);
+            int fields = 0, crops = 0;
+            for (double n = -9000; n < 9000; n += 230)
+            {
+                for (double e = -2500; e < 12000; e += 230)
+                {
+                    double height = Terrain.Height(n, e);
+                    Vec3d normal = Terrain.Normal(n, e, 16);
+                    double slope = Math.Sqrt(normal.x * normal.x + normal.y * normal.y) / -normal.z;
+                    GroundCover c = cover.Sample(n, e, height, slope);
+                    Assert.That(c.forest, Is.InRange(0, 1));
+                    Assert.That(c.field, Is.InRange(0, 1));
+                    Assert.That(c.road, Is.InRange(0, 1));
+                    if (c.field > 0.1)
+                    {
+                        fields++;
+                        crops |= 1 << (int)((c.field - 0.2) * 4.99);
+                        Assert.That(height, Is.GreaterThan(8));
+                        Assert.That(slope, Is.LessThan(0.3));
+                        Assert.That(AirfieldLayout.OnPlate(n, e), Is.False);
+                    }
+                }
+            }
+
+            Assert.That(fields, Is.GreaterThan(400), "the plain is farmed");
+            Assert.That(crops, Is.EqualTo(15), "all kinds of crops occur");
+        }
     }
 }

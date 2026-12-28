@@ -123,6 +123,8 @@ namespace BlackHorizon.Cameras
         private double _time;
 
         public double FovDeg { get; set; } = 57;
+        /// <summary>The seat view looks slightly down, so that both displays are in the picture.</summary>
+        public double TiltDeg { get; set; } = 5.5;
 
         public void Reset(in CameraSubject s)
         {
@@ -149,11 +151,15 @@ namespace BlackHorizon.Cameras
 
             Vec3d eye = s.position + s.attitude.Rotate(s.pilotEye + _offset);
             Quatd view = s.attitude;
+            double pitch = -TiltDeg * SimMath.Deg2Rad;
             if (look.Active)
             {
-                view = (s.attitude * Quatd.FromAxisAngle(new Vec3d(0, 0, 1), look.yaw)
-                    * Quatd.FromAxisAngle(new Vec3d(0, 1, 0), look.pitch)).Normalized;
+                view *= Quatd.FromAxisAngle(new Vec3d(0, 0, 1), look.yaw);
+                // Looking around levels the view: the tilt only serves the displays ahead.
+                pitch = pitch * Math.Max(0, Math.Cos(look.yaw)) + look.pitch;
             }
+
+            view = (view * Quatd.FromAxisAngle(new Vec3d(0, 1, 0), pitch)).Normalized;
 
             eye = Shake.Apply(eye, view, s.shake * 0.010, _time);
             return new CameraPose { position = eye, attitude = view, fovDeg = FovDeg };

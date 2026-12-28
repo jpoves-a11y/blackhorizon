@@ -78,8 +78,6 @@ namespace BlackHorizon.Gameplay
         private const double ApproachStartDistance = 7600;
         private const double HudFade = 6;
 
-        // Corners of the head-up display glass in aircraft axes, counter-clockwise from bottom left as the pilot sees them.
-        private readonly Vec3d[] _combiner;
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
         private readonly FlightDisplay _display = new FlightDisplay();
@@ -93,7 +91,6 @@ namespace BlackHorizon.Gameplay
         private double _lastGear;
         private Vec3d _cameraVelocity;
         private Vec3d _lastCamera;
-        private Vec3d _aimLocal = new Vec3d(1, 0, 0);
         private Warning _lastWarnings;
 
         public AircraftSimulation Aircraft { get; }
@@ -125,6 +122,8 @@ namespace BlackHorizon.Gameplay
         public CameraView View { get; private set; }
         /// <summary>Hides the flight display and controls, for screenshots and menus.</summary>
         public bool HudVisible { get; set; } = true;
+        /// <summary>Outline of the head-up display glass in aircraft axes, from the rig of the model.</summary>
+        public Vec3d[] Glass { get; set; }
 
         public event Action<SessionEvent> EventRaised;
 
@@ -143,11 +142,11 @@ namespace BlackHorizon.Gameplay
                 : cue == HapticCue.GateThrough ? SessionCue.ThrottleGateThrough : SessionCue.Click);
             Warnings = new WarningSystem(aircraft);
             Guide.StepReached += step => Raise(SessionCue.GuideStep, (double)step);
-            _combiner = BuildCombiner(aircraft.geometry.pilotEye);
+            Glass = DefaultGlass(aircraft.geometry.pilotEye);
         }
 
         /// <summary>Glass 0.62 m ahead of the eye, 15 degrees to each side, 13 down and 8 up.</summary>
-        private static Vec3d[] BuildCombiner(in Vec3d eye)
+        private static Vec3d[] DefaultGlass(in Vec3d eye)
         {
             const double Ahead = 0.62;
             double side = Ahead * Math.Tan(15 * SimMath.Deg2Rad);
@@ -223,7 +222,6 @@ namespace BlackHorizon.Gameplay
             _lastGear = Aircraft.Telemetry.gear;
             _lastWarnings = Warning.None;
             _hudOpacity = 0;
-            _aimLocal = new Vec3d(1, 0, 0);
             LastLanding = default;
             Phase = SessionPhase.Flying;
             Paused = false;
@@ -510,7 +508,7 @@ namespace BlackHorizon.Gameplay
                 view = View,
                 layout = _layout,
                 cockpit = Camera.Mode == CameraMode.Cockpit,
-                combiner = _combiner,
+                combiner = Glass,
                 warnings = Warnings.Active,
                 runway = _runways.Active,
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,
