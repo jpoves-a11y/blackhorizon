@@ -19,6 +19,7 @@ namespace BlackHorizon.Game.Rendering
         private const float CockpitFar = 40;
 
         private readonly ViewFrustum _frustum = new ViewFrustum();
+        private Vec3d _place;
         // The camera this one mirrors, or null.
         private View _original;
         private float _mirrorHeight;
@@ -37,6 +38,7 @@ namespace BlackHorizon.Game.Rendering
         public void Set(in CameraPose pose, in Vec3d origin, float near, int width, int height, float aspect)
         {
             _original = null;
+            _place = pose.position;
             Eye = Axes.ToUnity(pose.position - origin);
             Right = Axes.Right(pose.attitude);
             Up = Axes.Up(pose.attitude);
@@ -54,6 +56,7 @@ namespace BlackHorizon.Game.Rendering
         {
             _original = original;
             _mirrorHeight = mirrorHeight;
+            _place = new Vec3d(original._place.x, original._place.y, -2.0 * mirrorHeight - original._place.z);
             Eye = new Vector3(original.Eye.x, 2 * mirrorHeight - original.Eye.y, original.Eye.z);
             Right = Flip(original.Right);
             Up = Flip(original.Up);
@@ -69,6 +72,11 @@ namespace BlackHorizon.Game.Rendering
         public bool Sees(double west, double south, double east, double north, double low, double high) => _original == null
             ? _frustum.Sees(west, south, east, north, low, high)
             : _original._frustum.Sees(west, south, east, north, 2 * _mirrorHeight - high, 2 * _mirrorHeight - low);
+
+        /// <summary>
+        /// From the eye to a place in the world. Exact even 15 km up, where a position in render space is off by up to a millimetre.
+        /// </summary>
+        public Vector3 FromEye(in Vec3d place) => Axes.ToUnity(place - _place);
 
         public void Bind(RasterCommandBuffer cmd)
         {
@@ -96,8 +104,8 @@ namespace BlackHorizon.Game.Rendering
             return new Vector3(0.5f + 0.5f * Vector3.Dot(Right, v) / (ahead * TanX), 0.5f + 0.5f * Vector3.Dot(Up, v) / (ahead * TanY), ahead);
         }
 
-        // Depth runs from 1 at the near plane to 0 far away and is then squeezed into `share`, starting at `offset`. Pictures are
-        // stored bottom row first, as Unity does, hence the turned second row.
+        // For places relative to the eye. Depth runs from 1 at the near plane to 0 far away and is then squeezed into `share`,
+        // starting at `offset`. Pictures are stored bottom row first, as Unity does, hence the turned second row.
         private Matrix4x4 Projection(float near, float far, float share, float offset)
         {
             float slope = near / (far - near) * share;
@@ -109,8 +117,7 @@ namespace BlackHorizon.Game.Rendering
             return m;
         }
 
-        private Vector4 Row(Vector3 axis, float scale, float offset) =>
-            new Vector4(axis.x * scale, axis.y * scale, axis.z * scale, offset - Vector3.Dot(axis, Eye) * scale);
+        private static Vector4 Row(Vector3 axis, float scale, float offset) => new Vector4(axis.x * scale, axis.y * scale, axis.z * scale, offset);
 
         private static Vector3 Flip(Vector3 v) => new Vector3(v.x, -v.y, v.z);
     }

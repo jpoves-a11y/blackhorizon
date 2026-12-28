@@ -27,7 +27,7 @@ Run from this folder. `TMPDIR` holds caches of the slow steps; keep it between r
 | `python ground_layers.py` | Ground surfaces (downloads CC0 scans) | 20 s |
 | `dotnet run -c Release --project ../dotnet/WorldBake` (from the repository root: `tools/dotnet/WorldBake`) | Region maps | 10 s |
 
-Add `--glb <file or folder>` to the mesh commands to export the browser preview's models as well.
+Add `--glb <folder>` to the mesh commands to export the browser preview's models as well.
 
 ## How the aircraft is made
 

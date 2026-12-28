@@ -2,7 +2,7 @@
 
 const PUFF_CAPACITY = 320, TRAIL_CAPACITY = 700, EVENT_CAPACITY = 64;
 
-/** Where each value sits in the state block that preview/host/Bridge.cs writes once per frame. */
+/** Where each value sits in the state block that preview/host/Bridge.cs writes once per frame. `body` counts from the eye. */
 export const AT = {
   eye: 0, right: 3, up: 6, forward: 9, fov: 12, originEast: 13, originNorth: 14, moved: 15,
   sun: 16, light: 19, lightColor: 22, zenith: 25, horizon: 28, glow: 31, ambientSky: 34, ambientGround: 37, shadows: 40, highlights: 43,

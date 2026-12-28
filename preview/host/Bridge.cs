@@ -328,7 +328,8 @@ namespace BlackHorizon.Preview
             State[i++] = (float)wind.y;                                     // 56
             State[i++] = (float)wind.x;                                     // 57
 
-            Place(ref i, s.Position - origin);                              // 58
+            // From the eye, not from the origin: single precision is too coarse for a cockpit 15 km up.
+            Place(ref i, s.Position - camera.position);                     // 58
             Axis(ref i, s.Attitude.Rotate(new Vec3d(0, 1, 0)));             // 61
             Axis(ref i, s.Attitude.Rotate(new Vec3d(0, 0, -1)));            // 64
             Axis(ref i, s.Attitude.Rotate(new Vec3d(1, 0, 0)));             // 67

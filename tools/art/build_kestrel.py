@@ -107,7 +107,7 @@ def main():
     p.add_argument("--only", choices=["maps", "mesh"])
     p.add_argument("--out", type=Path, default=OUT)
     p.add_argument("--part", choices=["airframe", "interior"])
-    p.add_argument("--glb", type=Path, help="where to write the model for the browser preview")
+    p.add_argument("--glb", type=Path, help="folder for the browser preview's copies of the models")
     args = p.parse_args()
     t = time.time()
 
@@ -147,10 +147,11 @@ def main():
                                  bake_anim=False, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", mesh_smooth_type="OFF",
                                  primary_bone_axis="Y", secondary_bone_axis="X", path_mode="STRIP")
         if args.glb:
-            bpy.ops.export_scene.gltf(filepath=str(args.glb), export_format="GLB", export_apply=True, export_animations=False, export_materials="EXPORT",
+            args.glb.mkdir(parents=True, exist_ok=True)
+            bpy.ops.export_scene.gltf(filepath=str(args.glb / "Kestrel.glb"), export_format="GLB", export_apply=True, export_animations=False, export_materials="EXPORT",
                                       export_yup=True, export_skins=True, export_tangents=False)
         write_rig(ROOT / "Assets/BlackHorizon/Data/Aircraft/kestrel_rig.json", bones)
-        export_parked(lofts, skin_layout, args.out, args.glb.parent if args.glb else None, say)
+        export_parked(lofts, skin_layout, args.out, args.glb, say)
         say(f"written {args.out / 'Kestrel.fbx'}")
 
 
@@ -214,7 +215,7 @@ def export_meshes(lofts, skin_layout, inside_layout, say):
     import bpy
     from mathutils import Vector
 
-    from meshkit import to_blender
+    from meshkit import polygons, to_blender
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -240,16 +241,17 @@ def export_meshes(lofts, skin_layout, inside_layout, say):
         return bpy.data.materials.get(name) or bpy.data.materials.new(name)
 
     def add(name, a, corners, slots):
-        used, points_index = np.unique(a.faces.reshape(-1), return_inverse=True)
+        used, index = np.unique(a.faces.reshape(-1), return_inverse=True)
+        faces, keep = polygons(a, index.reshape(-1, 4))
         mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(to_blender(a.points[used]).tolist(), [], points_index.reshape(-1, 4).tolist())
+        mesh.from_pydata(to_blender(a.points[used]).tolist(), [], faces)
         order = list(dict.fromkeys(slots(m) for m in a.materials))
         order.sort()
         for q in order:
             mesh.materials.append(material(q))
         mesh.polygons.foreach_set("material_index", [order.index(slots(m)) for m in a.materials])
-        mesh.uv_layers.new(name="UVMap").data.foreach_set("uv", corners.reshape(-1).astype(np.float32))
-        mesh.normals_split_custom_set(to_blender(a.normals).reshape(-1, 3).tolist())
+        mesh.uv_layers.new(name="UVMap").data.foreach_set("uv", corners[keep].reshape(-1).astype(np.float32))
+        mesh.normals_split_custom_set(to_blender(a.normals)[keep].tolist())
         o = bpy.data.objects.new(name, mesh)
         s.collection.objects.link(o)
         groups = {}
@@ -263,7 +265,7 @@ def export_meshes(lofts, skin_layout, inside_layout, say):
         k = o.modifiers.new("Armature", "ARMATURE")
         k.object = holder
         o.parent = holder
-        say(f"{name}: {len(a.faces) * 2} triangles, {len(groups)} weight groups")
+        say(f"{name}: {sum(len(f) - 2 for f in faces)} triangles, {len(groups)} weight groups")
         return o
 
     def outer(m):

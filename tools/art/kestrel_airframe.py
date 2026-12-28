@@ -482,11 +482,12 @@ def add_nozzle(m, d):
     m.add(rings(outer, 1, island="nozzle", material="nozzle", facing=lambda c: c * [0, 1, 1] - [0, 0, AXIS_H]))
     lip = [(-5.99, .384, 1), (-6.0, .376, 1), (-5.99, .366, 1)]
     m.add(rings(lip, 1, material="nozzle", density=0.5, facing=(-1, 0, 0)))
-    inner = [(-5.99, .366, 1), (-5.75, .352, 1), (-5.5, .335, .8), (-5.38, .33, .5), (-5.2, .37, .2), (-4.9, .46, 0), (-4.3, .49, 0), (-3.7, .49, 0)]
+    inner = [(-5.99, .366, 1), (-5.75, .352, 1), (-5.5, .335, .8), (-5.38, .33, .5), (-5.2, .37, .2), (-4.9, .46, 0), (-4.3, .49, 0), (-3.66, .49, 0)]
     if d.level == 2:
         inner = [inner[0], inner[4], inner[-1]]
     m.add(rings(inner, 1, island="burner", material="burner", density=0.6, facing=lambda c: [0, 0, AXIS_H] - c * [0, 1, 1]))
-    m.add(lathe((-3.7, 0, AXIS_H), (-1, 0, 0), [(0.0, .49), (0.001, .30), (0.05, .27), (0.06, .16), (0.02, .13), (0.16, 0.0)], d.n(28, 8),
+    # A little wider than the pipe: the two have different corners, and light would shine through the gaps between them.
+    m.add(lathe((-3.7, 0, AXIS_H), (-1, 0, 0), [(0.0, .52), (0.001, .30), (0.05, .27), (0.06, .16), (0.02, .13), (0.16, 0.0)], d.n(28, 8),
                 island="flameholder", material="flameholder"))
 
 

@@ -29,7 +29,7 @@ namespace BlackHorizon.Game.Rendering
 
         // One draw call (Include/Placement.hlsl, Include/Trees.hlsl and the shaders themselves).
         public static readonly int At = Id("_BH_At"), Places = Id("_BH_Places"), Trees = Id("_BH_Trees"), Tree = Id("_BH_Tree"), TreeFade = Id("_BH_TreeFade");
-        public static readonly int Bones = Id("_BH_Bones"), BodyRight = Id("_BH_BodyRight"), BodyUp = Id("_BH_BodyUp"), BodyForward = Id("_BH_BodyForward");
+        public static readonly int Bones = Id("_BH_Bones"), BodyAt = Id("_BH_BodyAt"), BodyRight = Id("_BH_BodyRight"), BodyUp = Id("_BH_BodyUp"), BodyForward = Id("_BH_BodyForward");
         public static readonly int Base = Id("_BH_Base"), Bump = Id("_BH_Bump"), Mask = Id("_BH_Mask"), Lit = Id("_BH_Lit"), Finish = Id("_BH_Finish");
         public static readonly int Engine = Id("_BH_Engine"), Glass = Id("_BH_Glass"), Low = Id("_BH_Low"), High = Id("_BH_High");
         public static readonly int Beam = Id("_BH_Beam"), BeamDir = Id("_BH_BeamDir"), Lamps = Id("_BH_Lamps"), Puffs = Id("_BH_Puffs"), Knots = Id("_BH_Knots");

@@ -23,18 +23,18 @@ namespace BlackHorizon.Game.Rendering
         private Vector3 _light;
         private int _trees = -1;
 
+        /// <summary>From places relative to the middle of the map to clip space.</summary>
         public Matrix4x4 NearView { get; private set; }
         public Matrix4x4 WideView { get; private set; }
-        /// <summary>Middle of the wide map, in world coordinates.</summary>
+        /// <summary>Middle of the wide map, in world coordinates. That of the near one is the aircraft.</summary>
         public Vector3 WideCentre { get; private set; }
-        /// <summary>True when the wide map has to be drawn again in this frame.</summary>
+        /// <summary>True until the wide map has been drawn for the place it has to cover now.</summary>
         public bool WideStale { get; private set; }
         public RTHandle Wide => _wide;
 
         public void Update(FrameState f, int trees)
         {
             int size = f.Level.ShadowSize;
-            WideStale = false;
             if (_wide == null || _wide.rt.width != size)
             {
                 _wide?.Release();
@@ -69,22 +69,26 @@ namespace BlackHorizon.Game.Rendering
             }
         }
 
+        /// <summary>Call this from the pass that draws the wide map: a frame that is prepared may never be drawn.</summary>
+        public void WideDrawn() => WideStale = false;
+
         public void Dispose() => _wide?.Release();
 
         /// <summary>
-        /// A view along the light on a square of ground. <paramref name="lookup"/> turns a place into the coordinates of the finished
-        /// map: 0..1 across, and depth from 1 near the light to 0.
+        /// A view along the light on a square of ground. <paramref name="draw"/> takes places relative to the centre;
+        /// <paramref name="lookup"/> turns a place in render space into the coordinates of the finished map: 0..1 across, and depth
+        /// from 1 near the light to 0.
         /// </summary>
         private static void Look(Vector3 light, Vector3 centre, float half, float back, float ahead, int texels, out Matrix4x4 draw, out Matrix4x4 lookup)
         {
             Vector3 forward = -light, right = Vector3.Cross(Vector3.up, forward).normalized, up = Vector3.Cross(forward, right);
             // Whole texels only: otherwise edges crawl while the camera moves.
             float step = 2 * half / texels;
-            float x = Mathf.Round(Vector3.Dot(centre, right) / step) * step, y = Mathf.Round(Vector3.Dot(centre, up) / step) * step;
-            float z = Vector3.Dot(centre, forward), range = back + ahead;
-            Vector4 depth = Row(forward, -1 / range, (ahead + z) / range), last = new Vector4(0, 0, 0, 1);
-            draw = Rows(Row(right, 1 / half, -x / half), Row(up, -1 / half, y / half), depth, last);
-            lookup = Rows(Row(right, 0.5f / half, 0.5f - 0.5f * x / half), Row(up, 0.5f / half, 0.5f - 0.5f * y / half), depth, last);
+            float cx = Vector3.Dot(centre, right), cy = Vector3.Dot(centre, up), cz = Vector3.Dot(centre, forward);
+            float x = Mathf.Round(cx / step) * step, y = Mathf.Round(cy / step) * step, range = back + ahead;
+            var last = new Vector4(0, 0, 0, 1);
+            draw = Rows(Row(right, 1 / half, (cx - x) / half), Row(up, -1 / half, (y - cy) / half), Row(forward, -1 / range, ahead / range), last);
+            lookup = Rows(Row(right, 0.5f / half, 0.5f - 0.5f * x / half), Row(up, 0.5f / half, 0.5f - 0.5f * y / half), Row(forward, -1 / range, (ahead + cz) / range), last);
         }
 
         private static Vector4 Row(Vector3 axis, float scale, float offset) => new Vector4(axis.x * scale, axis.y * scale, axis.z * scale, offset);

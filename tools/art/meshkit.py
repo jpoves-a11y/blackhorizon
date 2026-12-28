@@ -147,6 +147,15 @@ def polygon_area(points, faces):
     return np.linalg.norm(np.cross(c - a, d - b), axis=1) / 2
 
 
+def polygons(a, index):
+    """The quads as lists of vertices, without corners that lie on top of another one, as at the tip of a cone.
+    `index` numbers the corners of every face. Also returns which corners stayed."""
+    spot = np.round(a.points[a.faces] * 1e5)
+    same = (spot[:, :, None] == spot[:, None, :]).all(axis=-1)
+    keep = ~np.tril(same, -1).any(axis=2)
+    return [[v for v, stays in zip(f, row) if stays] for f, row in zip(index.tolist(), keep.tolist())], keep
+
+
 def corner_normals(points, faces, sharp_deg=38.0):
     """Normal of every face corner: the average of the faces that meet there at less than the sharp angle."""
     p = points[faces]

@@ -25,9 +25,9 @@ Shader "Hidden/BlackHorizon/Depth"
             #pragma fragment Fragment
             float4 Vertex(float3 vertex : POSITION, float3 parts : TEXCOORD1) : SV_Position
             {
-                float3 position, normal;
-                BHPose(vertex, float3(0.0, 1.0, 0.0), parts, position, normal);
-                return BHToClip(position);
+                float3 fromEye, normal;
+                BHPose(vertex, float3(0.0, 1.0, 0.0), parts, fromEye, normal);
+                return BHSeenToClip(fromEye);
             }
             ENDHLSL
         }

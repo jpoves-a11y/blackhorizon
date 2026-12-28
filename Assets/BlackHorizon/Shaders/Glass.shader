@@ -21,23 +21,23 @@ Shader "Hidden/BlackHorizon/Glass"
         struct Varyings
         {
             float4 positionCS : SV_Position;
-            float3 position : TEXCOORD0;
+            float3 fromEye : TEXCOORD0;
             float3 normal : TEXCOORD1;
         };
 
         Varyings Vertex(float3 vertex : POSITION, float3 normal : NORMAL, float3 parts : TEXCOORD1)
         {
             Varyings o;
-            BHPose(vertex, normal, parts, o.position, o.normal);
-            o.positionCS = BHToClip(o.position);
+            BHPose(vertex, normal, parts, o.fromEye, o.normal);
+            o.positionCS = BHSeenToClip(o.fromEye);
             return o;
         }
 
         float4 Fragment(Varyings i) : SV_Target
         {
             BHHideBehindScene(i.positionCS);
-            float3 view = normalize(_BH_Eye.xyz - i.position);
-            float4 c = BHGlass(normalize(i.normal), view, BHSunlight(i.position, view));
+            float3 view = -normalize(i.fromEye);
+            float4 c = BHGlass(normalize(i.normal), view, BHSunlight(i.fromEye + _BH_Eye.xyz, view));
             if (_BH_Glass.z > 0.5)
             {
                 c = float4(_BH_AmbientSky.rgb * float3(0.03, 0.06, 0.045), 0.24);

@@ -2,6 +2,8 @@
     "name": "BlackHorizon.Tests.Unity",
     "rootNamespace": "BlackHorizon.Tests",
     "references": [
+        "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Cameras",
         "BlackHorizon.Game",
         "BlackHorizon.Game.Editor",
         "UnityEngine.TestRunner",

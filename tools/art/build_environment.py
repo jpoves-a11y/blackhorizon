@@ -7,7 +7,7 @@ import numpy as np
 
 import airbase_kit
 import vegetation
-from meshkit import to_blender
+from meshkit import polygons, to_blender
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -21,11 +21,9 @@ def fresh():
 def add(name, a, colors, material, corners=None):
     """A mesh with shared vertices, texture coordinates and, if given, raw corner colours for the shaders."""
     used, index = np.unique(a.faces.reshape(-1), return_inverse=True)
-    index = index.reshape(-1, 4)
-    polygons = [list(dict.fromkeys(f)) for f in index.tolist()]
-    keep = np.array([[f[k] not in f[:k] for k in range(4)] for f in index.tolist()])
+    faces, keep = polygons(a, index.reshape(-1, 4))
     mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(to_blender(a.points[used]).tolist(), [], polygons)
+    mesh.from_pydata(to_blender(a.points[used]).tolist(), [], faces)
     mesh.materials.append(bpy.data.materials.get(material) or bpy.data.materials.new(material))
     mesh.uv_layers.new(name="UVMap").data.foreach_set("uv", (a.uvs[a.faces] if corners is None else corners)[keep].reshape(-1).astype(np.float32))
     if colors is not None:
@@ -35,7 +33,7 @@ def add(name, a, colors, material, corners=None):
     o = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(o)
     o.modifiers.new("Triangulate", "TRIANGULATE").keep_custom_normals = True
-    return sum(len(p) - 2 for p in polygons)
+    return sum(len(f) - 2 for f in faces)
 
 
 def export(folder, name, glb):

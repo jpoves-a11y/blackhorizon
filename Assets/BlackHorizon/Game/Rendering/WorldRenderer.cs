@@ -127,6 +127,7 @@ namespace BlackHorizon.Game.Rendering
         internal void Bind(RasterCommandBuffer cmd, View view)
         {
             view.Bind(cmd);
+            cmd.SetGlobalVector(ShaderIds.BodyAt, view.FromEye(Frame.Session.Position));
             cmd.SetGlobalVector(ShaderIds.Air, Frame.Air(view == _mirror));
         }
 
@@ -136,20 +137,21 @@ namespace BlackHorizon.Game.Rendering
         {
             if (Frame.Flying)
             {
-                cmd.SetGlobalMatrix(ShaderIds.ViewProjection, _shadows.NearView);
+                BindLight(cmd, _shadows.NearView, Frame.BodyAt);
                 cmd.SetGlobalDepthBias(2, 1.5f);
-                _aircraft.DrawDepth(cmd, Frame);
+                _aircraft.DrawDepth(cmd);
                 cmd.SetGlobalDepthBias(0, 0);
             }
         }
 
         internal void DrawWideShadow(RasterCommandBuffer cmd)
         {
-            cmd.SetGlobalMatrix(ShaderIds.ViewProjection, _shadows.WideView);
+            BindLight(cmd, _shadows.WideView, _shadows.WideCentre + Frame.FromField);
             cmd.SetGlobalDepthBias(3, 2);
             _scenery.DrawDepth(cmd, Frame);
             _trees.DrawDepth(cmd, Frame, _shadows.WideCentre, ShadowMaps.TreeReach);
             cmd.SetGlobalDepthBias(0, 0);
+            _shadows.WideDrawn();
         }
 
         internal void DrawMirror(RasterCommandBuffer cmd)
@@ -207,7 +209,7 @@ namespace BlackHorizon.Game.Rendering
             if (f.Cockpit && f.Flying)
             {
                 f.View.BindCockpit(cmd);
-                _aircraft.DrawGlassFromInside(cmd, f);
+                _aircraft.DrawGlassFromInside(cmd);
             }
         }
 
@@ -250,6 +252,14 @@ namespace BlackHorizon.Game.Rendering
         }
 
         // --- Helpers ------------------------------------------------------------------------------------------------------------
+
+        // Looks along the light, with the middle of the shadow map in the place of the eye.
+        private void BindLight(RasterCommandBuffer cmd, in Matrix4x4 view, Vector3 centre)
+        {
+            cmd.SetGlobalMatrix(ShaderIds.ViewProjection, view);
+            cmd.SetGlobalVector(ShaderIds.Eye, centre);
+            cmd.SetGlobalVector(ShaderIds.BodyAt, Frame.BodyAt - centre);
+        }
 
         private void DrawSolids(RasterCommandBuffer cmd, View view, Vector4 beam, Vector4 beamDirection)
         {

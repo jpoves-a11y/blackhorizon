@@ -54,10 +54,13 @@ function include(library, names, done = new Set()) {
 // --- Shared pieces ---------------------------------------------------------------------------------------------------
 
 const CAMERA = `
-uniform mat4 uViewProjection;
+uniform mat4 uViewProjection; // from a place relative to the eye to clip space
 uniform vec3 uRight, uUp, uForward;
 uniform vec4 uLens;      // tan of half the field of view (x, y), near, far
 uniform vec4 uTarget;    // size of the picture in pixels, and its inverse
+// The parts of the aircraft are placed relative to the eye from the start; see Shaders/Include/View.hlsl.
+vec4 seenToClip(vec3 fromEye) { return uViewProjection * vec4(fromEye, 1.0); }
+vec4 toClip(vec3 position) { return seenToClip(position - _BH_Eye.xyz); }
 `;
 
 const SHADOWS = `
@@ -98,19 +101,20 @@ uniform vec4 uBones[96];
 #else
 layout(location = 5) in vec4 iPlace;
 layout(location = 6) in vec4 iTurn;
+uniform vec3 uAt;        // of the render origin
 #endif
 uniform mat3 uAxes;      // columns: right, up, forward of the aircraft
-uniform vec3 uAt;
-void place(out vec3 position, out vec3 normal) {
+uniform vec3 uBodyAt;    // from the eye to the aircraft
+void place(out vec3 fromEye, out vec3 normal) {
 #ifdef SKINNED
   int a = int(aBones.x + 0.5) * 3, b = int(aBones.y + 0.5) * 3;
   vec4 p = vec4(aPosition, 1.0), n = vec4(aNormal, 0.0);
   vec4 x = mix(uBones[b], uBones[a], aShare), y = mix(uBones[b + 1], uBones[a + 1], aShare), z = mix(uBones[b + 2], uBones[a + 2], aShare);
-  position = uAxes * vec3(dot(x, p), dot(y, p), dot(z, p)) + uAt;
+  fromEye = uAxes * vec3(dot(x, p), dot(y, p), dot(z, p)) + uBodyAt;
   normal = uAxes * vec3(dot(x, n), dot(y, n), dot(z, n));
 #else
   vec3 q = aPosition * iPlace.w, m = aNormal;
-  position = vec3(q.x * iTurn.y + q.z * iTurn.x, q.y, q.z * iTurn.y - q.x * iTurn.x) + iPlace.xyz - uAt;
+  fromEye = vec3(q.x * iTurn.y + q.z * iTurn.x, q.y, q.z * iTurn.y - q.x * iTurn.x) + iPlace.xyz - uAt - _BH_Eye.xyz;
   normal = vec3(m.x * iTurn.y + m.z * iTurn.x, m.y, m.z * iTurn.y - m.x * iTurn.x);
 #endif
 }
@@ -161,7 +165,7 @@ void main() {
 layout(location = 0) in vec3 aPosition;
 uniform vec3 uChunk;
 out vec3 vPosition;
-void main() { vPosition = aPosition + uChunk; gl_Position = uViewProjection * vec4(vPosition, 1.0); }`,
+void main() { vPosition = aPosition + uChunk; gl_Position = toClip(vPosition); }`,
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
 in vec3 vPosition;
 uniform vec2 uTreeFade;
@@ -181,7 +185,7 @@ void main() {
 layout(location = 0) in vec3 aPosition;
 uniform vec3 uChunk;
 out vec3 vPosition;
-void main() { vPosition = aPosition + uChunk; gl_Position = uViewProjection * vec4(vPosition, 1.0); }`,
+void main() { vPosition = aPosition + uChunk; gl_Position = toClip(vPosition); }`,
     fragment: `${CAMERA}${SHADOWS}${CLIP}${OUTPUT}
 in vec3 vPosition;
 uniform sampler2D uMirror;
@@ -217,7 +221,7 @@ void main() {
   vec3 p = vec3(aPosition.x + _BH_Eye.x, 0.0, aPosition.z + _BH_Eye.z);
   p += BHSwell(p.xz + _BH_Origin.xz, length(vec3(aPosition.x, _BH_Eye.y, aPosition.z)));
   vPosition = p;
-  gl_Position = uViewProjection * vec4(p, 1.0);
+  gl_Position = toClip(p);
 }`,
     vertexUse: ['Ocean'],
     fragment: `${CAMERA}${SHADOWS}${OUTPUT}
@@ -254,7 +258,7 @@ void main() {
   vPosition = vec3(q.x * iTurn.y + q.z * iTurn.x, q.y, q.z * iTurn.y - q.x * iTurn.x) + iPlace.xyz - uAt;
   vNormal = vec3(aNormal.x * iTurn.y + aNormal.z * iTurn.x, aNormal.y, aNormal.z * iTurn.y - aNormal.x * iTurn.x);
   vUv = aUv; vColor = aColor;
-  gl_Position = uViewProjection * vec4(vPosition, 1.0);
+  gl_Position = toClip(vPosition);
 }`,
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
 in vec3 vPosition, vNormal; in vec2 vUv; in vec4 vColor;
@@ -304,7 +308,7 @@ void main() {
   vOn = vPosition - root + seed * 90.0;
   vLeaf = aColor.a;
   vColor = aColor.rgb * mix(vec3(1.12, 1.0, 0.72), vec3(0.78, 0.94, 0.96), fract(seed * 3.7)) * (0.62 + 0.38 * fract(seed * 11.9));
-  gl_Position = grow <= 0.0 ? vec4(0.0, 0.0, -9.0, 1.0) : uViewProjection * vec4(vPosition, 1.0);
+  gl_Position = grow <= 0.0 ? vec4(0.0, 0.0, -9.0, 1.0) : toClip(vPosition);
 }`,
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
 in vec3 vPosition, vNormal, vColor, vOn;
@@ -325,60 +329,60 @@ void main() {
   aircraft: {
     use: ['Surface', 'Clouds', 'FieldLight'],
     vertex: `${CAMERA}${PARKED_OR_SKINNED}
-out vec3 vPosition, vNormal; out vec2 vUv;
-void main() { place(vPosition, vNormal); vUv = aUv; gl_Position = uViewProjection * vec4(vPosition, 1.0); }`,
+out vec3 vFromEye, vNormal; out vec2 vUv;
+void main() { place(vFromEye, vNormal); vUv = aUv; gl_Position = seenToClip(vFromEye); }`,
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
-in vec3 vPosition, vNormal; in vec2 vUv;
+in vec3 vFromEye, vNormal; in vec2 vUv;
 uniform sampler2D uBase, uBump, uMask, uGlow;
 uniform float uGlowPower, uInterior;
 void main() {
-  if (vPosition.y < uClipHeight) discard;
+  vec3 position = vFromEye + _BH_Eye.xyz;
+  if (position.y < uClipHeight) discard;
   vec3 mask = texture(uMask, vUv).rgb, bump = texture(uBump, vUv).rgb * 2.0 - 1.0;
-  vec3 view = normalize(_BH_Eye.xyz - vPosition), normal = normalize(vNormal);
+  vec3 view = -normalize(vFromEye), normal = normalize(vNormal);
   if (!gl_FrontFacing) normal = -normal;
   BHSurface s;
   s.albedo = texture(uBase, vUv).rgb;
   s.metal = mask.r;
   s.occlusion = mask.g;
   s.smoothness = mask.b;
-  s.normal = BHBumpedNormal(normal, vPosition, vUv, bump);
-  s.emission = texture(uGlow, vUv).rgb * uGlowPower + s.albedo * BHFieldLight(vPosition + vec3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
-  float shadow = sunlight(vPosition, normal);
+  s.normal = BHBumpedNormal(normal, vFromEye, vUv, bump);
+  s.emission = texture(uGlow, vUv).rgb * uGlowPower + s.albedo * BHFieldLight(position + vec3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
+  float shadow = sunlight(position, normal);
   vec3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * mix(1.0, 0.25, uInterior);
   vec3 color = BHLit(s, view, shadow, mirrored);
-  oColor = vec4(BHApplyHaze(color, vPosition), 1.0);
+  oColor = vec4(BHApplyHaze(color, position), 1.0);
 }`,
   },
 
   burner: {
     use: ['Effects'],
     vertex: `${CAMERA}${PARKED_OR_SKINNED}
-out vec3 vPosition, vNormal; out vec2 vUv;
-void main() { place(vPosition, vNormal); vUv = aUv; gl_Position = uViewProjection * vec4(vPosition, 1.0); }`,
+out vec3 vFromEye, vNormal; out vec2 vUv;
+void main() { place(vFromEye, vNormal); vUv = aUv; gl_Position = seenToClip(vFromEye); }`,
     fragment: `${CLIP}${OUTPUT}
-in vec3 vPosition, vNormal; in vec2 vUv;
+in vec3 vFromEye, vNormal; in vec2 vUv;
 uniform vec3 uEngine;   // afterburner, power
 void main() {
-  if (vPosition.y < uClipHeight) discard;
-  vec3 view = normalize(_BH_Eye.xyz - vPosition);
+  vec3 position = vFromEye + _BH_Eye.xyz;
+  if (position.y < uClipHeight) discard;
   float flicker = 0.9 + 0.1 * sin(_BH_Origin.w * 90.0 + vUv.x * 20.0);
-  vec3 color = vec3(0.045, 0.040, 0.038) * (BHAmbient(normalize(vNormal)) * 0.5) + BHBurnerGlow(vUv.y, uEngine.x * flicker, uEngine.y);
-  oColor = vec4(BHApplyHaze(color, vPosition), 1.0);
+  vec3 color = vec3(0.045, 0.040, 0.038) * (BHAmbient(normalize(vNormal)) * 0.5) + BHBurnerGlow(clamp(1.0 - vUv.x, 0.0, 1.0), uEngine.x * flicker, uEngine.y);
+  oColor = vec4(BHApplyHaze(color, position), 1.0);
 }`,
   },
 
   glass: {
     use: ['Surface', 'Clouds'],
     vertex: `${CAMERA}${PARKED_OR_SKINNED}
-out vec3 vPosition, vNormal;
-void main() { place(vPosition, vNormal); gl_Position = uViewProjection * vec4(vPosition, 1.0); }`,
+out vec3 vFromEye, vNormal;
+void main() { place(vFromEye, vNormal); gl_Position = seenToClip(vFromEye); }`,
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
-in vec3 vPosition, vNormal;
+in vec3 vFromEye, vNormal;
 uniform vec3 uGlass;    // reflection strength, tint, 1 for the combiner
 void main() {
-  if (vPosition.y < uClipHeight) discard;
-  vec3 view = normalize(_BH_Eye.xyz - vPosition);
-  vec4 c = BHGlass(normalize(vNormal), view, sunlight(vPosition, view));
+  vec3 view = -normalize(vFromEye);
+  vec4 c = BHGlass(normalize(vNormal), view, sunlight(vFromEye + _BH_Eye.xyz, view));
   if (uGlass.z > 0.5) c = vec4(_BH_AmbientSky.rgb * vec3(0.03, 0.06, 0.045), 0.24);
   oColor = vec4(c.rgb * uGlass.x, c.a * uGlass.y);
 }`,
@@ -388,26 +392,28 @@ void main() {
     use: ['Effects'],
     vertex: `${CAMERA}
 layout(location = 0) in vec3 aPosition;
-uniform mat3 uAxes; uniform vec3 uAt, uLow, uHigh;
-out vec3 vPosition;
+uniform mat3 uAxes;
+uniform vec3 uBodyAt, uAt, uLow, uHigh; // from the eye to the aircraft; a point of it (right, up, forward) and a box around that
+out vec3 vFromEye;
 void main() {
-  vPosition = uAxes * mix(uLow, uHigh, aPosition) + uAt;
-  gl_Position = uViewProjection * vec4(vPosition, 1.0);
+  vFromEye = uAxes * (uAt + mix(uLow, uHigh, aPosition)) + uBodyAt;
+  gl_Position = seenToClip(vFromEye);
   // The box may reach through the near plane.
   gl_Position.z = max(gl_Position.z, -0.9999 * gl_Position.w);
 }`,
     fragment: `${CAMERA}${METRES}${CLIP}${OUTPUT}
-in vec3 vPosition;
-uniform mat3 uAxes; uniform vec3 uAt; uniform vec2 uStrength; // strength, 1 when the depth of the scene can be read
+in vec3 vFromEye;
+uniform mat3 uAxes; uniform vec3 uBodyAt, uAt; uniform vec2 uStrength; // strength, 1 when the depth of the scene can be read
 uniform highp sampler2D uDepth;
 void main() {
-  if (vPosition.y < uClipHeight) discard;
+  vec3 position = vFromEye + _BH_Eye.xyz;
+  if (position.y < uClipHeight) discard;
   float jitter = texture(_BH_Noise, gl_FragCoord.xy / 512.0).a;
-  vec3 ray = normalize(vPosition - _BH_Eye.xyz);
+  vec3 ray = normalize(vFromEye);
   float limit = uStrength.y > 0.5 ? metresAhead(texture(uDepth, gl_FragCoord.xy * uTarget.zw).r) / max(dot(ray, uForward), 0.05) : 1e6;
-  vec3 from = (_BH_Eye.xyz - uAt) * uAxes, dir = ray * uAxes;
+  vec3 from = -uBodyAt * uAxes - uAt, dir = ray * uAxes;
 #ifdef VAPOUR
-  vec4 c = BHWingVapour(from, dir, limit, uStrength.x, jitter, BHCloudShadow(vPosition));
+  vec4 c = BHWingVapour(from, dir, limit, uStrength.x, jitter, BHCloudShadow(position));
   oColor = vec4(c.rgb * c.a, c.a);
 #else
   oColor = vec4(BHPlume(from, dir, limit, uStrength.x, jitter), 0.0);
@@ -425,7 +431,7 @@ out vec2 vCorner; out vec4 vLook; out vec3 vPosition;
 void main() {
   vCorner = aCorner; vLook = iLook;
   vPosition = iPlace.xyz + (uRight * aCorner.x + uUp * aCorner.y) * iPlace.w;
-  gl_Position = uViewProjection * vec4(vPosition, 1.0);
+  gl_Position = toClip(vPosition);
 }`,
     fragment: `${CAMERA}${METRES}${OUTPUT}
 in vec2 vCorner; in vec4 vLook; in vec3 vPosition;
@@ -445,7 +451,7 @@ void main() {
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec2 aLook;
 out vec2 vLook; out vec3 vPosition;
-void main() { vPosition = aPosition; vLook = aLook; gl_Position = uViewProjection * vec4(vPosition, 1.0); }`,
+void main() { vPosition = aPosition; vLook = aLook; gl_Position = toClip(vPosition); }`,
     fragment: `${OUTPUT}
 in vec2 vLook; in vec3 vPosition;
 void main() { vec4 c = BHRibbon(vLook.x, vLook.y, vPosition, BHCloudShadow(vPosition)); oColor = vec4(c.rgb * c.a, c.a); }`,
@@ -470,7 +476,7 @@ void main() {
   vCorner = aCorner;
   // Moved a little towards the eye, so that the lamp's own housing does not cut the glow in half.
   vec3 p = at + toEye / distance * min(iPlace.w * 1.5, distance * 0.3) + (uRight * aCorner.x + uUp * aCorner.y) * size.x * 2.4;
-  gl_Position = max(vLight.r, max(vLight.g, vLight.b)) < 0.002 ? vec4(0.0, 0.0, -9.0, 1.0) : uViewProjection * vec4(p, 1.0);
+  gl_Position = max(vLight.r, max(vLight.g, vLight.b)) < 0.002 ? vec4(0.0, 0.0, -9.0, 1.0) : toClip(p);
 }`,
     fragment: `${OUTPUT}
 in vec2 vCorner; in vec3 vLight;
@@ -508,14 +514,15 @@ uniform vec4 uTree;
 void main() {
   float seed = iPlace.w, turn = seed * 43.0, s = sin(turn), c = cos(turn), tall = uTree.x * (0.65 + 0.7 * fract(seed * 7.13));
   vec3 q = aPosition * tall * vec3(uTree.y, 1.0, uTree.y);
-  gl_Position = uViewProjection * vec4(vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s) + iPlace.xyz + uChunk, 1.0);
+  gl_Position = toClip(vec3(q.x * c + q.z * s, q.y, q.z * c - q.x * s) + iPlace.xyz + uChunk);
 }`,
     fragment: `void main() {}`,
   },
 
   depthAircraft: {
     use: [],
-    vertex: `uniform mat4 uViewProjection;\n${PARKED_OR_SKINNED}\nvoid main() { vec3 p, n; place(p, n); gl_Position = uViewProjection * vec4(p, 1.0); }`,
+    vertex: `${CAMERA}${PARKED_OR_SKINNED}
+void main() { vec3 p, n; place(p, n); gl_Position = seenToClip(p); }`,
     fragment: `void main() {}`,
   },
 

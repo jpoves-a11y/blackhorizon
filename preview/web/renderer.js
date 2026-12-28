@@ -7,6 +7,7 @@ const CUT = 0.02;             // Share of the depth range reserved for the cockp
 const FIELD = 28;             // Height of the airfield plate.
 const TREE = { conifer: [15, 0.95], broadleaf: [10.5, 1.0] };
 const BLACK = new Float32Array(4);
+const HERE = [0, 0, 0];
 
 // Order of PropKind in World/AirfieldLayout.cs.
 const PROPS = ['ControlTower', 'Hangar', 'MaintenanceHangar', 'SquadronBuilding', 'Shelter', 'FuelTank', 'FireStation', 'RadarDome', 'Windsock', 'Lighthouse',
@@ -260,8 +261,12 @@ export class Renderer {
     const near = Math.min(5, 1.1 + ground * 0.05), far = 130000;
     this.cockpit = cockpit;
     const camera = { eye, right: vec(AT.right), up: vec(AT.up), forward: vec(AT.forward), tanX, tanY, near, far, width, height };
-    camera.matrix = G.multiply(G.perspective(tanX, tanY, near, far), G.viewMatrix(eye, camera.right, camera.up, camera.forward));
-    this.body = { at: vec(AT.body), axes: new Float32Array([...vec(AT.bodyRight), ...vec(AT.bodyUp), ...vec(AT.bodyForward)]), bones: new Float32Array(s.subarray(AT.bones, AT.bones + 384)) };
+    // One matrix for places in render space, which decides what is visible, and one for places relative to the eye, which draws.
+    const lens = G.perspective(tanX, tanY, near, far), seen = vec(AT.body);
+    camera.matrix = G.multiply(lens, G.viewMatrix(eye, camera.right, camera.up, camera.forward));
+    camera.fromEye = G.multiply(lens, G.viewMatrix(HERE, camera.right, camera.up, camera.forward));
+    camera.body = seen;
+    this.body = { at: seen.map((v, i) => v + eye[i]), axes: new Float32Array([...vec(AT.bodyRight), ...vec(AT.bodyUp), ...vec(AT.bodyForward)]), bones: new Float32Array(s.subarray(AT.bones, AT.bones + 384)) };
     this.exposure = s[AT.exposure];
 
     const wind = Math.hypot(s[AT.windEast], s[AT.windNorth]);
@@ -339,9 +344,11 @@ export class Renderer {
     // Whole texels only: otherwise edges crawl while the camera moves.
     const step = 2 * half / texels, a = Math.round(G.dot(centre, right) / step) * step, b = Math.round(G.dot(centre, up) / step) * step, c = G.dot(centre, forward);
     const eye = [0, 1, 2].map(i => right[i] * a + up[i] * b + forward[i] * c);
-    const m = G.multiply(G.orthographic(half, half, -back, ahead), G.viewMatrix(eye, right, up, forward));
+    const lens = G.orthographic(half, half, -back, ahead), m = G.multiply(lens, G.viewMatrix(eye, right, up, forward));
     const bias = new Float32Array([0.5, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0.5, 0, 0.5, 0.5, 0.5, 1]);
-    return { matrix: m, lookup: G.multiply(bias, m) };
+    return { matrix: m, lookup: G.multiply(bias, m), uniforms: {
+      uViewProjection: G.multiply(lens, G.viewMatrix(HERE, right, up, forward)), _BH_Eye: [...eye, 0], uBodyAt: G.minus(this.body.at, eye),
+    } };
   }
 
   drawShadows(eye) {
@@ -355,7 +362,7 @@ export class Renderer {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     if (!crashed) {
       gl.polygonOffset(1.5, 2);
-      G.use(p.depthSkinned, {}, { uViewProjection: near.matrix, uAxes: this.body.axes, uAt: at, uBones: this.body.bones });
+      G.use(p.depthSkinned, {}, { ...near.uniforms, uAxes: this.body.axes, uBones: this.body.bones });
       for (const m of ['Airframe_LOD0.Kestrel', 'Airframe_LOD1.KestrelBurner', 'Pilot']) this.drawMesh(this.meshes[m]);
     }
 
@@ -371,11 +378,10 @@ export class Renderer {
       G.drawInto(this.shadowWide);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.polygonOffset(2, 3);
-      const place = { uViewProjection: w.view.matrix, uAt: origin };
-      G.use(p.depthParked, {}, place);
+      G.use(p.depthParked, {}, { ...w.view.uniforms, uAt: origin });
       for (const b of [...this.props, this.parked[1]]) this.drawInstances(b);
       const planes = G.frustum(w.view.matrix);
-      G.use(p.depthTrees, {}, { uViewProjection: w.view.matrix, ...this.globals, uTree: [1, 1, 1e6, 2e6] });
+      G.use(p.depthTrees, {}, { ...this.globals, ...w.view.uniforms, uTree: [1, 1, 1e6, 2e6] });
       this.drawTrees(p.depthTrees, planes, centre, { near: 0, range: 800 });
     }
     gl.enable(gl.CULL_FACE);
@@ -388,9 +394,9 @@ export class Renderer {
 
   cameraUniforms(c, clip) {
     return {
-      ...this.globals, ...this.shadowUniforms, _BH_Eye: [...c.eye, 0], uViewProjection: c.matrix, uRight: c.right, uUp: c.up, uForward: c.forward,
+      ...this.globals, ...this.shadowUniforms, _BH_Eye: [...c.eye, 0], uViewProjection: c.fromEye, uRight: c.right, uUp: c.up, uForward: c.forward,
       uLens: [c.tanX, c.tanY, c.near, c.far], uTarget: [c.width, c.height, 1 / c.width, 1 / c.height], uClipHeight: clip,
-      uAxes: this.body.axes, uAt: this.origin, uBones: this.body.bones, uMirrorsField: 0, uBeam: BLACK, uBeamDir: BLACK,
+      uAxes: this.body.axes, uBodyAt: c.body, uAt: this.origin, uBones: this.body.bones, uMirrorsField: 0, uBeam: BLACK, uBeamDir: BLACK,
       uPixel: 2 * c.tanY / c.height,
     };
   }
@@ -468,15 +474,15 @@ export class Renderer {
   }
 
   drawAirframe(uniforms, lod) {
-    const s = this.game.state, maps = this.library, p = this.programs, at = this.body.at, place = { ...uniforms, uAt: at };
-    G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrel }, { ...place, uGlowPower: 1.5, uInterior: 0 });
+    const s = this.game.state, maps = this.library, p = this.programs;
+    G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrel }, { ...uniforms, uGlowPower: 1.5, uInterior: 0 });
     this.drawMesh(this.meshes[`Airframe_LOD${lod}.Kestrel`]);
     if (lod < 2) {
-      G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrelcockpit }, { ...place, uGlowPower: 0.6 + 0.8 * s[AT.lamps], uInterior: 1 });
+      G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrelcockpit }, { ...uniforms, uGlowPower: 0.6 + 0.8 * s[AT.lamps], uInterior: 1 });
       this.drawMesh(this.meshes[lod === 0 ? 'Cockpit' : 'Cockpit_LOD1']);
       this.drawMesh(this.meshes.Pilot);
     }
-    G.use(p.burner, maps, { ...place, uEngine: [s[AT.burner], s[AT.power], 0] });
+    G.use(p.burner, maps, { ...uniforms, uEngine: [s[AT.burner], s[AT.power], 0] });
     this.drawMesh(this.meshes[`Airframe_LOD${lod}.KestrelBurner`]);
   }
 
@@ -513,10 +519,11 @@ export class Renderer {
     if (!this.mirror || share <= 0) return;
     this.mirrorShare = share;
     const flip = v => [v[0], -v[1], v[2]];
-    const reflect = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * height, 0, 1]);
+    const reflect = raise => new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, raise, 0, 1]);
+    const below = [eye[0], 2 * height - eye[1], eye[2]];
     const m = {
-      ...c, eye: [eye[0], 2 * height - eye[1], eye[2]], right: flip(c.right), up: flip(c.up), forward: flip(c.forward),
-      width: this.mirror.width, height: this.mirror.height, matrix: G.multiply(c.matrix, reflect),
+      ...c, eye: below, right: flip(c.right), up: flip(c.up), forward: flip(c.forward), body: G.minus(this.body.at, below),
+      width: this.mirror.width, height: this.mirror.height, matrix: G.multiply(c.matrix, reflect(2 * height)), fromEye: G.multiply(c.fromEye, reflect(0)),
     };
     G.drawInto(this.mirror);
     gl.frontFace(gl.CCW);
@@ -605,8 +612,8 @@ export class Renderer {
     G.drawInto(this.front);
     if (flying && !this.cockpit) {
       gl.enable(gl.CULL_FACE);
-      const place = { ...uniforms, uAt: this.body.at, uGlass: [1, 1, 0] }, lod = this.airframeDetail(c) === 0 ? 0 : 1;
-      G.use(p.glass, maps, place);
+      const lod = this.airframeDetail(c) === 0 ? 0 : 1;
+      G.use(p.glass, maps, { ...uniforms, uGlass: [1, 1, 0] });
       gl.cullFace(gl.FRONT);
       this.drawMesh(this.meshes[`Canopy_LOD${lod}`]);
       gl.cullFace(gl.BACK);
@@ -623,8 +630,9 @@ export class Renderer {
     gl.disable(gl.CULL_FACE);
   }
 
-  drawBox(program, uniforms, offset, low, high, strength, depth) {
-    const gl = this.gl, at = this.toWorld(offset);
+  /** A box around a point of the aircraft, all in its axes: right, up, forward. */
+  drawBox(program, uniforms, at, low, high, strength, depth) {
+    const gl = this.gl;
     G.use(program, { ...this.library, uDepth: depth ?? this.blank }, { ...uniforms, uAt: at, uLow: low, uHigh: high, uStrength: [strength, depth ? 1 : 0] });
     gl.bindVertexArray(this.cube);
     // Of the box only the far side is drawn: one ray per pixel, also from inside.
@@ -641,8 +649,7 @@ export class Renderer {
 
   /** The seat view has its own slice of the depth buffer, because it needs detail from five centimetres on. */
   cockpitUniforms(c, uniforms) {
-    const matrix = G.multiply(G.perspective(c.tanX, c.tanY, 0.05, 40), G.viewMatrix(c.eye, c.right, c.up, c.forward));
-    return { ...uniforms, uViewProjection: matrix, uAt: this.body.at };
+    return { ...uniforms, uViewProjection: G.multiply(G.perspective(c.tanX, c.tanY, 0.05, 40), G.viewMatrix(HERE, c.right, c.up, c.forward)) };
   }
 
   drawCockpit(c, uniforms) {
@@ -653,7 +660,7 @@ export class Renderer {
     this.drawMesh(this.meshes.Cockpit);
     G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrel }, { ...inside, uGlowPower: 1.5, uInterior: 0 });
     this.drawMesh(this.meshes['Airframe_LOD0.Kestrel']);
-    this.drawScreens(inside.uViewProjection);
+    this.drawScreens(inside.uViewProjection, c.body);
   }
 
   drawCockpitGlass(c, uniforms) {
@@ -675,7 +682,7 @@ export class Renderer {
     return l.count;
   }
 
-  drawScreens(matrix) {
+  drawScreens(matrix, body) {
     const gl = this.gl, axes = this.body.axes;
     const turn = v => { const p = [v.y, -v.z, v.x]; return [0, 1, 2].map(i => axes[i] * p[0] + axes[3 + i] * p[1] + axes[6 + i] * p[2]); };
     gl.enable(gl.BLEND);
@@ -685,8 +692,8 @@ export class Renderer {
     this.rig.screens.forEach((screen, i) => {
       const count = this.uploadLines(i + 1);
       const right = turn(screen.right), up = turn(screen.up), out = G.cross(up, right), size = screen.size / 100;
-      const centre = this.toWorld([screen.center.y, -screen.center.z, screen.center.x]);
-      const at = [0, 1, 2].map(k => centre[k] - (right[k] + up[k]) * screen.size / 2 + out[k] * 0.0008);
+      const centre = turn(screen.center);
+      const at = [0, 1, 2].map(k => body[k] + centre[k] - (right[k] + up[k]) * screen.size / 2 + out[k] * 0.0008);
       const place = new Float32Array([...right.map(v => v * size), 0, ...up.map(v => v * size), 0, ...out, 0, ...at, 1]);
       gl.uniformMatrix4fv(this.programs.lines.at.uPlace, false, G.multiply(matrix, place));
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);

@@ -16,24 +16,28 @@ Shader "Hidden/BlackHorizon/Volumes"
         #include "Include/Placement.hlsl"
         #include "Library/Effects.hlsl"
 
-        float4 _BH_Low;             // corners of the box: right, up, forward; w of the first is the strength
+        // _BH_At is the point of the aircraft the volume belongs to (right, up, forward).
+        float4 _BH_Low;             // corners of the box around it, in the same axes; w of the first is the strength
         float4 _BH_High;
 
         struct Varyings
         {
             float4 positionCS : SV_Position;
-            float3 position : TEXCOORD0;
+            float3 fromEye : TEXCOORD0;
         };
 
         Varyings Vertex(float3 vertex : POSITION)
         {
             Varyings o;
-            o.position = BHFromBody(lerp(_BH_Low.xyz, _BH_High.xyz, vertex)) + _BH_At.xyz;
-            o.positionCS = BHToClip(o.position);
+            o.fromEye = BHFromBody(_BH_At.xyz + lerp(_BH_Low.xyz, _BH_High.xyz, vertex)) + _BH_BodyAt.xyz;
+            o.positionCS = BHSeenToClip(o.fromEye);
             // The box may reach through the near plane.
             o.positionCS.z = min(o.positionCS.z, 0.9999 * o.positionCS.w);
             return o;
         }
+
+        // The eye, seen from that point.
+        float3 Start() { return BHToBody(-_BH_BodyAt.xyz) - _BH_At.xyz; }
 
         float Jitter(float4 positionCS) { return SAMPLE_TEXTURE2D_LOD(_BH_Noise, sampler_BH_Noise, positionCS.xy / 512.0, 0.0).a; }
 
@@ -53,9 +57,8 @@ Shader "Hidden/BlackHorizon/Volumes"
             #pragma fragment Fragment
             float4 Fragment(Varyings i) : SV_Target
             {
-                float3 ray = normalize(i.position - _BH_Eye.xyz);
-                float3 from = BHToBody(_BH_Eye.xyz - _BH_At.xyz), dir = BHToBody(ray);
-                return float4(BHPlume(from, dir, Limit(i.positionCS, ray), _BH_Low.w, Jitter(i.positionCS)), 0.0);
+                float3 ray = normalize(i.fromEye);
+                return float4(BHPlume(Start(), BHToBody(ray), Limit(i.positionCS, ray), _BH_Low.w, Jitter(i.positionCS)), 0.0);
             }
             ENDHLSL
         }
@@ -69,9 +72,8 @@ Shader "Hidden/BlackHorizon/Volumes"
             #pragma fragment Fragment
             float4 Fragment(Varyings i) : SV_Target
             {
-                float3 ray = normalize(i.position - _BH_Eye.xyz);
-                float3 from = BHToBody(_BH_Eye.xyz - _BH_At.xyz), dir = BHToBody(ray);
-                float4 c = BHWingVapour(from, dir, Limit(i.positionCS, ray), _BH_Low.w, Jitter(i.positionCS), BHCloudShadow(i.position));
+                float3 ray = normalize(i.fromEye);
+                float4 c = BHWingVapour(Start(), BHToBody(ray), Limit(i.positionCS, ray), _BH_Low.w, Jitter(i.positionCS), BHCloudShadow(i.fromEye + _BH_Eye.xyz));
                 return float4(c.rgb * c.a, c.a);
             }
             ENDHLSL
@@ -87,9 +89,8 @@ Shader "Hidden/BlackHorizon/Volumes"
             #pragma fragment Fragment
             float4 Fragment(Varyings i) : SV_Target
             {
-                BHCutAtMirror(i.position.y);
-                float3 ray = normalize(i.position - _BH_Eye.xyz);
-                return float4(BHPlume(BHToBody(_BH_Eye.xyz - _BH_At.xyz), BHToBody(ray), 1e6, _BH_Low.w, Jitter(i.positionCS)), 0.0);
+                BHCutAtMirror(i.fromEye.y + _BH_Eye.y);
+                return float4(BHPlume(Start(), BHToBody(normalize(i.fromEye)), 1e6, _BH_Low.w, Jitter(i.positionCS)), 0.0);
             }
             ENDHLSL
         }

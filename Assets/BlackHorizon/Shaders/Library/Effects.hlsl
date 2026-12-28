@@ -140,10 +140,9 @@ float3 BHPlume(float3 from, float3 dir, float limit, float burner, float jitter)
     return light / (1.0 + max(light.r, max(light.g, light.b)) / 4.2);
 }
 
-// Light of the flame inside the nozzle: v runs from the lip (0) to the flame holder (1).
-float3 BHBurnerGlow(float v, float burner, float power)
+// Light of the flame inside the nozzle. deep: from the lip (0) to the flame holder (1).
+float3 BHBurnerGlow(float deep, float burner, float power)
 {
-    float deep = saturate(v);
     float3 idle = float3(0.60, 0.10, 0.02) * (power * power * 0.55 * deep);
     return idle + lerp(float3(2.2, 0.55, 0.10), float3(11.0, 6.2, 3.4), deep * deep) * burner * (0.25 + deep);
 }

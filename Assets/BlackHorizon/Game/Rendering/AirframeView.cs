@@ -84,16 +84,15 @@ namespace BlackHorizon.Game.Rendering
         {
             // Reflections are small and rippled.
             int detail = view == f.View ? Detail(f) : 2;
-            Draw(cmd, f, _model.airframe[detail], _outside, 1.5f, 0);
+            Draw(cmd, _model.airframe[detail], _outside, 1.5f, 0);
             if (detail < 2)
             {
                 float glow = 0.6f + 0.8f * f.Lamps;
-                Draw(cmd, f, Whole(_model.cockpit[detail]), _inside, glow, 1);
-                Draw(cmd, f, Whole(_model.pilot), _inside, glow, 1);
+                Draw(cmd, Whole(_model.cockpit[detail]), _inside, glow, 1);
+                Draw(cmd, Whole(_model.pilot), _inside, glow, 1);
             }
 
             _properties.Clear();
-            _properties.SetVector(ShaderIds.At, f.BodyAt);
             _properties.SetVector(ShaderIds.Engine, new Vector4((float)f.Effects.Burner, (float)SimMath.Clamp01(f.Session.Aircraft.Telemetry.enginePower / 50), 0, 0));
             Draw(cmd, _model.burner[detail], _burner, 0);
         }
@@ -101,18 +100,19 @@ namespace BlackHorizon.Game.Rendering
         /// <summary>The view from the seat. The camera must use its cockpit slice of the depth range.</summary>
         public void DrawFromInside(RasterCommandBuffer cmd, FrameState f)
         {
-            Draw(cmd, f, Whole(_model.cockpit[0]), _inside, 0.6f + 0.9f * f.Lamps, 1);
-            Draw(cmd, f, _model.airframe[0], _outside, 1.5f, 0);
+            Draw(cmd, Whole(_model.cockpit[0]), _inside, 0.6f + 0.9f * f.Lamps, 1);
+            Draw(cmd, _model.airframe[0], _outside, 1.5f, 0);
 
             // The screens shine as bright as a pilot would set them for the light outside.
             float brightness = 1.6f / Mathf.Max((float)f.Session.Sky.State.exposure, 0.05f);
             Matrix4x4 projection = f.View.CockpitProjection;
+            Vector3 body = f.View.FromEye(f.Session.Position);
             for (int i = 0; i < _screens.Length; i++)
             {
                 RigScreen screen = _rig.Definition.screens[i];
                 Vector3 right = f.BodyDirection(Axes.Body(screen.right)), up = f.BodyDirection(Axes.Body(screen.up)), outward = Vector3.Cross(up, right);
                 float size = (float)screen.size, unit = size / ScreenUnits;
-                Vector3 corner = f.OnBody(Axes.Body(screen.center)) - (right + up) * (size / 2) + outward * 0.0008f;
+                Vector3 corner = body + f.BodyDirection(Axes.Body(screen.center)) - (right + up) * (size / 2) + outward * 0.0008f;
                 var place = new Matrix4x4(right * unit, up * unit, outward, new Vector4(corner.x, corner.y, corner.z, 1));
                 _screens[i].Draw(cmd, _lines, LinePass.CockpitScreen, projection * place, new Vector4(0, brightness, 0, 0));
             }
@@ -121,15 +121,15 @@ namespace BlackHorizon.Game.Rendering
         public void DrawCanopyFromOutside(RasterCommandBuffer cmd, FrameState f)
         {
             Mesh canopy = _model.canopy[Mathf.Min(Detail(f), 1)];
-            DrawGlass(cmd, f, canopy, GlassPass.FarSide, 1, 1, false);
-            DrawGlass(cmd, f, canopy, GlassPass.NearSide, 1, 1, false);
+            DrawGlass(cmd, canopy, GlassPass.FarSide, 1, 1, false);
+            DrawGlass(cmd, canopy, GlassPass.NearSide, 1, 1, false);
         }
 
         /// <summary>Canopy and display glass around the pilot's head, in the cockpit slice of the depth range.</summary>
-        public void DrawGlassFromInside(RasterCommandBuffer cmd, FrameState f)
+        public void DrawGlassFromInside(RasterCommandBuffer cmd)
         {
-            DrawGlass(cmd, f, _model.canopy[0], GlassPass.NearSide, 0.55f, 0.22f, false);
-            DrawGlass(cmd, f, _model.combiner, GlassPass.NearSide, 1, 1, true);
+            DrawGlass(cmd, _model.canopy[0], GlassPass.NearSide, 0.55f, 0.22f, false);
+            DrawGlass(cmd, _model.combiner, GlassPass.NearSide, 1, 1, true);
         }
 
         public void DrawExhaust(RasterCommandBuffer cmd, FrameState f, bool inMirror)
@@ -137,7 +137,7 @@ namespace BlackHorizon.Game.Rendering
             float strength = (float)f.Effects.Burner;
             if (strength > 0.01f)
             {
-                DrawVolume(cmd, inMirror ? VolumePass.ExhaustInMirror : VolumePass.Exhaust, f.OnBody(_nozzle),
+                DrawVolume(cmd, inMirror ? VolumePass.ExhaustInMirror : VolumePass.Exhaust, _nozzle,
                     new Vector3(-0.85f, -0.85f, -9.5f), new Vector3(0.85f, 0.85f, 0.05f), strength);
             }
         }
@@ -147,14 +147,13 @@ namespace BlackHorizon.Game.Rendering
             float strength = (float)f.Effects.WingVapour;
             if (strength > 0.01f)
             {
-                DrawVolume(cmd, VolumePass.WingVapour, f.BodyAt, new Vector3(-4.4f, 0.05f, -4.2f), new Vector3(4.4f, 1.5f, 1.7f), strength);
+                DrawVolume(cmd, VolumePass.WingVapour, Vector3.zero, new Vector3(-4.4f, 0.05f, -4.2f), new Vector3(4.4f, 1.5f, 1.7f), strength);
             }
         }
 
-        public void DrawDepth(RasterCommandBuffer cmd, FrameState f)
+        public void DrawDepth(RasterCommandBuffer cmd)
         {
             _properties.Clear();
-            _properties.SetVector(ShaderIds.At, f.BodyAt);
             Draw(cmd, _model.airframe[0], _depth, DepthPass.Rigged);
             Draw(cmd, _model.burner[1], _depth, DepthPass.Rigged);
             Draw(cmd, Whole(_model.pilot), _depth, DepthPass.Rigged);
@@ -183,10 +182,9 @@ namespace BlackHorizon.Game.Rendering
 
         private static AircraftDefinition.Part Whole(Mesh mesh) => new AircraftDefinition.Part { mesh = mesh };
 
-        private void Draw(RasterCommandBuffer cmd, FrameState f, in AircraftDefinition.Part part, Material material, float glow, float inside)
+        private void Draw(RasterCommandBuffer cmd, in AircraftDefinition.Part part, Material material, float glow, float inside)
         {
             _properties.Clear();
-            _properties.SetVector(ShaderIds.At, f.BodyAt);
             _properties.SetVector(ShaderIds.Finish, new Vector4(glow, inside, 0, 0));
             Draw(cmd, part, material, AircraftPass.Rigged);
         }
@@ -194,14 +192,14 @@ namespace BlackHorizon.Game.Rendering
         private void Draw(RasterCommandBuffer cmd, in AircraftDefinition.Part part, Material material, int pass)
             => cmd.DrawMesh(part.mesh, Matrix4x4.identity, material, part.submesh, pass, _properties);
 
-        private void DrawGlass(RasterCommandBuffer cmd, FrameState f, Mesh mesh, int pass, float reflection, float tint, bool display)
+        private void DrawGlass(RasterCommandBuffer cmd, Mesh mesh, int pass, float reflection, float tint, bool display)
         {
             _properties.Clear();
-            _properties.SetVector(ShaderIds.At, f.BodyAt);
             _properties.SetVector(ShaderIds.Glass, new Vector4(reflection, tint, display ? 1 : 0, 0));
             cmd.DrawMesh(mesh, Matrix4x4.identity, _glass, 0, pass, _properties);
         }
 
+        // A box around a point of the aircraft, all in its axes: right, up, forward.
         private void DrawVolume(RasterCommandBuffer cmd, int pass, Vector3 at, Vector4 low, Vector3 high, float strength)
         {
             low.w = strength;

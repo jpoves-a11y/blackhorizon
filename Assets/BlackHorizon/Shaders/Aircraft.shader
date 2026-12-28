@@ -28,28 +28,29 @@ Shader "Hidden/BlackHorizon/Aircraft"
         struct Varyings
         {
             float4 positionCS : SV_Position;
-            float3 position : TEXCOORD0;
+            float3 fromEye : TEXCOORD0;
             float3 normal : TEXCOORD1;
             float2 uv : TEXCOORD2;
         };
 
         float4 Fragment(Varyings i) : SV_Target
         {
-            BHCutAtMirror(i.position.y);
+            float3 position = i.fromEye + _BH_Eye.xyz;
+            BHCutAtMirror(position.y);
             float4 mask = SAMPLE_TEXTURE2D(_BH_Mask, sampler_BH_Mask, i.uv);
             float3 bump = SAMPLE_TEXTURE2D(_BH_Bump, sampler_BH_Bump, i.uv).rgb * 2.0 - 1.0;
-            float3 view = normalize(_BH_Eye.xyz - i.position), normal = normalize(i.normal);
+            float3 view = -normalize(i.fromEye), normal = normalize(i.normal);
             BHSurface s;
             s.albedo = SAMPLE_TEXTURE2D(_BH_Base, sampler_BH_Base, i.uv).rgb;
             s.metal = mask.r;
             s.occlusion = mask.g;
             s.smoothness = mask.a;
-            s.normal = BHBumpedNormal(normal, i.position, i.uv, bump);
+            s.normal = BHBumpedNormal(normal, i.fromEye, i.uv, bump);
             s.emission = SAMPLE_TEXTURE2D(_BH_Lit, sampler_BH_Lit, i.uv).rgb * _BH_Finish.x
-                + s.albedo * BHFieldLight(i.position + float3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
+                + s.albedo * BHFieldLight(position + float3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
             float3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * lerp(1.0, 0.25, _BH_Finish.y);
-            float3 color = BHLit(s, view, BHSunlight(i.position, normal), mirrored);
-            return float4(BHApplyHaze(color, i.position), 1.0);
+            float3 color = BHLit(s, view, BHSunlight(position, normal), mirrored);
+            return float4(BHApplyHaze(color, position), 1.0);
         }
         ENDHLSL
 
@@ -62,9 +63,9 @@ Shader "Hidden/BlackHorizon/Aircraft"
             Varyings Vertex(float3 vertex : POSITION, float3 normal : NORMAL, float2 uv : TEXCOORD0, float3 parts : TEXCOORD1)
             {
                 Varyings o;
-                BHPose(vertex, normal, parts, o.position, o.normal);
+                BHPose(vertex, normal, parts, o.fromEye, o.normal);
                 o.uv = uv;
-                o.positionCS = BHToClip(o.position);
+                o.positionCS = BHSeenToClip(o.fromEye);
                 return o;
             }
             ENDHLSL
@@ -80,10 +81,10 @@ Shader "Hidden/BlackHorizon/Aircraft"
             {
                 BHPlace place = _BH_Places[BHInstance(instance)];
                 Varyings o;
-                o.position = BHTurn(vertex * place.position.w, place.turn.xy) + place.position.xyz + _BH_At.xyz;
+                o.fromEye = BHTurn(vertex * place.position.w, place.turn.xy) + place.position.xyz + _BH_At.xyz - _BH_Eye.xyz;
                 o.normal = BHTurn(normal, place.turn.xy);
                 o.uv = uv;
-                o.positionCS = BHToClip(o.position);
+                o.positionCS = BHSeenToClip(o.fromEye);
                 return o;
             }
             ENDHLSL
