@@ -1,0 +1,17 @@
+{
+    "name": "BlackHorizon.Effects",
+    "rootNamespace": "BlackHorizon.Effects",
+    "references": [
+        "BlackHorizon.FlightPhysics",
+        "BlackHorizon.AircraftSystems"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

@@ -216,7 +216,51 @@ namespace BlackHorizon.Cameras
         }
     }
 
-    /// <summary>Turns around the aircraft. Used in menus, while paused and after a crash.</summary>
+    /// <summary>Draws back from the place of a crash and circles it slowly.</summary>
+    public sealed class WreckCamera : ICameraRig
+    {
+        private const double Distance = 88;
+        private const double Height = 24;
+
+        private double _yaw;
+        private double _time;
+
+        /// <summary>Where the view was at the moment of the crash.</summary>
+        public CameraPose From { get; set; }
+
+        public void Reset(in CameraSubject s)
+        {
+            if (From.fovDeg < 1)
+            {
+                // Nothing was shown before: start on the circle.
+                var offset = new Vec3d(-Distance, 0, -Height);
+                From = new CameraPose { position = s.position + offset, attitude = FlybyCamera.LookAlong(offset * -1), fovDeg = 46 };
+            }
+
+            Vec3d back = From.position - s.position;
+            _yaw = Math.Atan2(back.y, back.x);
+            _time = 0;
+        }
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            _time += dt;
+            double yaw = _yaw + 0.045 * _time + look.yaw;
+            double up = SimMath.Clamp(Height - look.pitch * 60, 4, 85);
+            Vec3d goal = s.position + new Vec3d(Math.Cos(yaw) * Distance, Math.Sin(yaw) * Distance, -up);
+            Vec3d position = Vec3d.Lerp(From.position, goal, 1 - Math.Exp(-1.5 * _time));
+            position = ChaseCamera.AboveGround(position, s.ground, 2.5);
+            Quatd wanted = FlybyCamera.LookAlong(s.position + new Vec3d(0, 0, -7) - position);
+            return new CameraPose
+            {
+                position = position,
+                attitude = Quatd.Slerp(From.attitude, wanted, SimMath.SmoothStep(0, 0.9, _time)),
+                fovDeg = SimMath.Lerp(From.fovDeg, 46, SimMath.SmoothStep(0, 1.5, _time)),
+            };
+        }
+    }
+
+    /// <summary>Turns around the aircraft. Used in menus.</summary>
     public sealed class OrbitCamera : ICameraRig
     {
         private double _yaw;

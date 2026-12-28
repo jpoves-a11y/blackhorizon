@@ -17,6 +17,7 @@
     <Compile Include="$(GameRoot)/Controls/**/*.cs" LinkBase="Controls" />
     <Compile Include="$(GameRoot)/Cameras/**/*.cs" LinkBase="Cameras" />
     <Compile Include="$(GameRoot)/AircraftSystems/**/*.cs" LinkBase="AircraftSystems" />
+    <Compile Include="$(GameRoot)/Effects/**/*.cs" LinkBase="Effects" />
     <Compile Include="$(GameRoot)/Hud/**/*.cs" LinkBase="Hud" />
     <Compile Include="$(GameRoot)/World/**/*.cs" LinkBase="World" />
     <Compile Include="$(GameRoot)/Audio/**/*.cs" LinkBase="Audio" />

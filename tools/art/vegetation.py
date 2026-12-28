@@ -1,7 +1,7 @@
 """Two tree species as solid low-poly shapes, one metre tall, in two levels of detail.
 
 Solid geometry instead of alpha-tested cards: tile-based phone GPUs lose their early depth rejection with alpha test.
-Vertex colour rgb is the leaf or bark colour with inner shading, alpha is how far the wind moves the vertex.
+Vertex colour rgb is the linear leaf or bark colour with inner shading, alpha is how far the wind moves the vertex.
 """
 import math
 
@@ -35,7 +35,7 @@ def conifer(level):
     """Stacked skirts with ragged edges."""
     b, rng = Builder(), np.random.default_rng(3)
     sides, tiers = ((9, 5), (5, 2))[level]
-    bark, dark, light = (.20, .15, .11), np.array((.055, .085, .055)), np.array((.150, .205, .115))
+    bark, dark, light = (.055, .038, .026), np.array((.010, .020, .011)), np.array((.036, .062, .024))
     # Trunk
     n = 5 if level == 0 else 3
     ang = [2 * math.pi * k / n for k in range(n + 1)]
@@ -100,7 +100,7 @@ def sphere(level):
 def broadleaf(level):
     """A few leaf masses on a short trunk."""
     b, rng = Builder(), np.random.default_rng(12)
-    bark, dark, light = (.23, .19, .15), np.array((.070, .092, .045)), np.array((.205, .235, .105))
+    bark, dark, light = (.070, .052, .038), np.array((.015, .026, .008)), np.array((.072, .105, .028))
     n = 5 if level == 0 else 3
     ring = [(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
     lo = b.ring([(.036 * x, .036 * y, -.04) for x, y in ring], [(x, y, 0) for x, y in ring], bark, 0)

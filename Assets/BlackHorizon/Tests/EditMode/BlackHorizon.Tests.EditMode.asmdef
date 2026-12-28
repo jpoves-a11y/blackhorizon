@@ -6,6 +6,7 @@
         "BlackHorizon.Controls",
         "BlackHorizon.Cameras",
         "BlackHorizon.AircraftSystems",
+        "BlackHorizon.Effects",
         "BlackHorizon.Hud",
         "BlackHorizon.World",
         "BlackHorizon.Audio",

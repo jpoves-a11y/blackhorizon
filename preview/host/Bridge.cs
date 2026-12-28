@@ -1,0 +1,571 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.JavaScript;
+using System.Runtime.Versioning;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using BlackHorizon.AircraftSystems;
+using BlackHorizon.Audio;
+using BlackHorizon.Cameras;
+using BlackHorizon.Controls;
+using BlackHorizon.Effects;
+using BlackHorizon.FlightPhysics;
+using BlackHorizon.Gameplay;
+using BlackHorizon.Hud;
+using BlackHorizon.World;
+
+[assembly: SupportedOSPlatform("browser")]
+
+namespace BlackHorizon.Preview
+{
+    [JsonSourceGenerationOptions(IncludeFields = true, UseStringEnumConverter = false)]
+    [JsonSerializable(typeof(AircraftConfig))]
+    [JsonSerializable(typeof(RigDefinition))]
+    [JsonSerializable(typeof(GameSettings))]
+    [JsonSerializable(typeof(PilotLog))]
+    internal partial class Json : JsonSerializerContext
+    {
+    }
+
+    /// <summary>
+    /// Everything the page needs from the game. Calls are few and coarse; bulk data goes through arrays pinned in WebAssembly
+    /// memory, whose addresses the page asks for once. Positions are in Unity's axes: east, up, north.
+    /// </summary>
+    public static partial class Bridge
+    {
+        private const int StateSize = 1024;
+        private const int BonesAt = 512;
+        private const int EventStride = 6;
+
+        private static readonly float[] State = GC.AllocateArray<float>(StateSize, pinned: true);
+        private static readonly float[] Chunk = GC.AllocateArray<float>(TerrainMesher.VertexCount * 3, pinned: true);
+        private static readonly int[] ChunkIndices = GC.AllocateArray<int>(TerrainMesher.StandardIndices.Length, pinned: true);
+        private static readonly int[] Lists = GC.AllocateArray<int>(4096, pinned: true);
+        private static readonly PuffInstance[] Puffs = GC.AllocateArray<PuffInstance>(PuffField.Capacity, pinned: true);
+        private static readonly RibbonVertex[] Trails = GC.AllocateArray<RibbonVertex>(EffectsDirector.MaxTrailVertices, pinned: true);
+        private static readonly int[] TrailCounts = GC.AllocateArray<int>(4, pinned: true);
+        private static readonly double[] Events = GC.AllocateArray<double>(64 * EventStride, pinned: true);
+        private static CanvasVertex[] _lineVertices = GC.AllocateArray<CanvasVertex>(16384, pinned: true);
+        private static int[] _lineIndices = GC.AllocateArray<int>(32768, pinned: true);
+        private static float[] _bulk = GC.AllocateArray<float>(65536, pinned: true);
+
+        private static readonly CalderCoast Terrain = new CalderCoast();
+        private static readonly TerrainMesher Mesher = new TerrainMesher(Terrain);
+        private static readonly SceneryScatter Scatter = new SceneryScatter(Terrain);
+        private static readonly TerrainStreamer Chunks = new TerrainStreamer();
+        private static readonly TreeStreamer Trees = new TreeStreamer();
+        private static readonly RenderOrigin Origin = new RenderOrigin();
+        private static readonly VectorCanvas Canvas = new VectorCanvas();
+        private static readonly Dictionary<ChunkMesh, int> ChunkIds = new Dictionary<ChunkMesh, int>();
+        private static readonly Dictionary<TreeTile, int> TileIds = new Dictionary<TreeTile, int>();
+        private static readonly List<int> Released = new List<int>();
+        private static readonly QualityGovernor Governor = new QualityGovernor();
+        private static int _nextId = 1;
+        private static int _eventCount;
+
+        private static GameSettings _settings;
+        private static PilotLog _log;
+        private static FlightSession _session;
+        private static AirframeRig _rig;
+        private static TreeTile _tile;
+
+        public static void Main()
+        {
+        }
+
+        private static unsafe int Address<T>(T[] pinned) where T : unmanaged => (int)Marshal.UnsafeAddrOfPinnedArrayElement(pinned, 0);
+
+        /// <summary>Addresses of the shared arrays, in the order the page expects them.</summary>
+        [JSExport]
+        internal static int[] Addresses() => new[]
+        {
+            Address(State), Address(Chunk), Address(ChunkIndices), Address(Lists), Address(Puffs), Address(Trails), Address(TrailCounts),
+            Address(Events), Address(_lineVertices), Address(_lineIndices), Address(_bulk),
+        };
+
+        [JSExport]
+        internal static void Create(string aircraft, string rig, string settings, string log)
+        {
+            AircraftConfig config = JsonSerializer.Deserialize(aircraft, Json.Default.AircraftConfig);
+            _rig = new AirframeRig(JsonSerializer.Deserialize(rig, Json.Default.RigDefinition));
+            _settings = Read(settings, Json.Default.GameSettings) ?? new GameSettings();
+            _settings.Sanitise();
+            _log = Read(log, Json.Default.PilotLog) ?? new PilotLog();
+            _log.Sanitise();
+            _session = new FlightSession(config, _settings.controls, _log, Terrain) { Model = _rig.Definition };
+            _session.EventRaised += e =>
+            {
+                if ((_eventCount + 1) * EventStride > Events.Length)
+                {
+                    return;
+                }
+
+                Vec3d p = e.position - Origin.Value;
+                int o = _eventCount++ * EventStride;
+                Events[o] = (int)e.cue;
+                Events[o + 1] = e.value;
+                Events[o + 2] = (int)e.cause;
+                Events[o + 3] = p.y;
+                Events[o + 4] = -p.z;
+                Events[o + 5] = p.x;
+            };
+            Chunks.Removed += mesh => Release(ChunkIds, mesh);
+            Trees.Removed += tile => Release(TileIds, tile);
+        }
+
+        private static void Release<T>(Dictionary<T, int> ids, T item)
+        {
+            if (ids.Remove(item, out int id))
+            {
+                Released.Add(id);
+            }
+        }
+
+        // A damaged or outdated save must never keep the game from starting.
+        private static T Read<T>(string json, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type) where T : class
+        {
+            try
+            {
+                return string.IsNullOrEmpty(json) ? null : JsonSerializer.Deserialize(json, type);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        [JSExport]
+        internal static string SettingsJson() => JsonSerializer.Serialize(_settings, Json.Default.GameSettings);
+
+        [JSExport]
+        internal static string LogJson() => JsonSerializer.Serialize(_log, Json.Default.PilotLog);
+
+        /// <summary>Applies the settings screen. The session keeps its reference to the control settings.</summary>
+        [JSExport]
+        internal static void ApplyControls(int scheme, bool invertPitch, bool leftHanded, double sensitivity, bool approachPower, bool haptics)
+        {
+            ControlSettings c = _settings.controls;
+            c.scheme = (ControlScheme)scheme;
+            c.invertPitch = invertPitch;
+            c.leftHanded = leftHanded;
+            c.stickSensitivity = sensitivity;
+            c.automaticApproachPower = approachPower;
+            c.haptics = haptics;
+            _session.SettingsChanged();
+        }
+
+        [JSExport]
+        internal static void Layout(double width, double height, double left, double right, double top, double bottom)
+            => _session.SetLayout(new ScreenLayout
+            {
+                width = width, height = height, insetLeft = left, insetRight = right, insetTop = top, insetBottom = bottom,
+            });
+
+        [JSExport]
+        internal static void Begin(int start, double hour, int weather, bool guided)
+        {
+            _session.Begin(new FlightPlan { start = (StartPoint)start, hour = hour, weather = (WeatherKind)weather, guided = guided });
+            Origin.Follow(_session.Position);
+        }
+
+        [JSExport]
+        internal static void Restart() => _session.Restart();
+
+        [JSExport]
+        internal static void Pause(bool paused) => _session.SetPaused(paused);
+
+        [JSExport]
+        internal static void SetCamera(int mode) => _session.Camera.SetMode((CameraMode)mode);
+
+        /// <summary>Turns the view by a finger movement in points; the menus use it to look around the aircraft.</summary>
+        [JSExport]
+        internal static void Look(double dx, double dy) => _session.Camera.Look(dx, dy, true);
+
+        [JSExport]
+        internal static void ShowDisplay(bool visible) => _session.HudVisible = visible;
+
+        [JSExport]
+        internal static void TouchDown(int id, double x, double y) => _session.Controls.Touch.TouchDown(id, x, y);
+
+        [JSExport]
+        internal static void TouchMove(int id, double x, double y) => _session.Controls.Touch.TouchMove(id, x, y);
+
+        [JSExport]
+        internal static void TouchUp(int id) => _session.Controls.Touch.TouchUp(id);
+
+        [JSExport]
+        internal static void ReleaseTouches() => _session.Controls.Touch.CancelAll();
+
+        [JSExport]
+        internal static void Command(int command)
+        {
+            switch (command)
+            {
+                case 0: _session.ToggleGear(); break;
+                case 1: _session.Camera.Next(); break;
+                case 2: _session.Controls.Gyro.Recentre(); break;
+            }
+        }
+
+        /// <summary>Advances the flight by one displayed frame and fills the state block. Returns the number of events.</summary>
+        [JSExport]
+        internal static int Frame(double dt, double gravityX, double gravityY, double gravityZ,
+            double pitch, double roll, double yaw, double throttle, bool brake)
+        {
+            _eventCount = 0;
+            _session.Update(new SessionInput
+            {
+                gravity = new Vec3d(gravityX, gravityY, gravityZ),
+                hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake },
+            }, dt);
+            bool moved = Origin.Follow(_session.Position);
+            WriteState(moved);
+            return _eventCount;
+        }
+
+        private static void WriteState(bool originMoved)
+        {
+            FlightSession s = _session;
+            FlightTelemetry t = s.Aircraft.Telemetry;
+            Vec3d origin = Origin.Value;
+            CameraPose camera = s.View.Pose;
+            int i = 0;
+            Place(ref i, camera.position - origin);
+            Axis(ref i, camera.attitude.Rotate(new Vec3d(0, 1, 0)));
+            Axis(ref i, camera.attitude.Rotate(new Vec3d(0, 0, -1)));
+            Axis(ref i, camera.attitude.Rotate(new Vec3d(1, 0, 0)));
+            State[i++] = (float)camera.fovDeg;                              // 12
+            State[i++] = (float)origin.y;                                   // 13 east
+            State[i++] = (float)origin.x;                                   // 14 north
+            State[i++] = originMoved || s.Camera.Cut ? 1 : 0;               // 15
+
+            SkyState sky = s.Sky.State;                                     // 16
+            Axis(ref i, sky.sunDirection);
+            Axis(ref i, sky.lightDirection);
+            Put(ref i, sky.lightColor);
+            Put(ref i, sky.zenith);
+            Put(ref i, sky.horizon);
+            Put(ref i, sky.glow);
+            Put(ref i, sky.ambientSky);
+            Put(ref i, sky.ambientGround);
+            Put(ref i, sky.gradeShadows);
+            Put(ref i, sky.gradeHighlights);                                // 43..45
+            State[i++] = (float)sky.haze;                                   // 46
+            State[i++] = (float)sky.stars;
+            State[i++] = (float)sky.lamps;
+            State[i++] = (float)sky.exposure;
+            State[i++] = (float)sky.saturation;                             // 50
+            State[i++] = (float)sky.contrast;
+            State[i++] = (float)s.Weather.CloudCover;
+            State[i++] = (float)s.Weather.Wetness;
+            State[i++] = (float)s.CloudDrift.y;                             // 54 east
+            State[i++] = (float)s.CloudDrift.x;                             // 55 north
+            Vec3d wind = s.FieldWind;
+            State[i++] = (float)wind.y;                                     // 56
+            State[i++] = (float)wind.x;                                     // 57
+
+            Place(ref i, s.Position - origin);                              // 58
+            Axis(ref i, s.Attitude.Rotate(new Vec3d(0, 1, 0)));             // 61
+            Axis(ref i, s.Attitude.Rotate(new Vec3d(0, 0, -1)));            // 64
+            Axis(ref i, s.Attitude.Rotate(new Vec3d(1, 0, 0)));             // 67
+
+            AirframeEffects e = s.Effects;                                  // 70
+            State[i++] = (float)e.Burner;
+            State[i++] = (float)e.HeatHaze;
+            State[i++] = (float)e.WingVapour;
+            State[i++] = (float)e.Strobe;
+            State[i++] = (float)SimMath.Clamp01(t.enginePower / 50);        // 74
+            State[i++] = (float)t.gear;
+            State[i++] = (int)s.Camera.Mode;                                // 76
+            State[i++] = (int)s.Phase;
+            State[i++] = s.Paused ? 1 : 0;
+            State[i++] = (float)s.SinceCrash;                               // 79
+            State[i++] = (float)t.calibratedKnots;                          // 80
+            State[i++] = (float)t.altitudeFt;
+            State[i++] = (float)t.radarAltitudeFt;
+            State[i++] = (float)t.loadFactor;
+            State[i++] = (float)t.mach;                                     // 84
+            State[i++] = t.weightOnWheels ? 1 : 0;
+            State[i++] = (int)s.Guide.Step;                                 // 86
+            State[i++] = (float)s.Controls.Touch.Throttle.Value;
+            for (int k = 0; k < FlightSoundscape.LayerCount; k++)           // 88
+            {
+                LayerState layer = s.Sound.Layers[k];
+                State[i++] = (float)layer.gain;
+                State[i++] = (float)layer.pitch;
+                State[i++] = (float)layer.cutoff;
+            }                                                               // 106
+
+            _rig.Evaluate(s.Pose);
+            for (int b = 0; b < _rig.Bones.Length; b++)
+            {
+                WriteBone(BonesAt + b * 12, _rig.Bones[b]);
+            }
+
+            State[107] = s.Trails.Puffs.Write(Puffs, origin, camera.position);
+            State[108] = s.Trails.WriteTrails(Trails, TrailCounts, origin, camera.position);
+            State[112] = (float)s.Weather.CloudBase;
+            State[113] = (float)s.Weather.CloudTop;
+            State[114] = (float)s.Weather.Waves;
+            State[115] = (float)s.Weather.WhiteCaps;
+        }
+
+        private static void Place(ref int i, in Vec3d p) => Axis(ref i, p);
+
+        private static void Axis(ref int i, in Vec3d v)
+        {
+            FrameConversion.ToUnity(v, out State[i], out State[i + 1], out State[i + 2]);
+            i += 3;
+        }
+
+        private static void Put(ref int i, in Tint c)
+        {
+            State[i++] = (float)c.r;
+            State[i++] = (float)c.g;
+            State[i++] = (float)c.b;
+        }
+
+        /// <summary>Three rows that take a point of the model at rest to the aircraft's axes: right, up, forward.</summary>
+        private static void WriteBone(int at, in RigTransform bone)
+        {
+            Vec3d right = bone.rotation.Rotate(new Vec3d(0, bone.scale, 0)), up = bone.rotation.Rotate(new Vec3d(0, 0, -bone.scale)),
+                forward = bone.rotation.Rotate(new Vec3d(bone.scale, 0, 0)), p = bone.offset;
+            State[at] = (float)right.y;
+            State[at + 1] = (float)up.y;
+            State[at + 2] = (float)forward.y;
+            State[at + 3] = (float)p.y;
+            State[at + 4] = (float)-right.z;
+            State[at + 5] = (float)-up.z;
+            State[at + 6] = (float)-forward.z;
+            State[at + 7] = (float)-p.z;
+            State[at + 8] = (float)right.x;
+            State[at + 9] = (float)up.x;
+            State[at + 10] = (float)forward.x;
+            State[at + 11] = (float)p.x;
+        }
+
+        /// <summary>
+        /// Lines for one surface: 0 is the overlay, 1 to 3 the cockpit displays. Returns the vertex count; the index count is in the
+        /// first list entry. The address may change when the arrays grow, so the page asks for both.
+        /// </summary>
+        [JSExport]
+        internal static int Lines(int surface)
+        {
+            if (surface == 0)
+            {
+                _session.DrawOverlay(Canvas);
+            }
+            else
+            {
+                _session.DrawScreen((FlightSession.CockpitScreen)(surface - 1), Canvas);
+            }
+
+            if (Canvas.VertexCount > _lineVertices.Length || Canvas.IndexCount > _lineIndices.Length)
+            {
+                _lineVertices = GC.AllocateArray<CanvasVertex>(Canvas.VertexCount * 2, pinned: true);
+                _lineIndices = GC.AllocateArray<int>(Canvas.IndexCount * 2, pinned: true);
+            }
+
+            Array.Copy(Canvas.Vertices, _lineVertices, Canvas.VertexCount);
+            Array.Copy(Canvas.Indices, _lineIndices, Canvas.IndexCount);
+            Lists[0] = Canvas.IndexCount;
+            Lists[1] = Address(_lineVertices);
+            Lists[2] = Address(_lineIndices);
+            return Canvas.VertexCount;
+        }
+
+        /// <summary>Moves terrain and trees along with the viewer. Lists: released ids, then visible chunks, then visible tree tiles.</summary>
+        [JSExport]
+        internal static void Stream(double detail, double treeRange)
+        {
+            Vec3d eye = _session.View.Pose.position;
+            Chunks.DetailFactor = detail;
+            Chunks.Update(eye.x, eye.y, -eye.z);
+            Trees.Range = treeRange;
+            Trees.Update(eye.x, eye.y);
+            int i = 3;
+            foreach (int id in Released)
+            {
+                Lists[i++] = id;
+            }
+
+            Lists[0] = Released.Count;
+            Released.Clear();
+            int visible = 0;
+            foreach (ChunkMesh mesh in Chunks.Visible)
+            {
+                if (ChunkIds.TryGetValue(mesh, out int id))
+                {
+                    Lists[i++] = id;
+                    visible++;
+                }
+            }
+
+            Lists[1] = visible;
+            visible = 0;
+            foreach (TreeTile tile in Trees.Visible)
+            {
+                if (TileIds.TryGetValue(tile, out int id))
+                {
+                    Lists[i++] = id;
+                    visible++;
+                }
+            }
+
+            Lists[2] = visible;
+        }
+
+        /// <summary>
+        /// Builds the most urgent chunk that contains something and returns its id, or 0 when nothing is missing. Lists: level, x, z,
+        /// index count (0 for the standard list); state 110 and 111 hold the lowest and highest point.
+        /// </summary>
+        [JSExport]
+        internal static int BuildChunk()
+        {
+            while (Chunks.TryTakeRequest(out ChunkKey key))
+            {
+                ChunkMesh mesh = Mesher.Build(key);
+                float[] positions = mesh.Positions;
+                int[] indices = mesh.Indices;
+                Chunks.Submit(mesh);
+                if (mesh.Empty)
+                {
+                    continue;
+                }
+
+                Array.Copy(positions, Chunk, positions.Length);
+                Lists[0] = key.Level;
+                Lists[1] = key.X;
+                Lists[2] = key.Z;
+                Lists[3] = 0;
+                if (!mesh.Regular)
+                {
+                    Array.Copy(indices, ChunkIndices, indices.Length);
+                    Lists[3] = indices.Length;
+                }
+
+                State[110] = mesh.MinHeight;
+                State[111] = mesh.MaxHeight;
+                mesh.Positions = null;
+                mesh.Indices = null;
+                ChunkIds[mesh] = _nextId;
+                return _nextId++;
+            }
+
+            return 0;
+        }
+
+        [JSExport]
+        internal static int PendingChunks() => Chunks.PendingCount;
+
+        /// <summary>
+        /// Builds the nearest missing tile of trees: its id, or 0 when none is missing. Lists: x, z, conifers, broadleaves; the
+        /// bulk array holds the conifers and then the broadleaves; state 110 and 111 the lowest and highest foot.
+        /// </summary>
+        [JSExport]
+        internal static int BuildTrees()
+        {
+            while (Trees.TryTakeRequest(out int x, out int z))
+            {
+                _tile = Scatter.Build(x, z);
+                Trees.Submit(_tile);
+                if (_tile.ConiferCount + _tile.BroadleafCount == 0)
+                {
+                    continue;
+                }
+
+                Array.Copy(_tile.Conifers, 0, _bulk, 0, _tile.Conifers.Length);
+                Array.Copy(_tile.Broadleaves, 0, _bulk, _tile.Conifers.Length, _tile.Broadleaves.Length);
+                Lists[0] = x;
+                Lists[1] = z;
+                Lists[2] = _tile.ConiferCount;
+                Lists[3] = _tile.BroadleafCount;
+                State[110] = _tile.MinHeight;
+                State[111] = _tile.MaxHeight;
+                TileIds[_tile] = _nextId;
+                return _nextId++;
+            }
+
+            return 0;
+        }
+
+        /// <summary>All buildings: kind, east, up, north, heading in radians and scale. Returns their number.</summary>
+        [JSExport]
+        internal static int Props()
+        {
+            int count = 0;
+            void Add(in PropPlacement p, double up)
+            {
+                int o = count++ * 6;
+                _bulk[o] = (int)p.Kind;
+                _bulk[o + 1] = (float)p.East;
+                _bulk[o + 2] = (float)up;
+                _bulk[o + 3] = (float)p.North;
+                _bulk[o + 4] = (float)(p.HeadingDeg * SimMath.Deg2Rad);
+                _bulk[o + 5] = (float)p.Scale;
+            }
+
+            foreach (PropPlacement p in AirfieldLayout.Props)
+            {
+                Add(p, AirfieldLayout.Elevation);
+            }
+
+            foreach (PropPlacement p in Scatter.BuildSettlements())
+            {
+                Add(p, Terrain.Height(p.North, p.East));
+            }
+
+            return count;
+        }
+
+        /// <summary>All lamps, 12 floats each, in the bulk array.</summary>
+        [JSExport]
+        internal static int Lamps()
+        {
+            LampInstance[] lamps = LampTable.Build(Terrain);
+            MemoryMarshal.Cast<LampInstance, float>(lamps).CopyTo(_bulk);
+            return lamps.Length;
+        }
+
+        /// <summary>The disc of water: vertices in the bulk array, indices behind them. Lists: vertex count, index count.</summary>
+        [JSExport]
+        internal static void Ocean()
+        {
+            OceanGrid.Build(out float[] positions, out int[] indices);
+            positions.CopyTo(_bulk, 0);
+            MemoryMarshal.Cast<int, float>(indices).CopyTo(_bulk.AsSpan(positions.Length));
+            Lists[0] = positions.Length / 3;
+            Lists[1] = indices.Length;
+        }
+
+        [JSExport]
+        internal static void StandardIndices() => TerrainMesher.StandardIndices.CopyTo(ChunkIndices, 0);
+
+        [JSExport]
+        internal static string GuideMessage() => _session.Guide.Message;
+
+        [JSExport]
+        internal static string LandingReport()
+        {
+            LandingReport r = _session.LastLanding;
+            return FormattableString.Invariant(
+                $"{{\"grade\":\"{r.grade}\",\"score\":{r.score},\"sink\":{r.sinkFpm:0},\"knots\":{r.speedKnots:0},\"centre\":{r.centrelineOffset:0.0},\"aim\":{r.longitudinalError:0},\"rollout\":{r.rollout:0},\"bounces\":{r.bounces},\"off\":{(r.offRunway ? "true" : "false")}}}");
+        }
+
+        [JSExport]
+        internal static string CrashCause() => _session.CrashCause.ToString();
+
+        [JSExport]
+        internal static void TuneQuality(int fps, double lowest, double highest) => Governor.Configure(fps, lowest, highest);
+
+        /// <summary>Reports a frame time and returns resolution share + 10 * reduction.</summary>
+        [JSExport]
+        internal static double Quality(double frameMs)
+        {
+            Governor.Report(frameMs);
+            return Governor.Scale + 10 * Governor.Reduction;
+        }
+    }
+}

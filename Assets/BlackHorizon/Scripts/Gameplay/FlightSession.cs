@@ -3,6 +3,7 @@ using BlackHorizon.AircraftSystems;
 using BlackHorizon.Audio;
 using BlackHorizon.Cameras;
 using BlackHorizon.Controls;
+using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Hud;
 using BlackHorizon.World;
@@ -92,12 +93,15 @@ namespace BlackHorizon.Gameplay
         private Vec3d _cameraVelocity;
         private Vec3d _lastCamera;
         private Warning _lastWarnings;
+        private Vec3d[] _glass;
 
         public AircraftSimulation Aircraft { get; }
         public PilotControls Controls { get; }
         public CameraDirector Camera { get; } = new CameraDirector();
         public WarningSystem Warnings { get; }
         public AirframeEffects Effects { get; } = new AirframeEffects();
+        /// <summary>Smoke, spray, fire and trails that stay behind in the world.</summary>
+        public EffectsDirector Trails { get; } = new EffectsDirector();
         public FlightSoundscape Sound { get; } = new FlightSoundscape();
         public FlightGuide Guide { get; } = new FlightGuide();
         public SkyClock Sky { get; } = new SkyClock();
@@ -122,8 +126,20 @@ namespace BlackHorizon.Gameplay
         public CameraView View { get; private set; }
         /// <summary>Hides the flight display and controls, for screenshots and menus.</summary>
         public bool HudVisible { get; set; } = true;
-        /// <summary>Outline of the head-up display glass in aircraft axes, from the rig of the model.</summary>
-        public Vec3d[] Glass { get; set; }
+        /// <summary>How far the clouds have drifted since the start, metres north and east.</summary>
+        public Vec3d CloudDrift { get; private set; }
+        /// <summary>Wind at the height of a windsock.</summary>
+        public Vec3d FieldWind => Aircraft.Wind.MeanWind(8);
+
+        /// <summary>The model the front end draws: it knows the head-up display glass and where effects start.</summary>
+        public RigDefinition Model
+        {
+            set
+            {
+                _glass = value.glass;
+                Trails.Attach(value);
+            }
+        }
 
         public event Action<SessionEvent> EventRaised;
 
@@ -142,7 +158,7 @@ namespace BlackHorizon.Gameplay
                 : cue == HapticCue.GateThrough ? SessionCue.ThrottleGateThrough : SessionCue.Click);
             Warnings = new WarningSystem(aircraft);
             Guide.StepReached += step => Raise(SessionCue.GuideStep, (double)step);
-            Glass = DefaultGlass(aircraft.geometry.pilotEye);
+            _glass = DefaultGlass(aircraft.geometry.pilotEye);
         }
 
         /// <summary>Glass 0.62 m ahead of the eye, 15 degrees to each side, 13 down and 8 up.</summary>
@@ -218,6 +234,7 @@ namespace BlackHorizon.Gameplay
             Controls.Reset(Aircraft.State, onGround, gearDown, Aircraft.Telemetry.throttle);
             Warnings.Reset();
             Effects.Reset();
+            Trails.Clear();
             _judge.Reset();
             _lastGear = Aircraft.Telemetry.gear;
             _lastWarnings = Warning.None;
@@ -226,11 +243,6 @@ namespace BlackHorizon.Gameplay
             Phase = SessionPhase.Flying;
             Paused = false;
             SinceCrash = 0;
-            if (Camera.Mode == CameraMode.Orbit)
-            {
-                Camera.SetMode(CameraMode.Chase);
-            }
-
             Camera.Restart();
             Aircraft.GetInterpolatedPose(out Vec3d position, out Quatd attitude);
             Position = position;
@@ -297,9 +309,21 @@ namespace BlackHorizon.Gameplay
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             FlightTelemetry t = Aircraft.Telemetry;
             Effects.Update(t, Weather.Humidity, dt);
+            Trails.Update(new EffectsFrame
+            {
+                position = Position,
+                attitude = Attitude,
+                velocity = Aircraft.State.velocity,
+                wind = Aircraft.Wind.MeanWind(t.radarAltitudeFt * SimMath.FeetToMetres),
+                telemetry = t,
+                wetness = Weather.Wetness,
+                crashed = Phase == SessionPhase.Crashed,
+                groundHeight = Ground.Elevation(Position.x, Position.y),
+            }, Effects, dt);
+            CloudDrift += Aircraft.Wind.MeanWind(1800) * dt;
             Sky.Update(dt);
             Listen(t, dt);
-            bool show = HudVisible && Phase == SessionPhase.Flying && Camera.Mode != CameraMode.Orbit;
+            bool show = HudVisible && Phase == SessionPhase.Flying && Camera.Mode < CameraMode.Orbit;
             _hudOpacity = SimMath.Damp(_hudOpacity, show ? 1 : 0, HudFade, dt);
         }
 
@@ -464,6 +488,7 @@ namespace BlackHorizon.Gameplay
                     Raise(SessionCue.Touchdown, e.severity, e.position);
                     break;
                 case FlightEventKind.HullScrape:
+                    Trails.Scrape(e.position, Aircraft.State.velocity, e.severity);
                     Raise(SessionCue.Scrape, e.severity, e.position);
                     break;
                 case FlightEventKind.OverStress:
@@ -474,8 +499,9 @@ namespace BlackHorizon.Gameplay
                     CrashCause = e.cause;
                     SinceCrash = 0;
                     Log.aircraftLost++;
+                    Trails.Crash(e.position, Aircraft.State.velocity, Ground.Elevation(e.position.x, e.position.y), e.cause == CrashCause.Water);
                     Controls.Touch.CancelAll();
-                    Camera.SetMode(CameraMode.Orbit);
+                    Camera.SetMode(CameraMode.Wreck);
                     EventRaised?.Invoke(new SessionEvent
                     {
                         cue = SessionCue.Crash, value = e.severity, cause = e.cause, position = e.position,
@@ -508,7 +534,7 @@ namespace BlackHorizon.Gameplay
                 view = View,
                 layout = _layout,
                 cockpit = Camera.Mode == CameraMode.Cockpit,
-                combiner = Glass,
+                combiner = _glass,
                 warnings = Warnings.Active,
                 runway = _runways.Active,
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,

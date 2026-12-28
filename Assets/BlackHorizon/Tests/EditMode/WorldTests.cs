@@ -247,5 +247,29 @@ namespace BlackHorizon.Tests
             Assert.That(fields, Is.GreaterThan(400), "the plain is farmed");
             Assert.That(crops, Is.EqualTo(15), "all kinds of crops occur");
         }
+
+        [Test]
+        public void Trees_follow_the_viewer_and_are_released_behind()
+        {
+            var streamer = new TreeStreamer { Range = 1500 };
+            int alive = 0, most = 0;
+            streamer.Removed += _ => alive--;
+            for (double north = 0; north < 12000; north += 60)
+            {
+                streamer.Update(north, 3000);
+                for (int i = 0; i < 4 && streamer.TryTakeRequest(out int x, out int z); i++)
+                {
+                    streamer.Submit(new TreeTile { X = x, Z = z, ConiferCount = 1 });
+                    alive++;
+                }
+
+                most = Math.Max(most, alive);
+                Assert.That(streamer.Visible.Count, Is.EqualTo(alive));
+            }
+
+            Assert.That(most, Is.InRange(25, 60), "about pi * 3 * 3 tiles, plus slack");
+            Assert.That(streamer.TryTakeRequest(out _, out _), Is.False, "keeps up");
+            Assert.That(streamer.Visible, Has.All.Matches<TreeTile>(t => Math.Abs(t.X - 5) <= 4 && Math.Abs(t.Z - 23) <= 4));
+        }
     }
 }

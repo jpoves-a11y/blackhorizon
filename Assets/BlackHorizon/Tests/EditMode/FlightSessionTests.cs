@@ -225,22 +225,27 @@ namespace BlackHorizon.Tests
         {
             FlightSession session = Create(ControlScheme.VirtualStick);
             session.Begin(new FlightPlan { start = StartPoint.OverTheIslands, hour = 9 });
+            session.Camera.SetMode(CameraMode.Cockpit);
             var pilot = new SyntheticPilot(session);
             pilot.FlyUntil(() => false, 60, () => pilot.Stick(-0.4, 0));
             Assert.That(session.Phase, Is.EqualTo(SessionPhase.Crashed));
             Assert.That(session.CrashCause, Is.EqualTo(CrashCause.Water));
             Assert.That(_events.Count(e => e.cue == SessionCue.Crash), Is.EqualTo(1));
             Assert.That(_events.Any(e => e.cue == SessionCue.Warning && ((Warning)(int)e.value & Warning.PullUp) != 0), Is.True, "with a warning first");
-            Assert.That(session.Camera.Mode, Is.EqualTo(CameraMode.Orbit));
-            for (int i = 0; i < 60; i++)
+            Assert.That(session.Camera.Mode, Is.EqualTo(CameraMode.Wreck));
+            for (int i = 0; i < 180; i++)
             {
                 session.Update(default, 1 / 60.0);
             }
 
-            Assert.That(session.SinceCrash, Is.EqualTo(1).Within(0.05));
+            Assert.That(session.SinceCrash, Is.EqualTo(3).Within(0.05));
+            Vec3d away = session.Camera.Pose.position - session.Position;
+            Assert.That(away.Magnitude, Is.InRange(60, 110), "the view draws back");
+            Vec3d sight = session.Camera.Pose.Forward;
+            Assert.That(Vec3d.Dot(sight, away) / away.Magnitude, Is.LessThan(-0.98), "and looks at the place");
             session.Restart();
             Assert.That(session.Phase, Is.EqualTo(SessionPhase.Flying));
-            Assert.That(session.Camera.Mode, Is.EqualTo(CameraMode.Chase));
+            Assert.That(session.Camera.Mode, Is.EqualTo(CameraMode.Cockpit), "back in the seat the player chose");
             Assert.That(session.Log.aircraftLost, Is.EqualTo(1));
         }
 

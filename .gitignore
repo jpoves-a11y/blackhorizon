@@ -37,6 +37,9 @@ crashlytics-build.properties
 /tools/**/obj/
 /tools/**/node_modules/
 /tools/**/dist/
+/preview/host/bin/
+/preview/host/obj/
+/preview/dist/
 __pycache__/
 
 # OS

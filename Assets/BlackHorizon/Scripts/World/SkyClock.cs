@@ -42,6 +42,11 @@ namespace BlackHorizon.World
         /// <summary>0..1, how strongly lamps and windows stand out.</summary>
         public double lamps;
         public double exposure;
+        /// <summary>Colour grading: multipliers for dark and bright tones, then saturation and contrast.</summary>
+        public Tint gradeShadows;
+        public Tint gradeHighlights;
+        public double saturation;
+        public double contrast;
     }
 
     /// <summary>Moves the sun and interpolates the palette of the sky. Latitude and date are those of the story.</summary>
@@ -53,20 +58,20 @@ namespace BlackHorizon.World
         private struct Key
         {
             public double elevation;
-            public Tint light, zenith, horizon, glow, ambientSky, ambientGround;
-            public double stars, lamps, exposure;
+            public Tint light, zenith, horizon, glow, ambientSky, ambientGround, shadows, highlights;
+            public double stars, lamps, exposure, saturation, contrast;
         }
 
         // Radiances relative to a white surface in full sunlight being about 1.
         private static readonly Key[] Keys =
         {
-            new Key { elevation = -14, light = new Tint(.030, .042, .070), zenith = new Tint(.0035, .0060, .0150), horizon = new Tint(.010, .015, .030), glow = new Tint(.012, .016, .030), ambientSky = new Tint(.012, .017, .032), ambientGround = new Tint(.004, .005, .008), stars = 1, lamps = 1, exposure = 2.6 },
-            new Key { elevation = -7, light = new Tint(.030, .040, .066), zenith = new Tint(.012, .022, .058), horizon = new Tint(.080, .070, .100), glow = new Tint(.300, .130, .070), ambientSky = new Tint(.030, .040, .075), ambientGround = new Tint(.010, .011, .015), stars = .55, lamps = 1, exposure = 2.2 },
-            new Key { elevation = -2, light = new Tint(.160, .070, .035), zenith = new Tint(.040, .075, .180), horizon = new Tint(.360, .230, .200), glow = new Tint(1.20, .420, .130), ambientSky = new Tint(.090, .110, .180), ambientGround = new Tint(.035, .032, .034), stars = .05, lamps = .9, exposure = 1.65 },
-            new Key { elevation = 1.5, light = new Tint(1.20, .480, .170), zenith = new Tint(.070, .140, .310), horizon = new Tint(.560, .400, .320), glow = new Tint(1.90, .800, .280), ambientSky = new Tint(.160, .200, .300), ambientGround = new Tint(.070, .060, .056), stars = 0, lamps = .65, exposure = 1.35 },
-            new Key { elevation = 7, light = new Tint(2.30, 1.40, .720), zenith = new Tint(.085, .190, .430), horizon = new Tint(.560, .540, .520), glow = new Tint(1.60, 1.00, .550), ambientSky = new Tint(.220, .300, .430), ambientGround = new Tint(.110, .100, .090), stars = 0, lamps = .22, exposure = 1.12 },
-            new Key { elevation = 20, light = new Tint(2.90, 2.35, 1.70), zenith = new Tint(.085, .210, .500), horizon = new Tint(.480, .600, .720), glow = new Tint(1.10, .980, .820), ambientSky = new Tint(.260, .370, .540), ambientGround = new Tint(.140, .135, .120), stars = 0, lamps = 0, exposure = 1.0 },
-            new Key { elevation = 60, light = new Tint(3.10, 2.80, 2.35), zenith = new Tint(.070, .190, .480), horizon = new Tint(.430, .600, .780), glow = new Tint(.900, .920, .920), ambientSky = new Tint(.270, .390, .570), ambientGround = new Tint(.150, .150, .135), stars = 0, lamps = 0, exposure = .96 },
+            new Key { elevation = -14, light = new Tint(.030, .042, .070), zenith = new Tint(.0035, .0060, .0150), horizon = new Tint(.010, .015, .030), glow = new Tint(.012, .016, .030), ambientSky = new Tint(.012, .017, .032), ambientGround = new Tint(.004, .005, .008), stars = 1, lamps = 1, exposure = 2.6, shadows = new Tint(.94, .98, 1.12), highlights = new Tint(.98, 1.00, 1.04), saturation = .82, contrast = 1.06 },
+            new Key { elevation = -7, light = new Tint(.030, .040, .066), zenith = new Tint(.012, .022, .058), horizon = new Tint(.080, .070, .100), glow = new Tint(.300, .130, .070), ambientSky = new Tint(.030, .040, .075), ambientGround = new Tint(.010, .011, .015), stars = .55, lamps = 1, exposure = 2.2, shadows = new Tint(.93, .97, 1.14), highlights = new Tint(1.06, .98, .95), saturation = .95, contrast = 1.08 },
+            new Key { elevation = -2, light = new Tint(.160, .070, .035), zenith = new Tint(.040, .075, .180), horizon = new Tint(.360, .230, .200), glow = new Tint(1.20, .420, .130), ambientSky = new Tint(.090, .110, .180), ambientGround = new Tint(.035, .032, .034), stars = .05, lamps = .9, exposure = 1.65, shadows = new Tint(.93, .98, 1.12), highlights = new Tint(1.10, .98, .88), saturation = 1.08, contrast = 1.08 },
+            new Key { elevation = 1.5, light = new Tint(1.20, .480, .170), zenith = new Tint(.070, .140, .310), horizon = new Tint(.560, .400, .320), glow = new Tint(1.90, .800, .280), ambientSky = new Tint(.160, .200, .300), ambientGround = new Tint(.070, .060, .056), stars = 0, lamps = .65, exposure = 1.35, shadows = new Tint(.92, .99, 1.12), highlights = new Tint(1.12, 1.00, .86), saturation = 1.10, contrast = 1.09 },
+            new Key { elevation = 7, light = new Tint(2.30, 1.40, .720), zenith = new Tint(.085, .190, .430), horizon = new Tint(.560, .540, .520), glow = new Tint(1.60, 1.00, .550), ambientSky = new Tint(.250, .310, .405), ambientGround = new Tint(.150, .138, .122), stars = 0, lamps = .22, exposure = 1.12, shadows = new Tint(.95, 1.00, 1.08), highlights = new Tint(1.07, 1.00, .92), saturation = 1.08, contrast = 1.07 },
+            new Key { elevation = 20, light = new Tint(2.90, 2.35, 1.70), zenith = new Tint(.085, .210, .500), horizon = new Tint(.480, .600, .720), glow = new Tint(1.10, .980, .820), ambientSky = new Tint(.290, .380, .510), ambientGround = new Tint(.225, .215, .185), stars = 0, lamps = 0, exposure = 1.0, shadows = new Tint(.97, 1.00, 1.05), highlights = new Tint(1.02, 1.00, .97), saturation = 1.04, contrast = 1.05 },
+            new Key { elevation = 60, light = new Tint(3.10, 2.80, 2.35), zenith = new Tint(.070, .190, .480), horizon = new Tint(.430, .600, .780), glow = new Tint(.900, .920, .920), ambientSky = new Tint(.300, .400, .540), ambientGround = new Tint(.265, .260, .225), stars = 0, lamps = 0, exposure = .96, shadows = new Tint(.98, 1.00, 1.04), highlights = new Tint(1.01, 1.00, .98), saturation = 1.02, contrast = 1.04 },
         };
 
         /// <summary>Local solar time in hours, 0..24.</summary>
@@ -136,6 +141,10 @@ namespace BlackHorizon.World
                 stars = SimMath.Lerp(a.stars, b.stars, t),
                 lamps = SimMath.Lerp(a.lamps, b.lamps, t),
                 exposure = SimMath.Lerp(a.exposure, b.exposure, t),
+                gradeShadows = Tint.Lerp(a.shadows, b.shadows, t),
+                gradeHighlights = Tint.Lerp(a.highlights, b.highlights, t),
+                saturation = SimMath.Lerp(a.saturation, b.saturation, t),
+                contrast = SimMath.Lerp(a.contrast, b.contrast, t),
             };
         }
     }

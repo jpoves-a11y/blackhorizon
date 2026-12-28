@@ -87,14 +87,17 @@ namespace BlackHorizon.World
         public readonly double West;
         public readonly double East;
         public readonly SurfaceKind Surface;
+        /// <summary>Paved with concrete slabs instead of asphalt.</summary>
+        public readonly bool Concrete;
 
-        public PavedArea(double south, double north, double west, double east, SurfaceKind surface)
+        public PavedArea(double south, double north, double west, double east, SurfaceKind surface, bool concrete = false)
         {
             South = south;
             North = north;
             West = west;
             East = east;
             Surface = surface;
+            Concrete = concrete;
         }
 
         public bool Contains(double north, double east) => north >= South && north <= North && east >= West && east <= East;
@@ -132,14 +135,14 @@ namespace BlackHorizon.World
             new PavedArea(30, 178.5, 1487, 1512, SurfaceKind.Taxiway),
             new PavedArea(201.5, 250, -212, -188, SurfaceKind.Taxiway),
             new PavedArea(201.5, 250, 288, 312, SurfaceKind.Taxiway),
-            new PavedArea(250, 440, -420, 620, SurfaceKind.Taxiway),
+            new PavedArea(250, 440, -420, 620, SurfaceKind.Taxiway, concrete: true),
             // Dispersal with hardened shelters.
             new PavedArea(201.5, 330, 890, 910, SurfaceKind.Taxiway),
             new PavedArea(330, 350, 760, 1300, SurfaceKind.Taxiway),
-            new PavedArea(350, 385, 790, 830, SurfaceKind.Taxiway),
-            new PavedArea(350, 385, 930, 970, SurfaceKind.Taxiway),
-            new PavedArea(350, 385, 1070, 1110, SurfaceKind.Taxiway),
-            new PavedArea(350, 385, 1210, 1250, SurfaceKind.Taxiway),
+            new PavedArea(350, 385, 790, 830, SurfaceKind.Taxiway, concrete: true),
+            new PavedArea(350, 385, 930, 970, SurfaceKind.Taxiway, concrete: true),
+            new PavedArea(350, 385, 1070, 1110, SurfaceKind.Taxiway, concrete: true),
+            new PavedArea(350, 385, 1210, 1250, SurfaceKind.Taxiway, concrete: true),
             // Roads to the fuel depot and the radar.
             new PavedArea(330, 338, -760, -420, SurfaceKind.Taxiway),
             new PavedArea(338, 480, -764, -756, SurfaceKind.Taxiway),

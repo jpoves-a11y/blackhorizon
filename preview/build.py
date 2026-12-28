@@ -1,0 +1,145 @@
+"""Builds the browser preview into preview/dist.
+
+    python3 preview/build.py            everything
+    python3 preview/build.py web        only the page, scripts and shaders
+    python3 preview/build.py art        only textures, models and sounds
+    python3 preview/build.py runtime    only the C# core, compiled to WebAssembly
+
+Needs Python 3.10+ with numpy and pillow, and for the runtime the .NET 10 SDK with the wasm-tools workload.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+ART = ROOT / "Assets/BlackHorizon/Art"
+DATA = ROOT / "Assets/BlackHorizon/Data"
+SHADERS = ROOT / "Assets/BlackHorizon/Shaders/Library"
+DIST = HERE / "dist"
+
+
+def fresh(name):
+    folder = DIST / name
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    return folder
+
+
+def web():
+    DIST.mkdir(exist_ok=True)
+    for f in (HERE / "web").iterdir():
+        shutil.copy(f, DIST / f.name)
+    folder = fresh("shaders")
+    for f in SHADERS.glob("*.hlsl"):
+        # Served as plain text everywhere.
+        shutil.copy(f, folder / f"{f.stem}.txt")
+    folder = fresh("data")
+    for f in ["kestrel.json", "kestrel_rig.json"]:
+        shutil.copy(DATA / "Aircraft" / f, folder / f)
+
+
+def runtime():
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run(["dotnet", "publish", "-c", "Release", "-v", "quiet", str(HERE / "host"), "-o", t], check=True)
+        folder = fresh("runtime")
+        for f in (Path(t) / "wwwroot/_framework").iterdir():
+            if f.suffix in (".wasm", ".js"):
+                shutil.copy(f, folder / f.name)
+
+
+def art():
+    import numpy as np
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = None
+    folder = fresh("art")
+
+    def load(path, size=None):
+        image = Image.open(ART / path)
+        return image.resize(size, Image.LANCZOS if image.width <= 4096 else Image.BOX) if size and image.size != size else image
+
+    def store(image, name, kind, quality=88):
+        """Rows are written bottom-up, so that the first row a texture receives lies at v = 0, as in Unity."""
+        image = image.convert("L" if image.mode == "L" else "RGB").transpose(Image.FLIP_TOP_BOTTOM)
+        if kind == "photo":
+            image.save(folder / f"{name}.webp", quality=quality, method=6)
+        elif kind == "data":
+            image.save(folder / f"{name}.jpg", quality=quality, subsampling=0, optimize=True)
+        else:
+            image.save(folder / f"{name}.webp", lossless=True, method=6)
+
+    kestrel = "Aircraft/Kestrel"
+    for name, base, detail in [("Kestrel", 2048, 2048), ("KestrelCockpit", 2048, 1024)]:
+        key = name.lower()
+        store(load(f"{kestrel}/{name}_BaseColor.jpg", (base, base)), f"{key}_base", "photo", 90)
+        store(load(f"{kestrel}/{name}_Normal.png", (detail, detail)), f"{key}_bump", "data", 90)
+        r, g, _, a = load(f"{kestrel}/{name}_Mask.png", (1024, 1024)).split()
+        store(Image.merge("RGB", (r, g, a)), f"{key}_mask", "data", 88)
+        store(load(f"{kestrel}/{name}_Emission.png", (512, 512)), f"{key}_glow", "photo", 85)
+
+    def tiles(image, size):
+        """Shrinks a strip of repeating tiles, each with its own surroundings, so that no seams appear."""
+        side, count = image.height, image.width // image.height
+        strip, pad = Image.new(image.mode, (size * count, size)), side // 8
+        for i in range(count):
+            tile, wide = image.crop((i * side, 0, (i + 1) * side, side)), Image.new(image.mode, (side + 2 * pad, side + 2 * pad))
+            for x in (pad - side, pad, pad + side):
+                for y in (pad - side, pad, pad + side):
+                    wide.paste(tile, (x, y))
+            strip.paste(wide.resize((size + size // 4,) * 2, Image.LANCZOS).crop((size // 8, size // 8, size // 8 + size, size // 8 + size)), (i * size, 0))
+        return strip
+
+    # Alpha travels as an image of its own: browsers would multiply it into the colour.
+    walls = "Environment/Buildings/Buildings"
+    color, detail = load(f"{walls}_Color.png"), load(f"{walls}_Detail.png")
+    store(tiles(color.convert("RGB"), 256), "walls_base", "photo", 86)
+    store(tiles(color.getchannel("A"), 256), "walls_glow", "photo", 80)
+    store(tiles(detail.convert("RGB"), 256), "walls_bump", "data", 88)
+    store(tiles(detail.getchannel("A"), 256), "walls_gloss", "photo", 80)
+    ground = "Environment/Ground/Ground"
+    store(tiles(load(f"{ground}_Color.jpg").convert("RGB"), 512), "ground_base", "photo", 86)
+    store(tiles(load(f"{ground}_Detail.jpg").convert("RGB"), 512), "ground_bump", "data", 82)
+
+    region = "Environment/Region"
+    store(load(f"{region}/CalderCoast_Shape.png", (2048, 2048)), "region_shape", "data", 92)
+    cover = load(f"{region}/CalderCoast_Cover.png", (2048, 2048))
+    store(cover, "region_cover", "exact")
+    store(cover.getchannel("A"), "region_roads", "photo", 88)
+    store(load(f"{region}/CalderPoint_Surface.png"), "airfield", "exact")
+
+    sky = "Environment/Sky"
+    store(load(f"{sky}/WaterNormal.png"), "water", "exact")
+    store(load(f"{sky}/RunwayNumbers.png"), "numbers", "exact")
+    noise = np.asarray(load(f"{sky}/Noise.png"))[::-1]
+    (folder / "noise.bin").write_bytes(noise.tobytes())
+    slices = np.asarray(load(f"{sky}/CloudNoise.png"))[..., :2]
+    volume = slices.reshape(64, 64, 64, 2).transpose(1, 0, 2, 3)[:, ::-1]
+    (folder / "clouds.bin").write_bytes(volume.tobytes())
+
+    for f in ["models.bin", "models.json"]:
+        shutil.copy(HERE / "assets" / f, folder / f)
+    sounds = ART.parent / "Audio"
+    if sounds.exists():
+        folder = fresh("sound")
+        for f in sounds.glob("*.wav"):
+            shutil.copy(f, folder / f.name)
+
+
+def manifest():
+    """Sizes let the page show how much is left to load."""
+    files = {str(f.relative_to(DIST)): f.stat().st_size for f in sorted(DIST.rglob("*")) if f.is_file() and f.name != "manifest.json"}
+    (DIST / "manifest.json").write_text(json.dumps(files, indent=0))
+    print(f"{len(files)} files, {sum(files.values()) / 1e6:.1f} MB")
+
+
+if __name__ == "__main__":
+    wanted = sys.argv[1:] or ["web", "art", "runtime"]
+    for step in wanted:
+        {"web": web, "art": art, "runtime": runtime}[step]()
+    manifest()

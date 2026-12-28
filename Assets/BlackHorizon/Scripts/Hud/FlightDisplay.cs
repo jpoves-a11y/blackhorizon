@@ -110,10 +110,39 @@ namespace BlackHorizon.Hud
             canvas.SetClip(_clipX, _clipY, n);
             _cx = 0.5 * (minX + maxX);
             _cy = 0.5 * (minY + maxY);
-            _halfWidth = 0.5 * (maxX - minX) - 6;
             _halfHeight = 0.5 * (maxY - minY) - 6;
             _text = SimMath.Clamp(_halfHeight * 0.155, 8.5, 14);
+            // The glass narrows downwards: the columns have to fit where their lowest line stands.
+            _halfWidth = Math.Min(HalfWidthAt(n, _cy + _text), HalfWidthAt(n, _cy - _text * 4.2)) - 7;
             return true;
+        }
+
+        // Distance from the middle of the glass to its nearer side at one height.
+        private double HalfWidthAt(int n, double y)
+        {
+            double left = double.MinValue, right = double.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                double y0 = _clipY[i], y1 = _clipY[j];
+                if (y0 > y == y1 > y)
+                {
+                    continue;
+                }
+
+                double x = _clipX[i] + (_clipX[j] - _clipX[i]) * (y - y0) / (y1 - y0);
+                if (x < _cx)
+                {
+                    left = Math.Max(left, x);
+                }
+                else
+                {
+                    right = Math.Min(right, x);
+                }
+            }
+
+            double half = Math.Min(_cx - left, right - _cx);
+            return half < 1e6 ? half : _halfHeight;
         }
 
         private void DrawLadder(VectorCanvas canvas, in HudFrame f)
