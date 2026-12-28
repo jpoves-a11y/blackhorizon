@@ -1,0 +1,322 @@
+# Game design document
+
+Operation Black Horizon is a single-player military flight game for iPhone. It has two connected halves: a fifteen
+mission story and an open region that keeps changing between missions.
+
+This document describes the finished game. What exists today is in [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md);
+the order of work is in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+
+Related: [NARRATIVE_BIBLE.md](NARRATIVE_BIBLE.md) · [AIRCRAFT_SPECIFICATIONS.md](AIRCRAFT_SPECIFICATIONS.md) ·
+[TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) · [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md)
+
+## 1. Vision
+
+You are a pilot, not a mission selector. You have a base, an aircraft with your marks on it, people who remember how you
+flew yesterday, and a sea that both sides are about to fight over. You can walk to the jet and leave.
+
+The game should feel serious in the air and quick in the hand. A stall is a stall, a late flare is a hard landing, and a
+beginner with a thumb on the glass can still take off within a minute.
+
+### Pillars
+
+1. **The aeroplane is real enough to respect.** One physical model, no scripted behaviour. Assistance changes how you
+   talk to the aircraft and never what the aircraft can do.
+2. **People before objectives.** Your squadron has names and memories. The hardest choices set them against the mission.
+3. **The world does not wait.** Weather, patrols, supply and control of territory move while you do something else.
+4. **Built for a phone.** Readable at arm's length, playable with two thumbs, useful in five minutes, fair to the battery.
+
+### Position
+
+| Reference | What we take | What we do differently |
+| --- | --- | --- |
+| Study simulators | A consistent flight model, real consequences | No procedures beyond what a touchscreen does well |
+| Arcade air combat games | Drama, readable goals, strong music | Limited weapons, energy matters, no invisible help |
+| Online vehicle combat games | Depth of aircraft handling | Single-player, no grind, nothing for sale |
+| Independent flight dramas | Voices on the radio that you care about | A region you can leave the story to explore |
+
+The identity that is ours: information is the enemy's weapon. Displays can lie, and looking out of the window is a skill.
+
+## 2. The first hour
+
+| Minute | Player does | Player learns |
+| --- | --- | --- |
+| 0 | Opens the game. The aircraft is on the runway at sunrise, engine running. One prompt: push the throttle | There is no menu between them and flying |
+| 1 | Takes off with touch assistance | Throttle, pitch, gear |
+| 3 | Flies along the coast to a lighthouse, low | Roll, camera, speed |
+| 6 | Lands with guidance, or crashes and restarts on final approach in two seconds | Approach, flare, brakes |
+| 9 | Chooses name, callsign, control scheme and helmet | Who they are |
+| 12 | Walks through the squadron building | Where missions, people and aircraft are |
+| 18 | Mission 1 | Formation, radio, the inciting event |
+| 35 | Open world unlocks around the base | They may ignore the story |
+| 45 | First optional job, first qualification | What the career is for |
+
+### Session shapes
+
+- **Five minutes:** resume in the air, or one landing challenge, or one patrol leg. Saves anywhere outside combat.
+- **Fifteen to twenty-five minutes:** a campaign mission or a chain of open-world tasks.
+- **An hour:** a mission, its consequences at the base, preparation, exploration.
+
+## 3. Structure
+
+```
+                 ┌──────────── Calder Point (home base) ────────────┐
+                 │  hangar · briefing · intel · squadron · training │
+                 └───────┬───────────────────────────────┬──────────┘
+                         │                               │
+              CAMPAIGN (15 missions)            OPEN WORLD (Asteria)
+              story, decisions, acts            patrols, rescue, transport,
+                         │                      exploration, events, races
+                         └───────► THEATRE STATE ◄───────┘
+                             territory · supply · readiness
+                             relationships · evidence · weather
+```
+
+The two halves share one save, one pilot, one aircraft inventory and one theatre state. A campaign mission is entered by
+going to the briefing room, by accepting a radio call in flight or by flying to its starting point. Main missions wait for
+the player; time-limited open-world events do not.
+
+## 4. Flight
+
+The aircraft is simulated 240 times per second with six degrees of freedom: lift, drag, thrust, gravity, mass and
+centre of gravity that change with fuel, angle of attack, stall, inertia, ground effect, compressibility, wind and
+turbulence. Handling comes from aerodynamic tables and a control system that behaves like the fly-by-wire of its class.
+Details and sources are in the aircraft document. It is a game model based on published data and is not an
+engineering or training tool.
+
+### What the player should feel
+
+- Speed is a resource. A hard turn spends it and only the engine or the ground gives it back.
+- The aircraft speaks before it bites: buffet and sound arrive at two-thirds of the limit, the horn at the limit.
+- Landing is a skill with a grade. Good ones are remembered in the debrief.
+- Heavy, light, damaged and iced aircraft handle differently because the numbers are different, not because a script says so.
+
+### Assistance
+
+| Level | Pitch and roll | Speed | Limits |
+| --- | --- | --- | --- |
+| **Guided** | Point where you want to go; the aircraft flies there and holds level when released | Automatic if the player wants | Will not stall or hit the ground unless told to twice |
+| **Standard** | Direct stick, turn compensation, runway steering help | Manual | Angle of attack and g limited by the flight control system |
+| **Pilot** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
+
+Assistance never changes rewards. It is shown in the logbook as information, not as a penalty.
+
+## 5. Controls
+
+Four schemes. All share the throttle, buttons and camera gestures, and can be switched in flight from the pause screen.
+
+| Scheme | Steering | For |
+| --- | --- | --- |
+| **A. Gyroscope** | Tilt the phone. The neutral position is captured when the scheme starts and can be recentred with one tap. Adjustable range, curve and dead zone | Playing on the move, immersion |
+| **B. Virtual stick** | A stick that appears where the thumb lands. Adjustable size, curve, side and inversion | Air combat |
+| **C. Touch assisted** | Drag to place an aiming point in the world; the aircraft flies towards it. Releasing holds the flight path | First-time players, sightseeing, one hand |
+| **D. Advanced** | Stick, rudder slider, separate brakes, manual gear, flap and trim controls | Simulation players and game controllers |
+
+Shared controls:
+
+- **Throttle:** vertical slider with a haptic detent at military power; pushing through it lights the afterburner.
+- **Tap targets:** at least 44 points; the critical ones 56.
+- **Buttons:** gear, speed brake, wheel brakes, camera, map, pause, weapon, countermeasures. Contextual: only what is
+  usable is lit.
+- **Camera:** drag on empty sky to look around, two-finger tap to look back, pinch to zoom.
+- **Layout editor:** every control can be moved, resized and mirrored for left-handed use.
+- **External controllers** work without setup.
+
+### Accessibility
+
+Text scaling, high-contrast flight display, three colour-vision palettes, subtitles with speaker names, one-handed layout,
+reduced camera motion, no information carried by colour alone, adjustable game speed down to 50% in single-player.
+
+## 6. Cameras and flight display
+
+- **Chase:** spring-damped, leans into turns, widens with speed, holds the horizon steady enough to land from.
+- **Cockpit:** head movement under g, look around, instruments that work, reflections in the canopy.
+- **Fly-by, orbit and wing** cameras for replays and photographs.
+
+The flight display is drawn as thin emissive lines. In the cockpit it is projected at infinity and clipped to the glass.
+Outside it fills the screen with the same symbols: pitch ladder, flight path marker, speed, altitude, heading, load
+factor, angle of attack, Mach, radar altitude, gear and brakes, warnings. In chase view it reduces itself to what the
+current situation needs.
+
+## 7. Combat
+
+All weapons, sensors and countermeasures are fictional game systems. They are tuned for clear decisions and do not
+document real equipment or tactics.
+
+| System | Design |
+| --- | --- |
+| **Sensors** | Radar cone with search and track, infrared tracker, eyes. A target seen by two sources is trustworthy. The third act teaches the player why that matters |
+| **SR-9 Pike** | Short-range heat-seeking missile. Needs the target's hot side; defeated by flares, turning and the sun |
+| **MR-4 Lance** | Medium-range radar missile. Needs the player to keep the target in the radar cone; defeated by turning across it, chaff and terrain |
+| **Cannon** | 6 seconds of fire. The display shows where rounds will pass, not where to aim |
+| **AG-2 Maul, AG-6 Quarrel** | Guided bomb and light anti-surface missile |
+| **Countermeasures** | Limited flares and chaff. Timing beats quantity |
+| **Damage** | By component: engine, hydraulics, fuel, surfaces, sensors, crew. Each changes the flight model |
+| **Emergencies** | Fire, asymmetric thrust, jammed surface, fuel leak, gear failure, smoke in the cockpit. Each has a decision and a landing |
+
+Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences.
+
+### Skill curve
+
+Difficulty changes opponents' judgement and coordination first, their reaction time second, and their hit points never.
+
+| Tier | Behaviour |
+| --- | --- |
+| Recruit | Flies predictable turns, fires late, forgets the player's wingman |
+| Regular | Manages energy, uses countermeasures, covers a partner |
+| Veteran | Fights vertically, sets up a partner, disengages when losing |
+| Ace | Named pilots with recognisable habits that can be learned and exploited |
+
+### Squadron
+
+Each wingman has a name, callsign, personality, skill, aircraft, statistics, a relationship with the player and a memory
+of shared events. Orders are given with a four-way radial menu: cover me, engage my target, hold formation, go home.
+They comply, comment or refuse depending on trust and situation. Injured pilots miss missions. Lost pilots stay lost.
+
+## 8. The open world
+
+Asteria is about 220 × 160 km, streamed without loading screens. Eight regions unlock through story, qualifications or
+simply by flying to an airfield and landing there.
+
+| Region | Unlock | Offers |
+| --- | --- | --- |
+| Calder Coast | Start | Home base, training, low-level routes |
+| Lantern Isles | M01 | Short strips, lighthouse restoration, seaplane stories |
+| Meridia Bay | M02 | City, international airport, civil traffic, carrier port |
+| Eldwood | M05 or a landing at Lake Aune | Relief flights, forest strips, fire-fighting |
+| Varr Massif | M06 or mountain qualification | Snow, wave, short fields |
+| Sarrow Basin | M07 or long-range qualification | Abandoned airfields, canyon routes |
+| Zhelan Peninsula | M09 | VARKOS bases; reception depends on `respect.sokolov` |
+| Vesper Zone | M13 | Storm, platform |
+
+### Home base: Calder Point
+
+A place, not a menu. Runway 09/27, taxiways, shelters, tower, squadron building, briefing room, intelligence centre,
+maintenance hangar, armament area, fuel depot, training range. It is explored on foot in first person with the same
+two-thumb controls, and any room can be reached instantly from the map. It changes with the campaign: damage, repairs,
+visitors, memorials, seasons. An empty chair stays empty.
+
+### Living theatre
+
+A simulation runs at low cost for the whole region and becomes detailed near the player.
+
+- **Traffic:** airliners, freighters, ships, trains and road convoys with real origins and destinations.
+- **Military activity:** patrols, exercises, tankers and other squadrons following daily orders.
+- **Theatre state:** each region has control, supply and readiness values. They move through operations by both sides and by
+  the player, and they change prices, patrols, available bases and mission starting conditions.
+- **Events:** distress calls, interceptions, medical flights, wildfires, storms, defections, lost aircraft. An event
+  director picks from what makes sense for the region, the weather and the last hour of play.
+- **Radio:** real conversations between simulated aircraft, not a loop.
+
+### Optional activity types
+
+Patrol, interception, escort, search and rescue, medical flight, cargo, reconnaissance photography, air race, landing
+challenge, aircraft ferry, test flight, fire-fighting, display flying, exploration of abandoned sites.
+
+## 9. Campaign
+
+Five acts, fifteen missions, four endings. The full specification of each mission is in the narrative bible.
+
+| Act | Missions | Focus |
+| --- | --- | --- |
+| I. First contact | Checkride · Dead air · The median line | Learning to fly; two false recordings |
+| II. Broken shield | Blackout · Drover · Highgate | Losing the network; civilians; the mountain |
+| III. Ghost protocol | Ghost protocol · Datum · Both tapes | Finding SPECTRE; Kessler; Sokolov |
+| IV. Black horizon | Rough water · The long night · Chain of custody | Carrier; city; betrayal |
+| V. Final vector | Unlikely formation · Vesper · Final vector | Alliance or isolation; the last flight |
+
+Every mission provides an opening scene, briefing, objectives, optional objectives, characters, environment, its own events,
+success and failure conditions, a debriefing and lasting consequences. Failing is often a branch and not a restart.
+
+## 10. Career
+
+| Element | Design |
+| --- | --- |
+| **Experience** | Earned for flying well, not only for destruction. A clean landing in a crosswind is worth more than an easy kill |
+| **Ranks** | Pilot Officer, Flying Officer, Flight Lieutenant, Squadron Leader, Wing Commander, Group Captain. Rank widens authority: more wingmen, choice of loadouts, own tasking |
+| **Reputation** | Separate values for AERIS, VARKOS, CIVITAS and the squadron |
+| **Qualifications** | Night, instrument, formation, carrier, mountain, transport, helicopter, test. Each is a short course with an examiner |
+| **Logbook** | Flight hours, landings by type and grade, routes, incidents, photographs |
+| **Awards** | Medals for specific deeds, read out at the base by someone who was there |
+| **Supply points** | The only currency. Earned by flying. Spent on maintenance, equipment, liveries |
+
+**Unlocks** come from campaign progress, qualifications, assignments, achievements and experimental programmes. **Customisation**
+covers liveries, squadron insignia, helmets, flight suits, patches and nose art. **Upgrades** have trade-offs and never simple
+increases. **Maintenance** is a light layer: condition affects reliability, and a good crew chief matters more than money.
+
+## 11. Weather and time
+
+Clear, cloud, fog, rain, thunderstorm, snow, wind, crosswind and turbulence, at any time of day. Weather is a moving
+regional system: a front seen in the distance arrives.
+
+| Condition | Effect on flight |
+| --- | --- |
+| Wind and shear | Drift, ground speed, crosswind landings, sudden loss of lift on approach |
+| Turbulence | Load and attitude disturbance; stronger near terrain and storms |
+| Rain | Longer braking, reduced visibility, noise |
+| Snow and ice | Lift loss, weight, engine risk, poor braking |
+| Fog and low cloud | Instrument approaches or a diversion |
+| Heat and altitude | Longer take-off, weaker climb |
+| Night | Runway and town lights, moon, limited depth perception |
+
+## 12. Presentation
+
+**Art direction.** Realistic light on clean shapes. The sea is the main character: it carries the sky's colour, and most
+memorable images are of something small against something large. One accent colour per faction. Night is really dark.
+
+**Graphics features.** Physically based materials, a single directional sun with shadows, instanced scenery, planar
+reflections on water and wet runways, emissive bloom on engines and lights, volumetric light through cloud and haze, and
+colour grading that follows time of day and story act. Which of these run on which device is defined in the technical
+document.
+
+**Interface.** Dark, quiet, precise. One typeface family, generous spacing, thin rules, colour only for state. No glowing
+frames, no fake terminals. Every screen is reachable in two taps from the base map.
+
+| Screen | Contents |
+| --- | --- |
+| Main menu | Campaign, Open world, Aircraft hangar, Squadron, Training, Statistics, Settings, over a live view of the base |
+| Campaign | Map, act progress, current mission, squadron status, story record |
+| Hangar | Aircraft in a real space, specifications, livery, maintenance, upgrades, loadout |
+| In flight | Flight display, four to eight touch controls, subtitles |
+| Debriefing | Flight path, grade, consequences, who said what |
+
+**Cinematics** are rendered in the engine with the player's own aircraft and pilot, last under ninety seconds and can be
+skipped. **Sound:** engines respond to load, speed, distance and position; the cockpit filters the outside; the radio is a
+character. **Music** is original, sparse, led by strings, low brass and a detuned piano, and responds to tension.
+
+## 13. Devices
+
+| Tier | Example devices | Target |
+| --- | --- | --- |
+| Low | iPhone 11, iPhone SE (2nd and 3rd generation) | 30 fps |
+| Medium | iPhone 12, 13 and 14 | 30 or 60 fps |
+| High | iPhone 13 Pro, 14 Pro, 15 and 16 | 60 fps |
+| Ultra | iPhone 15 Pro and later Pro models | 60 fps, option for 120 |
+
+Minimum iOS 16. The first release is iPhone only; iPad follows because the layout system already supports it.
+
+## 14. Business rules
+
+- One purchase or a free first act with one unlock. No advertising, no energy timers, no random boxes.
+- Nothing that affects flight or combat is ever sold.
+- The campaign and open world work without a connection. Cloud save is optional.
+- No multiplayer until the single-player game is stable and shipped.
+- Expected age rating 12+: military action without gore.
+
+## 15. How we know it is working
+
+| Question | Measure | Target |
+| --- | --- | --- |
+| Can a beginner take off? | First-session take-off without help text | 90% within 2 minutes |
+| Can a beginner land? | Successful landing in the first hour | 70% |
+| Is flying pleasant without goals? | Time spent in free flight per week | Over 25% of play time |
+| Do people care about the squadron? | Players who name a wingman unprompted in interviews | Over 60% |
+| Is the phone happy? | Battery for one hour at Medium; thermal state after 30 minutes | Under 20%; never above "serious" |
+
+These are goals for play tests. None of them has been measured yet.
+
+## 16. Open questions
+
+1. Walking around the base in first person is expensive. Test a fixed-camera version in Milestone 3 before committing.
+2. Full voice acting or partial voice with text? Depends on budget; the script works for both.
+3. Helicopter controls on touch need their own prototype before the Shepherd is promised in marketing.
+4. Is 220 × 160 km right for a phone? Validate travel time and storage in Milestone 3.
