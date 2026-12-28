@@ -10,6 +10,10 @@ namespace BlackHorizon.FlightPhysics
     {
         public const double StepSize = 1.0 / 240.0;
         private const int MaxStepsPerFrame = 24;
+        /// <summary>Above this height nothing can touch the ground, so contacts are not looked for.</summary>
+        private const double ContactHeight = 30;
+        /// <summary>Seconds between reports of one continuous scrape.</summary>
+        private const double ScrapeInterval = 0.4;
 
         private readonly AircraftConfig _config;
         private readonly IAeroModel _aero;
@@ -29,6 +33,7 @@ namespace BlackHorizon.FlightPhysics
         private Vec3d _specificForce;
         private double _accumulator;
         private double _airborneSeconds;
+        private double _sinceScrape;
         private bool _wasOnGround;
         private bool _overStressed;
         private bool _fuelReported;
@@ -138,6 +143,7 @@ namespace BlackHorizon.FlightPhysics
             _specificForce = new Vec3d(0, 0, -SimMath.StandardGravity * loadFactor);
             _accumulator = 0;
             _airborneSeconds = 0;
+            _sinceScrape = ScrapeInterval;
             _wasOnGround = onGround;
             _overStressed = false;
             _fuelReported = false;
@@ -236,11 +242,12 @@ namespace BlackHorizon.FlightPhysics
                 c.cn * qs * _config.geometry.wingSpan);
 
             double steering = _computer.GroundYaw(sensors, input);
-            GearForces contact = _gear.Step(_state, Ground, steering, input.brakeLeft, input.brakeRight, Dt);
+            bool nearGround = agl < ContactHeight;
+            GearForces contact = _gear.Step(_state, nearGround ? Ground : null, steering, input.brakeLeft, input.brakeRight, Dt);
             force += contact.force;
             moment += contact.moment;
 
-            if (!HullContacts(ref force, ref moment))
+            if (nearGround && !HullContacts(ref force, ref moment))
             {
                 _specificForce = force / mass.mass;
                 UpdateTelemetry(input, flow, wind, agl);
@@ -316,6 +323,7 @@ namespace BlackHorizon.FlightPhysics
         // Returns false when the contact destroyed the aircraft.
         private bool HullContacts(ref Vec3d force, ref Vec3d moment)
         {
+            _sinceScrape += StepSize;
             foreach (ContactPointConfig point in _config.hullPoints)
             {
                 Vec3d world = _state.position + _state.attitude.Rotate(point.position);
@@ -338,7 +346,12 @@ namespace BlackHorizon.FlightPhysics
                     return false;
                 }
 
-                Raise(FlightEventKind.HullScrape, closing, point.name);
+                if (_sinceScrape >= ScrapeInterval)
+                {
+                    _sinceScrape = 0;
+                    Raise(FlightEventKind.HullScrape, Math.Max(closing, 0), point.name);
+                }
+
                 double load = Math.Max(0, 900000 * depth + 60000 * closing);
                 Vec3d slide = velocity + g.normal * closing;
                 Vec3d friction = slide * (-0.35 * load / Math.Max(slide.Magnitude, 0.5));
@@ -421,8 +434,7 @@ namespace BlackHorizon.FlightPhysics
 
         private double HeightAboveGround(in Vec3d position)
         {
-            Ground.Sample(position.x, position.y, out GroundSample g);
-            return -position.z - g.elevation;
+            return -position.z - Ground.Elevation(position.x, position.y);
         }
 
         private void UpdateTelemetry(in PilotInput input, in AeroState flow, in Vec3d wind, double agl)
@@ -452,9 +464,13 @@ namespace BlackHorizon.FlightPhysics
             t.mach = flow.mach;
             t.dynamicPressure = flow.dynamicPressure;
             t.altitudeFt = _state.Altitude * SimMath.MetresToFeet;
-            Ground.Sample(_state.position.x, _state.position.y, out GroundSample below);
             t.radarAltitudeFt = Math.Max(0, agl - _config.geometry.wingHeight) * SimMath.MetresToFeet;
-            t.surfaceBelow = below.surface;
+            if (agl < ContactHeight)
+            {
+                Ground.Sample(_state.position.x, _state.position.y, out GroundSample below);
+                t.surfaceBelow = below.surface;
+            }
+
             t.verticalSpeedFpm = -v.z * SimMath.MetresToFeet * 60;
 
             t.throttle = input.throttle;

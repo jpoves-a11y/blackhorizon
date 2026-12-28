@@ -1,0 +1,259 @@
+using System;
+using System.Linq;
+using BlackHorizon.Controls;
+using BlackHorizon.FlightPhysics;
+using NUnit.Framework;
+
+namespace BlackHorizon.Tests
+{
+    public sealed class ControlTests
+    {
+        private const double Gate = 0.77;
+
+        private static TouchControls Create(ControlScheme scheme, Action<ControlSettings> change = null)
+        {
+            var settings = new ControlSettings { scheme = scheme };
+            change?.Invoke(settings);
+            var touch = new TouchControls(settings, Gate);
+            touch.SetLayout(ScreenLayout.Phone);
+            touch.SetContext(onGround: false, gearDown: false);
+            return touch;
+        }
+
+        // Landscape phone held at an angle, then tilted. Angles in degrees; positive roll is right edge down.
+        private static Vec3d Gravity(double recline, double topTowardsPlayer, double roll)
+        {
+            double fore = (recline - topTowardsPlayer) * SimMath.Deg2Rad, side = roll * SimMath.Deg2Rad;
+            return new Vec3d(Math.Sin(side), -Math.Cos(side) * Math.Cos(fore), -Math.Cos(side) * Math.Sin(fore)) * 9.81;
+        }
+
+        private static GyroSteering Settle(GyroSteering gyro, ControlSettings settings, Vec3d gravity)
+        {
+            for (int i = 0; i < 120; i++)
+            {
+                gyro.Update(gravity, settings, 1 / 60.0);
+            }
+
+            return gyro;
+        }
+
+        [TestCase(0)]
+        [TestCase(35)]
+        [TestCase(80)]
+        public void First_position_of_the_phone_is_neutral(double recline)
+        {
+            var settings = new ControlSettings();
+            GyroSteering gyro = Settle(new GyroSteering(), settings, Gravity(recline, 0, 0));
+            Assert.That(gyro.Pitch, Is.EqualTo(0).Within(1e-9));
+            Assert.That(gyro.Roll, Is.EqualTo(0).Within(1e-9));
+
+            Settle(gyro, settings, Gravity(recline, 15, 0));
+            Assert.That(gyro.Pitch, Is.GreaterThan(0.4), "top edge towards the player pulls");
+            Assert.That(gyro.Roll, Is.EqualTo(0).Within(0.02));
+
+            Settle(gyro, settings, Gravity(recline, 0, 20));
+            Assert.That(gyro.Roll, Is.GreaterThan(0.4), "right edge down rolls right");
+        }
+
+        [Test]
+        public void Recentre_takes_the_current_position_as_neutral()
+        {
+            var settings = new ControlSettings();
+            GyroSteering gyro = Settle(new GyroSteering(), settings, Gravity(30, 0, 0));
+            Settle(gyro, settings, Gravity(30, 12, 18));
+            gyro.Recentre();
+            Settle(gyro, settings, Gravity(30, 12, 18));
+            Assert.That(gyro.Pitch, Is.EqualTo(0).Within(1e-9));
+            Assert.That(gyro.Roll, Is.EqualTo(0).Within(1e-9));
+        }
+
+        [Test]
+        public void Missing_sensor_gives_neutral_controls()
+        {
+            var gyro = new GyroSteering();
+            Settle(gyro, new ControlSettings(), Vec3d.Zero);
+            Assert.That(gyro.Available, Is.False);
+            Assert.That(gyro.Pitch, Is.Zero);
+            Settle(gyro, new ControlSettings(), new Vec3d(double.NaN, 0, 0));
+            Assert.That(gyro.Pitch, Is.Zero);
+        }
+
+        [Test]
+        public void Throttle_stops_at_the_gate_and_needs_a_push_to_light_the_burner()
+        {
+            var lever = new ThrottleLever(Gate);
+            int felt = 0, through = 0;
+            lever.GateFelt += t => { if (t) through++; else felt++; };
+            for (int i = 0; i < 100; i++)
+            {
+                lever.Drag(2, 200);
+                if (lever.Value >= Gate)
+                {
+                    break;
+                }
+            }
+
+            Assert.That(lever.Value, Is.EqualTo(Gate));
+            Assert.That(lever.InAfterburner, Is.False);
+            lever.Drag(10, 200);
+            Assert.That(lever.InAfterburner, Is.False, "a small nudge is not enough");
+            lever.Release();
+            lever.Drag(20, 200);
+            Assert.That(lever.InAfterburner, Is.False, "pressure does not add up across touches");
+            lever.Drag(10, 200);
+            Assert.That(lever.InAfterburner, Is.True);
+            Assert.That((felt, through), Is.EqualTo((1, 1)));
+            lever.Drag(400, 200);
+            Assert.That(lever.Value, Is.EqualTo(1));
+            lever.Drag(-400, 200);
+            Assert.That(lever.Value, Is.EqualTo(Gate), "the gate also catches the lever on the way back");
+        }
+
+        [Test]
+        public void Two_thumbs_work_at_the_same_time()
+        {
+            TouchControls touch = Create(ControlScheme.VirtualStick);
+            ControlWidget throttle = touch.Find(WidgetId.Throttle);
+            touch.TouchDown(1, 200, 120);
+            touch.TouchDown(2, throttle.X, throttle.Y);
+            touch.TouchMove(1, 200, 60);
+            touch.TouchMove(2, throttle.X, throttle.Y + 60);
+            Assert.That(touch.StickPitch, Is.EqualTo(1).Within(1e-6), "thumb down pulls");
+            Assert.That(touch.StickRoll, Is.EqualTo(0).Within(1e-6));
+            Assert.That(touch.Throttle.Value, Is.GreaterThan(0.2));
+
+            touch.TouchUp(1);
+            Assert.That(touch.StickPitch, Is.Zero, "the stick springs back");
+            Assert.That(touch.ThrottleHeld, Is.True, "the other thumb is not affected");
+            double kept = touch.Throttle.Value;
+            touch.TouchUp(2);
+            Assert.That(touch.Throttle.Value, Is.EqualTo(kept), "the throttle stays where it is put");
+        }
+
+        [Test]
+        public void Stick_can_be_inverted_and_moved_to_the_other_hand()
+        {
+            TouchControls touch = Create(ControlScheme.VirtualStick, s => { s.invertPitch = true; s.leftHanded = true; });
+            Assert.That(touch.Find(WidgetId.Throttle).X, Is.LessThan(200), "throttle on the left");
+            touch.TouchDown(1, 700, 150);
+            Assert.That(touch.StickHeld, Is.True);
+            touch.TouchMove(1, 700, 90);
+            Assert.That(touch.StickPitch, Is.EqualTo(-1).Within(1e-6));
+        }
+
+        [Test]
+        public void Buttons_raise_commands_once_per_press()
+        {
+            TouchControls touch = Create(ControlScheme.TouchAssisted);
+            int gear = 0;
+            touch.CommandRaised += c => gear += c == ControlCommand.ToggleGear ? 1 : 0;
+            ControlWidget button = touch.Find(WidgetId.Gear);
+            touch.TouchDown(5, button.X + 10, button.Y - 8);
+            touch.TouchMove(5, button.X + 12, button.Y);
+            touch.TouchUp(5);
+            Assert.That(gear, Is.EqualTo(1));
+            Assert.That(touch.AimHeld, Is.False, "a button press must not steer");
+        }
+
+        [Test]
+        public void Touching_the_sky_aims_and_a_second_finger_looks_around()
+        {
+            TouchControls touch = Create(ControlScheme.TouchAssisted);
+            touch.TouchDown(1, 400, 250);
+            touch.TouchDown(2, 300, 250);
+            touch.TouchMove(1, 430, 260);
+            touch.TouchMove(2, 320, 240);
+            Assert.That(touch.AimHeld, Is.True);
+            Assert.That((touch.AimX, touch.AimY), Is.EqualTo((430.0, 260.0)));
+            touch.ConsumeLook(out double dx, out double dy);
+            Assert.That((dx, dy), Is.EqualTo((20.0, -10.0)));
+            touch.ConsumeLook(out dx, out _);
+            Assert.That(dx, Is.Zero, "consumed only once");
+            touch.CancelAll();
+            Assert.That(touch.AimHeld || touch.LookHeld, Is.False, "an incoming call lets go of everything");
+        }
+
+        // iPhone SE, 13 mini, 15, 16 Pro Max, and an iPad for later.
+        private static readonly ScreenLayout[] Screens =
+        {
+            new ScreenLayout { width = 667, height = 375 },
+            new ScreenLayout { width = 812, height = 375, insetLeft = 50, insetRight = 50, insetBottom = 21 },
+            ScreenLayout.Phone,
+            new ScreenLayout { width = 956, height = 440, insetLeft = 62, insetRight = 62, insetBottom = 21 },
+            new ScreenLayout { width = 1180, height = 820, insetTop = 24, insetBottom = 20 },
+        };
+
+        [Test]
+        public void Controls_fit_every_screen_without_overlapping(
+            [ValueSource(nameof(Screens))] ScreenLayout screen, [Values] ControlScheme scheme, [Values] bool leftHanded,
+            [Values] bool onGround)
+        {
+            var settings = new ControlSettings { scheme = scheme, leftHanded = leftHanded };
+            var touch = new TouchControls(settings, Gate);
+            touch.SetLayout(screen);
+            touch.SetContext(onGround, gearDown: true);
+            ControlWidget[] shown = touch.Widgets.Where(w => w.Visible).ToArray();
+            foreach (ControlWidget w in shown)
+            {
+                Assert.That(w.X - w.Width / 2, Is.GreaterThanOrEqualTo(screen.Left - 0.01), $"{w.Id} left");
+                Assert.That(w.X + w.Width / 2, Is.LessThanOrEqualTo(screen.Right + 0.01), $"{w.Id} right");
+                Assert.That(w.Y - w.Height / 2, Is.GreaterThanOrEqualTo(screen.Bottom - 0.01), $"{w.Id} bottom");
+                Assert.That(w.Y + w.Height / 2, Is.LessThanOrEqualTo(screen.Top + 0.01), $"{w.Id} top");
+                Assert.That(Math.Min(w.Width, w.Height), Is.GreaterThanOrEqualTo(44), $"{w.Id} is big enough for a thumb");
+                foreach (ControlWidget other in shown)
+                {
+                    if (other == w)
+                    {
+                        continue;
+                    }
+
+                    bool apart = Math.Abs(w.X - other.X) * 2 >= w.Width + other.Width - 0.01
+                        || Math.Abs(w.Y - other.Y) * 2 >= w.Height + other.Height - 0.01;
+                    Assert.That(apart, Is.True, $"{w.Id} overlaps {other.Id}");
+                }
+            }
+        }
+
+        [Test]
+        public void Layout_editor_moves_a_control_and_keeps_it_on_screen()
+        {
+            var settings = new ControlSettings { scheme = ControlScheme.VirtualStick };
+            var touch = new TouchControls(settings, Gate);
+            touch.SetLayout(ScreenLayout.Phone);
+            touch.BeginEditing();
+            touch.SetContext(false, true);
+            ControlWidget gear = touch.Find(WidgetId.Gear);
+            double x = gear.X, y = gear.Y;
+            touch.TouchDown(1, x, y);
+            touch.TouchMove(1, x - 100, y + 20);
+            touch.TouchUp(1);
+            touch.EndEditing();
+            Assert.That(gear.X, Is.EqualTo(x - 100).Within(0.01));
+            Assert.That(gear.Y, Is.EqualTo(y + 20).Within(0.01));
+
+            touch.SetLayout(Screens[0]);
+            Assert.That(gear.X, Is.InRange(0, Screens[0].width));
+            settings.placements[0] = new WidgetPlacement { widget = WidgetId.Gear, offsetX = 9, offsetY = -9, scale = 50 };
+            touch.SetLayout(ScreenLayout.Phone);
+            Assert.That(gear.X + gear.Width / 2, Is.LessThanOrEqualTo(ScreenLayout.Phone.width + 0.01));
+            Assert.That(gear.Y - gear.Height / 2, Is.GreaterThanOrEqualTo(-0.01));
+            touch.ResetPlacements();
+            Assert.That(gear.X, Is.EqualTo(x).Within(0.01));
+        }
+
+        [Test]
+        public void Damaged_settings_are_repaired()
+        {
+            var settings = new ControlSettings
+            {
+                scheme = (ControlScheme)42, stickRadius = double.NaN, buttonScale = 900, gyroRollRangeDeg = 0, placements = null,
+            };
+            settings.Sanitise();
+            Assert.That(settings.scheme, Is.EqualTo(ControlScheme.TouchAssisted));
+            Assert.That(settings.stickRadius, Is.EqualTo(60));
+            Assert.That(settings.buttonScale, Is.EqualTo(1.5));
+            Assert.That(settings.gyroRollRangeDeg, Is.EqualTo(10));
+            Assert.That(settings.placements, Is.Not.Null);
+        }
+    }
+}

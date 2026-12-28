@@ -1,0 +1,16 @@
+{
+    "name": "BlackHorizon.Controls",
+    "rootNamespace": "BlackHorizon.Controls",
+    "references": [
+        "BlackHorizon.FlightPhysics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

@@ -257,9 +257,9 @@ config = {
     "hullPoints": [
         {"name": "radome", "position": vec(7.6, 0.0, 0.25), "toleranceSpeed": 1.5},
         {"name": "intake", "position": vec(2.6, 0.0, 1.02), "toleranceSpeed": 2.5},
-        {"name": "nozzle", "position": vec(-5.9, 0.0, 0.52), "toleranceSpeed": 2.5},
-        {"name": "leftVentralFin", "position": vec(-4.6, -0.75, 0.95), "toleranceSpeed": 2.5},
-        {"name": "rightVentralFin", "position": vec(-4.6, 0.75, 0.95), "toleranceSpeed": 2.5},
+        {"name": "nozzle", "position": vec(-5.9, 0.0, 0.30), "toleranceSpeed": 2.5},
+        {"name": "leftVentralFin", "position": vec(-4.6, -0.75, 0.60), "toleranceSpeed": 2.5},
+        {"name": "rightVentralFin", "position": vec(-4.6, 0.75, 0.60), "toleranceSpeed": 2.5},
         {"name": "leftWingtip", "position": vec(-1.1, -4.75, -0.05), "toleranceSpeed": 1.5},
         {"name": "rightWingtip", "position": vec(-1.1, 4.75, -0.05), "toleranceSpeed": 1.5},
         {"name": "canopy", "position": vec(3.6, 0.0, -1.25), "toleranceSpeed": 0.5},

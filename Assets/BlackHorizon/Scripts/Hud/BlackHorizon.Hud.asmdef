@@ -1,0 +1,19 @@
+{
+    "name": "BlackHorizon.Hud",
+    "rootNamespace": "BlackHorizon.Hud",
+    "references": [
+        "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Controls",
+        "BlackHorizon.Cameras",
+        "BlackHorizon.AircraftSystems"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

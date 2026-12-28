@@ -1,0 +1,16 @@
+{
+    "name": "BlackHorizon.Cameras",
+    "rootNamespace": "BlackHorizon.Cameras",
+    "references": [
+        "BlackHorizon.FlightPhysics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

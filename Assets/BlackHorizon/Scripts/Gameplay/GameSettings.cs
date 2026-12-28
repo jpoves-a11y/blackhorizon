@@ -1,0 +1,101 @@
+using System;
+using BlackHorizon.Controls;
+using BlackHorizon.FlightPhysics;
+
+namespace BlackHorizon.Gameplay
+{
+    public enum QualityTier
+    {
+        /// <summary>Chosen from the device.</summary>
+        Automatic,
+        Low,
+        Medium,
+        High,
+        Ultra,
+    }
+
+    /// <summary>Everything on the settings screen. Stored as one document.</summary>
+    [Serializable]
+    public sealed class GameSettings
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        public ControlSettings controls = new ControlSettings();
+        public QualityTier quality = QualityTier.Automatic;
+        /// <summary>0 lets the device decide between 30 and 60.</summary>
+        public int frameRate;
+        public double masterVolume = 0.8;
+        public double engineVolume = 1.0;
+        public double effectsVolume = 1.0;
+        public bool guidance = true;
+        public bool firstFlightDone;
+
+        public void Sanitise()
+        {
+            version = CurrentVersion;
+            controls ??= new ControlSettings();
+            controls.Sanitise();
+            if (!Enum.IsDefined(typeof(QualityTier), quality))
+            {
+                quality = QualityTier.Automatic;
+            }
+
+            frameRate = frameRate == 30 || frameRate == 60 || frameRate == 120 ? frameRate : 0;
+            masterVolume = Volume(masterVolume, 0.8);
+            engineVolume = Volume(engineVolume, 1);
+            effectsVolume = Volume(effectsVolume, 1);
+        }
+
+        private static double Volume(double v, double fallback) => double.IsNaN(v) ? fallback : SimMath.Clamp01(v);
+    }
+
+    /// <summary>What the pilot has done so far. The statistics screen shows it.</summary>
+    [Serializable]
+    public sealed class PilotLog
+    {
+        public const int CurrentVersion = 1;
+
+        public int version = CurrentVersion;
+        public double flightSeconds;
+        public int takeoffs;
+        public int landings;
+        public int superbLandings;
+        public int bestScore;
+        public double softestSinkFpm;
+        public int aircraftLost;
+        public double topMach;
+        public double topAltitudeFt;
+        public double topLoadFactor;
+
+        public void Record(in LandingReport r)
+        {
+            landings++;
+            superbLandings += r.grade == LandingGrade.Superb ? 1 : 0;
+            bestScore = Math.Max(bestScore, r.score);
+            softestSinkFpm = softestSinkFpm <= 0 ? r.sinkFpm : Math.Min(softestSinkFpm, r.sinkFpm);
+        }
+
+        public void Record(in FlightTelemetry t, double dt)
+        {
+            if (t.weightOnWheels)
+            {
+                return;
+            }
+
+            flightSeconds += dt;
+            topMach = Math.Max(topMach, t.mach);
+            topAltitudeFt = Math.Max(topAltitudeFt, t.altitudeFt);
+            topLoadFactor = Math.Max(topLoadFactor, t.loadFactor);
+        }
+
+        public void Sanitise()
+        {
+            version = CurrentVersion;
+            flightSeconds = double.IsNaN(flightSeconds) ? 0 : Math.Max(0, flightSeconds);
+            takeoffs = Math.Max(0, takeoffs);
+            landings = Math.Max(0, landings);
+            bestScore = Math.Max(0, Math.Min(100, bestScore));
+        }
+    }
+}

@@ -25,18 +25,23 @@ namespace BlackHorizon.FlightPhysics
     public interface IGroundModel
     {
         void Sample(double north, double east, out GroundSample sample);
+
+        /// <summary>Height of the surface only: several times cheaper than a full sample.</summary>
+        double Elevation(double north, double east);
     }
 
     /// <summary>Infinite flat runway, used by tests and as a safe default.</summary>
     public sealed class FlatGround : IGroundModel
     {
-        public double Elevation { get; set; }
+        public double Height { get; set; }
         public SurfaceKind Surface { get; set; } = SurfaceKind.Runway;
         public double Wetness { get; set; }
 
+        public double Elevation(double north, double east) => Height;
+
         public void Sample(double north, double east, out GroundSample sample)
         {
-            sample.elevation = Elevation;
+            sample.elevation = Height;
             sample.normal = new Vec3d(0, 0, -1);
             sample.surface = Surface;
             sample.wetness = Wetness;

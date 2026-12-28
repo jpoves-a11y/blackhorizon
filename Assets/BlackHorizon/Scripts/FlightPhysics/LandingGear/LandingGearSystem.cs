@@ -74,11 +74,12 @@ namespace BlackHorizon.FlightPhysics
             Position = SimMath.MoveTowards(Position, target, dt / _c.extendSeconds);
         }
 
+        /// <summary>Forces of all wheels. A null ground means there is none within reach.</summary>
         public GearForces Step(in RigidState body, IGroundModel ground, double steering, double brakeLeft,
             double brakeRight, double dt)
         {
             GearForces total = default;
-            bool usable = Position > 0.98 && !Collapsed;
+            bool usable = ground != null && Position > 0.98 && !Collapsed;
             double groundSpeed = Math.Sqrt(body.velocity.x * body.velocity.x + body.velocity.y * body.velocity.y);
             double steerLimit = SimMath.Lerp(_c.steeringMaxDeg, _c.steeringHighSpeedDeg, SimMath.SmoothStep(4, 40, groundSpeed));
 

@@ -1,0 +1,22 @@
+{
+    "name": "BlackHorizon.Gameplay",
+    "rootNamespace": "BlackHorizon.Gameplay",
+    "references": [
+        "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Controls",
+        "BlackHorizon.Cameras",
+        "BlackHorizon.AircraftSystems",
+        "BlackHorizon.Hud",
+        "BlackHorizon.World",
+        "BlackHorizon.Audio"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

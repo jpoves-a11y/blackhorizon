@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using BlackHorizon.FlightPhysics;
+
+namespace BlackHorizon.Hud
+{
+    public enum TextAlign
+    {
+        Left,
+        Centre,
+        Right,
+    }
+
+    /// <summary>
+    /// Single-stroke capital alphabet drawn for this project on a 4 by 6 grid. Each glyph is a list of
+    /// polylines; each pair of digits is one grid point.
+    /// </summary>
+    public static class StrokeFont
+    {
+        private const double Advance = 5.6 / 6.0;
+        private const double NarrowAdvance = 2.0 / 6.0;
+
+        private static readonly Dictionary<char, byte[][]> Glyphs = Build();
+
+        public static double Measure(string text, double height)
+        {
+            double w = 0;
+            foreach (char c in text)
+            {
+                w += AdvanceOf(c);
+            }
+
+            return Math.Max(0, w * height - 1.6 / 6.0 * height);
+        }
+
+        /// <summary>Draws text with its baseline at y.</summary>
+        public static void Text(this VectorCanvas canvas, string text, double x, double y, double height,
+            TextAlign align = TextAlign.Left)
+        {
+            if (align != TextAlign.Left)
+            {
+                x -= Measure(text, height) * (align == TextAlign.Centre ? 0.5 : 1.0);
+            }
+
+            double unit = height / 6.0;
+            foreach (char raw in text)
+            {
+                char c = char.ToUpperInvariant(raw);
+                if (Glyphs.TryGetValue(c, out byte[][] lines))
+                {
+                    DrawGlyph(canvas, lines, x, y, unit, 0, 1);
+                }
+
+                x += AdvanceOf(raw) * height;
+            }
+        }
+
+        /// <summary>Draws text rotated about its anchor. Used by the pitch ladder.</summary>
+        public static void RotatedText(this VectorCanvas canvas, string text, double x, double y, double height,
+            double sin, double cos, TextAlign align)
+        {
+            double along = align == TextAlign.Left ? 0 : -Measure(text, height) * (align == TextAlign.Centre ? 0.5 : 1.0);
+            double unit = height / 6.0;
+            foreach (char raw in text)
+            {
+                if (Glyphs.TryGetValue(char.ToUpperInvariant(raw), out byte[][] lines))
+                {
+                    DrawGlyph(canvas, lines, x + along * cos, y + along * sin, unit, sin, cos);
+                }
+
+                along += AdvanceOf(raw) * height;
+            }
+        }
+
+        /// <summary>Whole numbers without creating a string every frame.</summary>
+        public static void Number(this VectorCanvas canvas, int value, double x, double y, double height,
+            TextAlign align = TextAlign.Left, int minimumDigits = 1)
+        {
+            Span<char> digits = stackalloc char[12];
+            int count = 0;
+            long v = Math.Abs((long)value);
+            do
+            {
+                digits[count++] = (char)('0' + v % 10);
+                v /= 10;
+            }
+            while (v > 0 || count < minimumDigits);
+
+            if (value < 0)
+            {
+                digits[count++] = '-';
+            }
+
+            double width = (count * Advance - 1.6 / 6.0) * height;
+            if (align == TextAlign.Centre)
+            {
+                x -= width * 0.5;
+            }
+            else if (align == TextAlign.Right)
+            {
+                x -= width;
+            }
+
+            double unit = height / 6.0;
+            for (int i = count - 1; i >= 0; i--)
+            {
+                DrawGlyph(canvas, Glyphs[digits[i]], x, y, unit, 0, 1);
+                x += Advance * height;
+            }
+        }
+
+        /// <summary>One decimal place, again without garbage.</summary>
+        public static void Decimal(this VectorCanvas canvas, double value, double x, double y, double height,
+            TextAlign align = TextAlign.Left, int places = 1)
+        {
+            int scale = places == 2 ? 100 : 10;
+            int total = (int)Math.Round(Math.Abs(value) * scale);
+            int whole = total / scale, fraction = total % scale;
+            bool negative = value < 0 && total > 0;
+            int wholeDigits = whole >= 1000 ? 4 : whole >= 100 ? 3 : whole >= 10 ? 2 : 1;
+            double width = ((wholeDigits + places + (negative ? 1 : 0)) * Advance + NarrowAdvance - 1.6 / 6.0) * height;
+            if (align == TextAlign.Centre)
+            {
+                x -= width * 0.5;
+            }
+            else if (align == TextAlign.Right)
+            {
+                x -= width;
+            }
+
+            double unit = height / 6.0;
+            if (negative)
+            {
+                DrawGlyph(canvas, Glyphs['-'], x, y, unit, 0, 1);
+                x += Advance * height;
+            }
+
+            canvas.Number(whole, x, y, height);
+            x += wholeDigits * Advance * height;
+            DrawGlyph(canvas, Glyphs['.'], x, y, unit, 0, 1);
+            x += NarrowAdvance * height;
+            canvas.Number(fraction, x, y, height, TextAlign.Left, places);
+        }
+
+        private static double AdvanceOf(char c)
+        {
+            switch (c)
+            {
+                case ' ':
+                    return 3.6 / 6.0;
+                case '.':
+                case ',':
+                case ':':
+                case '\'':
+                case '!':
+                case 'I':
+                case 'i':
+                    return NarrowAdvance;
+                default:
+                    return Advance;
+            }
+        }
+
+        private static void DrawGlyph(VectorCanvas canvas, byte[][] lines, double x, double y, double unit, double sin, double cos)
+        {
+            foreach (byte[] line in lines)
+            {
+                double px = 0, py = 0;
+                for (int i = 0; i < line.Length; i += 2)
+                {
+                    double gx = line[i] * unit, gy = line[i + 1] * unit;
+                    double qx = x + gx * cos - gy * sin, qy = y + gx * sin + gy * cos;
+                    if (i > 0)
+                    {
+                        canvas.Line(px, py, qx, qy);
+                    }
+
+                    px = qx;
+                    py = qy;
+                }
+            }
+        }
+
+        private static Dictionary<char, byte[][]> Build()
+        {
+            var source = new Dictionary<char, string>
+            {
+                ['0'] = "103041453616050110",
+                ['1'] = "152620 1030",
+                ['2'] = "05163645440040",
+                ['3'] = "05163645443313 334241301001",
+                ['4'] = "30360242",
+                ['5'] = "460603334241301001",
+                ['6'] = "453616050110304142331302",
+                ['7'] = "06464510",
+                ['8'] = "13040516364544331302011030414233",
+                ['9'] = "011030414536160504133344",
+                ['A'] = "000416364440 0242",
+                ['B'] = "00063645443303 3342413000",
+                ['C'] = "4536160501103041",
+                ['D'] = "00062644422000",
+                ['E'] = "46060040 0333",
+                ['F'] = "460600 0333",
+                ['G'] = "45361605011030414323",
+                ['H'] = "0006 4046 0343",
+                ['I'] = "0006",
+                ['J'] = "4641301001",
+                ['K'] = "0006 4602 1340",
+                ['L'] = "060040",
+                ['M'] = "0006234640",
+                ['N'] = "00064046",
+                ['O'] = "103041453616050110",
+                ['P'] = "00063645443303",
+                ['Q'] = "103041453616050110 2240",
+                ['R'] = "00063645443303 2340",
+                ['S'] = "453616050413334241301001",
+                ['T'] = "0646 2620",
+                ['U'] = "060110304146",
+                ['V'] = "062046",
+                ['W'] = "0610233046",
+                ['X'] = "0046 0640",
+                ['Y'] = "062346 2320",
+                ['Z'] = "06460040",
+                ['-'] = "0343",
+                ['+'] = "0343 2125",
+                ['.'] = "0001",
+                [','] = "1100",
+                [':'] = "0102 0405",
+                ['/'] = "0046",
+                ['%'] = "0046 0506 4041",
+                ['('] = "26151120",
+                [')'] = "06151100",
+                ['<'] = "350331",
+                ['>'] = "053301",
+                ['='] = "0242 0444",
+                ['\''] = "0604",
+                ['!'] = "0602 0001",
+                ['?'] = "051636454422 2120",
+                ['*'] = "0541 0145 2125",
+                ['^'] = "042644",
+                ['\u00B0'] = "1405162514",
+                ['_'] = "0040",
+            };
+
+            var glyphs = new Dictionary<char, byte[][]>();
+            foreach (KeyValuePair<char, string> pair in source)
+            {
+                string[] parts = pair.Value.Split(' ');
+                var lines = new List<byte[]>();
+                foreach (string part in parts)
+                {
+                    var line = new byte[part.Length];
+                    for (int i = 0; i < part.Length; i++)
+                    {
+                        line[i] = (byte)(part[i] - '0');
+                    }
+
+                    lines.Add(line);
+                }
+
+                glyphs[pair.Key] = lines.ToArray();
+            }
+
+            return glyphs;
+        }
+    }
+}

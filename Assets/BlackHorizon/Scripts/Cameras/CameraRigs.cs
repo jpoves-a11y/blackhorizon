@@ -1,0 +1,257 @@
+using System;
+using BlackHorizon.FlightPhysics;
+
+namespace BlackHorizon.Cameras
+{
+    /// <summary>What a camera rig follows this frame.</summary>
+    public struct CameraSubject
+    {
+        public Vec3d position;
+        public Quatd attitude;
+        public Vec3d velocity;
+        public double loadFactor;
+        public double lateralG;
+        public double axialG;
+        /// <summary>0..1 vibration of the airframe.</summary>
+        public double shake;
+        public Vec3d pilotEye;
+        public IGroundModel ground;
+    }
+
+    public interface ICameraRig
+    {
+        void Reset(in CameraSubject s);
+        CameraPose Update(in CameraSubject s, in LookOffset look, double dt);
+    }
+
+    /// <summary>Player look-around angles, radians.</summary>
+    public struct LookOffset
+    {
+        public double yaw;
+        public double pitch;
+
+        public bool Active => Math.Abs(yaw) > 1e-3 || Math.Abs(pitch) > 1e-3;
+    }
+
+    /// <summary>
+    /// Follows from behind. The aim point is between the nose and the flight path, and only part of the bank is
+    /// followed, so the horizon stays readable in a turn and the runway stays in view with the nose up.
+    /// </summary>
+    public sealed class ChaseCamera : ICameraRig
+    {
+        private Quatd _attitude;
+        private double _distance;
+        private double _fov;
+        private double _time;
+
+        public double Distance { get; set; } = 15.5;
+        public double Height { get; set; } = 3.1;
+
+        public void Reset(in CameraSubject s)
+        {
+            _attitude = TargetAttitude(s);
+            _distance = Distance;
+            _fov = 50;
+        }
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            _time += dt;
+            double speed = s.velocity.Magnitude;
+            _attitude = Quatd.Slerp(_attitude, TargetAttitude(s), 1 - Math.Exp(-7.5 * dt));
+            _distance = SimMath.Damp(_distance, Distance + 2.2 * SimMath.Clamp(s.axialG, -1, 1.2), 2.2, dt);
+            _fov = SimMath.Damp(_fov, 49 + 9 * SimMath.SmoothStep(120, 420, speed), 1.5, dt);
+
+            Quatd view = _attitude;
+            if (look.Active)
+            {
+                view = (_attitude * Quatd.FromAxisAngle(new Vec3d(0, 0, 1), look.yaw)
+                    * Quatd.FromAxisAngle(new Vec3d(0, 1, 0), look.pitch)).Normalized;
+            }
+
+            Vec3d offset = view.Rotate(new Vec3d(-_distance, 0, -Height));
+            Vec3d position = s.position + offset;
+            position = Shake.Apply(position, view, s.shake * 0.05, _time);
+            return new CameraPose { position = AboveGround(position, s.ground, 1.0), attitude = view, fovDeg = _fov };
+        }
+
+        private static Quatd TargetAttitude(in CameraSubject s)
+        {
+            s.attitude.ToEuler(out double roll, out double pitch, out _);
+            Vec3d nose = s.attitude.Rotate(new Vec3d(1, 0, 0));
+            double speed = s.velocity.Magnitude;
+            Quatd toPath = Quatd.Identity;
+            if (speed > 20)
+            {
+                double share = 0.6 * SimMath.SmoothStep(35, 80, speed);
+                Vec3d aim = Vec3d.Lerp(nose, s.velocity / speed, share).Normalized;
+                toPath = Rotation(nose, aim);
+            }
+
+            // Follow half of a shallow bank and all of a steep one. Near the vertical, bank has no meaning,
+            // so the correction fades out instead of spinning the view.
+            double magnitude = Math.Abs(roll);
+            double follow = SimMath.Lerp(0.5, 1.0, SimMath.SmoothStep(60 * SimMath.Deg2Rad, 150 * SimMath.Deg2Rad, magnitude));
+            double vertical = SimMath.SmoothStep(55 * SimMath.Deg2Rad, 80 * SimMath.Deg2Rad, Math.Abs(pitch));
+            double correction = roll * (follow - 1) * (1 - vertical);
+            return (toPath * s.attitude * Quatd.FromAxisAngle(new Vec3d(1, 0, 0), correction)).Normalized;
+        }
+
+        private static Quatd Rotation(in Vec3d from, in Vec3d to)
+        {
+            Vec3d axis = Vec3d.Cross(from, to);
+            double sin = axis.Magnitude;
+            return sin < 1e-9 ? Quatd.Identity : Quatd.FromAxisAngle(axis, Math.Atan2(sin, Vec3d.Dot(from, to)));
+        }
+
+        internal static Vec3d AboveGround(in Vec3d p, IGroundModel ground, double clearance)
+        {
+            if (ground == null)
+            {
+                return p;
+            }
+
+            return new Vec3d(p.x, p.y, Math.Min(p.z, -(Math.Max(ground.Elevation(p.x, p.y), 0) + clearance)));
+        }
+    }
+
+    /// <summary>The pilot's head: pressed down by g, thrown by braking, shaken by buffet.</summary>
+    public sealed class CockpitCamera : ICameraRig
+    {
+        private Vec3d _offset;
+        private Vec3d _speed;
+        private double _time;
+
+        public double FovDeg { get; set; } = 57;
+
+        public void Reset(in CameraSubject s)
+        {
+            _offset = _speed = Vec3d.Zero;
+        }
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            _time += dt;
+            var target = new Vec3d(
+                SimMath.Clamp(-0.020 * s.axialG, -0.05, 0.05),
+                SimMath.Clamp(-0.030 * s.lateralG, -0.03, 0.03),
+                SimMath.Clamp(0.0045 * (s.loadFactor - 1), -0.02, 0.035));
+            // Critically damped spring, stepped finely enough to stay stable at 20 fps.
+            const double Stiffness = 90;
+            double damping = 2 * Math.Sqrt(Stiffness);
+            int steps = Math.Max(1, (int)Math.Ceiling(dt / 0.01));
+            double h = dt / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                _speed += (Stiffness * (target - _offset) - damping * _speed) * h;
+                _offset += _speed * h;
+            }
+
+            Vec3d eye = s.position + s.attitude.Rotate(s.pilotEye + _offset);
+            Quatd view = s.attitude;
+            if (look.Active)
+            {
+                view = (s.attitude * Quatd.FromAxisAngle(new Vec3d(0, 0, 1), look.yaw)
+                    * Quatd.FromAxisAngle(new Vec3d(0, 1, 0), look.pitch)).Normalized;
+            }
+
+            eye = Shake.Apply(eye, view, s.shake * 0.010, _time);
+            return new CameraPose { position = eye, attitude = view, fovDeg = FovDeg };
+        }
+    }
+
+    /// <summary>Stands beside the flight path, watches the aircraft go past, then moves ahead again.</summary>
+    public sealed class FlybyCamera : ICameraRig
+    {
+        private Vec3d _stand;
+        private Quatd _attitude;
+        private double _age;
+        private int _side = 1;
+        private bool _placed;
+
+        public void Reset(in CameraSubject s)
+        {
+            _placed = false;
+        }
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            Vec3d away = s.position - _stand;
+            _age += dt;
+            bool gone = Vec3d.Dot(away, s.velocity) > 0 && away.Magnitude > 420;
+            if (!_placed || gone || _age > 14)
+            {
+                Place(s);
+            }
+
+            Vec3d line = s.position - _stand;
+            Quatd wanted = LookAlong(line);
+            _attitude = _age <= dt ? wanted : Quatd.Slerp(_attitude, wanted, 1 - Math.Exp(-14 * dt));
+            double fov = SimMath.Clamp(2 * Math.Atan(13 / Math.Max(20, line.Magnitude)) * SimMath.Rad2Deg * 1.6, 5, 52);
+            return new CameraPose { position = _stand, attitude = _attitude, fovDeg = fov };
+        }
+
+        private void Place(in CameraSubject s)
+        {
+            double speed = Math.Max(s.velocity.Magnitude, 12);
+            Vec3d along = s.velocity.Magnitude > 3 ? s.velocity / s.velocity.Magnitude : s.attitude.Rotate(new Vec3d(1, 0, 0));
+            Vec3d side = new Vec3d(-along.y, along.x, 0).Normalized;
+            _side = -_side;
+            _stand = s.position + along * Math.Min(speed * 2.6, 520) + side * (_side * 26) + new Vec3d(0, 0, 5);
+            _stand = ChaseCamera.AboveGround(_stand, s.ground, 1.8);
+            _age = 0;
+            _placed = true;
+        }
+
+        internal static Quatd LookAlong(in Vec3d line)
+        {
+            double horizontal = Math.Sqrt(line.x * line.x + line.y * line.y);
+            return Quatd.FromEuler(0, Math.Atan2(-line.z, Math.Max(horizontal, 1e-6)), Math.Atan2(line.y, line.x));
+        }
+    }
+
+    /// <summary>Turns around the aircraft. Used in menus, while paused and after a crash.</summary>
+    public sealed class OrbitCamera : ICameraRig
+    {
+        private double _yaw;
+        private double _time;
+
+        public double Distance { get; set; } = 19;
+        public double Elevation { get; set; } = 0.16;
+        /// <summary>Radians per second of slow drift.</summary>
+        public double Drift { get; set; } = 0.06;
+
+        public void Reset(in CameraSubject s)
+        {
+            s.attitude.ToEuler(out _, out _, out double heading);
+            _yaw = heading + 0.75 * Math.PI;
+            _time = 0;
+        }
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            _time += dt;
+            double yaw = _yaw + Drift * _time + look.yaw;
+            double up = SimMath.Clamp(Elevation - look.pitch, -0.35, 1.3);
+            var from = new Vec3d(Math.Cos(yaw) * Math.Cos(up), Math.Sin(yaw) * Math.Cos(up), -Math.Sin(up));
+            Vec3d position = ChaseCamera.AboveGround(s.position + from * Distance, s.ground, 0.7);
+            return new CameraPose { position = position, attitude = FlybyCamera.LookAlong(s.position - position), fovDeg = 40 };
+        }
+    }
+
+    internal static class Shake
+    {
+        // A few incommensurate sines: cheap, smooth and without a visible period.
+        public static Vec3d Apply(in Vec3d position, in Quatd view, double amplitude, double time)
+        {
+            if (amplitude < 1e-5)
+            {
+                return position;
+            }
+
+            double a = Math.Sin(time * 71.3) + 0.6 * Math.Sin(time * 113.7 + 1.3);
+            double b = Math.Sin(time * 83.9 + 0.7) + 0.6 * Math.Sin(time * 127.1 + 2.1);
+            return position + view.Rotate(new Vec3d(0, amplitude * 0.5 * a, amplitude * 0.6 * b));
+        }
+    }
+}

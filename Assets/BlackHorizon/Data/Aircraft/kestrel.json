@@ -272,17 +272,17 @@
     },
     {
       "name": "nozzle",
-      "position": {"x": -5.9, "y": 0.0, "z": 0.52},
+      "position": {"x": -5.9, "y": 0.0, "z": 0.3},
       "toleranceSpeed": 2.5
     },
     {
       "name": "leftVentralFin",
-      "position": {"x": -4.6, "y": -0.75, "z": 0.95},
+      "position": {"x": -4.6, "y": -0.75, "z": 0.6},
       "toleranceSpeed": 2.5
     },
     {
       "name": "rightVentralFin",
-      "position": {"x": -4.6, "y": 0.75, "z": 0.95},
+      "position": {"x": -4.6, "y": 0.75, "z": 0.6},
       "toleranceSpeed": 2.5
     },
     {
