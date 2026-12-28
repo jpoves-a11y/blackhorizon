@@ -40,6 +40,8 @@ namespace BlackHorizon.Effects
         private Vec3d _column;
 
         public PuffField Puffs { get; } = new PuffField();
+        /// <summary>Left wingtip, right wingtip, engine.</summary>
+        public const int TrailCount = 3;
         public const int MaxTrailVertices = 2 * (90 + 90 + 170);
 
         public EffectsDirector()

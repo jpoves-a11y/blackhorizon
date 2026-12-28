@@ -1,0 +1,29 @@
+{
+    "name": "BlackHorizon.Game",
+    "rootNamespace": "BlackHorizon.Game",
+    "references": [
+        "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Localisation",
+        "BlackHorizon.Controls",
+        "BlackHorizon.Cameras",
+        "BlackHorizon.AircraftSystems",
+        "BlackHorizon.Effects",
+        "BlackHorizon.Hud",
+        "BlackHorizon.World",
+        "BlackHorizon.Audio",
+        "BlackHorizon.Saving",
+        "BlackHorizon.Gameplay",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

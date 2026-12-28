@@ -25,6 +25,8 @@ namespace BlackHorizon.World
     {
         public const double TileSize = 512;
         private const int CellsPerSide = 36;
+        /// <summary>No tile has more trees than this.</summary>
+        public const int MostTrees = CellsPerSide * CellsPerSide;
         private const uint Seed = 77231;
 
         private readonly CalderCoast _terrain;

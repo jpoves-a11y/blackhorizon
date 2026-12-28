@@ -271,5 +271,38 @@ namespace BlackHorizon.Tests
             Assert.That(streamer.TryTakeRequest(out _, out _), Is.False, "keeps up");
             Assert.That(streamer.Visible, Has.All.Matches<TreeTile>(t => Math.Abs(t.X - 5) <= 4 && Math.Abs(t.Z - 23) <= 4));
         }
+
+        [Test]
+        public void Boxes_are_hidden_exactly_when_no_corner_can_be_seen()
+        {
+            // Compared with a dense set of points inside each box, projected one by one.
+            var random = new Random(3);
+            double Pick(double low, double high) => low + (high - low) * random.NextDouble();
+            var frustum = new ViewFrustum();
+            int hidden = 0, wasted = 0;
+            for (int i = 0; i < 4000; i++)
+            {
+                var eye = new Vec3d(Pick(-4000, 4000), Pick(-4000, 4000), -Pick(30, 3000));
+                Quatd attitude = Quatd.FromEuler(Pick(-3, 3), Pick(-1.2, 1.2), Pick(-3, 3));
+                double tanY = Pick(0.2, 0.7), tanX = tanY * 2.16;
+                frustum.Set(eye, attitude, tanX, tanY, 130000);
+                double west = Pick(-6000, 6000), south = Pick(-6000, 6000), size = Pick(20, 2000), low = Pick(-50, 200), high = low + Pick(1, 700);
+                bool visible = false;
+                for (int k = 0; k < 729 && !visible; k++)
+                {
+                    var p = new Vec3d(south + size * (k % 9) / 8, west + size * (k / 9 % 9) / 8, -(low + (high - low) * (k / 81) / 8));
+                    Vec3d c = attitude.InverseRotate(p - eye);
+                    visible = c.x > 0 && Math.Abs(c.y) < tanX * c.x && Math.Abs(c.z) < tanY * c.x;
+                }
+
+                bool seen = frustum.Sees(west, south, west + size, south + size, low, high);
+                Assert.That(seen || !visible, $"box {i} vanished although part of it is in the picture");
+                hidden += seen ? 0 : 1;
+                wasted += seen && !visible ? 1 : 0;
+            }
+
+            Assert.That(hidden, Is.GreaterThan(2000), "most of the world is behind or beside the camera");
+            Assert.That(wasted, Is.LessThan(400), "few boxes are drawn in vain");
+        }
     }
 }
