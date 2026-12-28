@@ -1,0 +1,139 @@
+# Black Horizon
+
+[English](README.md)
+
+Un juego de aviación militar para iPhone, hecho con Unity 6.3: una campaña con historia y un mundo abierto en torno al ficticio mar de
+Asteria, en el año 2034. El juego completo está diseñado en [`docs`](docs). Lo que se puede jugar hoy es el **hito 1, el prototipo de
+vuelo**: un caza, una base aérea y 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota, en español o en
+inglés.
+
+![Despegue con poscombustión hacia la puesta de sol](docs/pictures/takeoff.jpg)
+
+| ![Cabina en un viraje cerrado sobre la costa](docs/pictures/cockpit.jpg) | ![Estelas de vapor sobre las islas](docs/pictures/islands.jpg) |
+| --- | --- |
+
+*Imágenes de la [vista previa para el navegador](preview/README.md), que usa el mismo código de vuelo, los mismos modelos y el mismo sombreado
+que el juego.*
+
+## Estado del proyecto
+
+| | |
+| --- | --- |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidente y reinicio, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 264 pruebas automáticas y en la vista previa |
+| **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
+| **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
+| **Hitos posteriores** | Armas, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
+
+Los detalles están en el [informe del hito](docs/MILESTONE_1_REPORT.md). Los documentos de `docs` están en inglés.
+
+## Qué necesitas
+
+- **Unity Hub** y **Unity 6000.3.31f1** (Unity 6.3 LTS) con el módulo **iOS Build Support**. Basta con la licencia gratuita Personal.
+- **Para el iPhone:** un Mac con Xcode, un iPhone 11 o posterior con iOS 16 o posterior y un Apple ID. Con un Apple ID gratuito puedes usar
+  el juego en tu propio teléfono durante siete días cada vez. TestFlight y la App Store exigen el Apple Developer Program, que es de pago.
+- **Para jugar solo en el editor,** también debería servir un PC con Windows.
+
+## Abrir el proyecto
+
+1. Clona el repositorio.
+2. En Unity Hub elige **Add > Add project from disk** y selecciona la carpeta. Si falta la versión de Unity, Hub ofrece instalarla. Marca
+   ahí **iOS Build Support**.
+3. Abre el proyecto. La primera vez tarda varios minutos: Unity descarga sus paquetes, importa los modelos y las texturas, y después el
+   proyecto se configura solo. La consola termina con *«Black Horizon: the project is complete.»* Si en su lugar muestra errores, mira
+   [Si algo falla](#si-algo-falla).
+4. Abre la vista **Game**, elige como tamaño un iPhone en horizontal y pulsa **Play**. La vista Scene se queda vacía, porque el juego
+   dibuja su mundo por su cuenta.
+5. Haz commit de lo que Unity añadió: `Packages/packages-lock.json`, los archivos nuevos de `ProjectSettings`, los `.meta` modificados y
+   las carpetas `Content` y `Scenes` de `Assets/BlackHorizon`.
+
+## Instalarlo en un iPhone
+
+1. En Unity abre **Edit > Project Settings > Player**, la pestaña de iOS, **Other Settings**. En **Identification** escribe tu propio
+   **Bundle Identifier** (por ejemplo `com.tunombre.blackhorizon`) y, si lo conoces, tu **Signing Team ID**.
+2. Elige **Black Horizon > Build for iPhone**. El primer clic convierte el proyecto a iOS; el segundo lo compila.
+3. Abre `Builds/iOS/Unity-iPhone.xcodeproj` en Xcode. Si el equipo sigue vacío, elígelo en **Signing & Capabilities**.
+4. Conecta el teléfono y activa **Ajustes > Privacidad y seguridad > Modo de desarrollador**. Esa opción solo aparece después de que Xcode
+   haya visto el teléfono una vez.
+5. Elige el teléfono en la parte superior de Xcode y pulsa **Run**. Con un Apple ID gratuito, confía en tu certificado en el teléfono, en
+   **Ajustes > General > VPN y gestión de dispositivos**.
+
+En un servidor: `Unity -batchmode -quit -projectPath . -buildTarget iOS -executeMethod BlackHorizon.Game.Editor.PhoneBuild.Run`
+
+## Cómo se juega
+
+**Primer vuelo** se explica solo, paso a paso. **Vuelo libre** permite elegir el inicio, la hora del día y la meteorología. El idioma se
+cambia en la parte superior del menú principal o en **Ajustes**.
+
+| Pilotaje | Cómo funciona |
+| --- | --- |
+| **Asistido** (por defecto) | Mantén un dedo hacia donde quieras volar. Suéltalo para seguir recto |
+| **Inclinación** | Mueve el teléfono como una palanca de mando. El botón de arriba a la izquierda toma la posición actual como neutra |
+| **Palanca** | Aparece una palanca bajo tu pulgar. Hacia abajo, el morro sube |
+| **Avanzado** | Palanca y timón, frenos separados, sin ayudas |
+
+La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. Todos los controles se pueden mover en
+**Ajustes > Colocar los controles**, y la forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
+
+| | Teclado | Mando |
+| --- | --- | --- |
+| Pilotar | Flechas o W A S D | Palanca izquierda |
+| Timón | Q, E | Botones superiores |
+| Más o menos potencia | Mayús, Z | Gatillo derecho, izquierdo |
+| Frenos | Espacio | B |
+| Tren de aterrizaje | G | A |
+| Vista | C | Y |
+| Pausa | Esc o P | Menú |
+
+## Pruebas y herramientas
+
+| | Comando |
+| --- | --- |
+| Pruebas sin Unity ([SDK de .NET 10](https://dotnet.microsoft.com/download)) | `dotnet test -c Release tools/dotnet/Tests` |
+| Las mismas pruebas y seis más, en Unity | **Window > General > Test Runner > EditMode** |
+| Prestaciones del avión en cifras | `dotnet run -c Release --project tools/dotnet/FlightTest` |
+| Buscar recursos que faltan o están mal colocados | **Black Horizon > Check Project** |
+| Vista previa para el navegador | [`preview/README.md`](preview/README.md) |
+| Volver a generar modelos y texturas | [`tools/art/README.md`](tools/art/README.md) |
+
+## Dónde está cada cosa
+
+| Carpeta | Contenido |
+| --- | --- |
+| `Assets/BlackHorizon/Scripts` | El juego sin Unity: vuelo, controles, pantallas, mundo, sesión, partidas guardadas |
+| `Assets/BlackHorizon/Game` | La parte de Unity: dibujo, entrada, sonido, menús, configuración y compilación |
+| `Assets/BlackHorizon/Shaders` | Shaders. `Library` se comparte con la vista previa |
+| `Assets/BlackHorizon/Data` | Datos de vuelo, articulaciones del modelo, textos en los dos idiomas |
+| `Assets/BlackHorizon/Art`, `Audio` | Modelos, texturas, tipografías y sonidos, con sus licencias |
+| `Assets/BlackHorizon/Tests` | Pruebas |
+| `preview` | La vista previa para el navegador |
+| `tools` | Generadores de datos, arte y sonidos; programas de prueba |
+
+## Documentos
+
+- [Diseño del juego](docs/GAME_DESIGN_DOCUMENT.md)
+- [Biblia narrativa](docs/NARRATIVE_BIBLE.md)
+- [Especificaciones de los aviones](docs/AIRCRAFT_SPECIFICATIONS.md)
+- [Arquitectura técnica](docs/TECHNICAL_ARCHITECTURE.md)
+- [Hoja de ruta](docs/DEVELOPMENT_ROADMAP.md)
+- [Recursos necesarios](docs/ASSET_REQUIREMENTS.md): cómo sustituir un modelo, una textura o un sonido
+- [Informe del hito 1](docs/MILESTONE_1_REPORT.md)
+
+## Si algo falla
+
+| Lo que ves | Qué hacer |
+| --- | --- |
+| Errores tras la primera apertura | Elige **Black Horizon > Set Up Project**. Solo rellena lo que está vacío y después enumera lo que sigue mal |
+| No se pueden resolver los paquetes | Unity necesita conexión a internet la primera vez |
+| «This Unity has no iOS Build Support» | Unity Hub > Installs > el engranaje junto a 6000.3.31f1 > Add modules |
+| Xcode: «Failed to register bundle identifier» o falta un perfil | Usa un identificador propio; mira [más arriba](#instalarlo-en-un-iphone) |
+| La inclinación no hace nada | Necesita un sensor de movimiento, así que funciona en el teléfono y no en el editor |
+| La imagen va a tirones o el teléfono se calienta | Ajustes > Imagen: Baja o Media. Ajustes > Fotogramas por segundo: 30 |
+
+## Licencias
+
+- **Los archivos de terceros** están en [`Art/LICENSES.md`](Assets/BlackHorizon/Art/LICENSES.md): tipografías con la SIL Open Font License y texturas del
+  terreno a partir de escaneos de Poly Haven, con CC0.
+- **El código y los demás recursos** se hicieron para este proyecto. Todavía no se ha elegido una licencia, así que otras personas pueden
+  verlos aquí, pero no usarlos.
+- Los datos de vuelo parten de un informe de la NASA de dominio público. El avión es ficticio, y esto es un juego, no una herramienta de
+  ingeniería ni de entrenamiento.

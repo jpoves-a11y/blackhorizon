@@ -4,7 +4,7 @@ using System.Globalization;
 namespace BlackHorizon.Gameplay
 {
     /// <summary>
-    /// Picks a picture quality from the hardware name that iOS reports, such as "iPhone14,2". The table is the one in chapter 10 of
+    /// Picks a picture quality from the hardware name that iOS reports, such as "iPhone14,2". The table is the one in chapter 13 of
     /// the design document. The governor corrects a wrong guess while the player flies.
     /// </summary>
     public static class DeviceTiers

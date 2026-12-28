@@ -1,0 +1,360 @@
+# Technical architecture
+
+How Operation Black Horizon is built, why it is built that way, and where the parts that do not exist yet will go.
+What works today is in [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md); how to open and build the project is in the
+[README](../README.md).
+
+| | |
+| --- | --- |
+| Engine | Unity 6.3 LTS, `6000.3.31f1` |
+| Rendering | Universal Render Pipeline 17.3, Metal |
+| Platform | iPhone, iOS 16 or later, landscape. IL2CPP, 64 bit |
+| Language | C# 9, .NET Standard 2.1 |
+| Packages | URP, Input System 1.20.2, Test Framework 1.6. Nothing else, and nothing from the Asset Store |
+
+## 1. Principles
+
+1. **The game is plain C#.** Flight, controls, cameras, instruments, world, effects, sound mix, saves and rules live in
+   assemblies that cannot see Unity. A compiler, a test runner or a web page can run them without the Editor.
+2. **Unity is an adapter.** It reads fingers and sensors, draws, plays sounds and shows menus. It holds no rules.
+3. **One source for every fact.** One flight model file, one text table, one shader library, one height function for ground,
+   physics and scenery.
+4. **Data decides, code executes.** A second fighter is a new data file and a new asset. It is not a new class.
+5. **Calls go down, events go up.** A module knows the modules below it and nothing about those above. There is no global
+   event bus and no service locator.
+6. **No stubs.** Modules of later milestones are described here and do not exist as empty classes.
+
+## 2. Layers
+
+```
+  iPhone / Editor                                       Browser preview
+┌──────────────────────────────────────────┐   ┌───────────────────────────────┐
+│ BlackHorizon.Game          (Unity, URP)  │   │ preview/web   (WebGL2, HTML)  │
+│ Boot · Controls · Rendering · UI ·       │   │ preview/host  (WebAssembly)   │
+│ Audio · Performance · Data               │   │                               │
+└───────────────────┬──────────────────────┘   └───────────────┬───────────────┘
+                    │                                          │
+┌───────────────────┴──────────────────────────────────────────┴───────────────┐
+│ Gameplay      FlightSession: one flight from start to landing or crash       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Hud · Effects · Controls · Cameras · AircraftSystems · World · Audio         │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ FlightPhysics                    Localisation                 Saving         │
+└──────────────────────────────────────────────────────────────────────────────┘
+                  engine-independent, 11 assemblies, tested headless
+```
+
+Everything below the two front ends is compiled with `noEngineReferences`, so a `using UnityEngine` there is a build error.
+The same files are compiled three times: by Unity, by the .NET test project and by the WebAssembly build of the preview.
+
+### Folders
+
+| Folder | Content |
+| --- | --- |
+| `Assets/BlackHorizon/Scripts` | The engine-independent game |
+| `Assets/BlackHorizon/Game` | The Unity side, and `Game/Editor` with set-up, import rules, checks and the iPhone build |
+| `Assets/BlackHorizon/Shaders` | `Library` is shared with the preview; the rest is Unity only |
+| `Assets/BlackHorizon/Data` | Flight model, rig and texts as JSON |
+| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences |
+| `Assets/BlackHorizon/Settings` | URP assets |
+| `Assets/BlackHorizon/Tests` | `EditMode` runs with and without Unity; `Unity` needs the Editor |
+| `Assets/BlackHorizon/Content`, `Scenes` | Written by the Editor when the project is first opened |
+| `tools` | Scripts that produce art, sounds, data and region maps; the headless test and flight test programs |
+| `preview` | The browser version |
+
+## 3. Modules
+
+The names in the first column are those of the project brief.
+
+| Module | Where it lives | After milestone 1 |
+| --- | --- | --- |
+| **FlightPhysics** | `Scripts/FlightPhysics` | Complete for conventional aircraft |
+| **AircraftController** | `Scripts/Controls`, `FlightPhysics/FlightControl` | Complete: four schemes, assistance, flight control computer |
+| **AircraftSystems** | `Scripts/AircraftSystems`; engine, fuel and gear in `FlightPhysics` | Rig, moving parts, warnings, engine, fuel, gear, brakes, flaps. Failures and damage: M2 |
+| **CameraSystem** | `Scripts/Cameras` | Chase, cockpit, fly-by, orbit, wreck |
+| **WeatherSystem** | `Gameplay/Weather.cs`, `FlightPhysics/Environment`, `World/SkyClock.cs` | Three conditions, wind, gusts, day cycle. Moving fronts: M3 |
+| **WorldStreaming** | `Scripts/World`, `Game/Rendering/TerrainView`, `TreeView` | One region, streamed. More regions: M3, M5 |
+| **InputSystem** | `Game/Controls`, `Scripts/Controls` | Touch, tilt, keyboard, game controller |
+| **UIManager** | `Game/Boot/GameFlow`, `Game/UI`, `Scripts/Hud` | Menus, flight display, cockpit displays |
+| **AudioSystem** | `Scripts/Audio`, `Game/Audio` | Complete mix with placeholder sounds |
+| **SaveSystem** | `Scripts/Saving`, `Game/Boot/Profile` | Settings and pilot's record. Saving in mid-flight: M4 |
+| **ProgressionSystem** | `PilotLog` in `Gameplay/GameSettings.cs` | A record of flights. Ranks and qualifications: M5 |
+| **MissionSystem** | `FlightGuide` and `LandingJudge` in `Gameplay` | One guided lesson and landing grades. Missions: M2 (training), M4 |
+| **CombatSystem** | planned: `Scripts/Combat` | M2 |
+| **EnemyAI**, **SquadronAI** | planned: `Scripts/Pilots` | M2 |
+| **CampaignSystem**, **NarrativeSystem** | planned: `Scripts/Campaign`, `Scripts/Narrative` | M4 |
+| **EconomySystem** | planned: `Scripts/Career` | M5 |
+
+Section 13 says how the planned modules connect.
+
+## 4. Simulation
+
+`AircraftSimulation` advances one aircraft in steps of 1/240 second. It takes a `PilotInput` and returns state, telemetry and
+events. It is deterministic: the same inputs give the same flight, bit for bit on one platform, which makes tests
+repeatable and allows replays.
+
+```
+PilotInput ─► FlightControlComputer ─► Actuators ─► aerodynamics ┐
+                       ▲                            engine       ├─► forces ─► RigidBody ─► state
+                       │                            landing gear ┘                            │
+                       └──────────────────────────── sensors ◄───────────────────────────────┘
+```
+
+- **Aerodynamics** are tables over angle of attack, sideslip and control deflection (`IAeroModel`), with corrections for Mach
+  number, ground effect, gear and flaps. Stall is in the tables and is not a special case.
+- **The flight control computer** turns the stick into a load factor and a roll rate, inverts the aerodynamic model to find the
+  control deflections that produce them, and keeps the aircraft inside its limits. Without it, a relaxed-stability fighter
+  could not be flown with a thumb.
+- **Rendering between steps:** the picture shows an interpolated pose, so 30, 60 and 120 frames per second look equally smooth
+  and fly identically.
+- **Cost:** about 1.8 µs per step on the development computer, without allocating memory. One aircraft needs less than half
+  a millisecond per second of flight, so simulating a few dozen at once is realistic. Not yet measured on a phone.
+
+### Axes and units
+
+| Space | Axes | Used by |
+| --- | --- | --- |
+| World | x north, y east, z down; metres, double precision | Everything in `Scripts` |
+| Body | x forward, y right, z down | Flight physics |
+| Unity | x east, y up, z north; single precision | Rendering |
+| Screen | points from the bottom left, y up | Controls, flight display, menus |
+
+`FlightPhysics/Math/FrameConversion.cs` is the only place that converts between the first three. SI units inside; knots,
+feet and degrees appear only in telemetry and names that say so.
+
+## 5. One frame
+
+The scene contains one script, `GameRoot`. It creates every part of the game in `Awake` and runs them in a fixed order, so
+nothing depends on Unity's script execution order.
+
+| Step | Work | Class |
+| --- | --- | --- |
+| 1 | Screen size, notch, points per pixel | `ScreenPoints` |
+| 2 | Fingers, tilt, keys, controller | `DeviceInput` |
+| 3 | Controls, simulation, camera, effects, sound mix, sky | `FlightSession.Update` |
+| 4 | Events: sound, vibration, screens | `GameFlow.React` |
+| 5 | Quality and resolution | `PictureQuality` |
+| 6 | What is in the picture; uploads of new ground and trees | `WorldRenderer.Prepare` |
+| 7 | Volume, pitch and filters | `SoundscapePlayer` |
+| 8 | Menus | `GameMenus` |
+| 9 | Drawing, when URP renders the camera | `WorldRendererFeature` |
+
+`FlightSession` is the seam. It owns the simulation and everything that reacts to it, and reports moments worth a sound or a
+panel as `SessionEvent`s: throttle detent, touchdown with its sink rate, overstress, crash with its cause, and so on.
+
+## 6. World
+
+The first region is a square of about 65 km. Its shape is a **function** and not a stored height map: `CalderCoast.Height(north, east)`.
+Wheels, terrain mesh, trees, buildings and the painted maps all call the same function, so a wheel can never sink into
+ground that is drawn elsewhere, and the region costs no storage.
+
+- **Terrain:** five levels of square chunks, 512 m to 8 km wide, 32 × 32 quads each. `TerrainStreamer` decides which are needed;
+  up to three background threads build them; the main thread uploads at most three per frame. A chunk is replaced only when
+  all four of its children are ready, so holes cannot appear. Skirts hide the seams between levels.
+- **Trees:** 512 m tiles with up to 1,296 trees, placed by a seeded function in the background, drawn as instances from one buffer.
+- **Airfield:** runway, taxiways, markings, buildings and lamps come from `AirfieldLayout`, which physics and rendering share.
+- **Sea and sky:** functions of position, wind and time.
+
+### Precision
+
+Single precision is good to about a millimetre 15 km up, which is too coarse for a cockpit half a metre from the eye. Two
+rules prevent trembling and misplaced surfaces:
+
+- **Scenery** is placed relative to a *render origin* that jumps after the aircraft in steps of 512 m.
+- **The aircraft itself** is placed relative to the *eye*. The difference is computed in double precision on the CPU, and no
+  matrix that reaches the graphics chip contains the eye's position. `ViewTests` guards this rule.
+
+## 7. Rendering
+
+URP owns the screen, the camera and the menus on top. The picture in between is drawn by one renderer feature that records
+the whole frame as render graph passes. The camera's culling mask is empty and there are no scene objects to cull.
+
+**Why not URP's own lit shaders and passes?** The look depends on things that URP does not have on iPhone: a sky, haze and
+clouds that light everything consistently, planar mirrors, light shafts and a cockpit next to a horizon 60 km away.
+Drawing them on top of the standard path costs more than drawing them once. It also lets the browser preview use the same
+shading code. The price is that standard URP materials do not appear by themselves; see "Adding ordinary Unity objects".
+
+### Passes
+
+| # | Pass | Target | Note |
+| --- | --- | --- | --- |
+| 1 | Aircraft Shadow | 1024² or 2048² depth | Every frame, 19 m wide, sharp |
+| 2 | Wide Shadow | same size, 16 bit | Buildings and trees, 1.1 km wide. Redrawn only when the viewer moved 70 m, new trees arrived or the light turned |
+| 3 | Mirror Image, Mirror Blur | 0.33–0.5 of the scene | Sea, or the wet runway when low above it. Off at Low |
+| 4 | Scene | B10G11R11, 1–4 samples | Opaque: aircraft, buildings, trees, ground, sky, sea, cockpit |
+| 5 | Depth Resolve | R32F | Only on chips that cannot do it themselves. No supported iPhone needs it |
+| 6 | Clouds And Light Shafts | 0.25–0.5 of the scene | Ray-marched |
+| 7 | Composition | B10G11R11 | Joins 4 and 6, bends light behind the nozzle, then draws everything see-through |
+| 8 | Glare | half size and smaller | Six steps down, five up |
+| 9 | Picture | the screen | Tone, colour grading, then flight display and touch controls at full resolution |
+
+Depth is reversed. The nearest 2% of its range is reserved for the cockpit, from 5 cm to 40 m, so the cockpit never cuts into
+the world and both keep their precision.
+
+### Requested graphics features
+
+| Feature | Implementation |
+| --- | --- |
+| Procedural instancing | Trees, buildings, lamps and smoke are drawn from structured buffers with instanced procedural draws |
+| Directional light | One light, sun or moon, from `SkyClock`; two shadow maps plus the shadows of the clouds |
+| Rigged 3D mesh | 32 bones, two per vertex: control surfaces, gear, doors, nozzle, canopy, stick, pedals, pilot's head |
+| PBR textures | Base colour, normal, metal/occlusion/smoothness and emission maps; GGX reflection, sky light with occlusion |
+| Planar reflections | A mirrored view of the scene for sea or wet runway, blurred by waves and roughness |
+| Emissive bloom | Emission textures, burner, lamps and displays feed the glare pass |
+| Volumetric light | Haze is lit step by step along each view ray and shadowed by the clouds, which gives beams under broken cloud |
+| Colour grading | Shadow and highlight tint, saturation and contrast follow the height of the sun; tone curve; vignette; greying under high load |
+
+### Shared shader library
+
+`Shaders/Library/*.hlsl` holds the shading: atmosphere, clouds, ground, sea, surfaces, airfield, effects, grading. Unity compiles
+it as HLSL and the preview as GLSL ES 3.00 through a prelude of macros in `preview/web/shaders.js`. To keep both working, the
+library uses no matrices, no implicit conversions, no vector constructors with one argument and no static constants. All
+functions start with `BH`.
+
+### Quality levels
+
+| | Low | Medium | High | Ultra |
+| --- | --- | --- | --- | --- |
+| Pixels per point | 1.5 | 1.8 | 2.0 | 2.4 |
+| Samples | 1 | 2 | 4 | 4 |
+| Mirror, share of the scene | off | 0.33 | 0.4 | 0.5 |
+| Clouds and shafts, share of the scene | 0.25 | 0.33 | 0.4 | 0.5 |
+| Cloud / shaft steps | 14 / 6 | 20 / 8 | 28 / 10 | 40 / 14 |
+| Shadow map | 1024 | 1024 | 2048 | 2048 |
+| Trees one by one, metres | 900 | 1,300 | 1,800 | 2,300 |
+| Terrain detail factor | 1.1 | 1.3 | 1.5 | 1.7 |
+
+The screens of iPhone 11 and SE have 2 pixels per point, all others 3. Instruments, controls and text are always drawn at that
+full resolution. The values are in `Game/Rendering/RenderLevel.cs`.
+
+### Adding ordinary Unity objects
+
+Characters or props that should use the standard workflow (animator, prefab, URP material) need three things: a pass
+between 4 and 6 that draws a `RendererList` into the Scene target, a shader pass tagged for it that includes `Shaders/Library`
+for light and haze, and positions relative to the render origin. This is planned for the base interiors in milestone 3.
+
+## 8. Controls
+
+```
+fingers ─► TouchControls ─┐
+tilt ────► GyroSteering ──┼─► PilotControls ─► PilotInput ─► aircraft
+keys, controller ─────────┘        ▲
+                       FlightAssist, ApproachPower
+```
+
+- `TouchControls` lays out the widgets inside the safe area, follows every finger separately, and shows only what does something
+  at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone.
+- `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
+  steering starts.
+- `FlightAssist` is the pilot behind the touch-assisted scheme. It flies the same aircraft through the same stick, keeps clear
+  of terrain while the gear is up, flares, and holds the centreline.
+- `ApproachPower` holds the approach speed while the gear is down. Touching the throttle cancels it. It is off in Advanced.
+- Any scheme can be chosen in flight from the pause screen. Keyboard and controller work at any time without a setting.
+
+## 9. Interface
+
+- **Flight display and touch controls** are line drawings. `FlightDisplay` and `TouchControlsView` write lines, arcs and strokes of
+  letters into a `VectorCanvas`; each front end uploads one buffer and draws it in one call. No textures, sharp at any size.
+- **Cockpit displays** use the same canvas on the surfaces of the model.
+- **Menus** use UI Toolkit: one UXML document, one style sheet, one class (`GameMenus`) that shows the current screen of `GameFlow`.
+- **Units are points**, about 1/163 inch on every iPhone, which keeps thumb targets the same physical size on all of them.
+  Safe-area insets come from the system and reach controls, display and menus through one `ScreenLayout`.
+
+## 10. Language
+
+`Data/Text/texts.json` holds every word in English and Spanish, one line per text. The flight display, the lessons, the menus,
+the permission text of iOS and the preview read the same table. The language follows the device or the player's choice and
+can change at any time, also in flight. `LocalisationTests` fail when a translation, a placeholder or a letter of the
+instrument typeface is missing. A third language is one more field in `TextEntry` and one more column in the file.
+
+## 11. Data, content and saves
+
+| Kind | Format | Reason |
+| --- | --- | --- |
+| Flight model, rig, texts | JSON, read through a `TextAsset` | Tests, tools and preview read the same file without Unity |
+| Aircraft, game content | `ScriptableObject` | References to meshes, textures, sounds, shaders; editable in the Inspector |
+| Settings, pilot's record | JSON in the app's storage | Readable, tolerant of new and missing fields |
+
+- **`AircraftDefinition`** joins flight model, rig, meshes and textures of one aircraft. **`GameContent`** lists every asset the game
+  uses; the scene refers to it and to nothing else.
+- **First-open set-up:** `ProjectSetup` creates these assets and the scene the first time the project is opened, because only the
+  Editor can write them. Later runs fill only empty fields and never overwrite a choice made in the Inspector.
+- **Import rules are code** (`ImportRules`), so a replaced texture or model gets the right settings by itself.
+- **`ProjectChecks`** looks for empty fields, misplaced models, broken shaders and wrong settings. The iPhone build refuses to start
+  while it reports anything.
+- **Saves:** `SaveStore` writes the new version next to the old one, flushes it to storage, then swaps them and keeps the old one as
+  a backup. A checksum detects damage. If the file and its backup are both unreadable the player is told, and the game
+  starts with fresh settings.
+
+Nothing requires a connection. The game opens none, and Unity's own statistics are switched off.
+
+## 12. Devices, speed and heat
+
+1. **Starting point.** `DeviceTiers` picks a quality level and frame rate from the model name of the phone. The table is in the
+   [design document](GAME_DESIGN_DOCUMENT.md#13-devices). Unknown newer phones get the highest level.
+2. **While flying.** `QualityGovernor` averages frame times over 0.6 seconds. When they are too long it lowers the resolution
+   first, then moves to the next lower quality level, up to three. It raises them again carefully and remembers what failed.
+3. **Heat.** At the system's thermal state "serious" the resolution is limited to 80% per axis, at "critical" to its minimum.
+4. **Battery.** Menus run at 30 fps. Low Power Mode selects 30 fps unless the player chose a rate. The screen stays awake only in flight.
+
+**Rules for code that runs every frame:** no memory allocation in simulation, controls, display or effects; background threads
+for ground and trees; meshes and buffers are reused; large uploads are spread over frames.
+
+**Counted per frame** at High, with the real renderer and content (see the report for how): 150 to 200 draw calls and 380,000 to
+580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. **Calculated
+memory** for textures on the phone: about 87 MB. Speed on a phone has not been measured.
+
+## 13. How the planned modules connect
+
+Today `FlightSession` holds exactly one aircraft. The first task of milestone 2 is to split it: a `Theatre` that owns all aircraft,
+weapons and the clock, and the session as the view of one pilot on it. The parts below attach to the `Theatre`.
+
+| Module | Data | Input | Output | Tested by |
+| --- | --- | --- | --- | --- |
+| **Pilots** (enemy and squadron) | Skill, habits, personality per pilot | What sensors and eyes report, orders | `PilotInput`, the same structure a player produces | Tournaments between pilots, headless |
+| **Combat** | Weapon and sensor files | Launch and tracking requests, positions | Tracks, hits by component, events | Fixed encounters with expected ranges |
+| **Damage** | Component list per aircraft | Hits, overstress, fire | Changes to aerodynamics, engine, controls | Landing with each failure possible |
+| **Missions** | Mission asset: stages, triggers, goals, spawn lists | Theatre events | Goals, radio lines, result | Scripted pilots that fly every branch |
+| **Narrative** | Dialogue and facts, keyed text | Mission results, decisions | Lines to play, facts such as `respect.sokolov` | A search that proves every branch can be reached |
+| **Campaign** | Act and mission graph | Facts, results | Available missions, world changes | Same search, over the whole graph |
+| **Career** | Ranks, prices, awards | Logbook, results | Unlocks, supply points | Simulated careers |
+| **Theatre state** | Regions, forces | Operations, time | Patrols, traffic, prices | Thirty unattended days |
+
+Rules they will follow: AI pilots get no powers a player does not have; data classes are plain C# inside `ScriptableObject`s, so
+they can also be loaded from JSON in headless tests; story facts are named values in the save and not flags in code.
+
+## 14. Tests and tools
+
+| What | Command | Needs |
+| --- | --- | --- |
+| 264 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
+| Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
+| Project checks | Black Horizon > Check Project | Unity |
+| Browser preview | `python3 preview/build.py` | See `preview/README.md` |
+
+The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, compare the
+flight model with a published check case, verify that the model's wheels, control surfaces and displays agree with the
+simulation, and interrupt a save half-way.
+
+## 15. Decisions
+
+| Decision | Alternative | Why |
+| --- | --- | --- |
+| Own rigid body | Unity physics (PhysX) | Double precision, fixed 240 Hz, deterministic, testable without Unity |
+| Tables from wind tunnel data | Lift and drag formulas | Stall, adverse yaw and control weakness come for free and feel coherent |
+| Ground as a function | Height map tiles | No storage, no seams, physics and picture always agree. Regions with hand-made shapes will combine both |
+| Own frame inside URP | Standard URP path with post-processing | One light model for everything, fewer passes, shared with the preview |
+| Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |
+| JSON for flight data | Only `ScriptableObject`s | Can be tested and generated without the Editor |
+| Set-up by code on first open | Scene and assets committed from the start | The first milestone was written without an Editor. From then on the generated files are normal, committed assets |
+| 32 bones, two per vertex | Unity's skinning | Rigid parts need no more, and one draw call covers the whole aircraft |
+
+## 16. Known limits
+
+- One region, one aircraft, no other traffic.
+- Standard URP materials are not drawn until the pass described in section 7 exists.
+- Requires reversed depth and structured buffers in vertex shaders: Metal, Direct3D 11/12 or Vulkan. OpenGL is not supported.
+- The picture of the Scene view in the Editor is empty; the game is visible in the Game view while playing.
+- The first use of a shader may cause a short pause on a phone. Recording which ones a flight needs, on a device, and preparing
+  them while loading is one of the next tasks.

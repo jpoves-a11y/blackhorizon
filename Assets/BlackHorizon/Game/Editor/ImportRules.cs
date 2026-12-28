@@ -16,7 +16,6 @@ namespace BlackHorizon.Game.Editor
     {
         private const string Art = "Assets/BlackHorizon/Art/";
         private const string Sounds = "Assets/BlackHorizon/Audio/";
-        private const string Rig = "Assets/BlackHorizon/Data/Aircraft/kestrel_rig.json";
         // The ground strips are this wide. Every iPhone that the game supports can load twice as much.
         private const int LargestTexture = 8192;
 
@@ -135,7 +134,8 @@ namespace BlackHorizon.Game.Editor
 
         /// <summary>
         /// Moves every vertex to where it stands on the whole model, whatever the nodes of the file looked like, because the game draws
-        /// meshes and not hierarchies. Vertices of moving parts also learn which bones of the rig file they follow.
+        /// meshes and not hierarchies. Vertices of moving parts also learn which bones of the rig file they follow: for Kestrel.fbx that
+        /// is Data/Aircraft/kestrel_rig.json, and so on.
         /// </summary>
         private void OnPostprocessModel(GameObject model)
         {
@@ -158,27 +158,39 @@ namespace BlackHorizon.Game.Editor
             }
 
             SkinnedMeshRenderer[] skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            if (skins.Length > 0)
+            if (skins.Length == 0)
             {
-                context.DependsOnSourceAsset(Rig);
-                string[] names = JsonUtility.FromJson<RigDefinition>(File.ReadAllText(Rig)).bones.Select(b => b.name).ToArray();
-                foreach (SkinnedMeshRenderer skin in skins)
+                return;
+            }
+
+            string rig = $"Assets/BlackHorizon/Data/Aircraft/{Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant()}_rig.json";
+            context.DependsOnSourceAsset(rig);
+            if (!File.Exists(rig))
+            {
+                context.LogImportError($"{assetPath} has moving parts, but there is no {rig} that says how they move.");
+                return;
+            }
+
+            string[] names = JsonUtility.FromJson<RigDefinition>(File.ReadAllText(rig)).bones.Select(b => b.name).ToArray();
+            foreach (SkinnedMeshRenderer skin in skins)
+            {
+                if (!Attach(skin, names))
                 {
-                    Attach(skin, names);
+                    context.LogImportError($"{assetPath}: {skin.name} follows bones that {rig} does not know. Export both again.");
                 }
             }
         }
 
         // Writes texture coordinate 1 as Shaders/Aircraft.shader reads it: number of the first bone, of the second, share of the first.
-        private void Attach(SkinnedMeshRenderer skin, string[] names)
+        // Returns false when the rig has no such bone.
+        private static bool Attach(SkinnedMeshRenderer skin, string[] names)
         {
             Mesh mesh = skin.sharedMesh;
             Transform[] bones = skin.bones;
             float[] numbers = Array.ConvertAll(bones, b => (float)Array.IndexOf(names, b.name));
             if (numbers.Contains(-1))
             {
-                context.LogImportError($"{assetPath}: {skin.name} follows bones that {Rig} does not know. Export both again with tools/art/build_kestrel.py.");
-                return;
+                return false;
             }
 
             Matrix4x4[] toModel = bones.Zip(mesh.bindposes, (bone, bind) => bone.localToWorldMatrix * bind).ToArray();
@@ -201,6 +213,7 @@ namespace BlackHorizon.Game.Editor
             // The model also stays a normal Unity model with bones, which is handy for looking at it.
             mesh.bindposes = Array.ConvertAll(bones, b => b.worldToLocalMatrix);
             mesh.RecalculateBounds();
+            return true;
         }
 
         // --- Sounds --------------------------------------------------------------------------------------------------------------

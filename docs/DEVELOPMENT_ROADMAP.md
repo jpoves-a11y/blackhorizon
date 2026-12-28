@@ -4,7 +4,8 @@ Six milestones. Each one ends with something that can be installed, played and t
 before may stop working. A milestone is finished when every exit criterion is met on a real iPhone, not when its code is
 written.
 
-Current position: **Milestone 1, in progress.** The honest state of each part is in
+Current position: **Milestone 1.** Its code and content are written and tested as far as that is possible without the Unity Editor
+and without a phone. It is finished once the criteria that need both are met. The state of each one is in
 [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md).
 
 ## Rules for every milestone
@@ -29,14 +30,18 @@ One aircraft, one airfield, one stretch of coast. Take off, fly, land.
 | Cameras | Chase and cockpit |
 | Flight display | All navigation and landing symbols; respects safe areas |
 | Environment | Airfield, coast, sea, sky, day cycle, wind |
+| Languages | English and Spanish, switchable at any time |
 | Performance | 30 fps minimum on iPhone 11, 60 fps on iPhone 13 Pro or later, no memory growth in 20 minutes |
 
 ## Milestone 2: aircraft and combat
+
+First task: split `FlightSession` into a `Theatre` that owns all aircraft and a session that is one pilot's view of it.
 
 | Part | Exit criterion |
 | --- | --- |
 | Aircraft systems | Component damage changes handling; five emergencies can be flown to a landing |
 | Second and third aircraft | Levanter and Korshun pass their own test cards and feel different in a blind test |
+| Cockpit | Gear, lights, autopilot, radio and display pages work by touching them |
 | Combat | Radar, infrared tracker, Pike, Lance, cannon, countermeasures |
 | Opponents | Recruit and Regular tiers; a player who manages energy beats one who does not |
 | Wingman | Formation, four orders, survives without help |
@@ -86,7 +91,7 @@ a complete small game; later acts reuse its tools and may lose optional objectiv
 
 ## Milestone 6: polish and release
 
-Final audio and score, localisation, accessibility review, device matrix, thermal and battery targets, App Store materials,
+Final audio and score, review of both languages by native speakers, accessibility review, device matrix, thermal and battery targets, App Store materials,
 privacy manifest, age rating, closed beta through TestFlight, fixes, release.
 
 ## Dependencies between milestones
@@ -106,7 +111,7 @@ M1 flight ──► M2 combat ──► M4 campaign ──► M6 release
 | M3 | 4 | Environment art |
 | M4 | 8 | Writing, missions, characters, voice, cinematics |
 | M5 | 5 | Simulation, more art, more aircraft |
-| M6 | 3 | Testing, audio, localisation |
+| M6 | 3 | Testing, audio, release |
 
 The code can be built steadily by a very small team. The art, voice and mission content at the quality described in the
 design document cannot: that work is comparable to a commercial production and needs artists, writers, actors and a
@@ -128,3 +133,7 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | Date | Entry |
 | --- | --- |
 | 2026-12-28 | Flight core, regression tests, design documents. Milestone 1 started |
+| 2026-12-28 | Aircraft, airbase, region, controls, displays, effects and placeholder sounds. Browser preview with the same core and shading |
+| 2026-12-28 | Spanish added next to English, switchable. From now on every text is written in both languages |
+| 2026-12-28 | Unity project: rendering, input, menus, sound, saves, quality control, first-open set-up, iPhone build. Compiled against Unity 6.3; not opened in the Editor yet |
+| 2026-12-28 | Milestone 1 report written. Open: first run in the Editor and on phones, measurements, corrections from both |

@@ -25,9 +25,18 @@ Run from this folder. `TMPDIR` holds caches of the slow steps; keep it between r
 | `python build_environment.py` | `AirbaseKit.fbx`, `Trees.fbx` | 3 s |
 | `python surface_tiles.py` | Building surfaces | 10 s |
 | `python ground_layers.py` | Ground surfaces (downloads CC0 scans) | 20 s |
-| `dotnet run -c Release --project ../dotnet/WorldBake` (from the repository root: `tools/dotnet/WorldBake`) | Region maps | 10 s |
+| `python sky_maps.py` | Noise, clouds, waves, runway numbers | 5 s |
+| `python app_icon.py` | App icon, from the model | 1 min |
 
-Add `--glb <folder>` to the mesh commands to export the browser preview's models as well.
+The maps of the region and the airfield come from the game's own terrain code. Run this one from the repository root:
+`dotnet run -c Release --project tools/dotnet/WorldBake` (10 s; add `-- 0` for the airfield alone).
+
+Add `--glb <folder>` to the mesh commands to export the models for the browser preview as well, then run
+`python preview/pack_models.py <folder>` from the repository root. It also writes `Game/Editor/ModelBounds.json`, the sizes
+that **Black Horizon > Check Project** compares with.
+
+New files need a `.meta` file, or Unity makes one with another identity on every computer: `python3 tools/unity/write_metas.py`. It
+leaves existing ones alone. Sounds are made by `tools/audio/build_sounds.py`.
 
 ## How the aircraft is made
 

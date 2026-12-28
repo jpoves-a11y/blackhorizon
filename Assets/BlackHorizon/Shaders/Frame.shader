@@ -1,5 +1,5 @@
 // From light to picture: clouds and light shafts at low resolution, their composition with the scene, glare, tone and
-// colour. The order of the passes is the order of Game/Rendering/FramePass.cs.
+// colour. The order of the passes is that of PicturePass in Game/Rendering/ShaderPasses.cs.
 Shader "Hidden/BlackHorizon/Frame"
 {
     SubShader

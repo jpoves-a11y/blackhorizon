@@ -1,0 +1,229 @@
+# Asset requirements
+
+Every model, texture, sound and font of the game: what exists, how good it is, what has to replace it, and how to bring a
+replacement into the project.
+
+## 1. Rules
+
+1. **Nothing without a licence.** Every file from outside has a row in `Assets/BlackHorizon/Art/LICENSES.md` or
+   `Assets/BlackHorizon/Audio/README.md` before it is merged.
+2. **Placeholders are called placeholders**, here, in the reports and in the game's credits.
+3. **No real manufacturers, squadrons, names or logos** without a written licence. Aircraft are fictional.
+4. **This repository is public.** Assets bought from a store may be shipped inside the game but usually not redistributed as
+   files. Before the first purchase, make the repository private or keep bought assets in a private one.
+
+| Licence | Allowed | Note |
+| --- | --- | --- |
+| Made for this project, rights assigned in writing | Yes | Preferred for aircraft, characters, voices, music |
+| CC0, public domain | Yes | Keep the source link |
+| SIL Open Font License | Yes, for fonts | Ship the licence text |
+| Asset store or library, royalty-free, commercial use in apps | Yes | See rule 4 |
+| CC BY | Yes, with credit in the game | |
+| CC BY-SA, GPL | No | Could extend to our own work |
+| Non-commercial, no-derivatives, "editorial use only", unknown | No | |
+
+## 2. What exists after milestone 1
+
+Quality: **final** can ship if it also looks right on a phone, **prototype** is complete and correct but not at the quality of the design document,
+**placeholder** only marks the place.
+
+| Asset | Made by | Quality | What a final version needs |
+| --- | --- | --- | --- |
+| AF-7 Kestrel, exterior | `tools/art`, by script | Prototype | An artist's model: crisp panel gaps, intake and wheel well interiors, pylons, hand-made wear |
+| Kestrel cockpit | `tools/art`, by script | Prototype | Modelled switches and harness, readable labels, seat materials |
+| Pilot | `tools/art`, by script | Placeholder | A character with helmet, visor, suit and mask variants; idle and load animation |
+| Airbase buildings and vehicles | `tools/art`, by script | Prototype | Modular kit with damage states, interiors for hangar, tower and briefing room |
+| Trees | `tools/art`, by script | Placeholder | Five or six species, seasons, a painted stand-in for the distance |
+| Ground surfaces | Poly Haven scans, CC0, recoloured | Final for this region | More layers for snow, desert and city regions |
+| Region and airfield maps | `tools/dotnet/WorldBake`, from the game's own terrain function | Final by construction | Rebaked when the terrain changes |
+| Clouds, sky, sea noise | `tools/art`, by script | Final | |
+| Burner, smoke, spray, vapour, lamps | Shaders | Prototype | Tuning by an effects artist on a device |
+| Engine, wind, tyre and cabin loops | `tools/audio`, synthesised | **Placeholder** | Recordings, see section 5 |
+| Clicks, gear, touchdown, warnings, crash | `tools/audio`, synthesised | **Placeholder** | Recordings and designed sounds |
+| Menu theme | `tools/audio`, synthesised sketch | **Placeholder** | A composed and recorded theme |
+| App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
+| Typefaces Barlow, B612 Mono | SIL Open Font License | Final | |
+| Flight display, cockpit displays, touch controls | Drawn by code | Final | |
+
+### Missing altogether
+
+| Asset | Needed in |
+| --- | --- |
+| Radio static and voice effects, pilot voices | M2 for wingmen, M4 for the story |
+| AF-9 Levanter, VK-27 Korshun; missiles, pylons, flares, damage parts | M2 |
+| Airport and environment ambience, rain, thunder, snow, sea | M3 |
+| Civil aircraft and ships; interiors of Calder Point; ground crew | M3 |
+| Characters: Voss, Mercer, Cross, Sokolov, Kessler, player | M3 portraits, M4 models |
+| Remaining aircraft and regions | M4, M5 |
+| Adaptive score | M4 |
+| App Store screenshots and trailer | M6 |
+
+## 3. Bringing a file into the project
+
+The import settings are code (`Game/Editor/ImportRules.cs`), so there is nothing to set by hand. Replacing a file takes three steps:
+
+1. Overwrite the file with the same name in the same folder. Leave its `.meta` file alone: it holds the identity that the game
+   refers to.
+2. Go back to Unity, which imports it again.
+3. Choose **Black Horizon > Check Project**. It names anything that does not fit.
+
+To use a file under another name, drag it into its field of `Content/GameContent` or `Content/Kestrel` in the Inspector. The
+set-up command never overwrites a field that is filled.
+
+### Textures
+
+Rules follow the end of the name for aircraft, and the whole name for everything else.
+
+| Name | Channels | Colour | Size now | On the phone |
+| --- | --- | --- | --- | --- |
+| `*_BaseColor` | RGB paint | sRGB | 4096² | ASTC 5×5 |
+| `*_Normal` | RGB, OpenGL direction (green up) | data | 4096² | ASTC 5×5 |
+| `*_Mask` | R metal, G occlusion, A smoothness | data | 2048² | ASTC 5×5 |
+| `*_Emission` | RGB light at night | sRGB | 1024² | ASTC 6×6 |
+| `Ground_Color`, `Ground_Detail` | 8 surfaces side by side: meadow, farmland, forest, rock, beach, upland, asphalt, concrete. Colour; RG slope, B roughness | sRGB; data | 8 × 1024² | ASTC 6×6 |
+| `Buildings_Color`, `Buildings_Detail` | 16 surfaces side by side, order in `tools/art/surface_tiles.py`. Colour with A = glow at night; RG slope, B occlusion, A smoothness | sRGB; data | 16 × 512² | ASTC 5×5 |
+| `CalderCoast_Shape`, `CalderCoast_Cover`, `CalderPoint_Surface` | Described in `tools/dotnet/WorldBake` | data | 4096², 2048 × 640 | ASTC 5×5, 4×4 |
+| `Noise`, `WaterNormal`, `CloudNoise`, `RunwayNumbers` | Described in `tools/art/sky_maps.py` | data | up to 512² | mostly uncompressed |
+| `AppIcon` | RGB without alpha | sRGB | 1024² | not in the game |
+
+### Models
+
+FBX, metres, one unit is one metre, y up, front towards +z in Unity. Normals are used as they are in the file. Materials do not
+matter except for their names. Transforms of nodes are baked on import, so any hierarchy works.
+
+**Aircraft** (`Art/Aircraft/<Name>/<Name>.fbx`), origin at the centre of gravity:
+
+| Node | Content | Triangles now | Limit |
+| --- | --- | --- | --- |
+| `Airframe_LOD0`, `1`, `2` | Body, wings, gear, nozzle. Material `Kestrel`; the glowing inside of the nozzle `KestrelBurner` | 22,722 / 7,892 / 3,508 | 30,000 / 10,000 / 4,000 |
+| `Canopy_LOD0`, `1` | Glass | 836 / 220 | 1,200 / 300 |
+| `Cockpit`, `Cockpit_LOD1` | Tub, panels, seat, stick, throttle | 8,708 / 2,121 | 15,000 / 2,500 |
+| `Pilot` | | 1,190 | 6,000 |
+| `Combiner` | Glass plate of the flight display | 2 | 50 |
+
+The first level is used up to 45 m, the second up to 130 m, the third beyond that and in reflections.
+
+*Moving parts* follow at most two bones per vertex. The bones must carry these names:
+
+> `Body` · `FlaperonL/R` · `SlatL/R` · `StabilatorL/R` · `Rudder` · `BrakeUpL/R` · `BrakeLowL/R` · `NozzleExit` · `Canopy` · `Stick` · `Throttle` ·
+> `PedalL/R` · `PilotHead` · `NoseStrut` · `NoseOleo` · `NoseWheel` · `NoseDoorL/R` · `MainStrutL/R` · `MainOleoL/R` · `MainWheelL/R` · `MainDoorL/R`
+
+The rig file `Data/Aircraft/<name>_rig.json` gives each bone its parent, pivot and motions, the places of the cockpit displays and the
+points where lamps, trails and vapour start. Its axes are those of the simulation: x forward, y right, z down. If a new model moves a
+hinge or a wheel, change the numbers there; `RigTests` then checks that wheels, surfaces and displays agree with the flight model.
+
+*Inside of the nozzle:* u runs from the flame holder (0) to the lip (1), v around the pipe.
+
+**Buildings and props** (`Art/Environment/Buildings/AirbaseKit.fbx`), origin on the ground, front towards +z. One mesh per kind, named
+like the entries of `PropKind`. They share one material: vertex colour RGB tints the surface, vertex colour A is the number of the surface
+(0 to 15) divided by 15.
+
+| Kind | Triangles | Kind | Triangles | Kind | Triangles |
+| --- | --- | --- | --- | --- | --- |
+| ControlTower | 730 | FuelTank | 474 | House | 108 |
+| Hangar | 296 | FireStation | 114 | Barn | 106 |
+| MaintenanceHangar | 326 | RadarDome | 606 | FuelTruck | 700 |
+| SquadronBuilding | 234 | Windsock | 150 + 240 cloth | FloodLight | 148 |
+| Shelter | 174 | Lighthouse | 1,208 | Parked Kestrel | 8,112 / 3,652 |
+
+Limit for new ones: 1,500 per building, 3,000 for a landmark, 1,500 per vehicle.
+
+**Trees** (`Art/Environment/Vegetation/Trees.fbx`): one metre tall, `Conifer_LOD0/1` with 100 / 16 triangles, `Broadleaf_LOD0/1` with 150 / 26.
+Solid shapes without cut-out textures, which are slow on phone chips. Vertex colour RGB is the leaf colour, A how far the wind moves the vertex.
+
+When a new model has a different size on purpose, update `Game/Editor/ModelBounds.json`, or the project check will report it.
+`preview/pack_models.py` writes that file for models made by `tools/art`.
+
+### Sounds
+
+WAV files in `Assets/BlackHorizon/Audio`, music as Ogg Vorbis. The rules load short sounds uncompressed, so loops close without a gap, and
+stream the music.
+
+### A second aircraft
+
+1. Write its data builder next to `tools/data/build_kestrel_config.py` and add its test cards.
+2. Put `<Name>.fbx` and its textures into `Art/Aircraft/<Name>`, and `<name>_rig.json` into `Data/Aircraft`.
+3. Choose **Assets > Create > Black Horizon > Aircraft** and fill the fields. **Airframe** and **Burner** use the same meshes; `Submesh` is
+   the place of their material in the model, counted from zero.
+4. Drag the new asset into **Fighter** in `Content/GameContent`.
+
+## 4. Budgets
+
+| | Low | Medium | High | Ultra |
+| --- | --- | --- | --- | --- |
+| Triangles per frame, all passes | 300,000 | 500,000 | 700,000 | 900,000 |
+| Draw calls per frame | 150 | 250 | 300 | 350 |
+| Textures in memory | 150 MB | 200 MB | 250 MB | 300 MB |
+| Sounds in memory | 20 MB | 30 MB | 30 MB | 30 MB |
+
+Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 3.3 MB of sounds. The first two were
+counted with the real renderer, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
+maps of the region, so those are the first place to save if a phone needs it.
+
+| New asset | Triangles, nearest level | Textures |
+| --- | --- | --- |
+| Fighter | 30,000 and 15,000 cockpit | 2 × 4096², 2048², 1024² |
+| Transport, airliner | 35,000 | 2 × 4096², 2048² |
+| Helicopter | 25,000 | 2 × 2048², 1024² |
+| Aircraft flown only by the computer | 12,000 | 2 × 2048², 1024² |
+| Missile, tank, pod | 800 | Shared 1024² |
+| Ship | 15,000 | 2 × 2048² |
+| Character, near / in a crowd | 18,000 / 3,000 | 2 × 2048² / 512² |
+| Interior of a base room | 40,000 | 4 × 2048², shared surfaces |
+
+## 5. Sounds to record or commission
+
+Deliver as 48 kHz, 24 bit, mono for everything that is placed in the world, without compression, reverb or Doppler shift. The game adds
+distance, direction, Doppler shift, the muffling by the canopy and the final limiter.
+
+### Loops
+
+Seamless, 5 to 20 seconds, at one constant power. The game changes volume, pitch and brightness.
+
+| File | Record | Pitch in the game |
+| --- | --- | --- |
+| `Roar` | Fighter engine at full power without afterburner, 30 to 50 m behind and to the side | 0.72 at idle to 1.06 |
+| `Whine` | The same engine from ahead: compressor and fan | Follows engine speed, 0.15 to 1.05 |
+| `Burner` | Afterburner only, same place as `Roar` | 0.94 to 1.04 |
+| `Wind` | Air over a canopy at 400 kt or more, recorded inside | 0.7 to 1.4 |
+| `Tyres` | Rolling on concrete at 100 kt, inside a wheel well or cockpit | 0.5 to 1.2 |
+| `Cabin` | Air conditioning and avionics of a cockpit with the engine idling | 1 |
+
+A later version should replace `Roar` by three layers (idle, middle, full), each recorded at its own power.
+
+### Single sounds
+
+`Click` · `ThrottleGate` and `ThrottleGateThrough` (metal detent) · `GearMoving` (2.6 s) · `GearLocked` · `GearBlocked` · `Liftoff` (struts extend) ·
+`Touchdown` (tyre chirp and thump) · `Scrape` · `OverStress` (airframe groans) · `Crash` · `Splash` · `Caution` · `PullUp` (repeats every 1.25 s) ·
+`Landed` and `GuideStep` (musical)
+
+### Not in the game yet
+
+| Group | Content |
+| --- | --- |
+| **Radio** | Static beds, key clicks, squelch tails; an effect chain for voices rather than processed recordings |
+| **Voices** | Voss, Mercer, Cross, Sokolov, Kessler, Vale, tower, controllers, wingmen. English and Spanish are separate recordings with the same line keys. Synthetic voices only with the written consent of the actor they are based on |
+| **Airport** | Ground power units, tugs, distant engines, announcements, rain on a hangar roof |
+| **Weather** | Rain on canopy and concrete, thunder near and far, wind in cables, snow |
+| **Coast** | Surf, gulls, buoys, a lighthouse horn |
+| **Music** | Main theme, base, briefing, patrol, tension, combat, loss, four endings; in stems of strings, low brass, pulse and piano that can be mixed by the game |
+
+## 6. What to replace first
+
+In the order in which players would notice:
+
+1. Engine and wind loops. Sound is half of the feeling of power, and these are clearly synthetic.
+2. The cockpit, which fills the screen in one of the two main views.
+3. The Kestrel's exterior textures, then its model.
+4. Trees and buildings near the runway.
+5. Theme music and app icon, before anything is shown in public.
+
+## 7. Software the project depends on
+
+| Software | Used for | Licence |
+| --- | --- | --- |
+| Unity 6.3 and its packages | The game | Unity terms of service; packages under the Unity Companion License |
+| .NET 10 | Tests, tools, preview runtime | MIT |
+| NUnit, Microsoft.NET.Test.Sdk, NUnit3TestAdapter | Headless tests, not shipped | MIT |
+| Blender 5.2 as a Python module | Art scripts, not shipped | GPL; does not extend to the files it writes |
+| NumPy, SciPy, Pillow, ffmpeg | Art and sound scripts, not shipped | BSD, BSD, MIT-CMU, LGPL or GPL |

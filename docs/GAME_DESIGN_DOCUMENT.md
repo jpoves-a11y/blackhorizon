@@ -40,7 +40,7 @@ The identity that is ours: information is the enemy's weapon. Displays can lie, 
 
 | Minute | Player does | Player learns |
 | --- | --- | --- |
-| 0 | Opens the game. The aircraft is on the runway at sunrise, engine running. One prompt: push the throttle | There is no menu between them and flying |
+| 0 | Opens the game. The aircraft is on the runway in the evening sun, engine running. One prompt: push the throttle | There is no menu between them and flying |
 | 1 | Takes off with touch assistance | Throttle, pitch, gear |
 | 3 | Flies along the coast to a lighthouse, low | Roll, camera, speed |
 | 6 | Lands with guidance, or crashes and restarts on final approach in two seconds | Approach, flare, brakes |
@@ -94,7 +94,7 @@ engineering or training tool.
 
 | Level | Pitch and roll | Speed | Limits |
 | --- | --- | --- | --- |
-| **Guided** | Point where you want to go; the aircraft flies there and holds level when released | Automatic if the player wants | Will not stall or hit the ground unless told to twice |
+| **Guided** | Point where you want to go; the aircraft flies there and holds level when released | Automatic if the player wants | Will not stall. Climbs over terrain by itself while the gear is up |
 | **Standard** | Direct stick, turn compensation, runway steering help | Manual | Angle of attack and g limited by the flight control system |
 | **Pilot** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
 
@@ -282,6 +282,10 @@ frames, no fake terminals. Every screen is reachable in two taps from the base m
 **Cinematics** are rendered in the engine with the player's own aircraft and pilot, last under ninety seconds and can be
 skipped. **Sound:** engines respond to load, speed, distance and position; the cockpit filters the outside; the radio is a
 character. **Music** is original, sparse, led by strings, low brass and a detuned piano, and responds to tension.
+
+**Language.** English and Spanish from the first milestone on, with the same care. The game follows the language of the phone, and the
+player can switch at any time, also in flight. Every word comes from one table. Voices are recorded in both languages, with
+subtitles in either.
 
 ## 13. Devices
 

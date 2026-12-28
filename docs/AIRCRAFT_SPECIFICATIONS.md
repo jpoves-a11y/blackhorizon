@@ -58,7 +58,7 @@ multirole fighter with a cropped wing and a chin intake.
 
 | | |
 | --- | --- |
-| Length, nose probe to nozzle | about 14.9 m |
+| Length, nose probe to nozzle | 14.6 m |
 | Wing span | 9.14 m; 9.5 m over wingtip rails |
 | Wing area | 27.87 m² |
 | Empty mass, with pilot and fixed equipment | 8,500 kg |
@@ -88,7 +88,7 @@ Half fuel unless noted, no wind, standard day.
 | Full roll at 400 kt | 90° in 0.6 s, 280°/s |
 | Slowest level flight | 96 kt clean, 107 kt with gear and flaps |
 | Approach speed at 13° angle of attack | 134 kt |
-| Landing roll, brakes from touchdown / nose held high first | 607 m / 1,099 m |
+| Landing roll, brakes from touchdown / nose held high first | 620 m / 1,091 m |
 
 ### Data sources and accuracy
 
@@ -116,9 +116,12 @@ Half fuel unless noted, no wind, standard day.
 
 ### Cockpit
 
-Side-stick on the right, throttle on the left, two square multifunction displays, a central standby instrument and a wide
-flight display. The simplified interaction set is gear, speed brake, lights and display pages. The advanced set
-adds the master, fuel, electrical and engine-start panels.
+Side-stick on the right, throttle on the left and a wide flight display ahead. Three displays work: **left** the compass rose with
+the home runway, its distance and the wind, **right** engine, fuel, gear, flaps and speed brake, and a **standby** attitude
+instrument in the middle. The panel lighting comes on at night.
+
+Milestone 2 makes the cockpit respond to touch, in two depths. *Simplified:* gear, speed brake, lights, autopilot, radio channel and
+display pages. *Advanced* adds the master, fuel, electrical and engine-start panels.
 
 ## 4. Design targets for the other aircraft
 
@@ -163,6 +166,7 @@ Engine figures are dry/maximum thrust per engine. "Mach 0.75" and similar are op
 2. Run the flight test programme and adjust until the handling column is satisfied.
 3. Add tests with the accepted ranges, as in `FlightModelTests.cs`.
 4. Build the model to the bone names in the asset document.
-5. Create an `AircraftDefinition` asset that joins data, prefab, sounds and cockpit.
+5. Create an `AircraftDefinition` asset that joins flight data, rig, meshes and textures. The steps in Unity are in
+   [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md#a-second-aircraft).
 
 If licensed aircraft become available they enter through the same path; only the last two steps change.
