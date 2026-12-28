@@ -1,0 +1,43 @@
+# Browser preview
+
+A page that runs the flight prototype without Unity, on a phone or a computer. It exists so the game can be flown and judged before (and beside) the iPhone build.
+
+It is not the Unity build. What the two share, and what they don't:
+
+| Part | Source | Shared with the iPhone game |
+|---|---|---|
+| Flight model, controls, cameras, head-up display, world, effects, session, saves | `Assets/BlackHorizon/Scripts/` compiled to WebAssembly | yes, the same C# files |
+| Shading: light, sky, clouds, terrain, sea, aircraft, colour grading | `Assets/BlackHorizon/Shaders/Library/*.hlsl` | yes, the same files |
+| Words in English and Spanish | `Assets/BlackHorizon/Data/Text/texts.json` | yes |
+| Models, textures, sounds | `Assets/BlackHorizon/Art/`, `Assets/BlackHorizon/Audio/`, repacked by `pack_models.py` and `build.py` | yes, in other file formats |
+| Drawing order, buffers, reflections, shadows, bloom | `web/renderer.js` (WebGL2) | no, the iPhone game uses Unity's URP |
+| Menus | `web/index.html`, `web/main.js`, `web/style.css` | no, the iPhone game uses UI Toolkit |
+
+## Build and run
+
+Needs Python 3.10+ with `numpy` and `pillow`, `ffmpeg`, and the .NET 10 SDK with the WebAssembly tools (`dotnet workload install wasm-tools`).
+
+```
+python3 preview/build.py                       # everything, into preview/dist
+python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
+```
+
+`build.py web`, `build.py art` and `build.py runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
+
+## Files
+
+- `host/Bridge.cs`: the only C# made for the page. Passes numbers in and out of `FlightSession`; holds no rules of the game.
+- `web/main.js`: screens, saving, frame loop. `web/game.js`: calls into the core. `web/input.js`: keyboard, gamepad, tilt. `web/sound.js`: sound. `web/texts.js`: the words.
+- `web/shaders.js`: a short prelude of macros that lets GLSL ES 3.00 compile the shared HLSL library, and one entry point per material.
+- `web/renderer.js`, `web/gl.js`, `web/assets.js`: the renderer and its loaders.
+
+## Controls
+
+Touch: throttle on the right, the rest depends on the steering chosen in Settings. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause. Any standard gamepad also works.
+
+Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and the permission it asks for.
+
+## Limits
+
+- Measured only with software rendering in Chromium. Speed on real phones and graphics cards is not measured yet; the picture quality adapts itself to the frame rate.
+- The sounds are synthesised placeholders and were checked by their spectra, not by ear.

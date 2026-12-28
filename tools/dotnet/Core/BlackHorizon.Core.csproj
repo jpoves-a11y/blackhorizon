@@ -14,6 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(GameRoot)/FlightPhysics/**/*.cs" LinkBase="FlightPhysics" />
+    <Compile Include="$(GameRoot)/Localisation/**/*.cs" LinkBase="Localisation" />
     <Compile Include="$(GameRoot)/Controls/**/*.cs" LinkBase="Controls" />
     <Compile Include="$(GameRoot)/Cameras/**/*.cs" LinkBase="Cameras" />
     <Compile Include="$(GameRoot)/AircraftSystems/**/*.cs" LinkBase="AircraftSystems" />

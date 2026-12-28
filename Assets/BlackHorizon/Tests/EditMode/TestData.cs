@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using BlackHorizon.AircraftSystems;
 using BlackHorizon.FlightPhysics;
+using BlackHorizon.Localisation;
 
 namespace BlackHorizon.Tests
 {
@@ -34,13 +35,17 @@ namespace BlackHorizon.Tests
             }
         }
 
-        public static AircraftConfig LoadAircraft(string id) => Load<AircraftConfig>(id + ".json");
+        public static AircraftConfig LoadAircraft(string id) => Load<AircraftConfig>("Aircraft/" + id + ".json");
 
-        public static RigDefinition LoadRig(string id) => Load<RigDefinition>(id + "_rig.json");
+        public static RigDefinition LoadRig(string id) => Load<RigDefinition>("Aircraft/" + id + "_rig.json");
+
+        public static TextFile LoadTexts() => Load<TextFile>("Text/texts.json");
+
+        public static TextTable Texts(string language) => new TextTable(LoadTexts(), language);
 
         private static T Load<T>(string file)
         {
-            string json = File.ReadAllText(Path.Combine(Root, "Assets/BlackHorizon/Data/Aircraft", file));
+            string json = File.ReadAllText(Path.Combine(Root, "Assets/BlackHorizon/Data", file));
 #if UNITY_5_3_OR_NEWER
             return UnityEngine.JsonUtility.FromJson<T>(json);
 #else

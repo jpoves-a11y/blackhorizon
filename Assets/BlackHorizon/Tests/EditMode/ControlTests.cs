@@ -242,6 +242,20 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
+        public void Arranging_shows_every_control_of_the_scheme_even_on_the_ground([Values] ControlScheme scheme)
+        {
+            var touch = new TouchControls(new ControlSettings { scheme = scheme }, Gate);
+            touch.SetContext(onGround: true, gearDown: true);
+            Assert.That(touch.Find(WidgetId.Gear).Visible, Is.False);
+            touch.BeginEditing();
+            Assert.That(touch.Find(WidgetId.Gear).Visible, Is.True);
+            bool stick = scheme == ControlScheme.VirtualStick || scheme == ControlScheme.Advanced;
+            Assert.That(touch.Find(WidgetId.Stick).Visible, Is.EqualTo(stick));
+            touch.EndEditing();
+            Assert.That(touch.Find(WidgetId.Gear).Visible, Is.False);
+        }
+
+        [Test]
         public void Damaged_settings_are_repaired()
         {
             var settings = new ControlSettings

@@ -6,6 +6,7 @@ using BlackHorizon.Controls;
 using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Hud;
+using BlackHorizon.Localisation;
 using BlackHorizon.World;
 
 namespace BlackHorizon.Gameplay
@@ -141,6 +142,19 @@ namespace BlackHorizon.Gameplay
             }
         }
 
+        /// <summary>Language of the flight display and the lesson. Can change at any time.</summary>
+        public TextTable Texts
+        {
+            set
+            {
+                var words = new HudWords(value);
+                _display.Words = words;
+                _controlsView.Words = words;
+                _pages.Words = words;
+                Guide.Texts = value;
+            }
+        }
+
         public event Action<SessionEvent> EventRaised;
 
         public FlightSession(AircraftConfig aircraft, ControlSettings controls, PilotLog log, CalderCoast terrain = null)
@@ -196,12 +210,7 @@ namespace BlackHorizon.Gameplay
         public void Begin(in FlightPlan plan)
         {
             Plan = plan;
-            Weather = Weather.For(plan.weather);
-            Aircraft.Wind.Settings = Weather.Wind;
-            Ground.Wetness = Weather.Wetness;
-            Sky.Hour = plan.hour;
-            Sky.VisibilityKm = Weather.VisibilityKm;
-            Sky.Update(0);
+            SetConditions(plan.hour, plan.weather);
 
             bool onGround = plan.start == StartPoint.Runway;
             bool gearDown = onGround || plan.start == StartPoint.Approach;
@@ -260,6 +269,21 @@ namespace BlackHorizon.Gameplay
             {
                 Guide.Stop();
             }
+        }
+
+        /// <summary>Changes the time of day and the weather without touching the aircraft; the menu shows a choice at once.</summary>
+        public void SetConditions(double hour, WeatherKind weather)
+        {
+            FlightPlan plan = Plan;
+            plan.hour = hour;
+            plan.weather = weather;
+            Plan = plan;
+            Weather = Weather.For(weather);
+            Aircraft.Wind.Settings = Weather.Wind;
+            Ground.Wetness = Weather.Wetness;
+            Sky.Hour = hour;
+            Sky.VisibilityKm = Weather.VisibilityKm;
+            Sky.Update(0);
         }
 
         private static double Heading(in RunwayGuide r) => Math.Atan2(r.direction.y, r.direction.x);

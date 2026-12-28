@@ -32,6 +32,21 @@ namespace BlackHorizon.Tests
         private bool Heard(SessionCue cue) => _events.Any(e => e.cue == cue);
 
         [Test]
+        public void Changing_the_conditions_leaves_the_aircraft_alone()
+        {
+            FlightSession session = Create(ControlScheme.TouchAssisted);
+            session.Begin(new FlightPlan { start = StartPoint.OverTheIslands, hour = 9 });
+            Vec3d before = session.Aircraft.State.position;
+            session.SetConditions(21, WeatherKind.AfterRain);
+            Assert.That(session.Aircraft.State.position, Is.EqualTo(before));
+            Assert.That(session.Sky.State.lamps, Is.GreaterThan(0.9));
+            Assert.That(session.Ground.Wetness, Is.GreaterThan(0.5));
+            session.Restart();
+            Assert.That(session.Plan.hour, Is.EqualTo(21), "a restart keeps what the player chose");
+            Assert.That(session.Plan.start, Is.EqualTo(StartPoint.OverTheIslands));
+        }
+
+        [Test]
         public void Take_off_and_climb_with_every_scheme([Values] ControlScheme scheme)
         {
             FlightSession session = Create(scheme);

@@ -52,6 +52,8 @@ namespace BlackHorizon.Controls
         private int _dragTouch = -1;
         private double _dragX;
         private double _dragY;
+        private bool _onGround = true;
+        private bool _gearDown = true;
 
         public IReadOnlyList<ControlWidget> Widgets => _widgets;
         public ThrottleLever Throttle { get; }
@@ -173,8 +175,10 @@ namespace BlackHorizon.Controls
         /// <summary>Shows only the controls that do something in the current situation.</summary>
         public void SetContext(bool onGround, bool gearDown)
         {
+            _onGround = onGround;
+            _gearDown = gearDown;
             bool advanced = _settings.scheme == ControlScheme.Advanced;
-            _stick.Visible = Editing || _settings.scheme == ControlScheme.VirtualStick || advanced;
+            _stick.Visible = _settings.scheme == ControlScheme.VirtualStick || advanced;
             _rudder.Visible = advanced;
             _brake.Visible = !advanced;
             _speedBrake.Visible = advanced;
@@ -332,12 +336,14 @@ namespace BlackHorizon.Controls
         {
             CancelAll();
             Editing = true;
+            SetContext(_onGround, _gearDown);
         }
 
         public void EndEditing()
         {
             Editing = false;
             _dragged = null;
+            SetContext(_onGround, _gearDown);
         }
 
         public void ResetPlacements()

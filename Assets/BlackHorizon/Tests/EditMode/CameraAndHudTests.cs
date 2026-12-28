@@ -70,6 +70,26 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
+        public void The_menu_view_can_place_the_aircraft_beside_the_menu()
+        {
+            var director = new CameraDirector();
+            director.SetMode(CameraMode.Orbit);
+            director.Orbit.Aside = 0.2;
+            var subject = new CameraSubject
+            {
+                position = new Vec3d(0, 0, -30), attitude = Quatd.Identity, ground = new FlatGround { Height = 28 },
+            };
+            for (int i = 0; i < 40; i++)
+            {
+                director.Update(subject, 1);
+                var view = new CameraView(director.Pose, 852, 393);
+                Assert.That(view.ProjectPoint(subject.position, out double x, out double y), Is.True);
+                Assert.That(x, Is.InRange(500, 680));
+                Assert.That(y, Is.InRange(150, 250));
+            }
+        }
+
+        [Test]
         public void Lines_are_clipped_to_the_glass()
         {
             var canvas = new VectorCanvas();
@@ -127,10 +147,10 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void Flight_display_draws_without_garbage([Values] bool cockpit)
+        public void Flight_display_draws_without_garbage([Values] bool cockpit, [Values("en", "es")] string language)
         {
             var canvas = new VectorCanvas(16384);
-            var display = new FlightDisplay();
+            var display = new FlightDisplay { Words = new HudWords(TestData.Texts(language)) };
             HudFrame frame = Frame(cockpit, (Warning)0x3FF & ~Warning.PullUp);
             display.Draw(canvas, frame);
             Assert.That(canvas.VertexCount, Is.GreaterThan(400));
@@ -152,9 +172,9 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void Pages_stay_inside_their_screen()
+        public void Pages_stay_inside_their_screen([Values("en", "es")] string language)
         {
-            var pages = new MfdPages();
+            var pages = new MfdPages { Words = new HudWords(TestData.Texts(language)) };
             HudFrame f = Frame(false, Warning.None);
             for (int page = 0; page < 3; page++)
             {

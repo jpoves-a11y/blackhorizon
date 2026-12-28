@@ -12,8 +12,8 @@ namespace BlackHorizon.Hud
     }
 
     /// <summary>
-    /// Single-stroke capital alphabet drawn for this project on a 4 by 6 grid. Each glyph is a list of
-    /// polylines; each pair of digits is one grid point.
+    /// Single-stroke capital alphabet drawn for this project on a 4 by 6 grid, with the accents of Spanish above it.
+    /// Each glyph is a list of polylines; each pair of digits is one grid point.
     /// </summary>
     public static class StrokeFont
     {
@@ -21,6 +21,9 @@ namespace BlackHorizon.Hud
         private const double NarrowAdvance = 2.0 / 6.0;
 
         private static readonly Dictionary<char, byte[][]> Glyphs = Build();
+
+        /// <summary>False for a character this font cannot draw.</summary>
+        public static bool Draws(char c) => c == ' ' || Glyphs.ContainsKey(char.ToUpperInvariant(c));
 
         public static double Measure(string text, double height)
         {
@@ -153,8 +156,11 @@ namespace BlackHorizon.Hud
                 case ':':
                 case '\'':
                 case '!':
+                case '\u00A1':
                 case 'I':
                 case 'i':
+                case '\u00CD':
+                case '\u00ED':
                     return NarrowAdvance;
                 default:
                     return Advance;
@@ -236,11 +242,21 @@ namespace BlackHorizon.Hud
                 ['\''] = "0604",
                 ['!'] = "0602 0001",
                 ['?'] = "051636454422 2120",
+                ['\u00A1'] = "0004 0506",
+                ['\u00BF'] = "413010010224 2526",
                 ['*'] = "0541 0145 2125",
                 ['^'] = "042644",
                 ['\u00B0'] = "1405162514",
                 ['_'] = "0040",
             };
+            foreach (string pair in new[] { "A\u00C1", "E\u00C9", "O\u00D3", "U\u00DA" })
+            {
+                source[pair[1]] = source[pair[0]] + " 1728";
+            }
+
+            source['\u00CD'] = source['I'] + " 0718";
+            source['\u00D1'] = source['N'] + " 07183748";
+            source['\u00DC'] = source['U'] + " 1718 3738";
 
             var glyphs = new Dictionary<char, byte[][]>();
             foreach (KeyValuePair<char, string> pair in source)

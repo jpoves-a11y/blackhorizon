@@ -270,6 +270,8 @@ namespace BlackHorizon.Cameras
         public double Elevation { get; set; } = 0.16;
         /// <summary>Radians per second of slow drift.</summary>
         public double Drift { get; set; } = 0.06;
+        /// <summary>Radians by which the view looks past the aircraft, so that it stands beside a menu. Positive: aircraft on the right.</summary>
+        public double Aside { get; set; }
 
         public void Reset(in CameraSubject s)
         {
@@ -285,7 +287,8 @@ namespace BlackHorizon.Cameras
             double up = SimMath.Clamp(Elevation - look.pitch, -0.35, 1.3);
             var from = new Vec3d(Math.Cos(yaw) * Math.Cos(up), Math.Sin(yaw) * Math.Cos(up), -Math.Sin(up));
             Vec3d position = ChaseCamera.AboveGround(s.position + from * Distance, s.ground, 0.7);
-            return new CameraPose { position = position, attitude = FlybyCamera.LookAlong(s.position - position), fovDeg = 40 };
+            Quatd attitude = Quatd.FromAxisAngle(new Vec3d(0, 0, 1), -Aside) * FlybyCamera.LookAlong(s.position - position);
+            return new CameraPose { position = position, attitude = attitude, fovDeg = 40 };
         }
     }
 

@@ -15,10 +15,15 @@ export class Files {
     return new Files(response.ok ? await response.json() : {}, onProgress);
   }
 
-  /** Files that something else fetches still count once they are there. */
-  count(prefix) {
-    for (const [name, size] of Object.entries(this.sizes)) if (name.startsWith(prefix)) this.loaded += size;
-    this.onProgress(this.loaded / this.total);
+  /** For files that something else fetches: returns a function that takes the share of them that has arrived. */
+  group(prefix) {
+    let size = 0, counted = 0;
+    for (const [name, bytes] of Object.entries(this.sizes)) if (name.startsWith(prefix)) size += bytes;
+    return share => {
+      this.loaded += size * share - counted;
+      counted = size * share;
+      this.onProgress(Math.min(1, this.loaded / this.total));
+    };
   }
 
   async response(name) {

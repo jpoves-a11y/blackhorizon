@@ -2,6 +2,7 @@ using System;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Hud;
+using BlackHorizon.Localisation;
 using BlackHorizon.World;
 
 namespace BlackHorizon.Gameplay
@@ -35,12 +36,26 @@ namespace BlackHorizon.Gameplay
         private double _shown;
         private double _turned;
         private double _lastTrack;
+        private ControlScheme _scheme;
+        private string _runway;
+        private TextTable _texts = TextTable.None;
 
         public GuideStep Step { get; private set; } = GuideStep.Idle;
         public string Message { get; private set; } = "";
         public bool HasWaypoint { get; private set; }
         public Vec3d Waypoint { get; private set; }
         public string WaypointName { get; private set; } = "";
+
+        /// <summary>Changing the language rewrites the current message.</summary>
+        public TextTable Texts
+        {
+            set
+            {
+                _texts = value;
+                _runway = null;
+                Refresh(_scheme);
+            }
+        }
 
         public event Action<GuideStep> StepReached;
 
@@ -78,7 +93,11 @@ namespace BlackHorizon.Gameplay
             if (Step == GuideStep.ReturnToBase)
             {
                 Waypoint = Runways.OnGlidePath(runway, GateDistance);
-                WaypointName = "FINAL " + runway.name;
+                if (_runway != runway.name)
+                {
+                    _runway = runway.name;
+                    WaypointName = _texts.Format("hud.final", runway.name);
+                }
             }
 
             if (_shown < MinimumShow)
@@ -97,23 +116,25 @@ namespace BlackHorizon.Gameplay
         /// <summary>Rewrites the current message after the player changed the control scheme.</summary>
         public void Refresh(ControlScheme scheme)
         {
-            if (Step != GuideStep.Idle)
+            _scheme = scheme;
+            Message = Text(Step, scheme);
+            if (Step == GuideStep.Lighthouse)
             {
-                Message = Text(Step, scheme);
+                WaypointName = _texts["hud.lighthouse"];
             }
         }
 
         private void Enter(GuideStep step, ControlScheme scheme)
         {
             Step = step;
-            Message = Text(step, scheme);
+            _runway = null;
+            Refresh(scheme);
             _shown = 0;
             _turned = 0;
             HasWaypoint = step == GuideStep.Lighthouse || step == GuideStep.ReturnToBase;
             if (step == GuideStep.Lighthouse)
             {
                 Waypoint = new Vec3d(AirfieldLayout.Lighthouses[1, 1], AirfieldLayout.Lighthouses[1, 0], -165);
-                WaypointName = "LIGHTHOUSE";
             }
         }
 
@@ -160,30 +181,22 @@ namespace BlackHorizon.Gameplay
 
         private static double Horizontal(in Vec3d v) => Math.Sqrt(v.x * v.x + v.y * v.y);
 
-        private static string Text(GuideStep step, ControlScheme scheme)
+        private string Text(GuideStep step, ControlScheme scheme)
         {
+            string how = scheme == ControlScheme.TouchAssisted ? ".assisted" : scheme == ControlScheme.Gyroscope ? ".tilt" : ".stick";
             switch (step)
             {
-                case GuideStep.PushThrottle: return "Slide the throttle up";
-                case GuideStep.Accelerate: return "Let it run";
-                case GuideStep.Rotate:
-                    return scheme == ControlScheme.TouchAssisted ? "Lifting off by itself"
-                        : scheme == ControlScheme.Gyroscope ? "Tilt the top edge towards you"
-                        : "Pull the stick down, gently";
-                case GuideStep.RaiseGear: return "Tap the gear button to raise the wheels";
-                case GuideStep.Steer:
-                    return scheme == ControlScheme.TouchAssisted ? "Hold a finger where you want to fly"
-                        : scheme == ControlScheme.Gyroscope ? "Tilt left and right to turn"
-                        : "Bank with the stick, then pull";
-                case GuideStep.Lighthouse: return "Fly past the lighthouse";
-                case GuideStep.ReturnToBase: return "Turn back towards the runway";
-                case GuideStep.SlowDown: return "Throttle back below 285 knots";
-                case GuideStep.LowerGear: return "Lower the gear";
-                case GuideStep.FinalApproach:
-                    return scheme == ControlScheme.TouchAssisted ? "Hold your finger on the ring at the runway"
-                        : "Put the flight path marker on the runway ring";
-                case GuideStep.Brake: return "Throttle to idle and hold the brake";
-                case GuideStep.Finished: return "";
+                case GuideStep.PushThrottle: return _texts["guide.pushThrottle"];
+                case GuideStep.Accelerate: return _texts["guide.accelerate"];
+                case GuideStep.Rotate: return _texts["guide.rotate" + how];
+                case GuideStep.RaiseGear: return _texts["guide.raiseGear"];
+                case GuideStep.Steer: return _texts["guide.steer" + how];
+                case GuideStep.Lighthouse: return _texts["guide.lighthouse"];
+                case GuideStep.ReturnToBase: return _texts["guide.return"];
+                case GuideStep.SlowDown: return _texts["guide.slowDown"];
+                case GuideStep.LowerGear: return _texts["guide.lowerGear"];
+                case GuideStep.FinalApproach: return _texts[scheme == ControlScheme.TouchAssisted ? "guide.final.assisted" : "guide.final.stick"];
+                case GuideStep.Brake: return _texts["guide.brake"];
                 default: return "";
             }
         }

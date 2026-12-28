@@ -1,6 +1,7 @@
 using System;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
+using BlackHorizon.Localisation;
 
 namespace BlackHorizon.Gameplay
 {
@@ -21,6 +22,7 @@ namespace BlackHorizon.Gameplay
         public const int CurrentVersion = 1;
 
         public int version = CurrentVersion;
+        public LanguageChoice language = LanguageChoice.Automatic;
         public ControlSettings controls = new ControlSettings();
         public QualityTier quality = QualityTier.Automatic;
         /// <summary>0 lets the device decide between 30 and 60.</summary>
@@ -36,6 +38,11 @@ namespace BlackHorizon.Gameplay
             version = CurrentVersion;
             controls ??= new ControlSettings();
             controls.Sanitise();
+            if (!Enum.IsDefined(typeof(LanguageChoice), language))
+            {
+                language = LanguageChoice.Automatic;
+            }
+
             if (!Enum.IsDefined(typeof(QualityTier), quality))
             {
                 quality = QualityTier.Automatic;

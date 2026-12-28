@@ -755,7 +755,7 @@ export class Renderer {
     if (!count) return;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    G.use(this.programs.lines, {}, { uStyle: [cockpit ? 0.3 : 0.36, 0, 0], uPlace: new Float32Array([2 / w, 0, 0, 0, 0, 2 / h, 0, 0, 0, 0, 1, 0, -1, -1, 0, 1]) });
+    G.use(this.programs.lines, {}, { uStyle: [cockpit ? 0.34 : 0.62, 0, 0], uPlace: new Float32Array([2 / w, 0, 0, 0, 0, 2 / h, 0, 0, 0, 0, 1, 0, -1, -1, 0, 1]) });
     gl.bindVertexArray(this.lineSets[0].vao);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
     gl.disable(gl.BLEND);

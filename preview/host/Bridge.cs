@@ -14,6 +14,7 @@ using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Gameplay;
 using BlackHorizon.Hud;
+using BlackHorizon.Localisation;
 using BlackHorizon.World;
 
 [assembly: SupportedOSPlatform("browser")]
@@ -25,6 +26,7 @@ namespace BlackHorizon.Preview
     [JsonSerializable(typeof(RigDefinition))]
     [JsonSerializable(typeof(GameSettings))]
     [JsonSerializable(typeof(PilotLog))]
+    [JsonSerializable(typeof(TextFile))]
     internal partial class Json : JsonSerializerContext
     {
     }
@@ -67,6 +69,7 @@ namespace BlackHorizon.Preview
 
         private static GameSettings _settings;
         private static PilotLog _log;
+        private static TextFile _texts;
         private static FlightSession _session;
         private static AirframeRig _rig;
         private static TreeTile _tile;
@@ -86,10 +89,11 @@ namespace BlackHorizon.Preview
         };
 
         [JSExport]
-        internal static void Create(string aircraft, string rig, string settings, string log)
+        internal static void Create(string aircraft, string rig, string texts, string settings, string log)
         {
             AircraftConfig config = JsonSerializer.Deserialize(aircraft, Json.Default.AircraftConfig);
             _rig = new AirframeRig(JsonSerializer.Deserialize(rig, Json.Default.RigDefinition));
+            _texts = JsonSerializer.Deserialize(texts, Json.Default.TextFile);
             _settings = Read(settings, Json.Default.GameSettings) ?? new GameSettings();
             _settings.Sanitise();
             _log = Read(log, Json.Default.PilotLog) ?? new PilotLog();
@@ -136,6 +140,39 @@ namespace BlackHorizon.Preview
             }
         }
 
+        /// <summary>Applies a language choice; <paramref name="device"/> is the browser's language. Returns the two-letter code in use.</summary>
+        [JSExport]
+        internal static string SetLanguage(int choice, string device)
+        {
+            _settings.language = (LanguageChoice)choice;
+            string language = TextTable.Choose(_settings.language, device);
+            _session.Texts = new TextTable(_texts, language);
+            return language;
+        }
+
+        /// <summary>Starts or ends moving the on-screen controls; a reset puts them back where they belong.</summary>
+        [JSExport]
+        internal static void Arrange(bool editing, bool reset)
+        {
+            TouchControls touch = _session.Controls.Touch;
+            if (reset)
+            {
+                touch.ResetPlacements();
+            }
+
+            if (editing != touch.Editing)
+            {
+                if (editing)
+                {
+                    touch.BeginEditing();
+                }
+                else
+                {
+                    touch.EndEditing();
+                }
+            }
+        }
+
         [JSExport]
         internal static string SettingsJson() => JsonSerializer.Serialize(_settings, Json.Default.GameSettings);
 
@@ -157,6 +194,18 @@ namespace BlackHorizon.Preview
         }
 
         [JSExport]
+        internal static void ApplyOptions(int quality, int frameRate, double master, double engine, double effects, bool firstFlightDone)
+        {
+            _settings.quality = (QualityTier)quality;
+            _settings.frameRate = frameRate;
+            _settings.masterVolume = master;
+            _settings.engineVolume = engine;
+            _settings.effectsVolume = effects;
+            _settings.firstFlightDone = firstFlightDone;
+            _settings.Sanitise();
+        }
+
+        [JSExport]
         internal static void Layout(double width, double height, double left, double right, double top, double bottom)
             => _session.SetLayout(new ScreenLayout
             {
@@ -170,6 +219,10 @@ namespace BlackHorizon.Preview
             Origin.Follow(_session.Position);
         }
 
+        /// <summary>Shows another time of day or weather around the standing aircraft.</summary>
+        [JSExport]
+        internal static void SetConditions(double hour, int weather) => _session.SetConditions(hour, (WeatherKind)weather);
+
         [JSExport]
         internal static void Restart() => _session.Restart();
 
@@ -178,6 +231,15 @@ namespace BlackHorizon.Preview
 
         [JSExport]
         internal static void SetCamera(int mode) => _session.Camera.SetMode((CameraMode)mode);
+
+        /// <summary>Places the view that circles the aircraft in the menus.</summary>
+        [JSExport]
+        internal static void Orbit(double distance, double elevation, double aside)
+        {
+            _session.Camera.Orbit.Distance = distance;
+            _session.Camera.Orbit.Elevation = elevation;
+            _session.Camera.Orbit.Aside = aside;
+        }
 
         /// <summary>Turns the view by a finger movement in points; the menus use it to look around the aircraft.</summary>
         [JSExport]
@@ -310,6 +372,7 @@ namespace BlackHorizon.Preview
             State[113] = (float)s.Weather.CloudTop;
             State[114] = (float)s.Weather.Waves;
             State[115] = (float)s.Weather.WhiteCaps;
+            State[116] = (int)s.Warnings.Active;
         }
 
         private static void Place(ref int i, in Vec3d p) => Axis(ref i, p);

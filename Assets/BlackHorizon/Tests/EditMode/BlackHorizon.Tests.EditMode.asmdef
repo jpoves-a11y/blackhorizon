@@ -3,6 +3,7 @@
     "rootNamespace": "BlackHorizon.Tests",
     "references": [
         "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Localisation",
         "BlackHorizon.Controls",
         "BlackHorizon.Cameras",
         "BlackHorizon.AircraftSystems",

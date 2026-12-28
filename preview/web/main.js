@@ -1,0 +1,526 @@
+// The page around the game: loading, menus, pause, results and the frame loop. The rules of the game live in the C# core.
+
+import * as G from './gl.js';
+import { loadLibrary, buildSources } from './shaders.js';
+import { Files, loadTextures } from './assets.js';
+import { startGame, AT, CAMERA } from './game.js';
+import { Renderer } from './renderer.js';
+import { Sound } from './sound.js';
+import { Input } from './input.js';
+import { useTexts, speak, t, number, language } from './texts.js';
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), canvas = $('view');
+const SAVE = 'black-horizon-preview';
+const TILT = 0;                 // ControlScheme.Gyroscope
+const GUIDE_DONE = 12;          // GuideStep.Finished
+const SCHEMES = ['tilt', 'stick', 'assisted', 'advanced'];
+const STARTS = ['runway', 'approach', 'islands', 'fjord'];
+const WEATHERS = ['clear', 'breezy', 'afterRain'];
+const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
+const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer level for each fixed quality.
+
+let bridge, game, renderer, settings;
+let screenName = 'loading', back = null, plan = { start: 0, hour: 17, weather: 0, guided: false };
+let turned = false, unit = 1, size = { w: 0, h: 0 }, box = { left: 0, top: 0 };
+let last = 0, clock = 0, due = null, crashKnots = 0, lesson = '';
+const painters = [];
+const sound = new Sound();
+const input = new Input(command);
+
+// --- Screen ----------------------------------------------------------------------------------------------------------------------
+
+const probe = document.body.appendChild(document.createElement('div'));
+probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+
+/** Fits the stage to the window. A phone held upright gets the picture sideways, so it also works with the rotation lock on. */
+function layout() {
+  const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, s = getComputedStyle(probe);
+  const inset = { t: parseFloat(s.paddingTop), r: parseFloat(s.paddingRight), b: parseFloat(s.paddingBottom), l: parseFloat(s.paddingLeft) };
+  turned = input.turned = H > W && matchMedia('(pointer: coarse)').matches;
+  let w = turned ? H : W, h = turned ? W : H;
+  if (!turned && w / h < 1.5) h = w / 1.6;
+  box = { left: 0, top: turned ? 0 : (H - h) / 2, W };
+  size = { w, h };
+  const safe = turned ? { l: inset.t, r: inset.b, t: inset.r, b: inset.l } : h < H ? { l: 0, r: 0, t: 0, b: 0 } : inset;
+  stage.classList.toggle('turned', turned);
+  Object.assign(stage.style, { width: `${w}px`, height: `${h}px`, transformOrigin: '0 0', transform: turned ? `translateX(${W}px) rotate(90deg)` : `translateY(${box.top}px)` });
+  for (const [k, v] of Object.entries(safe)) stage.style.setProperty(`--${k}`, `${v}px`);
+  // The core lays out controls for a phone. On a larger screen one of its points covers several of ours.
+  unit = Math.max(1, Math.min(w / 900, h / 420));
+  if (!game) return;
+  bridge.Layout(w / unit, h / unit, safe.l / unit, safe.r / unit, safe.t / unit, safe.b / unit);
+  renderer.resize(w / unit, h / unit, (devicePixelRatio || 1) * unit);
+}
+
+/** Window position to the core's points: origin bottom left. */
+function toPoints(e) {
+  const x = turned ? e.clientY : e.clientX - box.left, y = turned ? box.W - e.clientX : e.clientY - box.top;
+  return [x / unit, (size.h - y) / unit];
+}
+
+/** In flight, and while the controls are being arranged, the core gets every finger. In the menus a finger looks around. */
+const steering = () => screenName === 'flight' || screenName === 'arrange';
+const touches = new Map();
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  sound.unlock();
+  const p = toPoints(e);
+  touches.set(e.pointerId, p);
+  try { canvas.setPointerCapture(e.pointerId); } catch { /* the finger is already gone */ }
+  if (steering()) bridge.TouchDown(e.pointerId, ...p);
+});
+canvas.addEventListener('pointermove', e => {
+  const from = touches.get(e.pointerId);
+  if (!from) return;
+  const p = toPoints(e);
+  if (steering()) bridge.TouchMove(e.pointerId, ...p);
+  else bridge.Look(p[0] - from[0], p[1] - from[1]);
+  touches.set(e.pointerId, p);
+});
+for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => {
+  if (touches.delete(e.pointerId) && steering()) bridge.TouchUp(e.pointerId);
+});
+for (const type of ['gesturestart', 'contextmenu', 'dblclick']) stage.addEventListener(type, e => e.preventDefault());
+
+let hintTimer;
+function hint(text) {
+  $('hint').textContent = text;
+  $('hint').classList.add('show');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => $('hint').classList.remove('show'), 4200);
+}
+
+// --- Saving ----------------------------------------------------------------------------------------------------------------------
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(SAVE)) ?? {}; } catch { return {}; }
+}
+
+function save() {
+  try { localStorage.setItem(SAVE, JSON.stringify({ settings: bridge.SettingsJson(), log: bridge.LogJson() })); } catch { /* private window: nothing is kept */ }
+}
+
+// --- Language ------------------------------------------------------------------------------------------------------------------
+
+/** 0 follows the browser, 1 is English, 2 Spanish, as in LanguageChoice of the core. */
+function setLanguage(choice) {
+  settings.language = choice;
+  speak(bridge.SetLanguage(choice, navigator.language ?? ''));
+  repaint();
+}
+
+function repaint() {
+  $('go-first').textContent = t(settings.firstFlightDone ? 'menu.again' : 'menu.first');
+  $('full').textContent = t(document.fullscreenElement ? 'menu.leaveFullScreen' : 'menu.fullScreen');
+  painters.forEach(paint => paint());
+}
+
+// --- Screens -------------------------------------------------------------------------------------------------------------------
+
+const PANELS = ['menu', 'free', 'settings', 'record', 'about', 'card', 'arrange'];
+
+function show(name, element = name) {
+  screenName = name;
+  for (const id of PANELS) $(id).hidden = id !== element;
+  stage.classList.toggle('menu', ['menu', 'free', 'record', 'about'].includes(name) || (name === 'settings' && back === 'menu'));
+  sound.setMenu(stage.classList.contains('menu'));
+  if (stage.classList.contains('menu')) frameAircraft();
+  ($(element)?.querySelector('.lead') ?? $(element)?.querySelector('button'))?.focus({ preventScroll: true });
+}
+
+/** The standing aircraft, or the place in the air where a flight starts, circled by the camera. */
+function backdrop(start) {
+  bridge.Begin(start, plan.hour, plan.weather, false);
+  bridge.SetCamera(CAMERA.orbit);
+  bridge.Pause(true);
+  frameAircraft();
+}
+
+/** Keeps the aircraft in the part of the picture that no menu covers. */
+function frameAircraft() {
+  const panel = screenName !== 'menu' && stage.classList.contains('menu'), low = plan.start === 0 || !panel;
+  bridge.Orbit(panel ? 25 : 17, low ? 0.13 : 0.22, panel ? 0.42 : 0.2);
+}
+
+function menu() {
+  back = null;
+  plan.start = 0;
+  backdrop(0);
+  repaint();
+  show('menu');
+}
+
+function fly(start, guided) {
+  sound.unlock();
+  navigator.wakeLock?.request('screen').catch(() => {});
+  if (settings.controls.scheme === TILT) {
+    input.startTilt().then(ok => { if (!ok) { chooseScheme(1); hint(t('hint.noTilt')); } bridge.Command(2); });
+  }
+  plan = { ...plan, start, guided };
+  due = null;
+  bridge.Begin(start, plan.hour, plan.weather, guided);
+  bridge.SetCamera(CAMERA.chase);
+  bridge.ShowDisplay(true);
+  show('flight', null);
+}
+
+function resume() {
+  bridge.Pause(false);
+  show('flight', null);
+}
+
+function card({ name, title, text = '', figures = [], buttons }) {
+  $('cardtitle').textContent = title;
+  $('cardtext').textContent = text;
+  rows($('cardfigures'), figures);
+  $('card').classList.toggle('wide', figures.length > 0);
+  $('cardbuttons').replaceChildren(...buttons.map(([key, action], i) => {
+    const b = document.createElement('button');
+    b.textContent = t(key);
+    b.className = i ? '' : 'lead';
+    b.onclick = action;
+    return b;
+  }));
+  show(name, 'card');
+}
+
+function rows(list, figures) {
+  list.replaceChildren(...figures.flatMap(([key, value]) => {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = t(key);
+    dd.textContent = value;
+    return [dt, dd];
+  }));
+}
+
+function pause() {
+  bridge.Pause(true);
+  save();
+  card({
+    name: 'pause', title: t('pause.title'),
+    buttons: [['pause.resume', resume], ['pause.again', again], ['menu.settings', () => openSettings('pause')], ['settings.arrange', arrange], ['pause.leave', menu]],
+  });
+}
+
+function arrange() {
+  bridge.Arrange(true, false);
+  show('arrange');
+}
+
+function again() {
+  bridge.Restart();
+  due = null;
+  show('flight', null);
+}
+
+function landed() {
+  const r = JSON.parse(bridge.LandingReport());
+  const flaws = [
+    [r.off, 'Off'], [r.sink > 480, 'Sink'], [r.centre > 6, 'Centre'], [Math.abs(r.aim) > 260, r.aim > 0 ? 'Long' : 'Short'], [r.bounces > 0, 'Bounce'], [true, 'None'],
+  ];
+  bridge.Pause(true);
+  save();
+  card({
+    name: 'landed', title: t(`landing.${r.grade.toLowerCase()}`), text: t(`landing.advice${flaws.find(f => f[0])[1]}`),
+    figures: [
+      ['landing.score', t('landing.points', r.score)], ['landing.touchdown', t('landing.touchdownValue', number(r.sink), r.knots)],
+      ['landing.centre', t('landing.metres', number(r.centre, 1))], [r.aim >= 0 ? 'landing.beyond' : 'landing.before', t('landing.metres', Math.abs(r.aim))],
+      ['landing.rollout', t('landing.metres', number(r.rollout))],
+    ],
+    buttons: [['landing.again', again], ['landing.stay', resume], ['pause.leave', menu]],
+  });
+}
+
+function lost() {
+  const key = { Terrain: 'lost.ground', Water: 'lost.water', StructuralFailure: 'lost.structure', GearCollapse: 'lost.gear' }[bridge.CrashCause()];
+  save();
+  card({ name: 'lost', title: t('lost.title'), text: key ? t(key, Math.round(crashKnots)) : '', buttons: [['lost.again', again], ['pause.leave', menu]] });
+}
+
+function record() {
+  const log = JSON.parse(bridge.LogJson()), minutes = Math.floor(log.flightSeconds / 60), none = t('record.none');
+  rows($('figures'), [
+    ['record.time', minutes < 60 ? t('record.minutes', minutes) : t('record.hours', Math.floor(minutes / 60), minutes % 60)],
+    ['record.takeoffs', log.takeoffs], ['record.landings', log.landings], ['record.superb', log.superbLandings],
+    ['record.best', log.landings ? t('landing.points', log.bestScore) : none],
+    ['record.softest', log.softestSinkFpm > 0 ? `${number(log.softestSinkFpm)} ft/min` : none],
+    ['record.speed', `Mach ${number(log.topMach, 2)}`], ['record.altitude', `${number(log.topAltitudeFt)} ft`],
+    ['record.load', `${number(log.topLoadFactor, 1)} g`], ['record.lost', log.aircraftLost],
+  ]);
+  back = 'menu';
+  show('record');
+}
+
+function command(name) {
+  if (!game) return;
+  if (name === 'pause') {
+    if (screenName === 'flight') pause();
+    else if (screenName === 'pause') resume();
+    else if (screenName === 'arrange') doneArranging();
+    else if (!['menu', 'lost', 'landed'].includes(screenName)) goBack();
+  } else if (screenName === 'flight') {
+    bridge.Command({ gear: 0, camera: 1, recentre: 2 }[name]);
+  }
+}
+
+function doneArranging() {
+  bridge.Arrange(false, false);
+  pause();
+}
+
+function goBack() {
+  save();
+  if (back === 'pause') pause();
+  else menu();
+}
+
+// --- Choices -------------------------------------------------------------------------------------------------------------------
+
+/** A row of buttons of which one is chosen. Options are { value, label, note }; the texts are looked up again when the language changes. */
+function choices(id, options, get, set) {
+  const paint = () => $(id).replaceChildren(...options().map(o => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.append(o.label);
+    if (o.note) b.append(Object.assign(document.createElement('small'), { textContent: o.note }));
+    b.setAttribute('aria-pressed', o.value === get());
+    b.onclick = () => { set(o.value); paint(); };
+    return b;
+  }));
+  painters.push(paint);
+  return paint;
+}
+
+const listed = (prefix, names, note) => () => names.map((name, value) => ({ value, label: t(`${prefix}.${name}`), note: note && t(`${prefix}.${name}.note`) }));
+const hourText = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+
+function chooseScheme(scheme) {
+  settings.controls.scheme = scheme;
+  apply();
+  repaint();
+}
+
+function apply() {
+  const c = settings.controls;
+  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickSensitivity, c.automaticApproachPower, c.haptics);
+  bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
+  sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
+  save();
+}
+
+/** Fixed qualities still let the resolution breathe a little; Automatic may also switch effects off. */
+function applyPicture() {
+  const small = matchMedia('(pointer: coarse)').matches, automatic = settings.quality === 0;
+  renderer.base = automatic ? (small ? 1 : 0) : LEVEL[settings.quality];
+  bridge.TuneQuality(settings.frameRate || 60, automatic ? 0.5 : 0.7, 1);
+}
+
+function openSettings(from) {
+  back = from;
+  show('settings');
+}
+
+function wire() {
+  $('go-first').onclick = () => { plan = { ...plan, hour: 17, weather: 0 }; $('hour').value = 17; fly(0, true); };
+  $('go-free').onclick = () => { back = 'menu'; sound.unlock(); show('free'); repaint(); };
+  $('go-record').onclick = () => { sound.unlock(); record(); };
+  $('go-settings').onclick = () => { sound.unlock(); openSettings('menu'); };
+  $('go-about').onclick = () => { back = 'menu'; sound.unlock(); show('about'); };
+  $('takeoff').onclick = () => fly(plan.start, false);
+  for (const b of document.querySelectorAll('[data-back]')) b.onclick = goBack;
+  $('arrange-reset').onclick = () => bridge.Arrange(true, true);
+  $('arrange-done').onclick = doneArranging;
+
+  const switches = [...document.querySelectorAll('[data-language]')];
+  for (const b of switches) b.onclick = () => { sound.unlock(); setLanguage(+b.dataset.language); save(); };
+  painters.push(() => switches.forEach(b => b.setAttribute('aria-pressed', b.lang === language)));
+  choices('language', () => [{ value: 0, label: t('settings.automatic') }, { value: 1, label: 'English' }, { value: 2, label: 'Español' }],
+    () => settings.language, choice => { setLanguage(choice); save(); });
+
+  const conditions = () => { $('hourtext').textContent = hourText(plan.hour); bridge.SetConditions(plan.hour, plan.weather); };
+  choices('starts', listed('start', STARTS), () => plan.start, start => { plan.start = start; backdrop(start); });
+  choices('weathers', listed('weather', WEATHERS), () => plan.weather, weather => { plan.weather = weather; conditions(); });
+  $('hour').value = plan.hour;
+  $('hourtext').textContent = hourText(plan.hour);
+  $('hour').oninput = e => { plan.hour = +e.target.value; conditions(); };
+
+  choices('schemes', listed('scheme', SCHEMES, true), () => settings.controls.scheme, async scheme => {
+    $('tiltnote').hidden = true;
+    const before = settings.controls.scheme;
+    chooseScheme(scheme);
+    if (scheme === TILT && !await input.startTilt()) {
+      $('tiltnote').hidden = false;
+      chooseScheme(before === TILT ? 1 : before);
+    }
+  });
+  const slider = (id, owner, key) => {
+    const e = $(id), paint = () => { e.value = owner[key]; $(`${id}text`).textContent = `${Math.round(owner[key] * 100)} %`; };
+    e.oninput = () => { owner[key] = +e.value; paint(); apply(); };
+    painters.push(paint);
+  };
+  slider('sensitivity', settings.controls, 'stickSensitivity');
+  slider('master', settings, 'masterVolume');
+  slider('engine', settings, 'engineVolume');
+  slider('effects', settings, 'effectsVolume');
+  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['approach', 'automaticApproachPower']]) {
+    $(id).checked = settings.controls[key];
+    $(id).onchange = e => { settings.controls[key] = e.target.checked; apply(); };
+  }
+  choices('qualities', listed('settings', QUALITIES), () => settings.quality, v => { settings.quality = v; apply(); applyPicture(); });
+  choices('rates', () => [{ value: 0, label: t('settings.automatic') }, { value: 30, label: '30' }, { value: 60, label: '60' }],
+    () => settings.frameRate, v => { settings.frameRate = v; apply(); applyPicture(); });
+
+  if (document.fullscreenEnabled) {
+    $('full').hidden = false;
+    $('full').onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else {
+          await document.documentElement.requestFullscreen();
+          await screen.orientation?.lock?.('landscape');
+        }
+      } catch { /* not every browser turns the screen */ }
+    };
+    document.addEventListener('fullscreenchange', repaint);
+  }
+  document.addEventListener('visibilitychange', () => {
+    sound.suspend(document.hidden);
+    if (document.hidden && screenName === 'flight') pause();
+    last = 0;
+  });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); failed(new Error(t('loading.contextLost'))); });
+}
+
+// --- Frames ----------------------------------------------------------------------------------------------------------------------
+
+const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180 };
+
+function react(e) {
+  sound.play(e.cue, e.value, e.cause);
+  if (settings.controls.haptics && BUZZ[e.cue]) navigator.vibrate?.(BUZZ[e.cue]);
+  if (e.cue === 'pauseRequested') pause();
+  else if (e.cue === 'landed') due = { at: clock + 1.1, run: landed };
+  else if (e.cue === 'crash') {
+    crashKnots = game.state[AT.knots];
+    due = { at: clock + 3.4, run: lost };
+  } else if (e.cue === 'guideStep' && e.value === GUIDE_DONE) {
+    settings.firstFlightDone = true;
+    apply();
+  }
+}
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (document.hidden || screenName === 'failed') return;
+  const flying = screenName === 'flight', wanted = flying ? settings.frameRate || 60 : 30;
+  if (last && now - last < 1000 / wanted - 5) return;
+  const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+  if (last && flying) {
+    const quality = bridge.Quality(now - last), reduction = Math.floor(quality / 10 + 1e-6);
+    renderer.scale = quality - 10 * reduction;
+    renderer.level = Math.min(3, renderer.base + reduction);
+  } else {
+    renderer.level = renderer.base;
+  }
+  last = now;
+  clock += dt;
+
+  const keys = input.frame(dt), tilting = settings.controls.scheme === TILT, flip = settings.controls.invertPitch ? -1 : 1;
+  input.active = flying;
+  if (stage.classList.contains('menu') && !touches.size) bridge.Look(-dt * 7, 0);
+  const events = bridge.Frame(dt, ...(tilting ? input.gravity : [0, 0, 0]), flying ? keys.pitch * flip : 0, flying ? keys.roll : 0, flying ? keys.yaw : 0,
+    flying ? keys.throttle : 0, flying && keys.brake);
+  if (events) game.events(events).forEach(react);
+  if (due && clock >= due.at) {
+    const { run } = due;
+    due = null;
+    run();
+  }
+  renderer.stream(flying ? 3 : 8);
+  renderer.draw(clock);
+
+  const state = game.state;
+  const key = screenName === 'flight' && state[AT.step] ? `${state[AT.step]} ${settings.controls.scheme} ${language}` : '';
+  if (key !== lesson) {
+    lesson = key;
+    const text = key ? bridge.GuideMessage() : '';
+    if (text) $('guide').textContent = text;
+    $('guide').classList.toggle('show', !!text);
+  }
+  sound.update(state.subarray(AT.sound, AT.sound + 18), state[AT.paused] > 0, flying ? state[AT.warnings] : 0);
+}
+
+// --- Start -------------------------------------------------------------------------------------------------------------------------
+
+function failed(error) {
+  console.error(error);
+  screenName = 'failed';
+  for (const id of PANELS) $(id).hidden = true;
+  stage.classList.remove('live', 'menu');
+  $('loading').hidden = false;
+  $('loadnote').textContent = error.message;
+  if (!$('loading').querySelector('.retry')) {
+    $('loading').append(Object.assign(document.createElement('button'), { className: 'lead retry', textContent: t('loading.retry'), onclick: () => location.reload() }));
+  }
+}
+
+const frame = () => new Promise(requestAnimationFrame);
+
+async function boot(kept = {}) {
+  try {
+    layout();
+    const saved = kept.settings ? kept : load();
+    const files = await Files.open(share => { $('progress').style.width = `${share * 100}%`; });
+    const texts = await files.text('data/texts.json');
+    useTexts(texts);
+    let choice = 0;
+    try { choice = JSON.parse(saved.settings).language ?? 0; } catch { /* first visit */ }
+    speak(choice === 2 || (choice === 0 && /^(es|ca|gl|eu)\b/i.test(navigator.language ?? '')) ? 'es' : 'en');
+    $('loadnote').textContent = t('loading.what');
+
+    renderer = new Renderer(canvas);
+    const started = loadLibrary('shaders/').then(library => G.startPrograms(buildSources(library)));
+    const [aircraft, rig] = await Promise.all([files.text('data/kestrel.json'), files.text('data/kestrel_rig.json')]);
+    const [textures, models, blob, core] = await Promise.all([
+      loadTextures(renderer.gl, files), files.json('art/models.json'), files.binary('art/models.bin'),
+      startGame({ aircraft, rig, texts, settings: saved.settings ?? '', log: saved.log ?? '', onProgress: files.group('runtime/') }),
+      sound.load(files),
+    ]);
+    $('loadnote').textContent = t('loading.prepare');
+    const programs = await started;
+    while (!G.programsReady(programs)) await frame();
+    game = core;
+    bridge = game.bridge;
+    settings = JSON.parse(bridge.SettingsJson());
+    renderer.setup(G.finishPrograms(programs), textures, models, blob, game, JSON.parse(rig));
+    applyPicture();
+    renderer.level = renderer.base;
+    layout();
+    if (kept.plan) plan = kept.plan;
+    wire();
+    setLanguage(settings.language);
+    backdrop(0);
+    bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false);
+    for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
+    window.claude?.hot?.snapshot?.(() => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), plan, flying: screenName === 'flight' || screenName === 'pause' }));
+    window.preview = { game, renderer, AT, fly, menu, pause, setLanguage, get screen() { return screenName; } };   // For tests in the console.
+    requestAnimationFrame(tick);
+    await frame();
+    await frame();
+    $('loading').hidden = true;
+    stage.classList.add('live');
+    if (kept.flying) {
+      fly(plan.start, plan.guided);
+      pause();
+    } else {
+      menu();
+    }
+  } catch (error) {
+    failed(error);
+  }
+}
+
+addEventListener('resize', layout);
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
+else boot(window.claude?.hot?.data ?? {});

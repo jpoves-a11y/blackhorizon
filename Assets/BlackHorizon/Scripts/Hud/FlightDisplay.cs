@@ -15,6 +15,8 @@ namespace BlackHorizon.Hud
         private readonly double[] _clipX = new double[8];
         private readonly double[] _clipY = new double[8];
 
+        public HudWords Words { get; set; } = HudWords.None;
+
         private uint _color;
         private double _cx;
         private double _cy;
@@ -518,13 +520,14 @@ namespace BlackHorizon.Hud
 
         private void DrawStatus(VectorCanvas canvas, in HudFrame f)
         {
+            const double Gap = 14;
             FlightTelemetry t = f.telemetry;
             double small = 9;
             double y = f.layout.Bottom + 12;
             double x = _cx;
             canvas.Width = 1.2;
             canvas.Color = VectorCanvas.WithAlpha(HudPalette.Muted, _alpha);
-            canvas.Text("FUEL", x - 96, y, small);
+            canvas.Text(Words.Fuel, x - 96, y, small);
             canvas.Color = t.fuelFraction < 0.22 ? VectorCanvas.WithAlpha(HudPalette.Caution, _alpha) : _color;
             canvas.Number((int)Math.Round(t.fuelKg / 10) * 10, x - 24, y, small, TextAlign.Right);
             canvas.Color = VectorCanvas.WithAlpha(HudPalette.Muted, _alpha);
@@ -535,27 +538,27 @@ namespace BlackHorizon.Hud
             {
                 bool moving = t.gear < 0.999;
                 canvas.Color = VectorCanvas.WithAlpha(moving ? HudPalette.Caution : HudPalette.Good, _alpha);
-                canvas.Text("GEAR", gx, y, small);
-                gx += 46;
+                canvas.Text(Words.Gear, gx, y, small);
+                gx += StrokeFont.Measure(Words.Gear, small) + Gap;
             }
 
             if (f.wheelBrakes)
             {
                 canvas.Color = VectorCanvas.WithAlpha(HudPalette.Caution, _alpha);
-                canvas.Text("BRAKES", gx, y, small);
-                gx += 62;
+                canvas.Text(Words.Brakes, gx, y, small);
+                gx += StrokeFont.Measure(Words.Brakes, small) + Gap;
             }
             else if (t.surfaces.speedBrake > 0.05)
             {
                 canvas.Color = VectorCanvas.WithAlpha(HudPalette.Caution, _alpha);
-                canvas.Text("SPD BRK", gx, y, small);
-                gx += 66;
+                canvas.Text(Words.SpeedBrake, gx, y, small);
+                gx += StrokeFont.Measure(Words.SpeedBrake, small) + Gap;
             }
 
             if (f.approachPower)
             {
                 canvas.Color = VectorCanvas.WithAlpha(HudPalette.Accent, _alpha);
-                canvas.Text("AUTO THR", gx, y, small);
+                canvas.Text(Words.AutoPower, gx, y, small);
             }
 
             canvas.Width = 1.4;
@@ -659,7 +662,7 @@ namespace BlackHorizon.Hud
                     canvas.Line(cx - 58, cy + 34, cx - 18, cy);
                     canvas.Line(cx + 58, cy - 34, cx + 18, cy);
                     canvas.Line(cx + 58, cy + 34, cx + 18, cy);
-                    canvas.Text("PULL UP", cx, y, 20, TextAlign.Centre);
+                    canvas.Text(Words.PullUp, cx, y, 20, TextAlign.Centre);
                 }
 
                 canvas.Width = 1.4;
@@ -667,15 +670,15 @@ namespace BlackHorizon.Hud
             }
 
             canvas.Width = 1.9;
-            Message(canvas, w, Warning.Stall, "STALL", HudPalette.Danger, blink, cx, ref y);
-            Message(canvas, w, Warning.EngineOut, "ENGINE OUT", HudPalette.Danger, blink, cx, ref y);
-            Message(canvas, w, Warning.GearUp, "GEAR UP", HudPalette.Danger, blink, cx, ref y);
-            Message(canvas, w, Warning.SinkRate, "SINK RATE", HudPalette.Danger, blink, cx, ref y);
-            Message(canvas, w, Warning.Overspeed, "OVERSPEED", HudPalette.Caution, true, cx, ref y);
-            Message(canvas, w, Warning.GearOverspeed, "GEAR SPEED", HudPalette.Caution, true, cx, ref y);
-            Message(canvas, w, Warning.OverG, "OVER G", HudPalette.Caution, true, cx, ref y);
-            Message(canvas, w, Warning.FuelLow, "FUEL LOW", HudPalette.Caution, blink, cx, ref y);
-            Message(canvas, w, Warning.Bingo, "BINGO FUEL", HudPalette.Caution, true, cx, ref y);
+            Message(canvas, w, Warning.Stall, Words.Stall, HudPalette.Danger, blink, cx, ref y);
+            Message(canvas, w, Warning.EngineOut, Words.EngineOut, HudPalette.Danger, blink, cx, ref y);
+            Message(canvas, w, Warning.GearUp, Words.GearUp, HudPalette.Danger, blink, cx, ref y);
+            Message(canvas, w, Warning.SinkRate, Words.SinkRate, HudPalette.Danger, blink, cx, ref y);
+            Message(canvas, w, Warning.Overspeed, Words.Overspeed, HudPalette.Caution, true, cx, ref y);
+            Message(canvas, w, Warning.GearOverspeed, Words.GearSpeed, HudPalette.Caution, true, cx, ref y);
+            Message(canvas, w, Warning.OverG, Words.OverG, HudPalette.Caution, true, cx, ref y);
+            Message(canvas, w, Warning.FuelLow, Words.FuelLow, HudPalette.Caution, blink, cx, ref y);
+            Message(canvas, w, Warning.Bingo, Words.Bingo, HudPalette.Caution, true, cx, ref y);
             canvas.Width = 1.4;
         }
 

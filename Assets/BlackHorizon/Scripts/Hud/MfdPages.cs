@@ -16,6 +16,8 @@ namespace BlackHorizon.Hud
         private static readonly uint Sky = VectorCanvas.Rgba(0.10, 0.27, 0.42, 1);
         private static readonly uint Earth = VectorCanvas.Rgba(0.26, 0.18, 0.11, 1);
 
+        public HudWords Words { get; set; } = HudWords.None;
+
         private readonly double[] _polyX = new double[8];
         private readonly double[] _polyY = new double[8];
 
@@ -24,13 +26,13 @@ namespace BlackHorizon.Hud
         {
             Begin(c);
             Gauge(c, 27, 70, 17, SimMath.Clamp01(t.rpm / 110), "RPM", (int)Math.Round(t.rpm), t.rpm > 103);
-            Gauge(c, 73, 70, 17, SimMath.Clamp01(t.turbineTemperature / 1050), "TEMP", (int)Math.Round(t.turbineTemperature / 10) * 10,
+            Gauge(c, 73, 70, 17, SimMath.Clamp01(t.turbineTemperature / 1050), Words.Temperature, (int)Math.Round(t.turbineTemperature / 10) * 10,
                 t.turbineTemperature > 960);
 
             c.Color = Dim;
-            c.Text("FUEL", 6, 42, 4.4);
-            c.Text("FLOW", 6, 33, 4.4);
-            c.Text("NOZZLE", 6, 24, 4.4);
+            c.Text(Words.Fuel, 6, 42, 4.4);
+            c.Text(Words.Flow, 6, 33, 4.4);
+            c.Text(Words.Nozzle, 6, 24, 4.4);
             c.Color = t.fuelFraction < 0.22 ? HudPalette.Caution : Ink;
             c.Number((int)Math.Round(t.fuelKg / 10) * 10, 56, 42, 4.8, TextAlign.Right);
             c.Color = Ink;
@@ -50,8 +52,8 @@ namespace BlackHorizon.Hud
             Wheel(c, 91.5, 31, gear, down);
 
             c.Color = Dim;
-            c.Text("FLAP", 6, 9, 4.2);
-            c.Text("SPD BRK", 50, 9, 4.2);
+            c.Text(Words.Flaps, 6, 9, 4.2);
+            c.Text(Words.SpeedBrakeShort, 50, 9, 4.2);
             Bar(c, 25, 9, 18, t.surfaces.flap);
             Bar(c, 78, 9, 18, t.surfaces.speedBrake);
         }
@@ -74,7 +76,7 @@ namespace BlackHorizon.Hud
                 if (major)
                 {
                     c.Color = Ink;
-                    string label = d == 0 ? "N" : d == 90 ? "E" : d == 180 ? "S" : d == 270 ? "W" : null;
+                    string label = d == 0 ? Words.North : d == 90 ? Words.East : d == 180 ? Words.South : d == 270 ? Words.West : null;
                     double lx = Cx + s * (R - 8.5), ly = Cy + o * (R - 8.5) - 2;
                     if (label != null)
                     {
@@ -119,7 +121,7 @@ namespace BlackHorizon.Hud
                 Vec3d to = runway.threshold - position;
                 double range = Math.Sqrt(to.x * to.x + to.y * to.y);
                 c.Color = Ink;
-                c.Text("HOME", 4, 91, 4.4);
+                c.Text(Words.Home, 4, 91, 4.4);
                 c.Decimal(range / 1000, 40, 91, 4.8, TextAlign.Right);
                 c.Color = Dim;
                 c.Text("KM", 42, 91, 4);

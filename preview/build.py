@@ -5,10 +5,11 @@
     python3 preview/build.py art        only textures, models and sounds
     python3 preview/build.py runtime    only the C# core, compiled to WebAssembly
 
-Needs Python 3.10+ with numpy and pillow, and for the runtime the .NET 10 SDK with the wasm-tools workload.
+Needs Python 3.10+ with numpy and pillow, ffmpeg, and for the runtime the .NET 10 SDK with the wasm-tools workload.
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -40,8 +41,22 @@ def web():
         # Served as plain text everywhere.
         shutil.copy(f, folder / f"{f.stem}.txt")
     folder = fresh("data")
-    for f in ["kestrel.json", "kestrel_rig.json"]:
-        shutil.copy(DATA / "Aircraft" / f, folder / f)
+    for f in ["Aircraft/kestrel.json", "Aircraft/kestrel_rig.json", "Text/texts.json"]:
+        shutil.copy(DATA / f, folder / Path(f).name)
+    check_texts()
+    folder = fresh("fonts")
+    for f in ["Barlow-Regular.ttf", "Barlow-Medium.ttf", "BarlowCondensed-SemiBold.ttf", "Barlow-OFL.txt"]:
+        shutil.copy(ART / "Fonts" / f, folder / f)
+
+
+def check_texts():
+    """Every key the page asks for must be in the text table."""
+    known = {e["key"] for e in json.loads((DATA / "Text/texts.json").read_text("utf-8"))["entries"]}
+    asked = set(re.findall(r'data-t="([^"]+)"', (HERE / "web/index.html").read_text("utf-8")))
+    script = (HERE / "web/main.js").read_text("utf-8")
+    asked |= set(re.findall(r"""['"`]((?:menu|free|settings|arrange|record|pause|landing|lost|loading|hint|about)\.[A-Za-z.]+)['"`]""", script))
+    if missing := asked - known:
+        sys.exit(f"Missing in texts.json: {sorted(missing)}")
 
 
 def runtime():
@@ -124,11 +139,11 @@ def art():
 
     for f in ["models.bin", "models.json"]:
         shutil.copy(HERE / "assets" / f, folder / f)
-    sounds = ART.parent / "Audio"
-    if sounds.exists():
-        folder = fresh("sound")
-        for f in sounds.glob("*.wav"):
-            shutil.copy(f, folder / f.name)
+    folder = fresh("sound")
+    for f in (ART.parent / "Audio").glob("*.wav"):
+        shutil.copy(f, folder / f.name)
+    # Safari does not play Ogg Vorbis.
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(ART.parent / "Audio/Theme.ogg"), "-c:a", "libmp3lame", "-b:a", "128k", str(folder / "Theme.mp3")], check=True)
 
 
 def manifest():

@@ -10,6 +10,8 @@ namespace BlackHorizon.Hud
         private const double Idle = 0.50;
         private const double Held = 1.0;
 
+        public HudWords Words { get; set; } = HudWords.None;
+
         public void Draw(VectorCanvas canvas, TouchControls controls, double enginePower, bool afterburner, double opacity)
         {
             canvas.ClearClip();
@@ -121,7 +123,7 @@ namespace BlackHorizon.Hud
             c.Rect(kx - 9, w.Y - 15, 18, 30);
         }
 
-        private static void Button(VectorCanvas c, ControlWidget w, double a, double opacity)
+        private void Button(VectorCanvas c, ControlWidget w, double a, double opacity)
         {
             double r = w.Width / 2;
             bool strong = w.Pressed || w.Lit;
@@ -138,8 +140,8 @@ namespace BlackHorizon.Hud
             c.Width = strong ? 1.8 : 1.3;
             c.Circle(w.X, w.Y, r);
             c.Width = 1.5;
-            Icon(c, w.Id, w.X, w.Y + Caption(w.Id, r), r / 27.0);
-            string caption = CaptionText(w.Id);
+            string caption = Caption(w.Id);
+            Icon(c, w.Id, w.X, w.Y + (caption != null ? r * 0.18 : 0), r / 27.0);
             if (caption != null)
             {
                 c.Width = 1.05;
@@ -147,16 +149,14 @@ namespace BlackHorizon.Hud
             }
         }
 
-        private static double Caption(WidgetId id, double r) => CaptionText(id) != null ? r * 0.18 : 0;
-
-        private static string CaptionText(WidgetId id)
+        private string Caption(WidgetId id)
         {
             switch (id)
             {
-                case WidgetId.Gear: return "GEAR";
-                case WidgetId.Brake: return "BRAKE";
-                case WidgetId.WheelBrake: return "WHEEL";
-                case WidgetId.SpeedBrake: return "SPEED";
+                case WidgetId.Gear: return Words.GearButton;
+                case WidgetId.Brake: return Words.BrakeButton;
+                case WidgetId.WheelBrake: return Words.WheelButton;
+                case WidgetId.SpeedBrake: return Words.SpeedBrakeButton;
                 default: return null;
             }
         }
