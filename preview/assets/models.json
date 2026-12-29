@@ -645,12 +645,63 @@
    13.003
   ]
  },
+ "Fighter": {
+  "vertices": 4612,
+  "stride": 36,
+  "vertexAt": 4375788,
+  "indices": 7410,
+  "indexAt": 4541820,
+  "low": [
+   -5.69,
+   -0.9,
+   -8.7
+  ],
+  "high": [
+   5.69,
+   3.754,
+   8.8
+  ]
+ },
+ "FighterWing": {
+  "vertices": 629,
+  "stride": 36,
+  "vertexAt": 4556640,
+  "indices": 972,
+  "indexAt": 4579284,
+  "low": [
+   -1.549,
+   -0.46,
+   -3.5
+  ],
+  "high": [
+   1.549,
+   0.46,
+   3.5
+  ]
+ },
+ "FighterWreck": {
+  "vertices": 4092,
+  "stride": 36,
+  "vertexAt": 4581228,
+  "indices": 6672,
+  "indexAt": 4728540,
+  "low": [
+   -4.752,
+   -0.9,
+   -8.7
+  ],
+  "high": [
+   5.69,
+   3.754,
+   8.8
+  ]
+ },
  "Gun": {
   "vertices": 835,
   "stride": 36,
-  "vertexAt": 4375788,
+  "vertexAt": 4741884,
   "indices": 1206,
-  "indexAt": 4405848,
+  "indexAt": 4771944,
   "low": [
    -3.0,
    0.0,
@@ -665,9 +716,9 @@
  "GunWreck": {
   "vertices": 1067,
   "stride": 36,
-  "vertexAt": 4408260,
+  "vertexAt": 4774356,
   "indices": 1530,
-  "indexAt": 4446672,
+  "indexAt": 4812768,
   "low": [
    -4.779,
    -0.467,
@@ -682,9 +733,9 @@
  "Launcher": {
   "vertices": 2677,
   "stride": 36,
-  "vertexAt": 4449732,
+  "vertexAt": 4815828,
   "indices": 3996,
-  "indexAt": 4546104,
+  "indexAt": 4912200,
   "low": [
    -1.8,
    0.0,
@@ -699,9 +750,9 @@
  "LauncherWreck": {
   "vertices": 2907,
   "stride": 36,
-  "vertexAt": 4554096,
+  "vertexAt": 4920192,
   "indices": 4320,
-  "indexAt": 4658748,
+  "indexAt": 5024844,
   "low": [
    -6.038,
    -0.483,
@@ -716,9 +767,9 @@
  "Missile": {
   "vertices": 375,
   "stride": 36,
-  "vertexAt": 4667388,
+  "vertexAt": 5033484,
   "indices": 528,
-  "indexAt": 4680888,
+  "indexAt": 5046984,
   "low": [
    -0.438,
    -0.438,
@@ -733,9 +784,9 @@
  "Radar": {
   "vertices": 1407,
   "stride": 36,
-  "vertexAt": 4681944,
+  "vertexAt": 5048040,
   "indices": 2508,
-  "indexAt": 4732596,
+  "indexAt": 5098692,
   "low": [
    -4.5,
    0.0,
@@ -750,9 +801,9 @@
  "RadarWreck": {
   "vertices": 1733,
   "stride": 36,
-  "vertexAt": 4737612,
+  "vertexAt": 5103708,
   "indices": 2832,
-  "indexAt": 4800000,
+  "indexAt": 5166096,
   "low": [
    -7.651,
    -0.534,
