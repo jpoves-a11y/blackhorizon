@@ -2,6 +2,14 @@ using System;
 
 namespace BlackHorizon.Combat
 {
+    /// <summary>How hard the opponents make it. The player chooses it in the settings. The names are used by the data and the texts.</summary>
+    public enum Difficulty
+    {
+        Easy,
+        Normal,
+        Hard,
+    }
+
     /// <summary>
     /// The numbers of the arcade fight, from Data/Combat/weapons.json. It is a game of circles, clocks and dice: what is inside
     /// the aim circle can be hit, a ring fills up, a clock runs out, a chance is drawn. Whatever flies is a picture that moves
@@ -18,6 +26,22 @@ namespace BlackHorizon.Combat
         public GunConfig guns;
         public LauncherConfig launchers;
         public TargetConfig[] targets;
+        public FighterConfig fighters;
+        public WaveConfig waves;
+        public LevelConfig[] levels;
+
+        public LevelConfig Level(Difficulty difficulty)
+        {
+            foreach (LevelConfig l in levels)
+            {
+                if (l.level == difficulty.ToString())
+                {
+                    return l;
+                }
+            }
+
+            return null;
+        }
 
         public TargetConfig Target(TargetKind kind)
         {
@@ -36,7 +60,7 @@ namespace BlackHorizon.Combat
         public string Validate()
         {
             if (aim == null || cannon == null || missile == null || bomb == null || flares == null || guns == null || launchers == null
-                || targets == null)
+                || targets == null || fighters == null || waves == null || waves.sizes == null || levels == null)
             {
                 return "a section is missing";
             }
@@ -47,6 +71,24 @@ namespace BlackHorizon.Combat
                 if (t == null || !(t.health > 0) || !(t.length > 0) || !(t.width > 0) || !(t.height > 0))
                 {
                     return $"target {kind} is missing or incomplete";
+                }
+            }
+
+            foreach (Difficulty difficulty in (Difficulty[])Enum.GetValues(typeof(Difficulty)))
+            {
+                LevelConfig l = Level(difficulty);
+                if (l == null || !(l.tough > 0) || !(l.hurt > 0) || !(l.luck > 0) || !(l.rest > 0) || !(l.turn > 0) || !IsChance(l.flares) || l.most < 1
+                    || l.most > FighterSet.Most)
+                {
+                    return $"level {difficulty} is missing or incomplete";
+                }
+            }
+
+            foreach (int size in waves.sizes)
+            {
+                if (size < 1 || size > FighterSet.Most)
+                {
+                    return "a wave has an impossible size";
                 }
             }
 
@@ -64,6 +106,14 @@ namespace BlackHorizon.Combat
                 : !(launchers.reach > 0 && launchers.warnSeconds > 0 && launchers.restSeconds > 0 && launchers.pace > 0
                     && launchers.shortest > launchers.dodgeSeconds && launchers.longest >= launchers.shortest && launchers.dodgeDeg > 0
                     && launchers.share > 0 && launchers.withoutRadar >= 1) ? "the launchers are incomplete"
+                : !(fighters.health > 0 && fighters.size > 0 && fighters.ringReach > 0 && fighters.slowest > 0 && fighters.fastest > fighters.slowest && fighters.ahead > 0
+                    && fighters.turnDeg > 0 && fighters.hardDeg >= fighters.turnDeg && fighters.climbDeg > 0 && fighters.lowest > 0
+                    && fighters.highest > fighters.lowest && fighters.noseDeg > 0 && fighters.gunReach > 0
+                    && fighters.missileReach > fighters.gunReach && IsChance(fighters.missileChance) && fighters.warnSeconds > 0 && fighters.restSeconds > 0
+                    && fighters.attackSeconds > fighters.warnSeconds && fighters.nerveSeconds > 0 && fighters.breakSeconds > 0
+                    && fighters.crashShare > 0) ? "the fighters are incomplete"
+                : !(waves.sizes.Length > 0 && waves.firstSeconds > 0 && waves.pauseSeconds > 0 && waves.staySeconds > 0
+                    && IsChance(waves.behind) && waves.far > 0 && waves.near > 0 && waves.sideDeg >= 0) ? "the waves are incomplete"
                 : null;
         }
 
@@ -187,5 +237,88 @@ namespace BlackHorizon.Combat
         public double speed;
         /// <summary>Points for destroying it.</summary>
         public int score;
+    }
+
+    /// <summary>
+    /// The fighters in the air. They are actors on a stage: each has a mood, a goal and a clock, and turns towards its goal no tighter than
+    /// this file allows. What they shoot follows the rules of the guns and the launchers.
+    /// </summary>
+    [Serializable]
+    public sealed class FighterConfig
+    {
+        public double health;
+        /// <summary>Metres, for the signs around it and for where the streaks end.</summary>
+        public double size;
+        public int score;
+        /// <summary>The ring of the player's missile only fills this close to it, so that one can see what one shoots at.</summary>
+        public double ringReach;
+        /// <summary>Metres per second. In between it is as fast as it takes to stay near the player.</summary>
+        public double slowest;
+        public double fastest;
+        /// <summary>It likes to be this far ahead of the player.</summary>
+        public double ahead;
+        /// <summary>Degrees per second in an ordinary turn, and in an attack or when it turns away.</summary>
+        public double turnDeg;
+        public double hardDeg;
+        public double climbDeg;
+        /// <summary>Metres above the ground, and above the sea.</summary>
+        public double lowest;
+        public double highest;
+        /// <summary>It can shoot at what is this close to its nose.</summary>
+        public double noseDeg;
+        public double gunReach;
+        public double missileReach;
+        /// <summary>Chance that an attack is one with a missile. The others are bursts.</summary>
+        public double missileChance;
+        public double warnSeconds;
+        /// <summary>For so long nobody attacks after an attack.</summary>
+        public double restSeconds;
+        /// <summary>An attack that comes to nothing ends after this time.</summary>
+        public double attackSeconds;
+        /// <summary>After so long in the circle of the player it turns away hard, and for how long.</summary>
+        public double nerveSeconds;
+        public double breakSeconds;
+        /// <summary>Share of the strength of a part that is gone when the two aircraft touch.</summary>
+        public double crashShare;
+    }
+
+    /// <summary>When fighters come, and how many.</summary>
+    [Serializable]
+    public sealed class WaveConfig
+    {
+        /// <summary>How many there are in the first wave, the second and so on. The last number stays.</summary>
+        public int[] sizes;
+        /// <summary>Seconds of flight before the first one, and between two.</summary>
+        public double firstSeconds;
+        public double pauseSeconds;
+        /// <summary>Whoever is still there after this time flies home.</summary>
+        public double staySeconds;
+        /// <summary>Chance that they come from behind and overtake the player. The others come from ahead.</summary>
+        public double behind;
+        /// <summary>How far away they appear ahead of the player and behind, and how far to the side at most.</summary>
+        public double far;
+        public double near;
+        public double sideDeg;
+    }
+
+    /// <summary>What a level of difficulty changes. The numbers of all other sections are those of the middle one.</summary>
+    [Serializable]
+    public sealed class LevelConfig
+    {
+        public string level;
+        /// <summary>Times the health of a fighter.</summary>
+        public double tough;
+        /// <summary>Times what a hit on the player takes.</summary>
+        public double hurt;
+        /// <summary>Times the chance that a burst hits.</summary>
+        public double luck;
+        /// <summary>Times the pauses between attacks and between waves.</summary>
+        public double rest;
+        /// <summary>Times how tight the fighters turn.</summary>
+        public double turn;
+        /// <summary>Chance that a missile of the player goes for the flares of a fighter.</summary>
+        public double flares;
+        /// <summary>Fighters in one wave at most.</summary>
+        public int most;
     }
 }

@@ -21,6 +21,8 @@ namespace BlackHorizon.Gameplay
         private const double BetweenComplaints = 0.7;
         private const double BombSize = 1.7;
         private const double WreckSize = 1.5;
+        private const double FighterSize = 1.25;
+        private const double CrashSize = 1.8;
         private const double ShakeFades = 3.2;
 
         private readonly FlightSession _session;
@@ -45,7 +47,7 @@ namespace BlackHorizon.Gameplay
         internal CombatDirector(FlightSession session, WeaponsConfig weapons)
         {
             _session = session;
-            Battle = new Battle(weapons, TargetSites.CalderCoast, session.Ground);
+            Battle = new Battle(weapons, TargetSites.CalderCoast, session.Ground) { Difficulty = Difficulty.Easy };
             _effects = session.Trails.Combat = new CombatEffects(session.Trails.Puffs, Battle);
             session.Controls.Touch.Armed = true;
             Begin();
@@ -73,7 +75,7 @@ namespace BlackHorizon.Gameplay
             return missing;
         }
 
-        internal void Update(bool flying, bool cannon, bool peaceful, double dt)
+        internal void Update(bool flying, bool cannon, bool peaceful, bool landing, double dt)
         {
             _time += dt;
             _sinceShot += dt;
@@ -91,6 +93,7 @@ namespace BlackHorizon.Gameplay
                 flying = flying,
                 cannon = cannon,
                 peaceful = peaceful,
+                landing = landing,
             }, dt);
             for (int i = 0; i < Battle.EventCount; i++)
             {
@@ -162,7 +165,9 @@ namespace BlackHorizon.Gameplay
                     Notice(CombatNotice.AllDestroyed, Battle.Score);
                     break;
                 case BattleEventKind.RocketAway:
-                    _effects.Leave(e.position, Vec3d.Zero, fromGround: true);
+                    bool fighter = e.target >= 0 && Battle.Foes.InTheAir(e.target);
+                    Vec3d carried = fighter ? Battle.Fighters[Battle.Foes.Fighter(e.target)].Velocity : Vec3d.Zero;
+                    _effects.Leave(e.position, carried, fromGround: e.target >= 0 && !fighter);
                     break;
                 case BattleEventKind.Dodged:
                 case BattleEventKind.Fooled:
@@ -173,6 +178,29 @@ namespace BlackHorizon.Gameplay
                 case BattleEventKind.PlayerHit:
                     Suffer(e);
                     break;
+                case BattleEventKind.FightersComing:
+                    Notice(e.score > 1 ? CombatNotice.FightersComing : CombatNotice.FighterComing);
+                    _session.Raise(SessionCue.FightersComing, e.score);
+                    break;
+                case BattleEventKind.FighterDestroyed:
+                    Explode(e.position, FighterSize);
+                    Notice(CombatNotice.FighterDown, e.score);
+                    _session.Log.fightersDowned++;
+                    _session.Raise(SessionCue.TargetDestroyed, e.score);
+                    break;
+                case BattleEventKind.FighterCrashed:
+                    Explode(e.position, CrashSize);
+                    break;
+                case BattleEventKind.FighterFooled:
+                    Notice(CombatNotice.TheirFlares);
+                    break;
+                case BattleEventKind.FlyBy:
+                    _session.Raise(SessionCue.FlyBy, 1, e.position);
+                    break;
+                case BattleEventKind.SkyClear:
+                    Notice(CombatNotice.SkyClear);
+                    _session.Raise(SessionCue.SkyClear);
+                    break;
             }
         }
 
@@ -182,7 +210,7 @@ namespace BlackHorizon.Gameplay
             AirframeDamage damage = _session.Aircraft.Damage;
             AirframePart part = damage.Config(e.part) != null && damage.Has(e.part) ? e.part : AirframePart.Fuselage;
             bool second = e.heavy && e.part == AirframePart.Fuselage;
-            _session.Aircraft.Hit(part, e.share, e.heavy ? CrashCause.Missile : CrashCause.Gunfire, _session.Position);
+            _session.Aircraft.Hit(part, e.share, Cause(e.by), _session.Position);
             if (second)
             {
                 return;
@@ -191,6 +219,17 @@ namespace BlackHorizon.Gameplay
             Shake = Math.Max(Shake, e.heavy ? 1 : 0.45);
             Notice(CombatNotice.Hit);
             _session.Raise(SessionCue.AircraftHit, e.heavy ? 1 : 0.45, _session.Position);
+        }
+
+        private static CrashCause Cause(HitBy by)
+        {
+            switch (by)
+            {
+                case HitBy.Gun: return CrashCause.Gunfire;
+                case HitBy.FighterGun: return CrashCause.Fighter;
+                case HitBy.Fighter: return CrashCause.Aircraft;
+                default: return CrashCause.Missile;
+            }
         }
 
         private void Explode(in Vec3d at, double size)
@@ -226,7 +265,7 @@ namespace BlackHorizon.Gameplay
             _noticeAge = 0;
         }
 
-        // Slow beeps while a launcher takes its time, faster and faster ones while a missile comes.
+        // Slow beeps while somebody takes aim, faster and faster ones while a missile comes.
         private void Beep(double dt)
         {
             Danger danger = Battle.Danger;

@@ -43,10 +43,11 @@ namespace BlackHorizon.Combat
         public double clock;
         /// <summary>Seconds it takes. Zero for a free place in the list.</summary>
         public double seconds;
-        /// <summary>The target that it hits, or -1.</summary>
+        /// <summary>The target that it hits, a place in <see cref="FoeList"/>, or -1.</summary>
         public int target;
-        /// <summary>From the ground towards the player. It keeps this far beside the aircraft.</summary>
+        /// <summary>From an opponent towards the player.</summary>
         public bool atPlayer;
+        /// <summary>It ends this far beside the middle of what it is meant for.</summary>
         public Vec3d beside;
 
         public bool Live => seconds > 0;
@@ -71,9 +72,11 @@ namespace BlackHorizon.Combat
         public double seconds;
         /// <summary>Seconds since this place in the list became free, so that its smoke can fade.</summary>
         public double gone;
-        /// <summary>The target it is meant for, or the launcher that sent it.</summary>
+        /// <summary>The target it is meant for, or whoever sent it: a place in <see cref="FoeList"/>, or -1 when that one has gone.</summary>
         public int target;
         public bool atPlayer;
+        /// <summary>For the lesson: flares always beat it, and it never hits.</summary>
+        public bool gentle;
         public RocketFate fate;
         /// <summary>Degrees that the player has turned since the moment to dodge began.</summary>
         public double turned;

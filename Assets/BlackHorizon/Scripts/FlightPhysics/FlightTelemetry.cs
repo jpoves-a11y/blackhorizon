@@ -95,6 +95,8 @@ namespace BlackHorizon.FlightPhysics
         /// <summary>Hit by a missile or by a gun from the ground.</summary>
         Missile,
         Gunfire,
+        /// <summary>Hit by the gun of an enemy fighter.</summary>
+        Fighter,
     }
 
     public struct FlightEvent

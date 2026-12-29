@@ -4,8 +4,8 @@ using BlackHorizon.FlightPhysics;
 namespace BlackHorizon.Combat
 {
     /// <summary>
-    /// The circle around the flight path marker. It picks the target ahead, says whether that one is inside, and fills the ring
-    /// that a missile needs. Below the aircraft it keeps the mark on which a bomb would land.
+    /// The circle around the flight path marker. It picks the target ahead, on the ground or in the air, says whether that one is
+    /// inside, and fills the ring that a missile needs. Below the aircraft it keeps the mark on which a bomb would land.
     /// </summary>
     public sealed class AimCircle
     {
@@ -13,25 +13,31 @@ namespace BlackHorizon.Combat
         private const double Marked = 2.6;
         /// <summary>The picked one stays picked until another is closer to the middle by this share of the circle.</summary>
         private const double Loyalty = 0.35;
+        /// <summary>A fighter counts as this much closer to the middle: it can shoot back, and it does not wait.</summary>
+        private const double FighterFirst = 0.3;
         /// <summary>The ring empties this many times faster than it fills.</summary>
         private const double Emptying = 2;
+        /// <summary>Metres. More than any distance.</summary>
+        private const double Always = 1e6;
         /// <summary>No mark below this height, metres: a bomb needs a little room.</summary>
         private const double LowestDrop = 25;
 
         private readonly WeaponsConfig _config;
-        private readonly TargetSet _targets;
+        private readonly FoeList _foes;
         private readonly IGroundModel _ground;
 
-        /// <summary>The target that the game has picked, or -1.</summary>
+        /// <summary>The target that the game has picked, or -1. A place in <see cref="FoeList"/>, like all others here.</summary>
         public int Target { get; private set; } = -1;
         public double Distance { get; private set; }
+        /// <summary>How far it is from the middle of the circle: 0 in the middle, 1 at the rim.</summary>
+        public double Off { get; private set; }
         /// <summary>It is inside the circle and no hill is in the way.</summary>
         public bool Inside { get; private set; }
         public bool CannonReaches => Inside && Distance < _config.cannon.reach;
         /// <summary>0..1, how full the ring is.</summary>
         public double Ring { get; private set; }
         public bool Full => Ring >= 1;
-        /// <summary>The nearest target that still stands, wherever it is, or -1.</summary>
+        /// <summary>The nearest fighter that wants to fight, or else the nearest target that still stands, wherever it is, or -1.</summary>
         public int Nearest { get; private set; } = -1;
 
         /// <summary>Where a bomb would land, how long it would take, and the target it would land on, or -1.</summary>
@@ -40,10 +46,10 @@ namespace BlackHorizon.Combat
         public double MarkSeconds { get; private set; }
         public int MarkOn { get; private set; } = -1;
 
-        public AimCircle(WeaponsConfig config, TargetSet targets, IGroundModel ground)
+        public AimCircle(WeaponsConfig config, FoeList foes, IGroundModel ground)
         {
             _config = config;
-            _targets = targets;
+            _foes = foes;
             _ground = ground;
         }
 
@@ -62,7 +68,8 @@ namespace BlackHorizon.Combat
         public void Update(in PlayerState player, in Vec3d ahead, double[] expected, bool missiles, bool bombs, double dt)
         {
             Pick(player, ahead, expected);
-            bool fills = missiles && Inside && Distance < _config.missile.reach && expected[Target] < _targets[Target].health;
+            bool fills = missiles && Inside && expected[Target] < _foes.Health(Target)
+                && Distance < (_foes.InTheAir(Target) ? _config.fighters.ringReach : _config.missile.reach);
             Ring = SimMath.Clamp01(Ring + (fills ? dt : -Emptying * dt) / _config.missile.fillSeconds);
             PlaceMark(player, bombs);
         }
@@ -72,19 +79,19 @@ namespace BlackHorizon.Combat
             int before = Target, best = -1;
             double circle = _config.aim.circleDeg * SimMath.Deg2Rad, least = double.MaxValue, nearest = double.MaxValue;
             Nearest = -1;
-            for (int i = 0; i < _targets.Count; i++)
+            for (int i = 0; i < _foes.Count; i++)
             {
-                ref readonly GroundTarget t = ref _targets[i];
-                if (t.destroyed)
+                if (!_foes.Stands(i))
                 {
                     continue;
                 }
 
-                Vec3d to = t.Middle - player.position;
+                Vec3d to = _foes.Middle(i) - player.position;
                 double distance = to.Magnitude;
-                if (distance < nearest)
+                bool fighter = _foes.InTheAir(i), fights = fighter && _foes.Air[_foes.Fighter(i)].mood != FighterMood.Leaving;
+                if (distance - (fights ? Always : 0) < nearest)
                 {
-                    nearest = distance;
+                    nearest = distance - (fights ? Always : 0);
                     Nearest = i;
                 }
 
@@ -95,12 +102,14 @@ namespace BlackHorizon.Combat
                 }
 
                 // Of two that are equally far from the middle the closer one counts, and one that is as good as gone counts last.
-                double cost = off + distance / _config.aim.reach - (i == before ? Loyalty : 0) + (expected[i] >= t.health ? 2 : 0);
-                if (cost < least && Visible(player.position, t.Top))
+                double cost = off + distance / _config.aim.reach - (i == before ? Loyalty : 0) - (fights ? FighterFirst : 0)
+                    + (expected[i] >= _foes.Health(i) ? 2 : 0);
+                if (cost < least && Visible(player.position, _foes.Top(i)))
                 {
                     least = cost;
                     best = i;
                     Distance = distance;
+                    Off = off;
                     Inside = off < 1;
                 }
             }
@@ -152,17 +161,17 @@ namespace BlackHorizon.Combat
 
             mark.z = -floor;
             double closest = _config.bomb.magnet;
-            for (int i = 0; i < _targets.Count; i++)
+            for (int i = 0; i < _foes.Ground.Count; i++)
             {
-                double dn = _targets[i].position.x - mark.x, de = _targets[i].position.y - mark.y, away = Math.Sqrt(dn * dn + de * de);
-                if (!_targets[i].destroyed && away < closest)
+                double dn = _foes.Ground[i].position.x - mark.x, de = _foes.Ground[i].position.y - mark.y, away = Math.Sqrt(dn * dn + de * de);
+                if (!_foes.Ground[i].destroyed && away < closest)
                 {
                     closest = away;
                     MarkOn = i;
                 }
             }
 
-            Mark = MarkOn >= 0 ? _targets[MarkOn].position : mark;
+            Mark = MarkOn >= 0 ? _foes.Ground[MarkOn].position : mark;
             MarkSeconds = seconds;
         }
     }

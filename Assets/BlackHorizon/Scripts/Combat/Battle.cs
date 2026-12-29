@@ -24,8 +24,10 @@ namespace BlackHorizon.Combat
         public bool flying;
         /// <summary>The button of the cannon is held.</summary>
         public bool cannon;
-        /// <summary>The targets leave the player alone, as they do during the lesson.</summary>
+        /// <summary>Nobody bothers the player, as it is during the lesson.</summary>
         public bool peaceful;
+        /// <summary>The wheels are out. Fighters go home then, and no new ones come.</summary>
+        public bool landing;
     }
 
     public enum BattleEventKind
@@ -44,7 +46,7 @@ namespace BlackHorizon.Combat
         Boom,
         TargetDestroyed,
         AllDestroyed,
-        /// <summary>From here on it is the ground against the player.</summary>
+        /// <summary>From here on it is the opponents against the player.</summary>
         GunShot,
         RocketAway,
         /// <summary>The moment has come to turn away.</summary>
@@ -52,6 +54,27 @@ namespace BlackHorizon.Combat
         Dodged,
         Fooled,
         PlayerHit,
+        /// <summary>Fighters have come. The score says how many.</summary>
+        FightersComing,
+        FighterDestroyed,
+        /// <summary>One that was shot down has reached the ground.</summary>
+        FighterCrashed,
+        /// <summary>A missile of the player went for the flares of a fighter.</summary>
+        FighterFooled,
+        /// <summary>A fighter passes close by.</summary>
+        FlyBy,
+        /// <summary>The last one of a wave is gone, and the player shot at least one of them down.</summary>
+        SkyClear,
+    }
+
+    /// <summary>What hit the player.</summary>
+    public enum HitBy
+    {
+        Gun,
+        Missile,
+        FighterGun,
+        /// <summary>The two aircraft have touched.</summary>
+        Fighter,
     }
 
     public struct BattleEvent
@@ -59,20 +82,21 @@ namespace BlackHorizon.Combat
         public BattleEventKind kind;
         public Vec3d position;
         public Weapon weapon;
-        /// <summary>The target it is about, or -1.</summary>
+        /// <summary>Whom it is about, a place in <see cref="FoeList"/>, or -1.</summary>
         public int target;
         public int score;
         /// <summary>For a hit on the player: the part, and the share of its strength that is gone.</summary>
         public AirframePart part;
         public double share;
-        /// <summary>By a missile and not by a gun.</summary>
+        public HitBy by;
+        /// <summary>By a missile or by an aircraft, and not by a gun.</summary>
         public bool heavy;
     }
 
-    /// <summary>What the ground is up to, for the display.</summary>
+    /// <summary>What the opponents are up to, for the display.</summary>
     public struct Danger
     {
-        /// <summary>0..1, how far the warning of a launcher has run. 1 when its missile leaves.</summary>
+        /// <summary>0..1, how far the warning of a launcher or a fighter has run. 1 when its missile leaves.</summary>
         public double warning;
         public bool incoming;
         public Vec3d position;
@@ -83,41 +107,24 @@ namespace BlackHorizon.Combat
     }
 
     /// <summary>
-    /// The arcade fight between the player and the targets on the ground. Buttons in, pictures and events out. Everything is
-    /// settled by simple rules: inside the circle or not, ring full or not, turned in time or not, and now and then a dice.
-    /// It allocates nothing after it is made.
+    /// The arcade fight between the player and the opponents on the ground and in the air. Buttons in, pictures and events out.
+    /// Everything is settled by simple rules: inside the circle or not, ring full or not, turned in time or not, and now and then a
+    /// dice. It allocates nothing after it is made. This file holds the side of the player, BattleFoes.cs that of the opponents.
     /// </summary>
-    public sealed class Battle
+    public sealed partial class Battle
     {
         public const int MostStreaks = 80;
         public const int MostRockets = 6;
         public const int MostDrops = 6;
         public const int MostSparks = 24;
         private const int MostEvents = 64;
-        /// <summary>A radar helps the launchers within this distance.</summary>
-        private const double Island = 3000;
-        /// <summary>Whether a missile was dodged is settled this long before it arrives, so that one sees it fly past.</summary>
-        private const double Settled = 0.35;
-        private const double PastSeconds = 1.1;
         private const double ToFlaresSeconds = 0.9;
-        /// <summary>Who turns faster than this, degrees per second, is hard to hit for a gun.</summary>
-        private const double Turning = 10;
-        private const double GunShotEvery = 0.1;
-        /// <summary>A missile that hits a part shakes the fuselage as well, by this share of it.</summary>
-        private const double Shaken = 0.4;
-
-        private static readonly AirframePart[] Hittable =
-        {
-            AirframePart.LeftTip, AirframePart.RightTip, AirframePart.LeftWing, AirframePart.RightWing, AirframePart.LeftTail,
-            AirframePart.RightTail, AirframePart.Fin, AirframePart.Engine, AirframePart.Nose,
-        };
+        /// <summary>So many of the shots miss a fighter at the rim of the circle, and none in its middle.</summary>
+        private const double MissesAtTheRim = 0.75;
 
         private readonly IGroundModel _ground;
         private readonly BattleEvent[] _events = new BattleEvent[MostEvents];
         private readonly double[] _expected;
-        private readonly double[] _warning;
-        private readonly double[] _rest;
-        private readonly double[] _burst;
         private DeterministicRandom _dice = new DeterministicRandom(1);
         private Vec3d _ahead = new Vec3d(1, 0, 0);
         private double _turnRate;
@@ -129,13 +136,20 @@ namespace BlackHorizon.Combat
         private double _side = 1;
 
         public WeaponsConfig Config { get; }
+        /// <summary>What stands on the ground or swims, what flies, and both in one list.</summary>
         public TargetSet Targets { get; }
+        public FighterSet Fighters { get; }
+        public FoeList Foes { get; }
         public AimCircle Aim { get; }
         public WeaponStock Cannon { get; }
         public WeaponStock Missiles { get; }
         public WeaponStock Bombs { get; }
         public WeaponStock Flares { get; }
         public int Score { get; private set; }
+        /// <summary>In this flight so far.</summary>
+        public int FightersDown { get; private set; }
+        public int MissilesFooled { get; private set; }
+        public int BombsLanded { get; private set; }
         public int EventCount { get; private set; }
 
         // The pictures. A place in a list is free while its clock has no length.
@@ -150,22 +164,24 @@ namespace BlackHorizon.Combat
             Config = config;
             _ground = ground;
             Targets = new TargetSet(config, sites);
-            Aim = new AimCircle(config, Targets, ground);
+            Fighters = new FighterSet(config.fighters, ground);
+            Foes = new FoeList(Targets, Fighters, config.fighters);
+            Aim = new AimCircle(config, Foes, ground);
             Cannon = new WeaponStock(config.cannon.shots, 1 / config.cannon.backPerSecond);
             Missiles = new WeaponStock(config.missile.count, config.missile.backSeconds);
             Bombs = new WeaponStock(config.bomb.count, config.bomb.backSeconds);
             Flares = new WeaponStock(config.flares.count, config.flares.backSeconds);
-            _expected = new double[sites.Length];
-            _warning = new double[sites.Length];
-            _rest = new double[sites.Length];
-            _burst = new double[sites.Length];
+            _expected = new double[Foes.Count];
+            _warning = new double[Foes.Count];
+            _rest = new double[Foes.Count];
+            _burst = new double[Foes.Count];
+            _near = new bool[Fighters.Count];
+            _waves = new WaveClock(config.waves);
+            _level = config.Level(Difficulty.Normal);
             Reset(1);
         }
 
         public ref readonly BattleEvent Event(int index) => ref _events[index];
-
-        /// <summary>0..1, how far a launcher has got with its warning. Always 0 for other targets.</summary>
-        public double Warning(int target) => _warning[target];
 
         /// <summary>A new flight: everything stands, everything is loaded, nothing is in the air.</summary>
         public void Reset(ulong seed)
@@ -174,19 +190,13 @@ namespace BlackHorizon.Combat
             Targets.Reset(_ground);
             Aim.Reset();
             FillUp();
-            Score = EventCount = 0;
+            Score = FightersDown = MissilesFooled = BombsLanded = EventCount = 0;
             Danger = default;
             Array.Clear(Streaks, 0, Streaks.Length);
             Array.Clear(Rockets, 0, Rockets.Length);
             Array.Clear(Drops, 0, Drops.Length);
             Array.Clear(Sparks, 0, Sparks.Length);
-            Array.Clear(_warning, 0, _warning.Length);
-            Array.Clear(_burst, 0, _burst.Length);
-            for (int i = 0; i < _rest.Length; i++)
-            {
-                _rest[i] = _dice.Range(0, 1.5);
-            }
-
+            ResetFoes();
             for (int i = 0; i < Rockets.Length; i++)
             {
                 Rockets[i].gone = 100;
@@ -194,6 +204,7 @@ namespace BlackHorizon.Combat
 
             _turnRate = _sinceShot = 0;
             _wasFull = _wantsMissile = _wantsBomb = _wantsFlares = false;
+            _player = default;
         }
 
         /// <summary>Nothing is missing.</summary>
@@ -225,6 +236,8 @@ namespace BlackHorizon.Combat
 
             Targets.Update(dt);
             FollowPath(player, dt);
+            SendWaves(player, dt);
+            MoveFighters(player, dt);
             Missiles.Update(dt);
             Bombs.Update(dt);
             Flares.Update(dt);
@@ -232,7 +245,7 @@ namespace BlackHorizon.Combat
             Aim.Update(player, _ahead, _expected, Missiles.Left > 0, Bombs.Left > 0, dt);
             if (Aim.Full && !_wasFull)
             {
-                Raise(BattleEventKind.RingFull, Targets[Aim.Target].Middle, Weapon.Missile, Aim.Target);
+                Raise(BattleEventKind.RingFull, Foes.Middle(Aim.Target), Weapon.Missile, Aim.Target);
             }
 
             _wasFull = Aim.Full;
@@ -242,7 +255,7 @@ namespace BlackHorizon.Combat
             MoveDrops(dt);
             MoveSparks(dt);
             MoveRockets(player, dt);
-            Defend(player, dt);
+            LetFoesShoot(player, dt);
         }
 
         private void FollowPath(in PlayerState player, double dt)
@@ -309,12 +322,12 @@ namespace BlackHorizon.Combat
 
             Missiles.Take();
             _side = -_side;
-            Vec3d from = player.position + player.attitude.Rotate(new Vec3d(0.5, 2.4 * _side, 0.6)), to = Targets[Aim.Target].Middle;
+            Vec3d from = player.position + player.attitude.Rotate(new Vec3d(0.5, 2.4 * _side, 0.6)), to = Foes.Middle(Aim.Target);
             Vec3d way = to - from;
             double far = way.Magnitude, seconds = SimMath.Clamp(far / Config.missile.pace, Config.missile.shortest, Config.missile.longest);
-            // It leaves faster than the aircraft and comes down on the target from above.
+            // It leaves faster than the aircraft and comes down on a target on the ground from above.
             Vec3d leaving = _ahead * Math.Max(0.7 * far, (player.velocity.Magnitude + 90) * seconds);
-            Vec3d arriving = (way / Math.Max(far, 1) + new Vec3d(0, 0, 0.3)).Normalized * (0.7 * far);
+            Vec3d arriving = (way / Math.Max(far, 1) + new Vec3d(0, 0, Foes.InTheAir(Aim.Target) ? 0 : 0.3)).Normalized * (0.7 * far);
             Rockets[place] = new Rocket
             {
                 curve = new Curve(from, to, leaving, arriving), seconds = seconds, target = Aim.Target, position = from, heading = _ahead,
@@ -355,6 +368,23 @@ namespace BlackHorizon.Combat
             }
 
             Vec3d tail = player.position + player.attitude.Rotate(new Vec3d(-5.5, 0, 0.6));
+            Scatter(tail, player.velocity, player.attitude);
+            Raise(BattleEventKind.FlaresAway, tail, Weapon.Flares);
+            for (int i = 0; i < Rockets.Length; i++)
+            {
+                ref Rocket r = ref Rockets[i];
+                if (r.Live && r.atPlayer && r.fate == RocketFate.OnItsWay && (r.gentle || _dice.NextDouble() < Config.flares.chance))
+                {
+                    SendPast(ref r, RocketFate.Fooled, tail + new Vec3d(0, 0, 25), Math.Min(ToFlaresSeconds, r.Left));
+                    MissilesFooled++;
+                    Raise(BattleEventKind.Fooled, r.position, Weapon.Flares);
+                }
+            }
+        }
+
+        // The lights of one drop: a fan to both sides that rises a little and then falls.
+        private void Scatter(in Vec3d tail, in Vec3d velocity, in Quatd attitude)
+        {
             int lights = Config.flares.sparks;
             for (int i = 0; i < Sparks.Length && lights > 0; i++)
             {
@@ -363,26 +393,14 @@ namespace BlackHorizon.Combat
                     continue;
                 }
 
-                // A fan to both sides that rises a little and then falls.
                 double side = lights - 0.5 * (Config.flares.sparks + 1);
                 Sparks[i] = new Spark
                 {
                     position = tail,
-                    velocity = player.velocity + player.attitude.Rotate(new Vec3d(_dice.Range(-5, 5), 6 * side, _dice.Range(-9, 0))),
+                    velocity = velocity + attitude.Rotate(new Vec3d(_dice.Range(-5, 5), 6 * side, _dice.Range(-9, 0))),
                     left = Config.flares.seconds * _dice.Range(0.85, 1.1),
                 };
                 lights--;
-            }
-
-            Raise(BattleEventKind.FlaresAway, tail, Weapon.Flares);
-            for (int i = 0; i < Rockets.Length; i++)
-            {
-                ref Rocket r = ref Rockets[i];
-                if (r.Live && r.atPlayer && r.fate == RocketFate.OnItsWay && _dice.NextDouble() < Config.flares.chance)
-                {
-                    SendPast(ref r, RocketFate.Fooled, tail + new Vec3d(0, 0, 25), Math.Min(ToFlaresSeconds, r.Left));
-                    Raise(BattleEventKind.Fooled, r.position, Weapon.Flares);
-                }
             }
         }
 
@@ -411,20 +429,22 @@ namespace BlackHorizon.Combat
                     continue;
                 }
 
-                Vec3d from = player.position + player.attitude.Rotate(new Vec3d(5.2, -0.8, -0.2)), to;
+                Vec3d from = player.position + player.attitude.Rotate(new Vec3d(5.2, -0.8, -0.2)), beside = Vec3d.Zero, to;
                 int target = -1;
-                if (Aim.CannonReaches)
+                if (Aim.CannonReaches && !(Foes.InTheAir(Aim.Target) && _dice.NextDouble() < MissesAtTheRim * Aim.Off))
                 {
                     target = Aim.Target;
-                    double size = 0.35 * Targets[target].height;
-                    to = Targets[target].Middle + new Vec3d(_dice.Range(-size, size), _dice.Range(-size, size), _dice.Range(-size, size));
+                    double size = 0.35 * Foes.Height(target);
+                    beside = new Vec3d(_dice.Range(-size, size), _dice.Range(-size, size), _dice.Range(-size, size));
+                    to = Foes.Middle(target) + beside;
                 }
                 else
                 {
-                    to = Straight(from, _ahead);
+                    to = Straight(from, Aim.CannonReaches ? (Foes.Middle(Aim.Target) - from).Normalized : _ahead);
                 }
 
-                Show(new Streak { from = from, to = to, seconds = Math.Max(0.05, Vec3d.Distance(from, to) / Config.cannon.pace), target = target });
+                double seconds = Math.Max(0.05, Vec3d.Distance(from, to) / Config.cannon.pace);
+                Show(new Streak { from = from, to = to, seconds = seconds, target = target, beside = beside });
                 Raise(BattleEventKind.CannonShot, from, Weapon.Cannon, target);
             }
         }
@@ -433,7 +453,7 @@ namespace BlackHorizon.Combat
         private Vec3d Straight(in Vec3d from, in Vec3d ahead)
         {
             const int Looks = 10;
-            Vec3d wander = new Vec3d(_dice.Range(-1, 1), _dice.Range(-1, 1), _dice.Range(-1, 1)) * 0.004;
+            Vec3d wander = new Vec3d(_dice.Range(-1, 1), _dice.Range(-1, 1), _dice.Range(-1, 1)) * (Aim.CannonReaches ? 0.02 : 0.004);
             Vec3d end = from + (ahead + wander) * Config.cannon.reach, last = from;
             for (int i = 1; i <= Looks; i++)
             {
@@ -478,9 +498,10 @@ namespace BlackHorizon.Combat
                 }
 
                 s.clock += dt;
-                if (s.atPlayer)
+                if (s.atPlayer || s.target >= 0)
                 {
-                    s.to = player.position + s.beside;
+                    // It ends where the target is by then.
+                    s.to = (s.atPlayer ? player.position : Foes.Middle(s.target)) + s.beside;
                 }
 
                 if (s.clock < s.seconds)
@@ -529,6 +550,7 @@ namespace BlackHorizon.Combat
                 }
 
                 d.seconds = 0;
+                BombsLanded++;
                 Raise(BattleEventKind.Boom, d.to, Weapon.Bomb, d.target);
                 for (int k = 0; k < Targets.Count; k++)
                 {
@@ -571,9 +593,9 @@ namespace BlackHorizon.Combat
                 }
 
                 r.clock += dt;
-                if (r.fate == RocketFate.OnItsWay)
+                if (r.fate == RocketFate.OnItsWay && (r.atPlayer || r.target >= 0))
                 {
-                    r.curve.to = r.atPlayer ? player.position : Targets[r.target].Middle;
+                    r.curve.to = r.atPlayer ? player.position : Foes.Middle(r.target);
                 }
 
                 // Slow at first and fast at the end.
@@ -581,39 +603,21 @@ namespace BlackHorizon.Combat
                 s = r.fate == RocketFate.OnItsWay ? s * (0.65 + 0.35 * s) : s;
                 r.position = r.curve.At(s);
                 r.heading = r.curve.Heading(s);
-                if (r.atPlayer && r.fate == RocketFate.OnItsWay)
+                if (r.fate == RocketFate.OnItsWay)
                 {
-                    WatchTurn(player, ref r, dt);
+                    if (r.atPlayer)
+                    {
+                        WatchTurn(player, ref r, dt);
+                    }
+                    else
+                    {
+                        WatchFlares(ref r, dt);
+                    }
                 }
 
                 if (r.clock >= r.seconds)
                 {
                     Arrive(player, ref r);
-                }
-            }
-        }
-
-        // The player has the last seconds to turn away. Only how far the path has turned counts, not where to.
-        private void WatchTurn(in PlayerState player, ref Rocket r, double dt)
-        {
-            LauncherConfig rules = Config.launchers;
-            if (r.Left < rules.dodgeSeconds)
-            {
-                if (r.Left + dt >= rules.dodgeSeconds)
-                {
-                    Raise(BattleEventKind.DodgeNow, r.position, Weapon.Missile);
-                }
-
-                r.turned += _turnRate * dt;
-            }
-
-            if (!player.flying || r.Left < Settled && r.turned >= rules.dodgeDeg)
-            {
-                double pace = Vec3d.Distance(r.curve.from, player.position) / r.seconds;
-                SendPast(ref r, RocketFate.Dodged, r.position + r.heading * (Math.Max(250, pace) * PastSeconds), PastSeconds);
-                if (player.flying)
-                {
-                    Raise(BattleEventKind.Dodged, r.position, Weapon.Missile);
                 }
             }
         }
@@ -631,17 +635,20 @@ namespace BlackHorizon.Combat
         {
             r.seconds = 0;
             r.gone = 0;
-            if (!r.atPlayer)
+            bool arrives = r.fate == RocketFate.OnItsWay;
+            Raise(BattleEventKind.Boom, r.position, Weapon.Missile, r.atPlayer || !arrives ? -1 : r.target);
+            if (!arrives)
             {
-                Raise(BattleEventKind.Boom, r.position, Weapon.Missile, r.target);
-                Damage(r.target, Config.missile.damage);
                 return;
             }
 
-            Raise(BattleEventKind.Boom, r.position, Weapon.Missile);
-            if (r.fate == RocketFate.OnItsWay)
+            if (r.atPlayer)
             {
-                HitPlayer(player, Config.launchers.share, heavy: true);
+                HitPlayer(player, HitBy.Missile, Config.launchers.share, r.target);
+            }
+            else if (r.target >= 0)
+            {
+                Damage(r.target, Config.missile.damage);
             }
         }
 
@@ -662,162 +669,23 @@ namespace BlackHorizon.Combat
 
         private void Damage(int target, double damage)
         {
-            if (!Targets.Hit(target, damage))
+            bool fighter = Foes.InTheAir(target);
+            if (!(fighter ? Fighters.Hit(Foes.Fighter(target), damage) : Targets.Hit(target, damage)))
             {
                 return;
             }
 
-            int score = Targets.Config(target).score;
+            int score = fighter ? Config.fighters.score : Targets.Config(target).score;
             Score += score;
-            Raise(BattleEventKind.TargetDestroyed, Targets[target].Middle, Weapon.Cannon, target, score);
-            if (Targets.Standing == 0)
+            Raise(fighter ? BattleEventKind.FighterDestroyed : BattleEventKind.TargetDestroyed, Foes.Middle(target), Weapon.Cannon, target, score);
+            if (fighter)
+            {
+                FightersDown++;
+                _shotDown++;
+            }
+            else if (Targets.Standing == 0)
             {
                 Raise(BattleEventKind.AllDestroyed, Targets[target].Middle, Weapon.Cannon, target);
-            }
-        }
-
-        // --- The ground ---------------------------------------------------------------------------------------------------
-
-        private void Defend(in PlayerState player, double dt)
-        {
-            var danger = new Danger();
-            bool underWay = false;
-            for (int i = 0; i < Rockets.Length; i++)
-            {
-                ref readonly Rocket r = ref Rockets[i];
-                if (r.Live && r.atPlayer && r.fate == RocketFate.OnItsWay)
-                {
-                    underWay = true;
-                    danger.incoming = true;
-                    danger.position = r.position;
-                    danger.secondsLeft = r.Left;
-                    danger.dodge = r.Left < Config.launchers.dodgeSeconds;
-                    danger.dodged = SimMath.Clamp01(r.turned / Config.launchers.dodgeDeg);
-                }
-            }
-
-            for (int i = 0; i < Targets.Count; i++)
-            {
-                ref readonly GroundTarget t = ref Targets[i];
-                bool launcher = t.kind == TargetKind.Launcher, gun = t.kind == TargetKind.Gun || t.kind == TargetKind.Boat;
-                if (t.destroyed || !launcher && !gun)
-                {
-                    continue;
-                }
-
-                double reach = launcher ? Config.launchers.reach : Config.guns.reach;
-                double lowest = launcher ? Config.launchers.lowest : Config.guns.lowest;
-                bool notices = player.flying && !player.peaceful && player.height > lowest
-                    && Vec3d.Distance(t.position, player.position) < reach && Aim.Visible(player.position, t.Top);
-                _rest[i] = Math.Max(0, _rest[i] - dt);
-                if (launcher)
-                {
-                    Warn(player, i, notices && !underWay, dt);
-                    danger.warning = Math.Max(danger.warning, _warning[i]);
-                    danger.position = _warning[i] > 0 && !danger.incoming ? t.Top : danger.position;
-                    underWay |= notices && _warning[i] > 0;
-                }
-                else
-                {
-                    Shoot(player, i, notices, dt);
-                }
-            }
-
-            Danger = danger;
-        }
-
-        private void Warn(in PlayerState player, int index, bool notices, double dt)
-        {
-            if (!notices || _rest[index] > 0)
-            {
-                _warning[index] = Math.Max(0, _warning[index] - dt / Config.launchers.warnSeconds);
-                return;
-            }
-
-            double slower = Targets.RadarStands(index, Island) ? 1 : Config.launchers.withoutRadar;
-            _warning[index] += dt / (Config.launchers.warnSeconds * slower);
-            int place = FreeRocket();
-            if (_warning[index] < 1 || place < 0)
-            {
-                _warning[index] = Math.Min(1, _warning[index]);
-                return;
-            }
-
-            _warning[index] = 0;
-            _rest[index] = Config.launchers.restSeconds;
-            Vec3d from = Targets[index].Top, way = player.position - from;
-            double far = way.Magnitude;
-            Vec3d towards = way / Math.Max(far, 1), up = (towards + new Vec3d(0, 0, -0.9)).Normalized;
-            Rockets[place] = new Rocket
-            {
-                curve = new Curve(from, player.position, up * (0.8 * far), towards * (0.7 * far)),
-                seconds = SimMath.Clamp(far / Config.launchers.pace, Config.launchers.shortest, Config.launchers.longest),
-                target = index,
-                atPlayer = true,
-                position = from,
-                heading = up,
-            };
-            Raise(BattleEventKind.RocketAway, from, Weapon.Missile, index);
-        }
-
-        private void Shoot(in PlayerState player, int index, bool notices, double dt)
-        {
-            if (!notices || _rest[index] > 0)
-            {
-                _burst[index] = 0;
-                return;
-            }
-
-            GunConfig rules = Config.guns;
-            double before = _burst[index], now = _burst[index] = before + dt;
-            Vec3d from = Targets[index].Top;
-            if (Math.Floor(now / GunShotEvery) > Math.Floor(before / GunShotEvery) || before == 0)
-            {
-                var beside = new Vec3d(_dice.NextGaussian(), _dice.NextGaussian(), _dice.NextGaussian()) * 9;
-                Show(new Streak
-                {
-                    from = from,
-                    to = player.position + beside,
-                    seconds = Math.Max(0.1, Vec3d.Distance(from, player.position) / Config.cannon.pace),
-                    target = -1,
-                    atPlayer = true,
-                    beside = beside,
-                });
-                Raise(BattleEventKind.GunShot, from, Weapon.Cannon, index);
-            }
-
-            if (now < rules.burstSeconds)
-            {
-                return;
-            }
-
-            _burst[index] = 0;
-            _rest[index] = rules.restSeconds * _dice.Range(0.8, 1.3);
-            if (_dice.NextDouble() < (_turnRate > Turning ? rules.turning : rules.steady))
-            {
-                HitPlayer(player, rules.share, heavy: false);
-            }
-        }
-
-        private void HitPlayer(in PlayerState player, double share, bool heavy)
-        {
-            AirframePart part = Hittable[(int)(_dice.NextDouble() * Hittable.Length)];
-            RaiseHit(player, part, share, heavy);
-            if (heavy)
-            {
-                RaiseHit(player, AirframePart.Fuselage, Shaken * share, true);
-            }
-        }
-
-        private void RaiseHit(in PlayerState player, AirframePart part, double share, bool heavy)
-        {
-            int index = EventCount;
-            Raise(BattleEventKind.PlayerHit, player.position, heavy ? Weapon.Missile : Weapon.Cannon);
-            if (index < EventCount)
-            {
-                _events[index].part = part;
-                _events[index].share = share;
-                _events[index].heavy = heavy;
             }
         }
 

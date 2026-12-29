@@ -1,0 +1,617 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BlackHorizon.Combat;
+using BlackHorizon.FlightPhysics;
+using BlackHorizon.World;
+using NUnit.Framework;
+
+namespace BlackHorizon.Tests
+{
+    /// <summary>The fighters by their rules alone: a player made of numbers flies over the islands or over flat ground, and nothing is drawn.</summary>
+    public sealed class FighterTests
+    {
+        private const double Frame = 1 / 30.0;
+        private static readonly WorldGround Islands = new WorldGround(new CalderCoast());
+        private static readonly FlatGround Flat = new FlatGround();
+
+        /// <summary>Somebody who flies like the arcade scheme: turns and climbs as told, and never touches the ground.</summary>
+        private sealed class Flyer
+        {
+            private const double Speed = 190;
+
+            public readonly Battle Battle;
+            public readonly List<BattleEvent> Events = new List<BattleEvent>();
+            /// <summary>When each of them happened.</summary>
+            public readonly List<double> Times = new List<double>();
+            public PlayerState State;
+            private readonly IGroundModel _ground;
+            private double _heading;
+            private double _climb;
+            private double _turning;
+
+            public double Seconds { get; private set; }
+
+            public Flyer(Battle battle, IGroundModel ground, Vec3d position, double heading)
+            {
+                Battle = battle;
+                _ground = ground;
+                _heading = heading;
+                State.position = position;
+                State.flying = true;
+                Move(0, 0, 0);
+            }
+
+            public int Heard(BattleEventKind kind) => Events.Count(e => e.kind == kind);
+
+            private void Move(double turnDeg, double climb, double dt)
+            {
+                _turning = SimMath.MoveTowards(_turning, turnDeg, 80 * dt);
+                _heading += _turning * SimMath.Deg2Rad * dt;
+                double ground = _ground.Elevation(State.position.x, State.position.y), low = Math.Max(ground,
+                    _ground.Elevation(State.position.x + 900 * Math.Cos(_heading), State.position.y + 900 * Math.Sin(_heading)));
+                climb = -State.position.z < low + 90 ? 0.5 : climb;
+                _climb = SimMath.MoveTowards(_climb, climb, 0.5 * dt);
+                State.velocity = new Vec3d(Math.Cos(_heading) * Math.Cos(_climb), Math.Sin(_heading) * Math.Cos(_climb), -Math.Sin(_climb)) * Speed;
+                State.position += State.velocity * dt;
+                State.position.z = Math.Min(State.position.z, -ground - 30);
+                State.height = -State.position.z - ground;
+                State.attitude = Quatd.FromEuler(Math.Atan(_turning * SimMath.Deg2Rad * Speed / 9.8), _climb, _heading);
+            }
+
+            public void Step(double turnDeg = 0, double climb = 0)
+            {
+                Move(turnDeg, climb, Frame);
+                Battle.Update(State, Frame);
+                Seconds += Frame;
+                for (int i = 0; i < Battle.EventCount; i++)
+                {
+                    Events.Add(Battle.Event(i));
+                    Times.Add(Seconds);
+                }
+            }
+
+            /// <summary>Flies on until something happens. False when it does not.</summary>
+            public bool StepUntil(BattleEventKind kind, double seconds)
+            {
+                int before = Heard(kind);
+                for (double end = Seconds + seconds; Seconds < end;)
+                {
+                    Step();
+                    if (Heard(kind) > before)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            /// <summary>Turns towards a place as far as thumbs would.</summary>
+            public void StepTowards(in Vec3d place)
+            {
+                Vec3d to = place - State.position;
+                double off = SimMath.WrapPi(Math.Atan2(to.y, to.x) - _heading) * SimMath.Rad2Deg;
+                Step(SimMath.Clamp(1.1 * off, -30, 30), SimMath.Clamp(Math.Atan2(-to.z, Math.Sqrt(to.x * to.x + to.y * to.y)), -0.45, 0.45));
+            }
+
+            /// <summary>Goes for the nearest foe and sends a missile whenever the ring is full.</summary>
+            public void Hunt(BattleEventKind until, double seconds)
+            {
+                int before = Heard(until);
+                for (double end = Seconds + seconds; Seconds < end && Heard(until) == before;)
+                {
+                    AimCircle aim = Battle.Aim;
+                    if (aim.Full)
+                    {
+                        Battle.PressMissile();
+                    }
+
+                    StepTowards(aim.Nearest < 0 ? State.position + State.velocity : Battle.Foes.Middle(aim.Target >= 0 ? aim.Target : aim.Nearest));
+                }
+            }
+        }
+
+        private static Flyer OverFlatGround(Difficulty difficulty, ulong seed = 1, WeaponsConfig config = null)
+        {
+            var battle = new Battle(config ?? TestData.LoadWeapons(), new TargetSite[0], Flat) { Difficulty = difficulty };
+            battle.Reset(seed);
+            return new Flyer(battle, Flat, new Vec3d(0, 0, -500), 0);
+        }
+
+        // --- Many whole fights --------------------------------------------------------------------------------------------
+
+        public enum Style
+        {
+            Straight,
+            Wild,
+            /// <summary>Goes after them with cannon and missiles, dodges most of what comes, and needs a moment for everything.</summary>
+            Fighting,
+        }
+
+        private sealed class Tally
+        {
+            public int waves, came, down, cleared, missiles, hits, rammed, pushed, mostInTheAir, mostAttackers, mostMissiles;
+            public double share, lowest = 1e9, closest = 1e9;
+            public bool finite = true;
+            /// <summary>Seconds from the arrival of a wave until the first of it is down.</summary>
+            public readonly List<double> untilFirst = new List<double>();
+
+            public override string ToString()
+                => $"{waves} waves with {came}, {down} down, the first after {untilFirst.DefaultIfEmpty().Average():F0} s, {cleared} beaten, {missiles} missiles, "
+                    + $"{hits} hits that cost {share:F1}, rammed {rammed}, pushed up {pushed}, never lower than {lowest:F0} m"
+                    + (closest < 1e8 ? $", never closer than {closest:F0} m" : "");
+        }
+
+        private const int Fights = 30;
+        private const double Long = 120;
+        private static readonly Dictionary<(Difficulty, Style), Tally> Tallies = new Dictionary<(Difficulty, Style), Tally>();
+
+        private static Tally Fight(Difficulty difficulty, Style style)
+        {
+            if (Tallies.TryGetValue((difficulty, style), out Tally tally))
+            {
+                return tally;
+            }
+
+            tally = Tallies[(difficulty, style)] = new Tally();
+            for (ulong seed = 1; seed <= Fights; seed++)
+            {
+                var random = new DeterministicRandom(seed * 77 + 5);
+                var position = new Vec3d(random.Range(-9000, 7000), random.Range(-20000, 6000), 0);
+                position.z = -Islands.Elevation(position.x, position.y) - random.Range(200, 1600);
+                var battle = new Battle(TestData.LoadWeapons(), new TargetSite[0], Islands) { Difficulty = difficulty };
+                battle.Reset(seed);
+                var me = new Flyer(battle, Islands, position, random.Range(-Math.PI, Math.PI));
+                var hand = new Hand(random);
+                while (me.Seconds < Long)
+                {
+                    hand.Fly(me, style);
+                    Watch(tally, battle);
+                }
+
+                Count(tally, me);
+            }
+
+            return tally;
+        }
+
+        /// <summary>What a player does with joystick and buttons.</summary>
+        private sealed class Hand
+        {
+            private const double Late = 0.8;
+
+            private readonly DeterministicRandom _random;
+            private double _turn, _climb, _change, _full, _inside;
+            private bool _warned, _awake, _flares;
+
+            public Hand(DeterministicRandom random) => _random = random;
+
+            public void Fly(Flyer me, Style style)
+            {
+                AimCircle aim = me.Battle.Aim;
+                if (style != Style.Fighting || aim.Nearest < 0)
+                {
+                    _change -= Frame;
+                    if (style == Style.Wild && _change < 0)
+                    {
+                        _change = _random.Range(1, 6);
+                        _turn = _random.Range(-30, 30);
+                        _climb = _random.Range(-0.3, 0.3);
+                    }
+
+                    me.State.cannon = false;
+                    me.Step(_turn, _climb);
+                    return;
+                }
+
+                Danger danger = me.Battle.Danger;
+                _full = aim.Full ? _full + Frame : 0;
+                _inside = aim.CannonReaches ? _inside + Frame : 0;
+                me.State.cannon = _inside > Late;
+                if (_full > Late)
+                {
+                    me.Battle.PressMissile();
+                    _full = 0;
+                }
+
+                if (danger.incoming && !_warned)
+                {
+                    _awake = _random.NextDouble() < 0.7;
+                    _flares = _random.NextDouble() < 0.4;
+                }
+
+                _warned = danger.incoming;
+                if (danger.incoming && _flares && danger.secondsLeft < 3.5)
+                {
+                    me.Battle.PressFlares();
+                    _flares = false;
+                }
+
+                if (danger.dodge && _awake && danger.secondsLeft < 2.9 - Late)
+                {
+                    me.Step(30);
+                }
+                else
+                {
+                    me.StepTowards(me.Battle.Foes.Middle(aim.Target >= 0 ? aim.Target : aim.Nearest));
+                }
+            }
+        }
+
+        private static void Watch(Tally tally, Battle battle)
+        {
+            int flying = 0, attackers = 0;
+            for (int i = 0; i < battle.Fighters.Count; i++)
+            {
+                Fighter f = battle.Fighters[i];
+                if (!f.Flies)
+                {
+                    continue;
+                }
+
+                flying++;
+                attackers += f.mood == FighterMood.Attacking ? 1 : 0;
+                double sum = f.position.x + f.position.y + f.position.z + f.heading + f.climb + f.bank + f.speed;
+                tally.finite &= !double.IsNaN(sum) && !double.IsInfinity(sum);
+                tally.lowest = Math.Min(tally.lowest, -f.position.z - Islands.Elevation(f.position.x, f.position.y));
+                for (int k = i + 1; k < battle.Fighters.Count; k++)
+                {
+                    Fighter other = battle.Fighters[k];
+                    tally.closest = other.Flies ? Math.Min(tally.closest, Vec3d.Distance(f.position, other.position)) : tally.closest;
+                }
+            }
+
+            tally.mostInTheAir = Math.Max(tally.mostInTheAir, flying);
+            tally.mostAttackers = Math.Max(tally.mostAttackers, attackers);
+            tally.mostMissiles = Math.Max(tally.mostMissiles, battle.Rockets.Count(r => r.Live && r.atPlayer && r.fate == RocketFate.OnItsWay));
+        }
+
+        private static void Count(Tally tally, Flyer me)
+        {
+            tally.pushed += me.Battle.Fighters.Pushed;
+            tally.waves += me.Heard(BattleEventKind.FightersComing);
+            tally.came += me.Events.Where(e => e.kind == BattleEventKind.FightersComing).Sum(e => e.score);
+            tally.down += me.Battle.FightersDown;
+            tally.cleared += me.Heard(BattleEventKind.SkyClear);
+            tally.missiles += me.Heard(BattleEventKind.RocketAway);
+            BattleEvent[] hits = me.Events.Where(e => e.kind == BattleEventKind.PlayerHit).ToArray();
+            tally.hits += hits.Length;
+            tally.share += hits.Sum(e => e.share);
+            tally.rammed += hits.Count(e => e.by == HitBy.Fighter && e.part == AirframePart.Fuselage);
+            double came = -1;
+            for (int i = 0; i < me.Events.Count; i++)
+            {
+                if (me.Events[i].kind == BattleEventKind.FightersComing)
+                {
+                    came = me.Times[i];
+                }
+                else if (me.Events[i].kind == BattleEventKind.FighterDestroyed && came >= 0)
+                {
+                    tally.untilFirst.Add(me.Times[i] - came);
+                    came = -1;
+                }
+            }
+        }
+
+        [Test]
+        public void Whole_fights_over_the_islands_stay_in_order([Values] Difficulty difficulty, [Values] Style style)
+        {
+            Tally t = Fight(difficulty, style);
+            TestContext.WriteLine(t);
+            Assert.That(t.finite, Is.True);
+            Assert.That(t.lowest, Is.GreaterThan(40), "metres above the ground");
+            Assert.That(t.pushed, Is.LessThanOrEqualTo(2), "they find their own way over the hills");
+            Assert.That(t.closest, Is.GreaterThan(18), "metres between two of them");
+            Assert.That(t.rammed, Is.LessThanOrEqualTo(1));
+            Assert.That(t.mostInTheAir, Is.InRange(1, TestData.LoadWeapons().Level(difficulty).most));
+            Assert.That(t.mostAttackers, Is.EqualTo(1), "they take turns");
+            Assert.That(t.mostMissiles, Is.LessThanOrEqualTo(1));
+        }
+
+        [Test]
+        public void A_harder_level_costs_more_and_takes_longer()
+        {
+            Tally easy = Fight(Difficulty.Easy, Style.Straight), normal = Fight(Difficulty.Normal, Style.Straight), hard = Fight(Difficulty.Hard, Style.Straight);
+            Assert.That(normal.share, Is.GreaterThan(1.5 * easy.share));
+            Assert.That(hard.share, Is.GreaterThan(1.5 * normal.share));
+            Assert.That(normal.missiles, Is.GreaterThan(easy.missiles));
+            Assert.That(hard.missiles, Is.GreaterThan(normal.missiles));
+        }
+
+        [Test]
+        public void Whoever_goes_after_them_brings_them_down([Values] Difficulty difficulty)
+        {
+            Tally t = Fight(difficulty, Style.Fighting);
+            Assert.That(t.down, Is.GreaterThan(0.75 * t.came));
+            Assert.That(t.cleared, Is.GreaterThan(0.6 * t.waves));
+        }
+
+        // --- Waves --------------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void Waves_have_the_sizes_and_the_pauses_of_the_file([Values] Difficulty difficulty)
+        {
+            WeaponsConfig config = TestData.LoadWeapons();
+            LevelConfig level = config.Level(difficulty);
+            Flyer me = OverFlatGround(difficulty);
+            var sizes = new List<int>();
+            var pauses = new List<double>();
+            for (double last = 0; sizes.Count < 6; last = me.Seconds)
+            {
+                Assert.That(me.StepUntil(BattleEventKind.FightersComing, 120), Is.True);
+                sizes.Add(me.Events.Last(e => e.kind == BattleEventKind.FightersComing).score);
+                pauses.Add(me.Seconds - last);
+                Assert.That(me.Battle.Fighters.Flying, Is.EqualTo(sizes.Last()));
+                for (int i = 0; i < me.Battle.Fighters.Count; i++)
+                {
+                    me.Battle.Fighters.Hit(i, 1e9);
+                }
+            }
+
+            Assert.That(sizes, Is.EqualTo(new[] { 1, 2, 2, 3, 3, 3 }.Select(n => Math.Min(n, level.most))));
+            Assert.That(pauses[0], Is.EqualTo(config.waves.firstSeconds).Within(0.1));
+            Assert.That(pauses.Skip(1), Is.All.EqualTo(config.waves.pauseSeconds * level.rest).Within(0.2));
+        }
+
+        [Test]
+        public void Nobody_comes_during_a_landing_or_a_lesson_or_on_the_ground([Values("landing", "lesson", "ground")] string when)
+        {
+            Flyer me = OverFlatGround(Difficulty.Hard);
+            me.State.landing = when == "landing";
+            me.State.peaceful = when == "lesson";
+            me.State.flying = when != "ground";
+            Assert.That(me.StepUntil(BattleEventKind.FightersComing, 60), Is.False);
+            me.State.landing = me.State.peaceful = false;
+            me.State.flying = true;
+            double since = me.Seconds;
+            Assert.That(me.StepUntil(BattleEventKind.FightersComing, 60), Is.True);
+            Assert.That(me.Seconds - since, Is.EqualTo(TestData.LoadWeapons().waves.firstSeconds).Within(0.1), "and not right after it either");
+        }
+
+        [Test]
+        public void They_leave_in_peace_whoever_lowers_the_wheels()
+        {
+            Flyer me = OverFlatGround(Difficulty.Hard);
+            me.StepUntil(BattleEventKind.FightersComing, 60);
+            me.StepUntil(BattleEventKind.FlyBy, 6);
+            me.State.landing = true;
+            me.Step();
+            int shots = me.Heard(BattleEventKind.GunShot) + me.Heard(BattleEventKind.RocketAway);
+            for (int i = 0; i < me.Battle.Fighters.Count; i++)
+            {
+                Assert.That(me.Battle.Fighters[i].Flies, Is.EqualTo(me.Battle.Fighters[i].mood == FighterMood.Leaving));
+            }
+
+            Assert.That(me.StepUntil(BattleEventKind.FightersComing, 40), Is.False);
+            Assert.That(me.Battle.Fighters.Flying, Is.Zero, "out of sight");
+            Assert.That(me.Heard(BattleEventKind.GunShot) + me.Heard(BattleEventKind.RocketAway), Is.EqualTo(shots));
+            Assert.That(me.Heard(BattleEventKind.SkyClear), Is.Zero, "nobody was shot down");
+        }
+
+        [Test]
+        public void A_wave_does_not_stay_for_ever()
+        {
+            Flyer me = OverFlatGround(Difficulty.Easy);
+            me.StepUntil(BattleEventKind.FightersComing, 60);
+            double stay = TestData.LoadWeapons().waves.staySeconds;
+            for (double end = me.Seconds + stay + 30; me.Seconds < end;)
+            {
+                me.Step();
+            }
+
+            Assert.That(me.Heard(BattleEventKind.FightersComing), Is.EqualTo(1));
+            Assert.That(me.Battle.Fighters.Flying, Is.Zero);
+        }
+
+        // --- Hits on them -------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void A_harder_level_needs_more_missiles([Values] Difficulty difficulty)
+        {
+            WeaponsConfig config = TestData.LoadWeapons();
+            LevelConfig level = config.Level(difficulty);
+            level.flares = 0;
+            Flyer me = OverFlatGround(difficulty, 1, config);
+            me.StepUntil(BattleEventKind.FightersComing, 60);
+            me.Hunt(BattleEventKind.FighterDestroyed, 90);
+            Assert.That(me.Heard(BattleEventKind.FighterDestroyed), Is.EqualTo(1));
+            Assert.That(me.Heard(BattleEventKind.MissileAway), Is.EqualTo((int)Math.Ceiling(config.fighters.health * level.tough / config.missile.damage)));
+            Assert.That(me.Battle.Score, Is.EqualTo(config.fighters.score));
+            Assert.That(me.Battle.FightersDown, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Their_flares_work_as_often_as_the_level_says([Values] Difficulty difficulty)
+        {
+            int sent = 0, fooled = 0;
+            for (ulong seed = 1; seed <= 300; seed++)
+            {
+                Flyer me = OverFlatGround(difficulty, seed);
+                me.StepUntil(BattleEventKind.FightersComing, 60);
+                me.Hunt(BattleEventKind.FighterDestroyed, 40);
+                sent += me.Heard(BattleEventKind.MissileAway);
+                fooled += me.Heard(BattleEventKind.FighterFooled);
+            }
+
+            TestContext.WriteLine($"{fooled} of {sent}");
+            Assert.That(fooled / (double)sent, Is.EqualTo(TestData.LoadWeapons().Level(difficulty).flares).Within(0.06));
+        }
+
+        [Test]
+        public void The_cannon_hits_better_in_the_middle_of_the_circle_than_at_its_rim()
+        {
+            double Damage(double offDeg)
+            {
+                Flyer me = OverFlatGround(Difficulty.Normal);
+                me.State.peaceful = true;
+                me.Step();
+                me.Battle.SendTame(500);
+                double before = 0;
+                for (int i = 0; i < 30 * 21; i++)
+                {
+                    // Somebody who keeps it at the same place in the circle.
+                    Vec3d to = me.Battle.Fighters[0].position - me.State.position;
+                    double aside = to.Magnitude * Math.Tan(offDeg * SimMath.Deg2Rad);
+                    me.StepTowards(me.Battle.Fighters[0].position + new Vec3d(to.y, -to.x, 0).Normalized * aside);
+                    me.State.cannon = i > 30 * 20 && me.Battle.Aim.CannonReaches;
+                    before = i == 30 * 20 ? me.Battle.Fighters[0].health : before;
+                }
+
+                return before - me.Battle.Fighters[0].health;
+            }
+
+            double middle = Damage(0), rim = Damage(8);
+            TestContext.WriteLine($"{middle} in the middle, {rim} at the rim");
+            Assert.That(middle, Is.GreaterThan(60));
+            Assert.That(rim, Is.GreaterThan(0).And.LessThan(0.75 * middle));
+        }
+
+        [Test]
+        public void Whoever_is_shot_down_falls_burning_to_the_ground_and_is_forgotten()
+        {
+            Flyer me = OverFlatGround(Difficulty.Easy);
+            me.StepUntil(BattleEventKind.FightersComing, 60);
+            me.Hunt(BattleEventKind.FighterDestroyed, 60);
+            BattleEvent end = me.Events.Last();
+            int foe = end.target, index = me.Battle.Foes.Fighter(foe);
+            Assert.That(end.kind, Is.EqualTo(BattleEventKind.FighterDestroyed));
+            Assert.That(me.Battle.Fighters[index].mood, Is.EqualTo(FighterMood.Falling));
+            Assert.That(me.Battle.Foes.Stands(foe), Is.False, "nobody aims at it any more");
+            double before = me.Seconds;
+            Assert.That(me.StepUntil(BattleEventKind.SkyClear, 5), Is.True);
+            Assert.That(me.StepUntil(BattleEventKind.FighterCrashed, 20), Is.True);
+            Assert.That(me.Seconds - before, Is.InRange(3, 16));
+            Assert.That(me.Events.Last().position.z, Is.EqualTo(0).Within(1), "on the ground");
+            Assert.That(me.Battle.Fighters[index].There, Is.False);
+            Assert.That(me.Battle.Rockets.Any(r => r.Live && r.target == foe) || me.Battle.Streaks.Any(s => s.Live && s.target == foe), Is.False);
+        }
+
+        // --- What they do to the player -----------------------------------------------------------------------------------
+
+        [Test]
+        public void They_hit_with_their_guns_and_with_missiles()
+        {
+            Flyer me = OverFlatGround(Difficulty.Hard);
+            while (me.Seconds < 400)
+            {
+                me.Step();
+            }
+
+            BattleEvent[] hits = me.Events.Where(e => e.kind == BattleEventKind.PlayerHit).ToArray();
+            Assert.That(hits.Any(e => e.by == HitBy.FighterGun), Is.True);
+            Assert.That(hits.Any(e => e.by == HitBy.Missile), Is.True);
+            Assert.That(hits.Any(e => e.by == HitBy.Gun), Is.False);
+            Assert.That(me.Events.Where(e => e.kind == BattleEventKind.RocketAway || e.kind == BattleEventKind.GunShot).All(e => me.Battle.Foes.InTheAir(e.target)),
+                Is.True);
+            Assert.That(me.Heard(BattleEventKind.FlyBy), Is.GreaterThan(1), "one sees them close by");
+        }
+
+        [Test]
+        public void One_sees_who_aims_before_the_missile_comes()
+        {
+            Flyer me = OverFlatGround(Difficulty.Normal);
+            double warned = 0;
+            while (me.Heard(BattleEventKind.RocketAway) == 0 && me.Seconds < 200)
+            {
+                me.Step();
+                Danger danger = me.Battle.Danger;
+                if (danger.warning > 0)
+                {
+                    int index = me.Battle.Fighters.Attacker;
+                    warned += Frame;
+                    Assert.That(danger.incoming, Is.False);
+                    Assert.That(me.Battle.Warning(me.Battle.Foes.OfFighter(index)), Is.EqualTo(danger.warning));
+                    Assert.That(danger.position, Is.EqualTo(me.Battle.Fighters[index].position));
+                }
+            }
+
+            Assert.That(me.Heard(BattleEventKind.RocketAway), Is.EqualTo(1));
+            Assert.That(warned, Is.GreaterThan(TestData.LoadWeapons().fighters.warnSeconds - 0.1));
+            me.Step();
+            Assert.That(me.Battle.Danger.incoming, Is.True);
+        }
+
+        [Test]
+        public void Ramming_one_brings_it_down_and_costs_the_player_dearly()
+        {
+            Flyer me = OverFlatGround(Difficulty.Normal);
+            me.State.peaceful = true;
+            me.Step();
+            me.Battle.SendTame(500);
+            for (int i = 0; i < 300; i++)
+            {
+                me.Step();
+            }
+
+            Assert.That(me.Heard(BattleEventKind.PlayerHit), Is.Zero);
+            me.State.position = me.Battle.Fighters[0].position + new Vec3d(0, 6, 0);
+            me.Step();
+            Assert.That(me.Heard(BattleEventKind.FighterDestroyed), Is.EqualTo(1));
+            BattleEvent[] hits = me.Events.Where(e => e.kind == BattleEventKind.PlayerHit).ToArray();
+            Assert.That(hits.Length, Is.EqualTo(2), "a part, and a little of the fuselage");
+            Assert.That(hits.All(e => e.by == HitBy.Fighter && e.heavy), Is.True);
+            Assert.That(hits.Max(e => e.share), Is.EqualTo(TestData.LoadWeapons().fighters.crashShare));
+        }
+
+        // --- The lesson ---------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void The_fighter_of_the_lesson_stays_ahead_and_does_no_harm([Values(500, 1100)] double ahead)
+        {
+            Flyer me = OverFlatGround(Difficulty.Hard);
+            me.State.peaceful = true;
+            me.Step();
+            me.Battle.SendTame(ahead);
+            int inside = 0, frames = 0;
+            while (me.Seconds < 60)
+            {
+                me.Step();
+                if (me.Seconds > 15)
+                {
+                    frames++;
+                    inside += me.Battle.Aim.Inside ? 1 : 0;
+                    Vec3d to = me.Battle.Fighters[0].position - me.State.position;
+                    Assert.That(to.x, Is.EqualTo(ahead).Within(0.4 * ahead), "ahead");
+                    Assert.That(Math.Abs(to.y) + Math.Abs(to.z), Is.LessThan(0.35 * ahead), "beside or above");
+                }
+            }
+
+            TestContext.WriteLine($"in the circle {100.0 * inside / frames:F0} % of the time without steering at all");
+            Assert.That(me.Battle.Fighters[0].mood, Is.EqualTo(FighterMood.Roaming), "it does not turn away");
+            Assert.That(me.Events.Any(e => e.kind == BattleEventKind.GunShot || e.kind == BattleEventKind.RocketAway), Is.False);
+            me.Hunt(BattleEventKind.FighterDestroyed, 20);
+            Assert.That(me.Heard(BattleEventKind.MissileAway), Is.EqualTo(1), "one missile is enough, and it has no flares");
+            Assert.That(me.Battle.FightersDown, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void The_missile_of_the_lesson_takes_its_time_goes_for_every_flare_and_never_hits([Values] bool flares)
+        {
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                Flyer me = OverFlatGround(Difficulty.Hard, seed);
+                me.State.peaceful = true;
+                me.Step();
+                me.Battle.SendGentle(3000);
+                double since = me.Seconds;
+                bool dropped = false;
+                do
+                {
+                    me.Step();
+                    if (flares && !dropped && me.Seconds - since > 4)
+                    {
+                        dropped = true;
+                        me.Battle.PressFlares();
+                    }
+                }
+                while (me.Battle.Danger.incoming && me.Seconds < 60);
+
+                Assert.That(me.Seconds - since, flares ? Is.EqualTo(4).Within(0.2) : Is.GreaterThan(9));
+                me.StepUntil(BattleEventKind.Boom, 5);
+                Assert.That(me.Heard(BattleEventKind.PlayerHit), Is.Zero);
+                Assert.That(me.Battle.MissilesFooled, Is.EqualTo(flares ? 1 : 0));
+            }
+        }
+    }
+}

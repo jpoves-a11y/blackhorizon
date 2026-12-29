@@ -14,9 +14,10 @@ namespace BlackHorizon.Hud
         public readonly string Damaged, Repaired;
         public readonly string GearButton, BrakeButton, WheelButton, SpeedBrakeButton;
         public readonly string CannonButton, MissileButton, BombButton, FlaresButton;
-        public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget;
-        public readonly string Targets, Points, Fire, Drop, Warned, Incoming, Turn;
+        public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget, FighterTarget;
+        public readonly string Targets, Fighters, Points, Fire, Drop, Warned, Incoming, Turn;
         public readonly string Destroyed, AllDestroyed, Dodged, Fooled, NotReady, NoTarget, Empty, Hit, Loaded;
+        public readonly string FighterComing, FightersComing, FighterDown, TheirFlares, SkyClear;
         public readonly string Flow, Nozzle, Temperature, Flaps, SpeedBrakeShort, Home, North, East, South, West;
 
         /// <summary>What stands before the decimal places.</summary>
@@ -62,7 +63,9 @@ namespace BlackHorizon.Hud
             GunTarget = texts["hud.target.Gun"];
             DepotTarget = texts["hud.target.Depot"];
             BoatTarget = texts["hud.target.Boat"];
+            FighterTarget = texts["hud.target.Fighter"];
             Targets = texts["hud.targets"];
+            Fighters = texts["hud.fighters"];
             Points = texts["hud.points"];
             Fire = texts["hud.fire"];
             Drop = texts["hud.drop"];
@@ -78,6 +81,11 @@ namespace BlackHorizon.Hud
             Empty = texts["hud.empty"];
             Hit = texts["hud.hit"];
             Loaded = texts["hud.loaded"];
+            FighterComing = texts["hud.fighterComing"];
+            FightersComing = texts["hud.fightersComing"];
+            FighterDown = texts["hud.fighterDown"];
+            TheirFlares = texts["hud.theirFlares"];
+            SkyClear = texts["hud.skyClear"];
             Flow = texts["mfd.flow"];
             Nozzle = texts["mfd.nozzle"];
             Temperature = texts["mfd.temperature"];

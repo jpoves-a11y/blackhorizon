@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace BlackHorizon.Tests
 {
-    /// <summary>The rules of the arcade fight on their own: circle, ring, mark, clocks and dice, over flat ground.</summary>
+    /// <summary>The rules of the arcade fight on their own: circle, ring, mark, clocks and dice, over flat ground and without fighters.</summary>
     public sealed class BattleTests
     {
         private const double Frame = 1 / 60.0;
@@ -27,6 +27,7 @@ namespace BlackHorizon.Tests
             _player = new PlayerState
             {
                 position = new Vec3d(0, 0, -400), velocity = North * 220, attitude = Quatd.Identity, height = 400, flying = true, peaceful = true,
+                landing = true,
             };
         }
 
@@ -467,14 +468,17 @@ namespace BlackHorizon.Tests
         public void A_frame_of_the_fight_allocates_nothing()
         {
             Begin(TargetSites.CalderCoast);
-            _player.peaceful = false;
+            _player.peaceful = _player.landing = false;
             _player.cannon = true;
             Vec3d home = _battle.Targets[1].position + new Vec3d(-2000, 0, -500);
             _player.position = home;
-            for (int i = 0; i < 600; i++)
+            // Until the first fighters have come as well.
+            for (int i = 0; i < 1200; i++)
             {
                 _battle.Update(_player, Frame);
             }
+
+            Assert.That(_battle.Fighters.Flying, Is.GreaterThan(0));
 
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 3600; i++)

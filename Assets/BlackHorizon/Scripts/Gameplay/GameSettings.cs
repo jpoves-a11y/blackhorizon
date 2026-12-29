@@ -1,4 +1,5 @@
 using System;
+using BlackHorizon.Combat;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Hud;
@@ -35,6 +36,8 @@ namespace BlackHorizon.Gameplay
         public double effectsVolume = 1.0;
         public bool guidance = true;
         public bool firstFlightDone;
+        /// <summary>How hard the opponents make it.</summary>
+        public Difficulty difficulty = Difficulty.Easy;
 
         public void Sanitise()
         {
@@ -59,6 +62,11 @@ namespace BlackHorizon.Gameplay
             if (!Enum.IsDefined(typeof(QualityTier), quality))
             {
                 quality = QualityTier.Automatic;
+            }
+
+            if (!Enum.IsDefined(typeof(Difficulty), difficulty))
+            {
+                difficulty = Difficulty.Easy;
             }
 
             frameRate = frameRate == 30 || frameRate == 60 || frameRate == 120 ? frameRate : 0;
@@ -90,6 +98,7 @@ namespace BlackHorizon.Gameplay
         public int targetsDestroyed;
         /// <summary>Missiles that were dodged or went for the flares.</summary>
         public int missilesBeaten;
+        public int fightersDowned;
 
         public void Record(in LandingReport r)
         {
@@ -121,6 +130,7 @@ namespace BlackHorizon.Gameplay
             bestScore = Math.Max(0, Math.Min(100, bestScore));
             targetsDestroyed = Math.Max(0, targetsDestroyed);
             missilesBeaten = Math.Max(0, missilesBeaten);
+            fightersDowned = Math.Max(0, fightersDowned);
         }
     }
 }

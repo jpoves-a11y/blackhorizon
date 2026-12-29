@@ -5,7 +5,7 @@ using BlackHorizon.FlightPhysics;
 namespace BlackHorizon.Effects
 {
     /// <summary>
-    /// What the arcade fight looks like: streaks of light, smoke behind missiles and flares, explosions and burning wrecks.
+    /// What the arcade fight looks like: streaks of light, smoke behind missiles, fighters and flares, explosions and burning wrecks.
     /// The puffs go into the pool that all effects share.
     /// </summary>
     public sealed class CombatEffects
@@ -26,15 +26,20 @@ namespace BlackHorizon.Effects
         /// <summary>Seconds in which the smoke of a missile grows out of nothing. It would start with a cut edge otherwise.</summary>
         private const double SmokeGrows = 0.35;
 
-        /// <summary>The smoke of every missile, then all streaks together.</summary>
-        public const int TrailCount = Battle.MostRockets + 1;
-        public const int MaxTrailVertices = 2 * SmokePoints * Battle.MostRockets + StreakVertices * Battle.MostStreaks;
+        /// <summary>Where the smoke of a fighter begins, metres behind its middle. Its engines smoke, which gives it away from afar.</summary>
+        private const double Nozzles = 8;
+        private const double BetweenFlames = 0.045;
+
+        /// <summary>The smoke of every missile and of every fighter, then all streaks together.</summary>
+        public const int TrailCount = Battle.MostRockets + FighterSet.Most + 1;
+        public const int MaxTrailVertices = 2 * SmokePoints * (Battle.MostRockets + FighterSet.Most) + StreakVertices * Battle.MostStreaks;
 
         private readonly PuffField _puffs;
         private readonly Battle _battle;
-        private readonly RibbonTrail[] _smoke = new RibbonTrail[Battle.MostRockets];
+        private readonly RibbonTrail[] _smoke = new RibbonTrail[Battle.MostRockets + FighterSet.Most];
         private readonly double[] _wrecks;
         private double _flareClock;
+        private double _flameClock;
 
         public CombatEffects(PuffField puffs, Battle battle)
         {
@@ -43,13 +48,13 @@ namespace BlackHorizon.Effects
             _wrecks = new double[battle.Targets.Count];
             for (int i = 0; i < _smoke.Length; i++)
             {
-                _smoke[i] = new RibbonTrail(SmokePoints, 28, 2.4, 0.5, 5, 0.95);
+                _smoke[i] = i < Battle.MostRockets ? new RibbonTrail(SmokePoints, 28, 2.4, 0.5, 5, 0.95) : new RibbonTrail(SmokePoints, 24, 3.2, 1.1, 7, 0.16);
             }
         }
 
         public void Clear()
         {
-            _flareClock = 0;
+            _flareClock = _flameClock = 0;
             Array.Clear(_wrecks, 0, _wrecks.Length);
             foreach (RibbonTrail trail in _smoke)
             {
@@ -59,13 +64,14 @@ namespace BlackHorizon.Effects
 
         public void Update(in Vec3d wind, double dt)
         {
-            for (int i = 0; i < _smoke.Length; i++)
+            for (int i = 0; i < Battle.MostRockets; i++)
             {
                 ref readonly Rocket r = ref _battle.Rockets[i];
                 _smoke[i].Update(r.position - r.heading * 1.7, r.Live ? 0.85 * SimMath.Clamp01(r.clock / SmokeGrows) : 0, wind, dt);
             }
 
             Burn(dt);
+            Smoke(wind, dt);
             _flareClock += dt;
             if (_flareClock < BetweenFlarePuffs)
             {
@@ -79,6 +85,27 @@ namespace BlackHorizon.Effects
                 if (s.left > 0)
                 {
                     _puffs.Emit(PuffKind.TyreSmoke, s.position, s.velocity * 0.1, 0.55);
+                }
+            }
+        }
+
+        // A thin dark band behind every fighter. It gets thicker with every hit, and whoever was shot down burns.
+        private void Smoke(in Vec3d wind, double dt)
+        {
+            _flameClock += dt;
+            bool flames = _flameClock > BetweenFlames;
+            _flameClock = flames ? 0 : _flameClock;
+            for (int i = 0; i < FighterSet.Most; i++)
+            {
+                Fighter f = _battle.Fighters[i];
+                bool falls = f.mood == FighterMood.Falling;
+                double strength = !f.There ? 0 : falls ? 0.9 : SimMath.Lerp(0.9, 0.34, SimMath.SmoothStep(0.2, 0.95, f.Share));
+                _smoke[Battle.MostRockets + i].Update(f.position - f.Forward * Nozzles, strength, wind, dt);
+                if (falls && flames)
+                {
+                    Vec3d along = f.Velocity * 0.6;
+                    _puffs.Emit(PuffKind.Fire, f.position + _puffs.Scatter(1.5), along + _puffs.Scatter(3), 0.6);
+                    _puffs.Emit(PuffKind.Smoke, f.position + _puffs.Scatter(1.5), f.Velocity * 0.15 + _puffs.Scatter(3), 0.45);
                 }
             }
         }
@@ -174,7 +201,7 @@ namespace BlackHorizon.Effects
             }
         }
 
-        /// <summary>Writes the smoke of the missiles and all streaks, and how many vertices each strip has.</summary>
+        /// <summary>Writes all smoke and all streaks, and how many vertices each strip has.</summary>
         internal int Write(RibbonVertex[] target, int start, int[] counts, int firstCount, in Vec3d origin, in Vec3d camera)
         {
             int total = start;

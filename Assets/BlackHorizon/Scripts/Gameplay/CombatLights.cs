@@ -6,16 +6,20 @@ using BlackHorizon.World;
 namespace BlackHorizon.Gameplay
 {
     /// <summary>
-    /// Everything of the fight that shines, in the same form as the lamps of the region: engines of missiles, flares, the flash of
-    /// the cannon, the heads of the streaks and the red light of a launcher that is about to fire.
+    /// Everything of the fight that shines, in the same form as the lamps of the region: engines of missiles and fighters, flares, the
+    /// flash of the cannon, the heads of the streaks and the red light of whoever is about to send a missile.
     /// </summary>
     public sealed class CombatLights
     {
-        public const int Most = Battle.MostRockets + Battle.MostSparks + 6 + MostHeads;
+        public const int Most = Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads;
         /// <summary>Streaks that glow at their head. Seen from behind there is little more of them to see.</summary>
         private const int MostHeads = 30;
         private const float AllAround = -10;
         private const double FlashSeconds = 0.045;
+        /// <summary>The nozzles of a fighter: metres behind its middle, to each side and below.</summary>
+        private const double NozzleBack = 8.3;
+        private const double NozzleSide = 1.95;
+        private const double NozzleDown = 0.15;
 
         public LampInstance[] Lamps { get; } = new LampInstance[Most];
         /// <summary>How many of them burn.</summary>
@@ -59,6 +63,11 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
+            for (int i = 0; i < FighterSet.Most; i++)
+            {
+                Shine(battle, i, time);
+            }
+
             for (int i = 0, heads = 0; i < battle.Streaks.Length && heads < MostHeads; i++)
             {
                 ref readonly Streak s = ref battle.Streaks[i];
@@ -67,6 +76,30 @@ namespace BlackHorizon.Gameplay
                     heads++;
                     Add(s.Position, 0.42, s.atPlayer ? 58 : 44, s.atPlayer ? 11 : 28, s.atPlayer ? 5 : 9);
                 }
+            }
+        }
+
+        // Two engines that glow, a red light on the nose while it aims, and fire once it has been shot down.
+        private void Shine(Battle battle, int index, double time)
+        {
+            Fighter f = battle.Fighters[index];
+            if (!f.There)
+            {
+                return;
+            }
+
+            double flicker = 0.85 + 0.15 * Math.Sin(time * 61 + 2 * index);
+            if (!f.Flies)
+            {
+                Add(f.position, 2.4, 52 * flicker, 22 * flicker, 6 * flicker);
+                return;
+            }
+
+            Add(f.At(-NozzleBack, -NozzleSide, NozzleDown), 0.62, 34 * flicker, 15 * flicker, 6 * flicker);
+            Add(f.At(-NozzleBack, NozzleSide, NozzleDown), 0.62, 34 * flicker, 15 * flicker, 6 * flicker);
+            if (battle.Warning(battle.Foes.OfFighter(index)) > 0 && time * 3.5 % 1 < 0.5)
+            {
+                Add(f.At(9, 0, 0), 1, 70, 5, 2);
             }
         }
 

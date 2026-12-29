@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace BlackHorizon.Tests
 {
-    /// <summary>The numbers of step 2, what comes back by itself, and the places where the targets stand.</summary>
+    /// <summary>The numbers of the fight, what comes back by itself, and the places where the targets stand.</summary>
     public sealed class CombatDataTests
     {
         private static readonly CalderCoast Terrain = new CalderCoast();
@@ -36,6 +36,34 @@ namespace BlackHorizon.Tests
             Assert.That(whole.high.x - whole.low.x, Is.EqualTo(config.width).Within(1), "width");
             Assert.That(whole.high.y, Is.EqualTo(config.height).Within(0.5), "height");
             Assert.That(wreck.high.y, Is.LessThan(whole.high.y), "less is left of it");
+        }
+
+        [Test]
+        public void A_fighter_is_as_big_as_it_looks()
+        {
+            TestData.Model model = TestData.Bounds("Fighter");
+            Assert.That(model.high.x - model.low.x, Is.EqualTo(TestData.LoadWeapons().fighters.size).Within(1), "from one wing tip to the other");
+            Assert.That(model.high.z - model.low.z, Is.EqualTo(17.3).Within(0.4), "length");
+            Assert.That(model.high.x + model.low.x, Is.EqualTo(0).Within(0.01), "both sides are the same");
+        }
+
+        [Test]
+        public void A_missing_or_senseless_number_of_the_fighters_is_noticed()
+        {
+            foreach ((string what, Action<WeaponsConfig> spoil) in new (string, Action<WeaponsConfig>)[]
+            {
+                ("levels", c => c.levels = c.levels.Take(2).ToArray()),
+                ("waves", c => c.waves.sizes = new int[0]),
+                ("waves", c => c.waves.sizes = new[] { 1, FighterSet.Most + 1 }),
+                ("fighters", c => c.fighters.health = 0),
+                ("most", c => c.levels[0].most = 0),
+                ("most", c => c.levels[2].most = FighterSet.Most + 1),
+            })
+            {
+                WeaponsConfig config = TestData.LoadWeapons();
+                spoil(config);
+                Assert.That(config.Validate(), Is.Not.Null, what);
+            }
         }
 
         [Test]

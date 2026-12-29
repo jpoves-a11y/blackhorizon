@@ -17,6 +17,12 @@ namespace BlackHorizon.Hud
         Empty,
         Hit,
         Loaded,
+        FighterComing,
+        FightersComing,
+        FighterDown,
+        /// <summary>A fighter dropped flares, and the missile of the player went for them.</summary>
+        TheirFlares,
+        SkyClear,
     }
 
     /// <summary>What the display of the fight needs besides the fight itself.</summary>
@@ -93,11 +99,10 @@ namespace BlackHorizon.Hud
         private void DrawOthers(VectorCanvas canvas, in HudFrame f, Battle battle)
         {
             canvas.Color = Glass(HudPalette.Caution);
-            for (int i = 0; i < battle.Targets.Count; i++)
+            for (int i = 0; i < battle.Foes.Count; i++)
             {
-                ref readonly GroundTarget t = ref battle.Targets[i];
-                if (i == battle.Aim.Target || t.destroyed || Vec3d.Distance(t.position, f.position) > 1.3 * battle.Config.aim.reach
-                    || !f.view.ProjectPoint(t.Top, out double x, out double y) || y < PlaceMark.Lowest(f))
+                if (i == battle.Aim.Target || !battle.Foes.Stands(i) || Vec3d.Distance(battle.Foes.Top(i), f.position) > 1.3 * battle.Config.aim.reach
+                    || !f.view.ProjectPoint(battle.Foes.Top(i), out double x, out double y) || y < PlaceMark.Lowest(f))
                 {
                     continue;
                 }
@@ -118,23 +123,23 @@ namespace BlackHorizon.Hud
         private void DrawTarget(VectorCanvas canvas, in HudFrame f, in CombatFrame c, bool danger)
         {
             AimCircle aim = c.battle.Aim;
+            FoeList foes = c.battle.Foes;
             if (aim.Target < 0)
             {
                 if (c.seek && !danger && aim.Nearest >= 0)
                 {
-                    PlaceMark.Draw(canvas, Words, f, c.battle.Targets[aim.Nearest].Middle, null, true, Glass(HudPalette.Caution));
+                    PlaceMark.Draw(canvas, Words, f, foes.Middle(aim.Nearest), null, true, Glass(HudPalette.Caution));
                 }
 
                 return;
             }
 
-            ref readonly GroundTarget t = ref c.battle.Targets[aim.Target];
+            Vec3d middle = foes.Middle(aim.Target);
             bool ready = aim.Full || aim.CannonReaches;
             uint color = Solid(ready ? HudPalette.Good : HudPalette.Caution);
             // Behind the buttons there is no room for its symbols: there an arrow says which way to turn.
-            double size = Math.Max(c.battle.Targets.Config(aim.Target).length, t.height);
-            double half = SimMath.Clamp(0.6 * size * f.view.Focal / Math.Max(1, aim.Distance), 11, 44), ring = half * 1.42 + 3;
-            bool seen = f.view.ProjectPoint(t.Middle, out double x, out double y) && PlaceMark.Fits(f, x, y, ring);
+            double half = SimMath.Clamp(0.6 * foes.Size(aim.Target) * f.view.Focal / Math.Max(1, aim.Distance), 11, 44), ring = half * 1.42 + 3;
+            bool seen = f.view.ProjectPoint(middle, out double x, out double y) && PlaceMark.Fits(f, x, y, ring);
             if (!aim.Inside)
             {
                 DrawCircle(canvas, f, c.battle.Config.aim.circleDeg);
@@ -142,7 +147,7 @@ namespace BlackHorizon.Hud
 
             if (!seen)
             {
-                if (f.view.ProjectPoint(t.Top, out double wx, out double wy) && wy > PlaceMark.Lowest(f))
+                if (f.view.ProjectPoint(foes.Top(aim.Target), out double wx, out double wy) && wy > PlaceMark.Lowest(f))
                 {
                     canvas.Color = color;
                     Wedge(canvas, f, wx, wy + 7);
@@ -150,7 +155,7 @@ namespace BlackHorizon.Hud
 
                 if (!danger && aim.MarkOn != aim.Target)
                 {
-                    PlaceMark.Draw(canvas, Words, f, t.Middle, null, true, color);
+                    PlaceMark.Draw(canvas, Words, f, middle, null, true, color);
                 }
 
                 return;
@@ -165,7 +170,7 @@ namespace BlackHorizon.Hud
                 canvas.Arc(x, y, ring, Math.PI * (0.5 - 2 * aim.Ring), Math.PI * 0.5);
             }
 
-            if (c.battle.Danger.incoming || aim.MarkOn >= 0 && Vec3d.Distance(c.battle.Targets[aim.MarkOn].position, t.position) < SameSite)
+            if (c.battle.Danger.incoming || aim.MarkOn >= 0 && Vec3d.Distance(foes.Middle(aim.MarkOn), middle) < SameSite)
             {
                 // No words: a missile is on its way and matters more, or the mark of the bomb lies next to it and says all there is to say.
                 return;
@@ -176,14 +181,15 @@ namespace BlackHorizon.Hud
             bool below = f.view.ProjectDirection(f.velocity, out double mx, out double my) && my > y && my < y + ring + 44 && Math.Abs(mx - x) < 60;
             double nameY = below ? y - ring - 6 - word : y + ring + 20, distanceY = below ? nameY - 15 : y + ring + 6;
             canvas.Width = ready ? 1.8 : 1.3;
-            PlaceMark.Label(canvas, f, ready ? Words.Fire : Words.Target(t.kind), x, nameY, word);
+            string name = foes.InTheAir(aim.Target) ? Words.FighterTarget : Words.Target(foes.Ground[aim.Target].kind);
+            PlaceMark.Label(canvas, f, ready ? Words.Fire : name, x, nameY, word);
             canvas.Width = 1.3;
             PlaceMark.Label(canvas, Words, f, aim.Distance, x, distanceY);
-            if (t.Share < 0.995)
+            double share = foes.Share(aim.Target);
+            if (share < 0.995)
             {
                 // Only once it has been hit: a full bar says nothing.
-                Quantity.Bar(canvas, x - BarWidth / 2, below ? distanceY - 9 : nameY + word + 5, BarWidth, BarHeight, t.Share, HudPalette.Caution,
-                    _solid);
+                Quantity.Bar(canvas, x - BarWidth / 2, below ? distanceY - 9 : nameY + word + 5, BarWidth, BarHeight, share, HudPalette.Caution, _solid);
             }
         }
 
@@ -256,7 +262,7 @@ namespace BlackHorizon.Hud
             double x = f.layout.CentreX, y = f.layout.CentreY + f.layout.height * 0.235;
             uint color = Solid(d.incoming ? HudPalette.Danger : HudPalette.Caution);
             int picked = c.battle.Aim.Target;
-            if (picked < 0 || Vec3d.Distance(d.position, c.battle.Targets[picked].position) > SamePlace)
+            if (picked < 0 || Vec3d.Distance(d.position, c.battle.Foes.Middle(picked)) > SamePlace)
             {
                 PlaceMark.Draw(canvas, Words, f, d.position, null, false, color);
             }
@@ -284,7 +290,8 @@ namespace BlackHorizon.Hud
             }
         }
 
-        // In the corner: the sign that floats over the targets and how many are left of them. Points once there are any.
+        // In the corner: the sign that floats over the targets and how many are left of them, or of the fighters while there are any.
+        // Points once there are any.
         private void DrawScore(VectorCanvas canvas, in HudFrame f, Battle battle)
         {
             double x = f.free.cornerX, y = f.free.cornerY;
@@ -294,7 +301,9 @@ namespace BlackHorizon.Hud
             Wedge(canvas, f, x + side * 6, y + 2);
             canvas.Width = 1.5;
             canvas.Color = Glass(HudPalette.Overlay);
-            Quantity.Whole(canvas, battle.Targets.Standing, Words.Targets, x + side * 17, y, 12, 7, align);
+            int fighters = battle.Fighters.Flying;
+            Quantity.Whole(canvas, fighters > 0 ? fighters : battle.Targets.Standing, fighters > 0 ? Words.Fighters : Words.Targets, x + side * 17, y, 12, 7,
+                align);
             if (battle.Score > 0)
             {
                 canvas.Width = 1.2;
@@ -332,6 +341,9 @@ namespace BlackHorizon.Hud
                 case CombatNotice.Hit: return HudPalette.Danger;
                 case CombatNotice.NotReady:
                 case CombatNotice.NoTarget:
+                case CombatNotice.FighterComing:
+                case CombatNotice.FightersComing:
+                case CombatNotice.TheirFlares:
                 case CombatNotice.Empty: return HudPalette.Caution;
                 default: return HudPalette.Good;
             }
@@ -349,6 +361,11 @@ namespace BlackHorizon.Hud
                 case CombatNotice.NoTarget: return Words.NoTarget;
                 case CombatNotice.Empty: return Words.Empty;
                 case CombatNotice.Hit: return Words.Hit;
+                case CombatNotice.FighterComing: return Words.FighterComing;
+                case CombatNotice.FightersComing: return Words.FightersComing;
+                case CombatNotice.FighterDown: return Words.FighterDown;
+                case CombatNotice.TheirFlares: return Words.TheirFlares;
+                case CombatNotice.SkyClear: return Words.SkyClear;
                 default: return Words.Loaded;
             }
         }

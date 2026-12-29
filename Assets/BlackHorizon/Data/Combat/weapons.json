@@ -66,5 +66,44 @@
     { "kind": "Gun", "health": 100, "length": 6, "width": 6, "height": 4, "speed": 0, "score": 200 },
     { "kind": "Depot", "health": 240, "length": 26, "width": 16, "height": 8, "speed": 0, "score": 250 },
     { "kind": "Boat", "health": 180, "length": 32, "width": 7, "height": 10, "speed": 9, "score": 300 }
+  ],
+  "fighters": {
+    "health": 140,
+    "size": 12,
+    "score": 500,
+    "ringReach": 3000,
+    "slowest": 60,
+    "fastest": 420,
+    "ahead": 800,
+    "turnDeg": 10,
+    "hardDeg": 17,
+    "climbDeg": 14,
+    "lowest": 140,
+    "highest": 4000,
+    "noseDeg": 30,
+    "gunReach": 900,
+    "missileReach": 4500,
+    "missileChance": 0.5,
+    "warnSeconds": 2.5,
+    "restSeconds": 9,
+    "attackSeconds": 22,
+    "nerveSeconds": 2.2,
+    "breakSeconds": 2.6,
+    "crashShare": 0.8
+  },
+  "waves": {
+    "sizes": [1, 2, 2, 3],
+    "firstSeconds": 12,
+    "pauseSeconds": 25,
+    "staySeconds": 100,
+    "behind": 0.7,
+    "far": 3800,
+    "near": 1600,
+    "sideDeg": 35
+  },
+  "levels": [
+    { "level": "Easy", "tough": 1, "hurt": 0.6, "luck": 0.6, "rest": 1.5, "turn": 0.8, "flares": 0.15, "most": 2 },
+    { "level": "Normal", "tough": 1.4, "hurt": 1, "luck": 1, "rest": 1, "turn": 1, "flares": 0.35, "most": 2 },
+    { "level": "Hard", "tough": 2.2, "hurt": 1.5, "luck": 1.5, "rest": 0.5, "turn": 1.25, "flares": 0.55, "most": 3 }
   ]
 }

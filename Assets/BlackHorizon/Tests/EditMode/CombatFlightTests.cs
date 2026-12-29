@@ -26,10 +26,13 @@ namespace BlackHorizon.Tests
         private Battle Battle => _session.Combat.Battle;
         private TouchControls Glass => _session.Controls.Touch;
 
-        private void Create(bool armed = true)
+        /// <param name="fighters">Most of these tests are about something else, and then none come.</param>
+        private void Create(bool armed = true, bool fighters = false)
         {
+            WeaponsConfig weapons = TestData.LoadWeapons();
+            weapons.waves.firstSeconds = fighters ? weapons.waves.firstSeconds : 1e9;
             _session = new FlightSession(TestData.LoadAircraft("kestrel"), new ControlSettings { scheme = ControlScheme.Arcade }, new PilotLog(), Terrain,
-                armed ? TestData.LoadWeapons() : null) { Texts = TestData.Texts("es") };
+                armed ? weapons : null) { Texts = TestData.Texts("es") };
             _session.SetLayout(ScreenLayout.Phone);
             _events = new List<SessionEvent>();
             _session.EventRaised += _events.Add;
@@ -411,10 +414,112 @@ namespace BlackHorizon.Tests
             Assert.That(picked && marked && incoming, Is.True, $"{picked} {marked} {incoming}");
         }
 
+        // --- Fighters -----------------------------------------------------------------------------------------------------
+
+        /// <summary>Goes after whoever is nearest with a thumb on the joystick, and taps the missile when the ring is full.</summary>
+        private void Hunt()
+        {
+            AimCircle aim = Battle.Aim;
+            int foe = aim.Target >= 0 ? aim.Target : aim.Nearest;
+            if (foe >= 0)
+            {
+                _pilot.HeadFor(Battle.Foes.Middle(foe));
+            }
+
+            if (aim.Full)
+            {
+                Tap(WidgetId.Missile);
+            }
+        }
+
+        [Test]
+        public void The_first_fighter_is_shot_down_with_joystick_and_button()
+        {
+            Create(fighters: true);
+            Begin();
+            _session.Aircraft.ResetInFlight(new Vec3d(-2000, -9000, -1200), 0, 190, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+            Assert.That(_pilot.FlyUntil(() => Heard(SessionCue.FightersComing) > 0, 20, () => _pilot.HoldPath(0, 0)), Is.True);
+            Assert.That(_events.Last(e => e.cue == SessionCue.FightersComing).value, Is.EqualTo(1), "the first one comes alone");
+            CombatModels models = _session.Combat.Models;
+            Assert.That(models.CountOf(CombatModel.Fighter), Is.EqualTo(1));
+            Assert.That(_pilot.FlyUntil(() => Battle.FightersDown > 0, 60, Hunt), Is.True, $"{_session.CrashCause}");
+            TestContext.WriteLine($"{_pilot.Seconds:F0} s, {Battle.Missiles.Left} missiles left");
+            Assert.That(_session.Log.fightersDowned, Is.EqualTo(1));
+            Assert.That(models.CountOf(CombatModel.Fighter), Is.Zero);
+            Assert.That(models.CountOf(CombatModel.FighterWreck), Is.EqualTo(1));
+            Assert.That(models.CountOf(CombatModel.FighterWing), Is.EqualTo(1));
+            Assert.That(_pilot.FlyUntil(() => Heard(SessionCue.SkyClear) > 0, 4, () => _pilot.HoldPath(0.1, 0)), Is.True);
+            Assert.That(_pilot.FlyUntil(() => models.CountOf(CombatModel.FighterWreck) == 0, 20, () => _pilot.HoldPath(0.1, 0)), Is.True);
+            Assert.That(models.CountOf(CombatModel.FighterWing), Is.Zero);
+        }
+
+        [Test]
+        public void Whoever_dodges_and_does_nothing_else_survives_on_easy([Values(1, 2, 3)] int flight)
+        {
+            Create(fighters: true);
+            _session.Controls.Settings.groundGuard = true;
+            Assert.That(Battle.Difficulty, Is.EqualTo(Difficulty.Easy), "for whoever has not chosen");
+            for (int i = 0; i < flight; i++)
+            {
+                Begin();
+            }
+
+            _session.Aircraft.ResetInFlight(new Vec3d(9000, -9000, -2200), 0, 190, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+            _pilot.FlyUntil(() => _session.Lost, 240, () =>
+            {
+                Danger danger = Battle.Danger;
+                _pilot.HoldPath(0, danger.dodge ? 3 : Math.Sin(0.1 * _pilot.Seconds));
+            });
+            TestContext.WriteLine($"{Heard(SessionCue.FightersComing)} waves, {Heard(SessionCue.Dodged)} dodged, {Heard(SessionCue.AircraftHit)} hits");
+            Assert.That(_session.Lost, Is.False);
+            Assert.That(Heard(SessionCue.Dodged), Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void No_fighter_comes_while_the_wheels_are_down()
+        {
+            Create(fighters: true);
+            Begin(StartPoint.Approach);
+            _pilot.FlyUntil(() => false, 40, () => _pilot.HoldPath(0.05, 0));
+            Assert.That(_session.Controls.GearDown, Is.True);
+            Assert.That(Heard(SessionCue.FightersComing), Is.Zero);
+            _session.ToggleGear();
+            Assert.That(_pilot.FlyUntil(() => Heard(SessionCue.FightersComing) > 0, 20, () => _pilot.HoldPath(0.05, 0)), Is.True);
+        }
+
+        [Test]
+        public void A_burst_of_a_fighter_is_named_on_the_card_of_the_loss()
+        {
+            Create(fighters: true);
+            Begin();
+            _session.Aircraft.ResetInFlight(new Vec3d(4000, 4000, -2500), 0, 200, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+            _pilot.FlyUntil(() => false, 0.2, null);
+            Battle.SendTame(300);
+            Battle.Targets.Hit(0, 1e6);
+            _pilot.FlyUntil(() => Battle.Aim.Full, 20, () => _pilot.HeadFor(Battle.Fighters[0].position));
+            Tap(WidgetId.Missile);
+            Assert.That(_pilot.FlyUntil(() => Battle.FightersDown == 1, 10, () => _pilot.HoldPath(0, 0)), Is.True);
+            _session.Aircraft.Hit(AirframePart.Fuselage, 1.1, CrashCause.Fighter, _session.Position);
+            _pilot.FlyUntil(() => _session.Lost, 1, null);
+            foreach (string language in new[] { "en", "es" })
+            {
+                Localisation.TextTable texts = TestData.Texts(language);
+                string card = _session.Loss.Text(texts);
+                TestContext.WriteLine(card);
+                Assert.That(card, Does.StartWith(texts["lost.fighter"]));
+                Assert.That(card, Does.Contain(texts["lost.fighters.one"]));
+                Assert.That(card, Does.Contain(texts["lost.targets.one"]));
+            }
+        }
+
         [Test]
         public void A_frame_of_a_flight_with_a_fight_allocates_nothing()
         {
-            Create();
+            Create(fighters: true);
+            Battle.Difficulty = Difficulty.Normal;
             Begin();
             Approach(1, 4300, 900, 30);
             _session.EventRaised -= _events.Add;
@@ -438,18 +543,23 @@ namespace BlackHorizon.Tests
                 _session.Trails.Puffs.Write(puffs, _session.Position, _session.View.Pose.position);
             }
 
-            // Until everything has happened once, a hit on the aircraft included.
-            int step = 0;
-            while (step < 300 || !_session.Aircraft.Damage.Any && step < 2400)
+            // Until everything has happened once, a hit on the aircraft and a burning fighter included.
+            int step = 0, fallen = 0;
+            while (step < 300 || (!_session.Aircraft.Damage.Any || fallen == 0 || Battle.Fighters.Flying == 0) && step < 9000)
             {
                 Step(step++);
+                fallen += Battle.Fighters.Flying > 0 && fallen == 0 && Battle.Fighters.Hit(0, 1e6) ? 1 : 0;
             }
 
-            Assert.That(_session.Aircraft.Damage.Any, Is.True);
+            Assert.That(_session.Aircraft.Damage.Any && fallen > 0 && Battle.Fighters.Flying > 0, Is.True);
             long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int end = step + 600; step < end;)
+            for (int i = 0; i < 600; i++)
             {
                 Step(step++);
+                if (i == 200)
+                {
+                    Battle.Fighters.Hit(0, 1e6);
+                }
             }
 
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
@@ -462,6 +572,7 @@ namespace BlackHorizon.Tests
             foreach (string word in new[]
             {
                 words.Destroyed, words.AllDestroyed, words.Dodged, words.Fooled, words.NotReady, words.NoTarget, words.Empty, words.Hit, words.Loaded, words.Warned,
+                words.FighterComing, words.FightersComing, words.FighterDown, words.TheirFlares, words.SkyClear,
             })
             {
                 Assert.That(StrokeFont.Measure(word, 14), Is.LessThan(330), word);
@@ -472,6 +583,7 @@ namespace BlackHorizon.Tests
                 Assert.That(StrokeFont.Measure(words.Target(kind), 9), Is.LessThan(80), kind.ToString());
             }
 
+            Assert.That(StrokeFont.Measure(words.FighterTarget, 9), Is.LessThan(80));
             Assert.That(StrokeFont.Measure(words.Turn, 22), Is.LessThan(140));
         }
     }

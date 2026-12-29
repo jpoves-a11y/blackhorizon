@@ -73,6 +73,12 @@ namespace BlackHorizon.Gameplay
         AircraftHit,
         /// <summary>Back at the base, all weapons are loaded again. <see cref="Repaired"/> stands for both.</summary>
         Rearmed,
+        /// <summary>Enemy fighters are here. The value is how many.</summary>
+        FightersComing,
+        /// <summary>One of them passes close by.</summary>
+        FlyBy,
+        /// <summary>None of them is left.</summary>
+        SkyClear,
     }
 
     public struct SessionEvent
@@ -184,7 +190,7 @@ namespace BlackHorizon.Gameplay
         public SceneryScatter Scatter { get; }
         public WorldGround Ground { get; }
         public PilotLog Log { get; }
-        /// <summary>The fight with the targets on the ground, or nothing when the aircraft carries no weapons.</summary>
+        /// <summary>The fight with the targets on the ground and the fighters, or nothing when the aircraft carries no weapons.</summary>
         public CombatDirector Combat { get; }
 
         public FlightPlan Plan { get; private set; }
@@ -447,7 +453,7 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
-            Combat?.Update(Fighting, Controls.Touch.CannonHeld || input.hardware.cannon, Guide.Teaching, dt);
+            Combat?.Update(Fighting, Controls.Touch.CannonHeld || input.hardware.cannon, Guide.Teaching, Controls.GearDown, dt);
             Camera.Update(Subject(), dt);
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             FlightTelemetry t = Aircraft.Telemetry;
@@ -780,6 +786,8 @@ namespace BlackHorizon.Gameplay
         private void Lose(CrashCause cause)
         {
             _loss.parts = Aircraft.Damage.Missing;
+            _loss.fighters = Combat?.Battle.FightersDown ?? 0;
+            _loss.targets = Combat == null ? 0 : Combat.Battle.Targets.Count - Combat.Battle.Targets.Standing;
             if (_lost)
             {
                 return;
@@ -897,6 +905,7 @@ namespace BlackHorizon.Gameplay
                 case SessionCue.Debris: return Math.Min(0.9, 0.09 * value) * 45 / Math.Max(45, Vec3d.Distance(position, Camera.Pose.position));
                 case SessionCue.Explosion: return Math.Min(1, 0.7 * value) * Math.Sqrt(300 / Math.Max(300, Vec3d.Distance(position, Camera.Pose.position)));
                 case SessionCue.AircraftHit: return Math.Min(1, 0.4 + 0.6 * value);
+                case SessionCue.FlyBy: return 90 / Math.Max(90, Vec3d.Distance(position, Camera.Pose.position));
                 default: return 1;
             }
         }

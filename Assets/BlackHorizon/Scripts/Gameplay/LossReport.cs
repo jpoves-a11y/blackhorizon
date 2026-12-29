@@ -22,6 +22,9 @@ namespace BlackHorizon.Gameplay
         public bool unharmed;
         /// <summary>Nobody had lowered the wheels.</summary>
         public bool wheelsUp;
+        /// <summary>What the player had shot down and destroyed in this flight.</summary>
+        public int fighters;
+        public int targets;
 
         public string Title(TextTable texts) => texts[unharmed ? "lost.titleUnharmed" : "lost.title"];
 
@@ -46,7 +49,18 @@ namespace BlackHorizon.Gameplay
                 text.Append(text.Length > 0 ? " " : "").Append(shattered ? texts["lost.shattered"] : texts.Format("lost.broken", broken));
             }
 
+            Count(text, texts, "lost.fighters", fighters);
+            Count(text, texts, "lost.targets", targets);
             return text.ToString();
+        }
+
+        // Before the end the player also did well.
+        private static void Count(StringBuilder text, TextTable texts, string key, int number)
+        {
+            if (number > 0)
+            {
+                text.Append(text.Length > 0 ? " " : "").Append(number == 1 ? texts[key + ".one"] : texts.Format(key, number.ToString(texts.Numbers)));
+            }
         }
 
         private static string Key(CrashCause cause)
@@ -65,6 +79,7 @@ namespace BlackHorizon.Gameplay
                 case CrashCause.Ship: return "lost.ship";
                 case CrashCause.Missile: return "lost.missile";
                 case CrashCause.Gunfire: return "lost.gunfire";
+                case CrashCause.Fighter: return "lost.fighter";
                 default: return null;
             }
         }
