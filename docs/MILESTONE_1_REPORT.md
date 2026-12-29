@@ -159,6 +159,8 @@ The published check case for the NASA data is reproduced to rounding, except rol
 | Roll acceleration differs by 0.2% from the published case | Not noticeable; cause unknown |
 | No spin recovery behaviour has been validated | The control system prevents spins in normal play |
 | In Advanced, steering hard at speed on the ground tips the aircraft over | Intended: there the pedals turn the nosewheel directly. The three other schemes limit it |
+| With a leg of the gear broken off, the flight display still shows the gear in green, as down and locked | Misleading after a hard landing |
+| The fire of a wreck that slides fast looks like separate balls | Seen only for a moment |
 | The arcade scheme lands by itself only from places where it can still reach the runway | It flies on, and the lesson then says "steer for the ring" and not "let go" |
 | The preview cannot read tilt inside the Claude app | Works in Safari and Chrome on a phone, where it is permitted |
 
