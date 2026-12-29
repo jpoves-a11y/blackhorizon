@@ -416,8 +416,10 @@ namespace BlackHorizon.Tests
 
         // --- Fighters -----------------------------------------------------------------------------------------------------
 
+        private void Hunt() => Hunt(true);
+
         /// <summary>Goes after whoever is nearest with a thumb on the joystick, and taps the missile when the ring is full.</summary>
-        private void Hunt()
+        private void Hunt(bool missile)
         {
             AimCircle aim = Battle.Aim;
             int foe = aim.Target >= 0 ? aim.Target : aim.Nearest;
@@ -426,7 +428,7 @@ namespace BlackHorizon.Tests
                 _pilot.HeadFor(Battle.Foes.Middle(foe));
             }
 
-            if (aim.Full)
+            if (missile && aim.Full)
             {
                 Tap(WidgetId.Missile);
             }
@@ -513,6 +515,149 @@ namespace BlackHorizon.Tests
                 Assert.That(card, Does.Contain(texts["lost.fighters.one"]));
                 Assert.That(card, Does.Contain(texts["lost.targets.one"]));
             }
+        }
+
+        // --- The guided first flight --------------------------------------------------------------------------------------
+
+        /// <summary>What somebody does who reads the lesson and follows it with a joystick and buttons.</summary>
+        private void FollowTheLesson()
+        {
+            GuideStep step = _session.Guide.Step;
+            if (step != GuideStep.Cannon || !Battle.Aim.CannonReaches)
+            {
+                LetGo();
+            }
+
+            switch (step)
+            {
+                case GuideStep.PushThrottle:
+                    _pilot.Throttle(1);
+                    break;
+                case GuideStep.RaiseGear:
+                    if (_session.Controls.GearDown && _pilot.See.radarAltitudeFt > 100)
+                    {
+                        _pilot.Tap(WidgetId.Gear);
+                    }
+
+                    break;
+                case GuideStep.Steer:
+                case GuideStep.Lighthouse:
+                    _pilot.Throttle(0.55);
+                    _pilot.HeadFor(new Vec3d(2900, -8250, -420));
+                    break;
+                case GuideStep.Cannon:
+                case GuideStep.Missile:
+                    if (Battle.Fighters.Flying > 0)
+                    {
+                        Hunt(step == GuideStep.Missile);
+                    }
+                    else
+                    {
+                        _pilot.HoldPath(0, 0);
+                    }
+
+                    if (step == GuideStep.Cannon && Battle.Aim.CannonReaches)
+                    {
+                        Hold(WidgetId.Cannon);
+                    }
+
+                    break;
+                case GuideStep.Flares:
+                    _pilot.HoldPath(0, 0);
+                    if (Battle.Danger.incoming && Battle.Danger.secondsLeft < 8 && Battle.Flares.Left == Battle.Flares.Most)
+                    {
+                        Tap(WidgetId.Flares);
+                    }
+
+                    break;
+                case GuideStep.Bomb:
+                    // Somebody who wants to pass right over it steers harder than somebody on the way to a lighthouse.
+                    Vec3d to = _session.Guide.Waypoint - _session.Position;
+                    _pilot.HoldPath(SimMath.Clamp((420 + _session.Position.z) / 900, -0.2, 0.2), 5 * SimMath.WrapPi(Math.Atan2(to.y, to.x) - _pilot.See.track));
+                    if (Battle.Aim.MarkOn >= 0 && Battle.Bombs.Left == Battle.Bombs.Most)
+                    {
+                        Tap(WidgetId.Bomb);
+                    }
+
+                    break;
+                case GuideStep.ReturnToBase:
+                    _pilot.HeadFor(_session.Guide.Waypoint);
+                    break;
+                case GuideStep.LowerGear:
+                    _pilot.LetGo();
+                    _pilot.Tap(WidgetId.Gear);
+                    break;
+            }
+        }
+
+        [Test]
+        public void The_first_flight_teaches_every_weapon_and_ends_at_home()
+        {
+            Create(fighters: true);
+            Begin(StartPoint.Runway, guided: true);
+            var steps = new List<GuideStep>();
+            var begun = new List<double>();
+            bool landed = _pilot.FlyUntil(() => Heard(SessionCue.Landed) > 0, 600, () =>
+            {
+                GuideStep step = _session.Guide.Step;
+                if (steps.Count == 0 || steps[steps.Count - 1] != step)
+                {
+                    steps.Add(step);
+                    begun.Add(_pilot.Seconds);
+                }
+
+                if (step >= GuideStep.Cannon && step <= GuideStep.Bomb && _pilot.Seconds > begun[begun.Count - 1])
+                {
+                    Assert.That(_session.Guide.Control.ToString(), Is.EqualTo(step.ToString()), "the button that the message is about");
+                    Assert.That(Glass.Find(_session.Guide.Control).Visible, Is.True);
+                }
+
+                FollowTheLesson();
+            });
+            TestContext.WriteLine($"{_pilot.Seconds:F0} s: " + string.Join(", ", steps.Zip(begun, (s, at) => $"{s} {at:F0}")));
+            Assert.That(landed, Is.True, $"stuck at {_session.Guide.Step}, {_session.Position}, {_session.CrashCause}");
+            GuideStep[] lesson =
+            {
+                GuideStep.Lighthouse, GuideStep.Cannon, GuideStep.Missile, GuideStep.Flares, GuideStep.Bomb, GuideStep.ReturnToBase, GuideStep.LowerGear,
+            };
+            Assert.That(steps.Where(lesson.Contains), Is.EqualTo(lesson), "each once, in this order");
+            Assert.That(Battle.FightersDown, Is.EqualTo(2));
+            Assert.That(Battle.MissilesFooled, Is.EqualTo(1));
+            Assert.That(Enumerable.Range(0, Battle.Targets.Count).Any(i => Battle.Targets[i].destroyed && Battle.Targets[i].kind == TargetKind.Depot), Is.True);
+            Assert.That(Heard(SessionCue.AircraftHit), Is.Zero, "nobody hurts a beginner");
+            Assert.That(Heard(SessionCue.FightersComing), Is.Zero, "and no wave comes before the first landing");
+            Assert.That(_session.LastLanding.grade, Is.GreaterThanOrEqualTo(LandingGrade.Good));
+        }
+
+        [Test]
+        public void Whoever_does_nothing_in_a_lesson_is_led_on_all_the_same()
+        {
+            Create(fighters: true);
+            _session.Controls.Settings.groundGuard = true;
+            Begin(guided: true);
+            var steps = new List<GuideStep>();
+            bool on = _pilot.FlyUntil(() => _session.Guide.Step == GuideStep.ReturnToBase, 500, () =>
+            {
+                GuideStep step = _session.Guide.Step;
+                if (steps.Count == 0 || steps[steps.Count - 1] != step)
+                {
+                    steps.Add(step);
+                }
+
+                if (step == GuideStep.Lighthouse)
+                {
+                    _pilot.HeadFor(new Vec3d(2900, -8250, -700));
+                }
+                else
+                {
+                    _pilot.HoldPath(0, 0.05);
+                }
+            });
+            TestContext.WriteLine($"{_pilot.Seconds:F0} s: " + string.Join(", ", steps));
+            Assert.That(on, Is.True, $"stuck at {_session.Guide.Step}");
+            Assert.That(steps, Is.EqualTo(new[] { GuideStep.Lighthouse, GuideStep.Cannon, GuideStep.Missile, GuideStep.Flares, GuideStep.Bomb }));
+            Assert.That(Heard(SessionCue.AircraftHit), Is.Zero);
+            Assert.That(Heard(SessionCue.Dodged), Is.Zero, "a missile of the lesson does not count for the record");
         }
 
         [Test]

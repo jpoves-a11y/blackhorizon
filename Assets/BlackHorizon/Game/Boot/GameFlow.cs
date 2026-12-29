@@ -46,6 +46,7 @@ namespace BlackHorizon.Game.Boot
             _profile = profile;
             _picture = picture;
             _texts = texts;
+            _session.Difficulty = Settings.difficulty;
         }
 
         /// <summary>The screen changed, or its content did.</summary>
@@ -238,6 +239,7 @@ namespace BlackHorizon.Game.Boot
         public void ApplySettings()
         {
             Settings.Sanitise();
+            _session.Difficulty = Settings.difficulty;
             _session.SettingsChanged();
             _picture.Apply();
         }

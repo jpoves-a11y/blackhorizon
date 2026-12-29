@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BlackHorizon.Combat;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Game.Boot;
@@ -192,6 +193,8 @@ namespace BlackHorizon.Game.UI
             ControlSettings c = s.controls;
             Add(new ChoiceRow<LanguageChoice>(_root.Q("languages"), _texts, () => s.language, ChooseLanguage, false,
                 (LanguageChoice.Automatic, "@settings.automatic"), (LanguageChoice.English, "English"), (LanguageChoice.Spanish, "Español")));
+            Add(new ChoiceRow<Difficulty>(_root.Q("difficulties"), _texts, () => s.difficulty, v => Change(() => s.difficulty = v), true,
+                (Difficulty.Easy, "@difficulty.easy"), (Difficulty.Normal, "@difficulty.normal"), (Difficulty.Hard, "@difficulty.hard")));
             Add(new ChoiceRow<ControlScheme>(_root.Q("schemes"), _texts, () => c.scheme, _flow.ChooseScheme, true,
                 (ControlScheme.Arcade, "@scheme.arcade"), (ControlScheme.VirtualStick, "@scheme.stick"),
                 (ControlScheme.Advanced, "@scheme.advanced"), (ControlScheme.Gyroscope, "@scheme.tilt")));
@@ -251,6 +254,7 @@ namespace BlackHorizon.Game.UI
                 ("record.speed", "Mach " + _texts.Number(log.topMach, 2)),
                 ("record.altitude", Figures.Height(_texts.Table, log.topAltitudeFt, everyday)),
                 ("record.load", _texts.Number(log.topLoadFactor, 1) + " g"),
+                ("record.fighters", _texts.Number(log.fightersDowned)),
                 ("record.targets", _texts.Number(log.targetsDestroyed)),
                 ("record.beaten", _texts.Number(log.missilesBeaten)),
                 ("record.lost", _texts.Number(log.aircraftLost)),

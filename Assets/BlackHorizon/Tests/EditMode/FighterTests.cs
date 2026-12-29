@@ -422,6 +422,34 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
+        public void With_a_fighter_ahead_the_ground_counts_only_inside_the_circle([Values] bool inside)
+        {
+            // A depot straight ahead, or 18 degrees to the right of that and so outside of the circle.
+            var battle = new Battle(TestData.LoadWeapons(), new[] { new TargetSite(TargetKind.Depot, inside ? 0 : 2400, 7400, 0) }, Flat);
+            battle.Reset(1);
+            var me = new Flyer(battle, Flat, new Vec3d(0, 0, -300), 0) { State = { peaceful = true } };
+            me.Step();
+            Assert.That(battle.Aim.Target, Is.EqualTo(0), "nobody else is there");
+            Assert.That(battle.Aim.Inside, Is.EqualTo(inside));
+
+            int fighter = battle.Foes.OfFighter(0);
+            battle.SendTame(700);
+            for (int i = 0; i < 30 * 20 && !(battle.Aim.Target == fighter && battle.Aim.Full); i++)
+            {
+                me.Step();
+            }
+
+            battle.PressMissile();
+            me.Step();
+            Assert.That(me.Heard(BattleEventKind.MissileAway), Is.EqualTo(1));
+            me.Step();
+            Assert.That(battle.Aim.Target, Is.EqualTo(inside ? 0 : fighter), "the fighter needs nothing more, but the eye stays on it when there is nothing else to do");
+            Assert.That(me.StepUntil(BattleEventKind.FighterDestroyed, 5), Is.True);
+            me.Step();
+            Assert.That(battle.Aim.Target, Is.EqualTo(0));
+        }
+
+        [Test]
         public void Their_flares_work_as_often_as_the_level_says([Values] Difficulty difficulty)
         {
             int sent = 0, fooled = 0;

@@ -15,7 +15,7 @@ namespace BlackHorizon.Hud
         public readonly string GearButton, BrakeButton, WheelButton, SpeedBrakeButton;
         public readonly string CannonButton, MissileButton, BombButton, FlaresButton;
         public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget, FighterTarget;
-        public readonly string Targets, Fighters, Points, Fire, Drop, Warned, Incoming, Turn;
+        public readonly string Targets, LastTarget, Fighters, Points, Fire, Drop, Warned, Incoming, Turn;
         public readonly string Destroyed, AllDestroyed, Dodged, Fooled, NotReady, NoTarget, Empty, Hit, Loaded;
         public readonly string FighterComing, FightersComing, FighterDown, TheirFlares, SkyClear;
         public readonly string Flow, Nozzle, Temperature, Flaps, SpeedBrakeShort, Home, North, East, South, West;
@@ -65,6 +65,7 @@ namespace BlackHorizon.Hud
             BoatTarget = texts["hud.target.Boat"];
             FighterTarget = texts["hud.target.Fighter"];
             Targets = texts["hud.targets"];
+            LastTarget = texts["hud.targets.one"];
             Fighters = texts["hud.fighters"];
             Points = texts["hud.points"];
             Fire = texts["hud.fire"];

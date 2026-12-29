@@ -252,8 +252,10 @@ void main() {
 #ifdef CLOTH
   q.x += sin(_BH_Origin.w * 7.0 + aPosition.z * 2.2) * 0.05 * aPosition.z;
 #endif
-  // How far the front hangs down: cloth in still air, a bomb on its way. Nothing for what stands on the ground.
-  float s = sin(iTurn.z), c = cos(iTurn.z);
+  // How far the right side and the front hang down: a fighter in a turn, cloth in still air, a bomb on its way. Nothing for what stands on the ground.
+  float r = sin(iTurn.w), k = cos(iTurn.w), s = sin(iTurn.z), c = cos(iTurn.z);
+  q = vec3(q.x * k + q.y * r, q.y * k - q.x * r, q.z);
+  n = vec3(n.x * k + n.y * r, n.y * k - n.x * r, n.z);
   q = vec3(q.x, q.y * c - q.z * s, q.z * c + q.y * s);
   n = vec3(n.x, n.y * c - n.z * s, n.z * c + n.y * s);
   vPosition = vec3(q.x * iTurn.y + q.z * iTurn.x, q.y, q.z * iTurn.y - q.x * iTurn.x) + iPlace.xyz - uAt;

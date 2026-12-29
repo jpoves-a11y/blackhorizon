@@ -12,15 +12,16 @@ uint BHInstance(uint instance) { return instance + uint(_BH_At.w + 0.5); }
 struct BHPlace
 {
     float4 position;        // xyz metres from the airfield, w scale
-    float4 turn;            // sine and cosine of the heading, how far the front hangs down: a windsock in still air, a bomb on its way
+    float4 turn;            // sine and cosine of the heading, how far the front and the right side hang down: cloth in still air, a fighter in a turn
 };
 
 StructuredBuffer<BHPlace> _BH_Places;
 
 float3 BHTurn(float3 v, float2 turn) { return float3(v.x * turn.y + v.z * turn.x, v.y, v.z * turn.y - v.x * turn.x); }
-float3 BHHang(float3 v, float droop)
+float3 BHHang(float3 v, float2 hang)
 {
-    float s = sin(droop), c = cos(droop);
+    float r = sin(hang.y), k = cos(hang.y), s = sin(hang.x), c = cos(hang.x);
+    v = float3(v.x * k + v.y * r, v.y * k - v.x * r, v.z);
     return float3(v.x, v.y * c - v.z * s, v.z * c + v.y * s);
 }
 

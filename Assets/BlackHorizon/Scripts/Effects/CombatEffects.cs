@@ -48,7 +48,7 @@ namespace BlackHorizon.Effects
             _wrecks = new double[battle.Targets.Count];
             for (int i = 0; i < _smoke.Length; i++)
             {
-                _smoke[i] = i < Battle.MostRockets ? new RibbonTrail(SmokePoints, 28, 2.4, 0.5, 5, 0.95) : new RibbonTrail(SmokePoints, 24, 3.2, 1.1, 7, 0.16);
+                _smoke[i] = i < Battle.MostRockets ? new RibbonTrail(SmokePoints, 28, 2.4, 0.5, 5, 0.95) : new RibbonTrail(SmokePoints, 24, 3.2, 1.6, 8, 0.14);
             }
         }
 
@@ -99,7 +99,7 @@ namespace BlackHorizon.Effects
             {
                 Fighter f = _battle.Fighters[i];
                 bool falls = f.mood == FighterMood.Falling;
-                double strength = !f.There ? 0 : falls ? 0.9 : SimMath.Lerp(0.9, 0.34, SimMath.SmoothStep(0.2, 0.95, f.Share));
+                double strength = !f.There ? 0 : falls ? 0.9 : SimMath.Lerp(0.95, 0.55, SimMath.SmoothStep(0.2, 0.95, f.Share));
                 _smoke[Battle.MostRockets + i].Update(f.position - f.Forward * Nozzles, strength, wind, dt);
                 if (falls && flames)
                 {

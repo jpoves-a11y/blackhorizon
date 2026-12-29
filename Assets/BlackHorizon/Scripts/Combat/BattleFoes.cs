@@ -128,11 +128,11 @@ namespace BlackHorizon.Combat
             }
         }
 
-        // Mostly they come from behind, overtake the player and are then right ahead. Sometimes they come from ahead.
+        // Mostly they come from behind, overtake the player and are then right ahead. Sometimes they come from ahead, but not the first one.
         private void Come(in PlayerState player, int size)
         {
             WaveConfig rules = Config.waves;
-            bool behind = _dice.NextDouble() < rules.behind;
+            bool behind = _dice.NextDouble() < rules.behind || _waves.Number == 1;
             double course = Math.Atan2(_ahead.y, _ahead.x) + _dice.Range(-1, 1) * rules.sideDeg * SimMath.Deg2Rad;
             Vec3d way = new Vec3d(Math.Cos(course), Math.Sin(course), 0) * (behind ? -rules.near : rules.far);
             double down = Math.Max(player.position.z, -Config.fighters.highest) + _dice.Range(-110, 50);
@@ -157,14 +157,20 @@ namespace BlackHorizon.Combat
             }
         }
 
-        /// <summary>For the lesson: one that overtakes the player and stays this far ahead. It neither shoots nor turns away.</summary>
-        public void SendTame(double ahead)
+        /// <summary>
+        /// For the lesson: one that overtakes the player and stays this far ahead. It neither shoots nor turns away, and whoever follows it
+        /// comes to the given place. False when there is no room for it.
+        /// </summary>
+        public bool SendTame(double ahead, Vec3d? towards = null)
         {
             Vec3d way = Flat(_ahead), at = _player.position - way * TameBehind + new Vec3d(-way.y, way.x, -0.15) * TameBeside;
-            if (Fighters.Add(at, Math.Atan2(way.y, way.x), 1.8 * Math.Max(140, _player.velocity.Magnitude), 1, 1, tame: true, ahead))
+            if (!Fighters.Add(at, Math.Atan2(way.y, way.x), 1.8 * Math.Max(140, _player.velocity.Magnitude), 1, 1, tame: true, ahead, towards))
             {
-                _waveAge = 1e-3;
+                return false;
             }
+
+            _waveAge = 1e-3;
+            return true;
         }
 
         /// <summary>For the lesson: a missile that takes its time, goes for every flare and never hits. It comes from this far ahead.</summary>

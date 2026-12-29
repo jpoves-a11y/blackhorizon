@@ -74,9 +74,11 @@ namespace BlackHorizon.Tests
         /// <summary>How big a model is. The list comes from the scripts that build the models.</summary>
         public static Model Bounds(string name) => Load<ModelList>("Game/Editor/ModelBounds.json").models.First(m => m.name == name);
 
-        private static T Load<T>(string file)
+        private static T Load<T>(string file) => Read<T>(File.ReadAllText(Path.Combine(Root, "Assets/BlackHorizon", file)));
+
+        /// <summary>Reads JSON the way both front ends do: a field that is not there keeps its default.</summary>
+        public static T Read<T>(string json)
         {
-            string json = File.ReadAllText(Path.Combine(Root, "Assets/BlackHorizon", file));
 #if UNITY_5_3_OR_NEWER
             return UnityEngine.JsonUtility.FromJson<T>(json);
 #else

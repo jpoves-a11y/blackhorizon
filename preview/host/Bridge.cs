@@ -46,7 +46,7 @@ namespace BlackHorizon.Preview
         // A piece of an aircraft: id, parts, soot, place from the eye, three axes; then its bones like those of the aircraft.
         private const int PieceHead = 16;
         private const int PieceSize = PieceHead + 12 * AirframeRig.MostBones;
-        // A model of the fight: east, up, north, size, sine and cosine of the heading, droop, nothing.
+        // A model of the fight: east, up, north, size, sine and cosine of the heading, how far the front and the right side hang down.
         private const int ModelSize = 8;
 
         private static readonly float[] State = GC.AllocateArray<float>(StateSize, pinned: true);
@@ -116,6 +116,7 @@ namespace BlackHorizon.Preview
             {
                 Model = _rig.Definition, Display = _settings.display,
             };
+            _session.Difficulty = _settings.difficulty;
             _session.SettingsChanged();
             _session.EventRaised += e =>
             {
@@ -237,6 +238,9 @@ namespace BlackHorizon.Preview
         }
 
         [JSExport]
+        internal static void ApplyDifficulty(int level) => _session.Difficulty = _settings.difficulty = (Difficulty)level;
+
+        [JSExport]
         internal static void Layout(double width, double height, double left, double right, double top, double bottom)
             => _session.SetLayout(new ScreenLayout
             {
@@ -314,8 +318,8 @@ namespace BlackHorizon.Preview
         }
 
         /// <summary>
-        /// For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, how many targets still stand, and
-        /// which of the four buttons say "now", one bit each.
+        /// For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, how many targets still stand, which of
+        /// the four buttons say "now", one bit each, and how many fighters are in the air and have been shot down.
         /// </summary>
         [JSExport]
         internal static double[] Fight()
@@ -327,7 +331,7 @@ namespace BlackHorizon.Preview
                 now |= _session.Controls.Touch.Find(WidgetId.Cannon + i).Lit ? 1 << i : 0;
             }
 
-            return new double[] { b.Cannon.Left, b.Missiles.Left, b.Bombs.Left, b.Flares.Left, b.Score, b.Targets.Standing, now };
+            return new double[] { b.Cannon.Left, b.Missiles.Left, b.Bombs.Left, b.Flares.Left, b.Score, b.Targets.Standing, now, b.Fighters.Flying, b.FightersDown };
         }
 
         /// <summary>Advances the flight by one displayed frame and fills the state block. Returns the number of events.</summary>
@@ -460,6 +464,7 @@ namespace BlackHorizon.Preview
                 FightModels[at + 4] = (float)Math.Sin(p.heading);
                 FightModels[at + 5] = (float)Math.Cos(p.heading);
                 FightModels[at + 6] = (float)-p.pitch;
+                FightModels[at + 7] = (float)p.roll;
             }
 
             fight.Lights.Lamps.AsSpan(0, fight.Lights.Count).CopyTo(FightLamps);

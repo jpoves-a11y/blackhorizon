@@ -45,6 +45,9 @@ namespace BlackHorizon.Combat
         private const double UnseenDeg = 32;
         /// <summary>After it has turned away it does not mind the circle for a while.</summary>
         private const double Calm = 4;
+        /// <summary>One that leads the player somewhere flies this much to that side, radians, until the place is this near.</summary>
+        private const double Leading = 7 * SimMath.Deg2Rad;
+        private const double Led = 3500;
         private const double HomeAfter = 24;
         private const double HomeAt = 6500;
         private const double FallsFor = 15;
@@ -122,7 +125,8 @@ namespace BlackHorizon.Combat
         /// <summary>One more, at this place or as much above it as the ground asks for. False when there is no room for it.</summary>
         /// <param name="tough">Times the usual health.</param>
         /// <param name="ahead">How far ahead of the player it wants to be.</param>
-        public bool Add(Vec3d position, double heading, double speed, int side, double tough, bool tame, double ahead)
+        /// <param name="towards">Where a tame one leads the player.</param>
+        public bool Add(Vec3d position, double heading, double speed, int side, double tough, bool tame, double ahead, Vec3d? towards = null)
         {
             for (int i = 0; i < Most; i++)
             {
@@ -135,7 +139,7 @@ namespace BlackHorizon.Combat
                 f = new Fighter
                 {
                     mood = FighterMood.Roaming, position = position, heading = heading, speed = speed, side = side, weave = i * 2.1, tame = tame, ahead = ahead,
-                    health = _config.health * tough, whole = _config.health * tough,
+                    health = _config.health * tough, whole = _config.health * tough, leads = towards.HasValue, place = towards ?? default,
                 };
                 f.position.z = Math.Min(position.z, -(Floor(f) + _config.lowest));
                 return true;
@@ -278,6 +282,12 @@ namespace BlackHorizon.Combat
                 default:
                     double wish = f.ahead;
                     double swing = f.side * (f.tame ? 0.05 + 0.06 * Math.Sin(f.weave) : 0.20 + 0.24 * Math.Sin(f.weave));
+                    Vec3d way = f.place - player.position;
+                    if (f.leads && way.x * way.x + way.y * way.y > Led * Led)
+                    {
+                        swing += SimMath.Clamp(SimMath.WrapPi(Math.Atan2(way.y, way.x) - Math.Atan2(along.y, along.x)), -Leading, Leading);
+                    }
+
                     goal = player.position + (along * Math.Cos(swing) + right * Math.Sin(swing)) * (wish + Beyond);
                     goal.z = player.position.z - (f.tame ? 10 : Layer * index + 70 * Math.Sin(0.7 * f.weave));
                     // Behind the player it hurries and turns as tight as it likes, because nobody can see it there. Ahead of its place it waits.

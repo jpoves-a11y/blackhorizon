@@ -15,11 +15,12 @@ const stage = $('stage'), canvas = $('view');
 const SAVE = 'black-horizon-preview';
 const TILT = 0, ARCADE = 2;     // ControlScheme.Gyroscope and Arcade
 const JOYSTICK = 60;            // ControlSettings.StandardStickRadius
-const GUIDE_DONE = 12;          // GuideStep.Finished
+const GUIDE_DONE = 16;          // GuideStep.Finished
 const SCHEMES = ['tilt', 'stick', 'arcade', 'advanced'], EASIEST_FIRST = [2, 1, 3, 0];
 const STARTS = ['runway', 'approach', 'islands', 'fjord'];
 const WEATHERS = ['clear', 'breezy', 'afterRain'];
 const DETAILS = ['simple', 'full'];                              // HudDetail
+const LEVELS = ['easy', 'normal', 'hard'];                       // Difficulty
 const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
 const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer level for each fixed quality.
 
@@ -249,7 +250,7 @@ function record() {
     ['record.best', log.landings ? t('landing.points', log.bestScore) : none],
     ['record.softest', log.softestSinkFpm > 0 ? bridge.Figure('sinking', log.softestSinkFpm) : none],
     ['record.speed', `Mach ${number(log.topMach, 2)}`], ['record.altitude', bridge.Figure('height', log.topAltitudeFt)],
-    ['record.load', `${number(log.topLoadFactor, 1)} g`], ['record.targets', log.targetsDestroyed],
+    ['record.load', `${number(log.topLoadFactor, 1)} g`], ['record.fighters', log.fightersDowned], ['record.targets', log.targetsDestroyed],
     ['record.beaten', log.missilesBeaten], ['record.lost', log.aircraftLost],
   ]);
   back = 'menu';
@@ -309,6 +310,7 @@ function apply() {
   const c = settings.controls;
   bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.landingHelp, c.groundGuard, c.haptics);
   bridge.ApplyDisplay(settings.display.detail, settings.display.transparency);
+  bridge.ApplyDifficulty(settings.difficulty);
   bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
   sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
   save();
@@ -350,6 +352,7 @@ function wire() {
   $('hourtext').textContent = hourText(plan.hour);
   $('hour').oninput = e => { plan.hour = +e.target.value; conditions(); };
 
+  choices('difficulties', listed('difficulty', LEVELS, true), () => settings.difficulty, level => { settings.difficulty = level; apply(); });
   const schemes = listed('scheme', SCHEMES, true);
   choices('schemes', () => EASIEST_FIRST.map(i => schemes()[i]), () => settings.controls.scheme, async scheme => {
     $('tiltnote').hidden = true;
@@ -404,7 +407,7 @@ function wire() {
 // --- Frames ----------------------------------------------------------------------------------------------------------------------
 
 const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180, partLost: 90, repaired: 14,
-  cannonShot: 6, missileAway: 24, bombAway: 18, flaresAway: 10, lockedOn: 10, targetDestroyed: 35, aircraftHit: 80, rearmed: 14 };
+  cannonShot: 6, missileAway: 24, bombAway: 18, flaresAway: 10, lockedOn: 10, targetDestroyed: 35, aircraftHit: 80, rearmed: 14, fightersComing: 30, flyBy: 12 };
 
 function react(e) {
   sound.play(e);

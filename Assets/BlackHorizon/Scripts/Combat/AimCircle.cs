@@ -77,7 +77,9 @@ namespace BlackHorizon.Combat
         private void Pick(in PlayerState player, in Vec3d ahead, double[] expected)
         {
             int before = Target, best = -1;
-            double circle = _config.aim.circleDeg * SimMath.Deg2Rad, least = double.MaxValue, nearest = double.MaxValue;
+            double least = double.MaxValue, nearest = double.MaxValue;
+            // With a fighter ahead, a target on the ground counts only inside the circle.
+            double ground = FighterAhead(player, ahead) ? 1 : Marked;
             Nearest = -1;
             for (int i = 0; i < _foes.Count; i++)
             {
@@ -95,8 +97,8 @@ namespace BlackHorizon.Combat
                     Nearest = i;
                 }
 
-                double off = Math.Acos(SimMath.Clamp(Vec3d.Dot(to, ahead) / Math.Max(distance, 1), -1, 1)) / circle;
-                if (!player.flying || distance > _config.aim.reach || off > Marked)
+                double off = FromMiddle(to, ahead);
+                if (!player.flying || distance > _config.aim.reach || off > (fighter ? Marked : ground))
                 {
                     continue;
                 }
@@ -121,6 +123,24 @@ namespace BlackHorizon.Combat
                 Ring = 0;
             }
         }
+
+        private bool FighterAhead(in PlayerState player, in Vec3d ahead)
+        {
+            for (int i = 0; i < _foes.Air.Count; i++)
+            {
+                Vec3d to = _foes.Air[i].position - player.position;
+                if (_foes.Air[i].Flies && _foes.Air[i].mood != FighterMood.Leaving && to.Magnitude < _config.aim.reach && FromMiddle(to, ahead) < Marked)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // 0 in the middle of the circle, 1 at its rim.
+        private double FromMiddle(in Vec3d to, in Vec3d ahead)
+            => Math.Acos(SimMath.Clamp(Vec3d.Dot(to, ahead) / Math.Max(to.Magnitude, 1), -1, 1)) / (_config.aim.circleDeg * SimMath.Deg2Rad);
 
         /// <summary>Whether no hill hides a place.</summary>
         public bool Visible(in Vec3d eye, in Vec3d place)

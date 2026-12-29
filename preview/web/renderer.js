@@ -16,7 +16,8 @@ const PROPS = ['ControlTower', 'Hangar', 'MaintenanceHangar', 'SquadronBuilding'
   'House', 'Barn', 'ParkedAircraft', 'FuelTruck', 'FloodLight'];
 
 // Order of CombatModel in Gameplay/CombatModels.cs, and which of them cast a shadow: those that stay where they are.
-const FIGHT = ['Missile', 'Bomb', 'Radar', 'Launcher', 'Gun', 'Depot', 'Boat', 'RadarWreck', 'LauncherWreck', 'GunWreck', 'DepotWreck', 'BoatWreck'];
+const FIGHT = ['Missile', 'Bomb', 'Radar', 'Launcher', 'Gun', 'Depot', 'Boat', 'RadarWreck', 'LauncherWreck', 'GunWreck', 'DepotWreck', 'BoatWreck',
+  'Fighter', 'FighterWreck', 'FighterWing'];
 const STANDS = name => /^(Radar|Launcher|Gun|Depot)/.test(name);
 
 /** What each quality step costs. The governor in the C# core walks down this list when frames take too long. */
@@ -346,7 +347,7 @@ export class Renderer {
     if (fight.count) upload(fight.lamps, this.game.fightLamps(fight.count));
   }
 
-  /** Targets, missiles and bombs. All stand in one buffer, sorted by kind. */
+  /** Targets, fighters, missiles and bombs. All stand in one buffer, sorted by kind. */
   drawFight(standing = false) {
     const gl = this.gl;
     for (const m of this.fight.models) {

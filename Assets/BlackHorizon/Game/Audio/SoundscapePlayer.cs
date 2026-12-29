@@ -110,6 +110,9 @@ namespace BlackHorizon.Game.Audio
                 case SessionCue.MissileComing: Play(_sounds.missileComing, level); break;
                 case SessionCue.Dodged: Play(_sounds.dodged, level); break;
                 case SessionCue.AircraftHit: Play(_sounds.aircraftHit, level); break;
+                case SessionCue.FightersComing: Play(_sounds.fightersComing, level); break;
+                case SessionCue.FlyBy: Play(_sounds.flyBy, level); break;
+                case SessionCue.SkyClear: Play(_sounds.skyClear, level); break;
                 // "Pull up" has its own call, which repeats as long as it is true.
                 case SessionCue.Warning when ((Warning)(int)e.value & Warning.PullUp) == 0: Play(_sounds.caution); break;
             }

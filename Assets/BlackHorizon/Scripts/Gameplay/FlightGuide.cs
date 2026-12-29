@@ -1,4 +1,5 @@
 using System;
+using BlackHorizon.Combat;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Hud;
@@ -16,6 +17,10 @@ namespace BlackHorizon.Gameplay
         RaiseGear,
         Steer,
         Lighthouse,
+        Cannon,
+        Missile,
+        Flares,
+        Bomb,
         ReturnToBase,
         SlowDown,
         LowerGear,
@@ -34,6 +39,16 @@ namespace BlackHorizon.Gameplay
         private const double GateDistance = 7000;
         /// <summary>Knots at which the wheels can come out.</summary>
         private const double SlowEnough = 285;
+        /// <summary>Metres ahead of the player at which the two fighters of the lesson stay, and from where its missile comes.</summary>
+        private const double CannonAhead = 450;
+        private const double MissileAhead = 900;
+        private const double MissileFrom = 3000;
+        /// <summary>Nobody has to repeat anything for ever. After so many seconds, or so many missiles or bombs, the lesson goes on.</summary>
+        private const double FighterSeconds = 60;
+        private const double BombSeconds = 150;
+        private const int Tries = 2;
+        /// <summary>A target that is nearer than this is hard to line up with, metres.</summary>
+        private const double TooNear = 2200;
 
         private double _shown;
         private double _turned;
@@ -43,9 +58,16 @@ namespace BlackHorizon.Gameplay
         private string _runway;
         private TextTable _texts = TextTable.None;
         private bool _everyday = true;
+        // Of the lesson with the weapons: whom it has sent so far, and the counters of the fight when it began.
+        private int _sent;
+        private int _score;
+        private int _count;
+
+        /// <summary>The fight, for the lessons with the weapons. An aircraft without weapons does without them.</summary>
+        internal Battle Battle { get; set; }
 
         public GuideStep Step { get; private set; } = GuideStep.Idle;
-        /// <summary>A lesson is under way. The targets leave the player alone until it is over.</summary>
+        /// <summary>A lesson is under way. The opponents leave the player alone until it is over.</summary>
         public bool Teaching => Step != GuideStep.Idle && Step != GuideStep.Finished;
         public string Message { get; private set; } = "";
         /// <summary>Goes up whenever the message was written anew, for screens that only want to hear about changes.</summary>
@@ -94,7 +116,7 @@ namespace BlackHorizon.Gameplay
                 default: first = GuideStep.Lighthouse; break;
             }
 
-            Enter(first);
+            Enter(first, default);
         }
 
         public void Stop()
@@ -136,13 +158,62 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
-            GuideStep next = Next(t, position, runway, controls.GearDown || controls.GearWaiting);
+            bool wheels = controls.GearDown || controls.GearWaiting;
+            GuideStep next = Next(t, position, runway, wheels);
             if (next != Step)
             {
-                Enter(next);
+                if (Step == GuideStep.Cannon || Step == GuideStep.Missile)
+                {
+                    Battle.SendHome();
+                }
+
+                Enter(next, position);
                 Control = ControlFor(next, t);
                 StepReached?.Invoke(next);
             }
+            else if (!wheels && !t.weightOnWheels)
+            {
+                Send(position);
+            }
+        }
+
+        // Whoever the lesson is about, and one more when that one got away.
+        private void Send(in Vec3d position)
+        {
+            switch (Step)
+            {
+                case GuideStep.Cannon when _sent == 0 || Battle.Fighters.Flying == 0:
+                case GuideStep.Missile when _sent == 0 || Battle.Fighters.Flying == 0:
+                    // They lead the way to where the bomb is wanted.
+                    int depot = Depot(position);
+                    double ahead = Step == GuideStep.Cannon ? CannonAhead : MissileAhead;
+                    _sent += Battle.SendTame(ahead, depot >= 0 ? Battle.Targets[depot].position : (Vec3d?)null) ? 1 : 0;
+                    break;
+                case GuideStep.Flares when _sent < Tries && !Battle.Danger.incoming:
+                    Battle.SendGentle(MissileFrom);
+                    _sent++;
+                    break;
+            }
+        }
+
+        /// <summary>The nearest depot that still stands and leaves room to line up with it, or -1.</summary>
+        private int Depot(in Vec3d position)
+        {
+            int best = -1;
+            double least = double.MaxValue;
+            for (int i = 0; i < Battle.Targets.Count; i++)
+            {
+                ref readonly GroundTarget t = ref Battle.Targets[i];
+                double away = Horizontal(t.position - position);
+                away += away < TooNear ? 100000 : 0;
+                if (t.kind == TargetKind.Depot && !t.destroyed && away < least)
+                {
+                    least = away;
+                    best = i;
+                }
+            }
+
+            return best;
         }
 
         private WidgetId ControlFor(GuideStep step, in FlightTelemetry t)
@@ -156,6 +227,10 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Steer: return _scheme == ControlScheme.Gyroscope ? WidgetId.None : WidgetId.Stick;
                 case GuideStep.RaiseGear:
                 case GuideStep.LowerGear: return WidgetId.Gear;
+                case GuideStep.Cannon: return WidgetId.Cannon;
+                case GuideStep.Missile: return WidgetId.Missile;
+                case GuideStep.Flares: return WidgetId.Flares;
+                case GuideStep.Bomb: return WidgetId.Bomb;
                 case GuideStep.SlowDown:
                     return t.throttle > 0.3 ? WidgetId.Throttle : advanced ? WidgetId.SpeedBrake : WidgetId.Brake;
                 case GuideStep.Brake when _landsItself: return WidgetId.None;
@@ -182,23 +257,31 @@ namespace BlackHorizon.Gameplay
         {
             Message = Text(Step);
             Revision++;
-            if (Step == GuideStep.Lighthouse)
+            if (Step == GuideStep.Lighthouse || Step == GuideStep.Bomb)
             {
-                WaypointName = _texts["hud.lighthouse"];
+                WaypointName = _texts[Step == GuideStep.Bomb ? "hud.target.Depot" : "hud.lighthouse"];
             }
         }
 
-        private void Enter(GuideStep step)
+        private void Enter(GuideStep step, in Vec3d position)
         {
             Step = step;
             _runway = null;
             Write();
             _shown = 0;
             _turned = 0;
+            _sent = 0;
+            _score = Battle?.Score ?? 0;
+            _count = Battle == null ? 0 : step == GuideStep.Bomb ? Battle.BombsLanded : Battle.MissilesFooled;
             HasWaypoint = step == GuideStep.Lighthouse || step == GuideStep.ReturnToBase;
             if (step == GuideStep.Lighthouse)
             {
                 Waypoint = new Vec3d(AirfieldLayout.Lighthouses[1, 1], AirfieldLayout.Lighthouses[1, 0], -165);
+            }
+            else if (step == GuideStep.Bomb && Depot(position) is int depot && depot >= 0)
+            {
+                HasWaypoint = true;
+                Waypoint = Battle.Targets[depot].Top;
             }
         }
 
@@ -218,7 +301,15 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Steer:
                     return _turned > 0.5 || _shown > 14 ? GuideStep.Lighthouse : Step;
                 case GuideStep.Lighthouse:
-                    return Horizontal(Waypoint - position) < 900 ? GuideStep.ReturnToBase : Step;
+                    return Horizontal(Waypoint - position) >= 900 ? Step : Battle != null ? GuideStep.Cannon : GuideStep.ReturnToBase;
+                case GuideStep.Cannon:
+                case GuideStep.Missile:
+                    return Battle.Score == _score && _shown < FighterSeconds ? Step : Step + 1;
+                case GuideStep.Flares:
+                    return Battle.MissilesFooled == _count && (_sent < Tries || Battle.Danger.incoming) ? Step : GuideStep.Bomb;
+                case GuideStep.Bomb:
+                    return HasWaypoint && Battle.Score == _score && Battle.BombsLanded < _count + Tries && _shown < BombSeconds
+                        ? Step : GuideStep.ReturnToBase;
                 case GuideStep.ReturnToBase:
                     // The arcade scheme slows down by itself when the wheels are called for.
                     return !OnFinal(position, t, runway) ? Step
@@ -268,6 +359,10 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.RaiseGear: return _texts["guide.raiseGear"];
                 case GuideStep.Steer: return _texts["guide.steer" + how];
                 case GuideStep.Lighthouse: return _texts["guide.lighthouse"];
+                case GuideStep.Cannon: return _texts["guide.cannon"];
+                case GuideStep.Missile: return _texts["guide.missile"];
+                case GuideStep.Flares: return _texts["guide.flares"];
+                case GuideStep.Bomb: return _texts["guide.bomb"];
                 case GuideStep.ReturnToBase: return _texts["guide.return"];
                 case GuideStep.SlowDown: return _texts.Format("guide.slowDown", Figures.Speed(_texts, SlowEnough, _everyday));
                 case GuideStep.LowerGear: return _texts[arcade ? "guide.lowerGear.arcade" : "guide.lowerGear"];

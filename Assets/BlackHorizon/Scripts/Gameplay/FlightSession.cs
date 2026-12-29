@@ -215,6 +215,18 @@ namespace BlackHorizon.Gameplay
         public CameraView View { get; private set; }
         /// <summary>How much the flight display shows and how strongly. After a change, call <see cref="SettingsChanged"/>.</summary>
         public DisplaySettings Display { get; set; } = new DisplaySettings();
+        /// <summary>How hard the opponents make it. It can change in the middle of a flight.</summary>
+        public Difficulty Difficulty
+        {
+            set
+            {
+                if (Combat != null)
+                {
+                    Combat.Battle.Difficulty = value;
+                }
+            }
+        }
+
         /// <summary>Hides the flight display and controls, for screenshots and menus.</summary>
         public bool HudVisible { get; set; } = true;
         /// <summary>How far the clouds have drifted since the start, metres north and east.</summary>
@@ -274,6 +286,7 @@ namespace BlackHorizon.Gameplay
             {
                 Combat = new CombatDirector(this, weapons);
                 obstacles.Targets = Combat.Battle.Targets;
+                Guide.Battle = Combat.Battle;
             }
         }
 

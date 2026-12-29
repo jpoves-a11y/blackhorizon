@@ -57,8 +57,10 @@ namespace BlackHorizon.Combat
         /// <summary>Where it was shot down and how fast it was then. One of its wings goes its own way from there.</summary>
         public Vec3d torn;
         public Vec3d tornSpeed;
-        /// <summary>For the lesson: it neither shoots nor turns away.</summary>
+        /// <summary>For the lesson: it neither shoots nor turns away, and it may lead the player towards a place.</summary>
         public bool tame;
+        public bool leads;
+        public Vec3d place;
 
         public bool There => mood != FighterMood.Gone;
         /// <summary>In one piece, so that it can be aimed at.</summary>

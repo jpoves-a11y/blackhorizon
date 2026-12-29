@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 namespace BlackHorizon.Game.Rendering
 {
-    /// <summary>The solid things of the fight: targets, their wrecks, missiles and bombs. One draw call per model.</summary>
+    /// <summary>The solid things of the fight: targets, fighters, the wrecks of both, missiles and bombs. One draw call per model.</summary>
     internal sealed class CombatView : IDisposable
     {
         private readonly IReadOnlyList<Mesh> _models;
@@ -47,7 +47,7 @@ namespace BlackHorizon.Game.Rendering
                 _list[i] = new SceneryView.Place
                 {
                     Position = at,
-                    Turn = new Vector4((float)Math.Sin(p.heading), (float)Math.Cos(p.heading), (float)-p.pitch, 0),
+                    Turn = new Vector4((float)Math.Sin(p.heading), (float)Math.Cos(p.heading), (float)-p.pitch, (float)p.roll),
                 };
             }
 

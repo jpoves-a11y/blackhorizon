@@ -1,4 +1,4 @@
-// Buildings, vehicles, targets, missiles and bombs, all copies of a model in one draw call. Pass 1 is the cloth of the windsocks.
+// Buildings, vehicles, targets, fighters, missiles and bombs, all copies of a model in one draw call. Pass 1 is the cloth of the windsocks.
 Shader "Hidden/BlackHorizon/Props"
 {
     SubShader
@@ -46,8 +46,8 @@ Shader "Hidden/BlackHorizon/Props"
             }
 
             Varyings o;
-            o.position = BHTurn(BHHang(q, place.turn.z), place.turn.xy) + place.position.xyz + _BH_At.xyz;
-            o.normal = BHTurn(BHHang(v.normal, place.turn.z), place.turn.xy);
+            o.position = BHTurn(BHHang(q, place.turn.zw), place.turn.xy) + place.position.xyz + _BH_At.xyz;
+            o.normal = BHTurn(BHHang(v.normal, place.turn.zw), place.turn.xy);
             o.uv = v.uv;
             o.color = v.color;
             o.positionCS = BHToClip(o.position);

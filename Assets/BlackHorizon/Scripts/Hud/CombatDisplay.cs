@@ -302,8 +302,9 @@ namespace BlackHorizon.Hud
             canvas.Width = 1.5;
             canvas.Color = Glass(HudPalette.Overlay);
             int fighters = battle.Fighters.Flying;
-            Quantity.Whole(canvas, fighters > 0 ? fighters : battle.Targets.Standing, fighters > 0 ? Words.Fighters : Words.Targets, x + side * 17, y, 12, 7,
-                align);
+            int left = fighters > 0 ? fighters : battle.Targets.Standing;
+            string whom = fighters > 0 ? left == 1 ? Words.FighterTarget : Words.Fighters : left == 1 ? Words.LastTarget : Words.Targets;
+            Quantity.Whole(canvas, left, whom, x + side * 17, y, 12, 7, align);
             if (battle.Score > 0)
             {
                 canvas.Width = 1.2;

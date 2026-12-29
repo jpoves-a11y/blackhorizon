@@ -74,7 +74,7 @@
     "ringReach": 3000,
     "slowest": 60,
     "fastest": 420,
-    "ahead": 800,
+    "ahead": 600,
     "turnDeg": 10,
     "hardDeg": 17,
     "climbDeg": 14,

@@ -35,6 +35,8 @@
             <ui:ScrollView class="body" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
                 <ui:Label text="@settings.language" class="legend" />
                 <ui:VisualElement name="languages" class="choices" />
+                <ui:Label text="@settings.difficulty" class="legend" />
+                <ui:VisualElement name="difficulties" class="choices tall three" />
                 <ui:Label text="@settings.steering" class="legend" />
                 <ui:VisualElement name="schemes" class="choices tall" />
                 <ui:VisualElement class="caption">

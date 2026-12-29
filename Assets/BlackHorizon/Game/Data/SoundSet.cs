@@ -43,6 +43,9 @@ namespace BlackHorizon.Game.Data
         public AudioClip missileComing;
         public AudioClip dodged;
         public AudioClip aircraftHit;
+        public AudioClip fightersComing;
+        public AudioClip flyBy;
+        public AudioClip skyClear;
 
         [Header("Music")]
         public AudioClip theme;

@@ -1,7 +1,7 @@
 // Starts the C# core (compiled to WebAssembly) and gives the page typed views of its memory.
 
 // Sizes of the shared arrays, as in preview/host/Bridge.cs.
-const PUFFS = 512, TRAIL_VERTICES = 2268, TRAILS = 12, FIGHT_MODELS = 32, FIGHT_KINDS = 12, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
+const PUFFS = 512, TRAIL_VERTICES = 2652, TRAILS = 15, FIGHT_MODELS = 32, FIGHT_KINDS = 15, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
 
 /** Where each value sits in the state block that preview/host/Bridge.cs writes once per frame. `body` counts from the eye. */
 export const AT = {
@@ -18,7 +18,7 @@ export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4 };
 
 export const CUES = ['click', 'throttleGate', 'throttleGateThrough', 'gearMoving', 'gearLocked', 'gearBlocked', 'liftoff', 'touchdown', 'scrape', 'overStress',
   'crash', 'landed', 'guideStep', 'pauseRequested', 'warning', 'partLost', 'debris', 'repaired', 'cannonShot', 'missileAway', 'bombAway', 'flaresAway', 'lockedOn',
-  'weaponRefused', 'explosion', 'targetDestroyed', 'targeted', 'missileComing', 'dodged', 'aircraftHit', 'rearmed'];
+  'weaponRefused', 'explosion', 'targetDestroyed', 'targeted', 'missileComing', 'dodged', 'aircraftHit', 'rearmed', 'fightersComing', 'flyBy', 'skyClear'];
 
 export async function startGame({ aircraft, rig, texts, weapons, settings, log, onProgress }) {
   const { dotnet } = await import('./runtime/dotnet.js');

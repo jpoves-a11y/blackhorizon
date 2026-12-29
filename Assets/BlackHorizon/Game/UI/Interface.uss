@@ -221,6 +221,10 @@
     justify-content: flex-start;
 }
 
+.interface .choices.three .choice {
+    flex-basis: 28%;
+}
+
 .interface .chosen, .interface .chosen:hover:enabled {
     background-color: var(--ink);
     color: var(--ground);

@@ -182,6 +182,8 @@ namespace BlackHorizon.Game.Boot
                 case SessionCue.LockedOn: Device.Tap(TapWeight.Light, 0.8f); break;
                 case SessionCue.TargetDestroyed: Device.Tap(TapWeight.Heavy, 0.8f); break;
                 case SessionCue.AircraftHit: Device.Tap(TapWeight.Heavy, 1); break;
+                case SessionCue.FightersComing: Device.Tap(TapWeight.Medium, 0.8f); break;
+                case SessionCue.FlyBy: Device.Tap(TapWeight.Light, Mathf.Clamp01((float)e.loudness)); break;
             }
         }
     }

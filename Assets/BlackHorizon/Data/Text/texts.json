@@ -205,6 +205,7 @@
   { "key": "hud.target.Boat", "en": "BOAT", "es": "LANCHA" },
   { "key": "hud.target.Fighter", "en": "FIGHTER", "es": "CAZA" },
   { "key": "hud.targets", "en": "TARGETS", "es": "OBJETIVOS" },
+  { "key": "hud.targets.one", "en": "TARGET", "es": "OBJETIVO" },
   { "key": "hud.fighters", "en": "FIGHTERS", "es": "CAZAS" },
   { "key": "hud.points", "en": "POINTS", "es": "PUNTOS" },
   { "key": "hud.fire", "en": "FIRE!", "es": "¡DISPARA!" },

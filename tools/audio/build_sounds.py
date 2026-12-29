@@ -409,6 +409,41 @@ def aircraft_hit(s=0.9):
     return np.tanh(1.3 * a)
 
 
+def horn(frequency, seconds, half):
+    """A dark brass note: harmonics that open and close with the loudness."""
+    t = time(seconds)
+    shape = np.minimum(1, t / 0.03) * 0.5 ** (np.maximum(0, t - 0.09) / half)
+    return sum(np.sin(TAU * frequency * k * t + 0.3 * k) / k * shape ** (0.6 + 0.22 * k) for k in range(1, 9))
+
+
+def fighters_coming(s=1.5):
+    """Two low horn notes, the second one higher: somebody is coming."""
+    a = np.zeros(int(s * RATE))
+    for f, at, g in [(146.83, 0, .8), (220.0, 0, .35), (174.61, .24, 1.0), (261.63, .24, .45)]:
+        put(a, horn(f, 1.2, .20), at, g)
+    return outdoors(np.tanh(0.8 * a), 0.9, 0.22)
+
+
+def fly_by(s=1.8):
+    """A jet that passes: bright and high while it comes, dark and low once it has gone past."""
+    t = time(s)
+    past = 0.62
+    swell = np.where(t < past, np.exp(-((t - past) / 0.20) ** 2), np.exp(-((t - past) / 0.42) ** 2))
+    air = rush(s, 3300, 420, 0.7)
+    body = noise(s, (1.0, band(70, 420, 12, 9)))
+    bend = 300 + 260 / (1 + np.exp((t - past) / 0.05))
+    howl = np.sin(TAU * np.cumsum(bend) / RATE) + 0.5 * np.sin(TAU * np.cumsum(1.5 * bend) / RATE)
+    return np.tanh(1.3 * (0.8 * air + 0.9 * body + 0.18 * howl) * swell * np.clip((s - t) / 0.5, 0, 1))
+
+
+def sky_clear():
+    """All of them are gone: a chord that opens upwards and rests."""
+    a = np.zeros(int(1.8 * RATE))
+    for f, at, g in [(392.0, 0, .7), (587.33, .11, .7), (783.99, .22, .7), (1174.66, .33, .5)]:
+        put(a, bell(f, 1.4, .34), at, g)
+    return a
+
+
 # --- Theme --------------------------------------------------------------------------------------------------------------
 
 def theme():
@@ -475,7 +510,7 @@ SHOTS = {
     "Caution": (caution, .42), "PullUp": (pull_up, .6), "Tear": (tear, .92), "Debris": (debris, .7), "Repaired": (repaired, .4),
     "Cannon": (cannon, .55), "MissileLaunch": (missile_launch, .75), "BombRelease": (bomb_release, .55), "Flares": (flares, .5), "LockOn": (lock_on, .34),
     "Targeted": (targeted, .34), "MissileComing": (missile_coming, .36), "Explosion": (explosion, .95), "TargetDestroyed": (target_destroyed, .42),
-    "Dodged": (dodged, .5), "AircraftHit": (aircraft_hit, .85),
+    "Dodged": (dodged, .5), "AircraftHit": (aircraft_hit, .85), "FightersComing": (fighters_coming, .5), "FlyBy": (fly_by, .8), "SkyClear": (sky_clear, .4),
 }
 LOOP_LOUDNESS = 0.16
 
