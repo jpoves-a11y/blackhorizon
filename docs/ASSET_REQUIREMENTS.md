@@ -33,13 +33,14 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Kestrel cockpit | `tools/art`, by script | Prototype | Modelled switches and harness, readable labels, seat materials |
 | Pilot | `tools/art`, by script | Placeholder | A character with helmet, visor, suit and mask variants; idle and load animation |
 | Airbase buildings and vehicles | `tools/art`, by script | Prototype | Modular kit with damage states, interiors for hangar, tower and briefing room |
+| Targets, their wrecks, missile, bomb | `tools/art/combat_kit.py`, by script | Prototype | An artist's models with the same names and sizes |
 | Trees | `tools/art`, by script | Placeholder | Five or six species, seasons, a painted stand-in for the distance |
 | Ground surfaces | Poly Haven scans, CC0, recoloured | Final for this region | More layers for snow, desert and city regions |
 | Region and airfield maps | `tools/dotnet/WorldBake`, from the game's own terrain function | Final by construction | Rebaked when the terrain changes |
 | Clouds, sky, sea noise | `tools/art`, by script | Final | |
-| Burner, smoke, spray, vapour, lamps | Shaders | Prototype | Tuning by an effects artist on a device |
+| Burner, smoke, spray, vapour, lamps; flares, tracers, explosions and fires of the fight | Shaders | Prototype | Tuning by an effects artist on a device |
 | Engine, wind, tyre and cabin loops | `tools/audio`, synthesised | **Placeholder** | Recordings, see section 5 |
-| Clicks, gear, touchdown, warnings, crash | `tools/audio`, synthesised | **Placeholder** | Recordings and designed sounds |
+| Clicks, gear, touchdown, warnings, crash, weapons and explosions | `tools/audio`, synthesised | **Placeholder** | Recordings and designed sounds |
 | Menu theme | `tools/audio`, synthesised sketch | **Placeholder** | A composed and recorded theme |
 | App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
 | Typefaces Barlow, B612 Mono | SIL Open Font License | Final | |
@@ -50,7 +51,7 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Asset | Needed in |
 | --- | --- |
 | Radio static and voice effects, pilot voices | M2 for wingmen, M4 for the story |
-| AF-9 Levanter, VK-27 Korshun; missiles, pylons, flares, damage parts | M2 |
+| AF-9 Levanter, VK-27 Korshun; pylons and what hangs under the wings | M2 |
 | Airport and environment ambience, rain, thunder, snow, sea | M3 |
 | Civil aircraft and ships; interiors of Calder Point; ground crew | M3 |
 | Characters: Voss, Mercer, Cross, Sokolov, Kessler, player | M3 portraits, M4 models |
@@ -134,6 +135,19 @@ like the entries of `PropKind`. They share one material: vertex colour RGB tints
 
 Limit for new ones: 1,500 per building, 3,000 for a landmark, 1,500 per vehicle.
 
+**Targets, missile and bomb** (`Art/Combat/CombatKit.fbx`), front towards +z, in the material of the buildings and with the same meaning of the vertex
+colours. Targets have their origin on the ground, the missile and the bomb in the middle. One mesh per entry of `CombatModel`; a target `X` has a
+wreck `XWreck`. Length, width and height of each target also stand in `Data/Combat/weapons.json`, because one can fly into them, and a test compares
+the two.
+
+| Model | Triangles, whole / wreck | Model | Triangles, whole / wreck |
+| --- | --- | --- | --- |
+| Radar | 836 / 944 | Depot | 390 / 558 |
+| Launcher | 1,332 / 1,440 | Boat | 740 / 740 |
+| Gun | 402 / 510 | Missile, Bomb | 176, 232 |
+
+Limit for new ones: 1,500, and 800 for what flies.
+
 **Trees** (`Art/Environment/Vegetation/Trees.fbx`): one metre tall, `Conifer_LOD0/1` with 100 / 16 triangles, `Broadleaf_LOD0/1` with 150 / 26.
 Solid shapes without cut-out textures, which are slow on phone chips. Vertex colour RGB is the leaf colour, A how far the wind moves the vertex.
 
@@ -162,7 +176,7 @@ stream the music.
 | Textures in memory | 150 MB | 200 MB | 250 MB | 300 MB |
 | Sounds in memory | 20 MB | 30 MB | 30 MB | 30 MB |
 
-Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 3.3 MB of sounds. The first two were
+Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 4.5 MB of sounds. The first two were
 counted with the real renderer, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
 maps of the region, so those are the first place to save if a phone needs it.
 
@@ -203,6 +217,10 @@ A later version should replace `Roar` by three layers (idle, middle, full), each
 `Touchdown` (tyre chirp and thump) · `Scrape` · `OverStress` (airframe groans) · `Tear` (a wing or a fin breaks off) · `Debris` (a piece of it
 hits the ground) · `Crash` · `Splash` · `Repaired` (ground crew at work) · `Caution` · `PullUp` (repeats every 1.25 s) · `Landed` and `GuideStep`
 (musical)
+
+For the fight: `Cannon` (a single shot, played twelve times a second) · `MissileLaunch` · `BombRelease` · `Flares` · `LockOn` (the ring is full) ·
+`Explosion` · `TargetDestroyed` (musical) · `Targeted` (a beep, repeats every 0.7 s) · `MissileComing` (a beep, repeats faster and faster, every 0.46 to
+0.17 s) · `Dodged` (musical) · `AircraftHit`
 
 ### Not in the game yet
 

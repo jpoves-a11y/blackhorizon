@@ -22,7 +22,7 @@ Run from this folder. `TMPDIR` holds caches of the slow steps; keep it between r
 |---|---|---|
 | `python build_kestrel.py --only maps` | Kestrel and cockpit textures | 2 min first run, 1 min after |
 | `python build_kestrel.py --only mesh` | `Kestrel.fbx`, `KestrelParked.fbx`, `Data/Aircraft/kestrel_rig.json` | 4 s |
-| `python build_environment.py` | `AirbaseKit.fbx`, `Trees.fbx` | 3 s |
+| `python build_environment.py` | `AirbaseKit.fbx`, `Trees.fbx`, `CombatKit.fbx`; one of them alone with `--only CombatKit` | 3 s |
 | `python surface_tiles.py` | Building surfaces | 10 s |
 | `python ground_layers.py` | Ground surfaces (downloads CC0 scans) | 20 s |
 | `python sky_maps.py` | Noise, clouds, waves, runway numbers | 5 s |

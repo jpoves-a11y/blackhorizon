@@ -8,8 +8,8 @@ Current position: **Milestone 1.** Its code and content are written and tested a
 and without a phone. It is finished once the criteria that need both are met. The state of each one is in
 [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md).
 
-In progress next to it: the three steps of the third report from the log. Step 1 is done; steps 2 and 3 are planned under
-[Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
+In progress next to it: the three steps of the third report from the log. Step 1 (accidents) and step 2 (weapons and targets on the
+ground) are done; step 3, opponents in the air, is planned under [Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
 
 ## Rules for every milestone
 
@@ -45,10 +45,10 @@ First task: split `FlightSession` into a `Theatre` that owns all aircraft and a 
 | Aircraft systems | Component damage changes handling (airframe: done); five emergencies can be flown to a landing |
 | Second and third aircraft | Levanter and Korshun pass their own test cards and feel different in a blind test |
 | Cockpit | Gear, lights, autopilot, radio and display pages work by touching them |
-| Combat | Radar, infrared tracker, Pike, Lance, cannon, countermeasures |
+| Combat | Cannon, missile, bomb and flares with the simple rules of an arcade game. Against targets on the ground: done. Against opponents in the air |
 | Opponents | Recruit and Regular tiers; a player who manages energy beats one who does not |
 | Wingman | Formation, four orders, survives without help |
-| Interface | Combat display, damage display, hangar with loadout |
+| Interface | Combat display and damage display: done. Hangar with loadout |
 | Training | Four lessons with grading |
 
 **Main risk:** opponents that cheat or look foolish. Mitigation: opponents fly the same flight model through the same control
@@ -58,39 +58,38 @@ inputs as the player, and are tested in headless tournaments before anyone sees 
 
 Agreed with the player on 2026-12-29, after step 1. The handling stays as it is: joystick only, easy, quick turns.
 
-**Where step 2 stands.** The game does not use any of it yet, so the player sees nothing new:
-
-| Piece | State |
-| --- | --- |
-| The four buttons on the glass: places on every screen, drawing, words, tests | Done. They appear once `TouchControls.Armed` is set. `CannonHeld` and three new commands say what the player wants, `ShowStock` fills in the number and the ring |
-| Data classes in `Scripts/Combat` (`WeaponsConfig.cs`, `Targets.cs`) and their numbers in `Data/Combat/weapons.json` | Written and checked by tests, not used. The numbers are a first guess: nobody has played with them |
-| Ammunition that comes back piece by piece, and all at once when asked to (`WeaponStock.cs`) | Written and tested, not used |
-| Places of the thirteen targets (`TargetSites` in `Targets.cs`): ten on level ground on the two islands, three circles for boats | Chosen and tested. Trees still grow there |
-| The weapons themselves, what targets do, how they are hit and how they shoot back | Not begun |
-| Keys and gamepad, combat display, models, effects, sounds, both front ends | Not begun. They need the row above |
-
 **The player's choices**
 
+- This is an arcade game in an invented world. Its weapons are simple game mechanics with numbers chosen for fun. They imitate no real ones.
 - Opponents come in every flight, also in the guided first flight. No separate mode and no switch to turn them off.
 - Four buttons: cannon (fires while held), missile, bomb and flares. A mark on the ground shows where a bomb will fall.
 - Damage is realistic and sometimes survivable.
+- The flight display is easy to read, sparse and a little transparent.
 - The opponent is a new fighter with a shape of its own, recognisable from afar, with less detail up close.
 
-**Step 2: weapons and targets on the ground**
+**Step 2: weapons and targets on the ground. Done.**
 
-| What the player gets | How |
+| What the player gets | Where it is |
 | --- | --- |
-| Four buttons by the right thumb, left of brake and gear; the cannon's is the largest. Each shows what is left and the reload, can be moved in *Arrange controls*, and has a key and a gamepad button | `WidgetId` and `ControlCommand` extended at their ends; `TouchControls`, `TouchControlsView`, `Game/Controls/DeviceInput.cs`, `preview/web/input.js` |
-| Aiming is automatic: the game picks the aircraft or ground target ahead. A ring closes when a missile is locked, a mark shows where to fire the cannon, another one on the ground where the bomb falls | New `Hud/CombatDisplay.cs`, reusing the place mark and edge arrow of `FlightDisplay.DrawWaypoint` |
-| Ammunition comes back slowly in flight, and at once when standing at the base, as repairs do | Next to `FlightSession.Repair` |
-| Targets: radar, missile launcher, anti-aircraft gun, depot and patrol boat, on the two islands without a village (east, north: −11.2, −4.8 km and −6.4, −9.6 km) and on the water. Launcher and gun fire back, so flares matter already | Targets are obstacles too, so that one can fly into them |
-| A warning with a sound and an arrow towards where a missile comes from. Flares, a hard turn or both beat it | Missiles turn at a limited rate, so a late hard turn makes them overshoot |
+| Four buttons by the right thumb, left of brake and gear, the cannon's the largest. Each shows how many are left and a ring while more come back, and turns green when now is the moment. They can be moved in *Arrange controls*, and each has a key (F, V, X, T) and a gamepad button | `TouchControls`, `TouchControlsView`, `Game/Controls/DeviceInput.cs`, `preview/web/input.js` |
+| **Aiming by itself.** A circle lies around the flight path. The game picks the target nearest to its middle; what is inside can be hit. An arrow at the edge shows the way to the nearest one when none is ahead | `Combat/AimCircle.cs`, `Hud/PlaceMark.cs` |
+| **Cannon:** hits whatever is in the circle and near enough, with tracers | `Combat/Battle.cs` |
+| **Missile:** a ring around the target fills up in 0.9 seconds. Then the button is green, and the missile flies to the target on a curve and arrives | `Combat/Battle.cs`, `Combat/Pictures.cs` |
+| **Bomb:** a mark on the ground shows where it will land. Close to a target the mark jumps onto it and the button turns green | `Combat/Battle.cs` |
+| **Flares:** three times out of four a missile goes for them instead | `Combat/Battle.cs` |
+| Everything comes back by itself in flight, and at once when the aircraft stands at the base | `Combat/WeaponStock.cs`, `FlightSession` |
+| **Thirteen targets** on the two islands without a village and at sea: two radars, two launchers, three gun turrets, three depots and three boats that drive in circles. They have health, burn when they are destroyed and leave wrecks. One can fly into them | `Combat/Targets.cs`, `Combat/TargetSet.cs`, `Gameplay/FlightObstacles.cs`, `tools/art/combat_kit.py` |
+| **They answer.** A launcher aims for three seconds, twice as long once the radar of its island is gone. Then one missile comes, never two at a time. A turn of 30 degrees within its last three seconds dodges it. Turrets fire in bursts and hit someone who turns five times less often. Nobody shoots during the guided flight | `Combat/Battle.cs` |
+| Warnings of one or two words, an arrow towards what comes, beeps that get faster | `Hud/CombatDisplay.cs`, `Gameplay/CombatDirector.cs` |
+| Points in flight; targets destroyed and missiles dodged in the record; a loss card that says what brought the aircraft down | `PilotLog`, `LossReport` |
+| An easy flight display as the default: speed, height and direction in a row, in km/h and metres, then only what matters at the moment, and nothing under a thumb. The transparency can be set. The display of before is called "Full" in the settings | `Hud/EasyReadouts.cs`, `Hud/FreeSpace.cs`, `Hud/DisplaySettings.cs` |
 
-Code: a new engine-free assembly `Scripts/Combat` with cannon, missile, bomb, flares, target choice and hits per part through
-`AircraftSimulation.Hit`; its numbers in `Data/Combat/weapons.json`. The weapons are the invented ones of the design document (Pike,
-Maul) with game values only. `PuffField`, `RibbonTrail` and `EffectsDirector` grow trails, explosions, flares and tracers. Models with
-the system of `tools/art/airbase_kit.py`: missile, bomb, the five targets and their destroyed versions. New causes, cues and notices go
-to the ends of their enums.
+All numbers are in `Data/Combat/weapons.json`; `WeaponsConfig.cs` says what each one means. The first plan had missiles that steer at a limited
+rate and shells with a path of their own. What was built is simpler: circles, clocks and chances decide, and whatever flies is a picture on
+a drawn curve. It is easier to play, easier to tune and the same at every frame rate.
+
+Still open: nobody has played it on a phone, so every number is a first guess. The sounds are placeholders that were measured and never heard.
+The guided flight does not teach the weapons yet; that is part of step 3.
 
 **Step 3: opponent fighters**
 
@@ -98,16 +97,16 @@ to the ends of their enums.
 | --- | --- |
 | The VK-27 Korshun: two engines far apart, two tall square fins, colours of its own, smoke that gives it away. It breaks by parts like the Kestrel | `tools/art/build_korshun.py`, reusing `meshkit.py` and `kestrel_airframe.Foil`; `tools/data/build_korshun_config.py` with every estimate marked as one, breakable parts included |
 | Waves in every flight: the first one alone once the player is in the air, then pairs, with pauses, never more than three at once. None during take-off and landing, none behind the menus | `Gameplay/WaveDirector.cs` |
-| They patrol, chase, fire cannon and missiles, drop flares, and can be collided with | New assembly `Scripts/Pilots`: they fly the same `AircraftSimulation` with the same `ArcadePilot` as the player, ground guard on |
+| They patrol, chase, fire cannon and missiles with the rules of step 2, drop flares, and can be collided with | New assembly `Scripts/Pilots`: they fly the same `AircraftSimulation` with the same `ArcadePilot` as the player, ground guard on |
 | Guided first flight: after the lighthouse, cannon, missile, flares and bomb against real opponents, then back to base | New steps in `FlightGuide.cs` between `Lighthouse` and `ReturnToBase`; adjust `GUIDE_DONE` in `preview/web/main.js` and every comparison with `GuideStep` |
 | Difficulty in the settings: Easy (the default), Normal, Hard. On Easy the first hit does not bring the player down | A settings field with a default |
-| The loss card and the record count opponents downed, targets destroyed and missiles beaten | `PilotLog` fields with defaults |
+| The loss card and the record also count the opponents downed | A `PilotLog` field with a default |
 
 Code: `Gameplay/Theatre.cs` owns all aircraft, weapons, targets and pieces, and `FlightSession` stays the player's view of it, the first
 task of this milestone. `renderer.js` and `AirframeView.cs` learn to draw several skinned aircraft, and `DebrisField` to tell which model
 a piece belongs to.
 
-**For both steps**
+**For every step**
 
 - Both front ends at the same time: Unity (`Assets/BlackHorizon/Game`) and the preview (`preview/host/Bridge.cs`, `preview/web`). Rules
   live only in `Scripts`.
@@ -118,10 +117,7 @@ a piece belongs to.
 - Checks: tests for every weapon and target; hundreds of simulated fights in which no opponent crashes by itself; a player who dodges
   well survives on Easy; the letting-go check of the milestone 1 report again with the ground guard off; frame time with three
   opponents; touches on the joystick and a weapon at the same time; buttons that do not overlap on small screens; the whole first flight
-  with opponents.
-
-**Left open from step 1:** nothing any more. The last two tests are written: a lamp goes out with the part it sits on, and the view of a
-wreck stays out of its smoke.
+  with opponents. After step 2, `preview/check.js` presses every new button on three sizes of phone.
 
 ## Milestone 3: world and airbase
 
@@ -216,3 +212,6 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | The two tests left open from step 1 are written. They found one fault, now corrected: a wreck that still slides leaves its smoke behind it, just where the view stood |
 | 2026-12-29 | The four buttons of step 2 are laid out, drawn and tested, and stay hidden until the aircraft carries weapons |
 | 2026-12-29 | Step 2: the numbers of the weapons, the ammunition that comes back and the places of the targets, with ten tests. Nothing uses them yet, so the buttons stay hidden. The pause button of the preview works on touch |
+| 2026-12-29 | Report: the pause button of the preview did nothing in flight. It never had: at the start of a frame the page emptied the list of events, and with it everything that touches had raised since the last frame. Corrected, and `preview/check.js` now presses the buttons in a browser on three sizes of phone |
+| 2026-12-29 | **Step 2 is done:** weapons and targets on the ground, in Unity and in the preview. The rules are those of an arcade game, circles, clocks and chances, and simpler than first planned |
+| 2026-12-29 | Report: the display should be easier, simpler, intuitive and a little more transparent. A new easy display is the default, in km/h and metres, one thing at a time and nothing under a thumb. The one of before is "Full" in the settings, next to a slider for the transparency |

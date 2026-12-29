@@ -4,12 +4,12 @@
 
 A military flight game for iPhone, made with Unity 6.3: a story campaign and an open world around the fictional Asteria Sea in
 the year 2034. The whole game is designed in [`docs`](docs). What can be played today is **milestone 1, the flight
-prototype**: one fighter, one airbase and 65 by 65 kilometres of coast and islands, from take-off to a graded landing, in English or
-Spanish.
+prototype**: one fighter, one airbase and 65 by 65 kilometres of coast and islands, from take-off to a graded landing, with targets to hit on
+the way, in English or Spanish.
 
 ![Take-off with afterburner towards the setting sun](docs/pictures/takeoff.jpg)
 
-| ![Cockpit in a steep turn over the coast](docs/pictures/cockpit.jpg) | ![A turn above the islands with the joystick](docs/pictures/islands.jpg) |
+| ![Cockpit in a steep turn over the coast](docs/pictures/cockpit.jpg) | ![A missile on its way to a depot, the ring already full for the next one](docs/pictures/fight.jpg) |
 | --- | --- |
 
 *Pictures from the [browser preview](preview/README.md), which runs the game's own flight code, models and shading.*
@@ -18,10 +18,10 @@ Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 604 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea that shoot back, a simple flight display and a full one, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 784 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
-| **Later milestones** | Weapons, other aircraft, wingmen, the campaign, the walkable base, the living open world |
+| **Later milestones** | Opponents in the air, other aircraft, wingmen, the campaign, the walkable base, the living open world |
 
 Details are in the [milestone report](docs/MILESTONE_1_REPORT.md).
 
@@ -72,16 +72,30 @@ language at the top of the main menu or in **Settings**.
 
 The joystick comes to where your thumb lands. A finger in the rest of the picture only looks around.
 
-The throttle is at the right edge; push through the notch for the afterburner. In Arcade it sets the speed, shown above it, and the
-aircraft keeps that speed. **To land**, bring the runway in front of you, tap **GEAR** and let go of the joystick: the aircraft slows
-down, lands and stops by itself. Whoever wants to land by hand switches **Landing help** off.
+The throttle is at the right edge; push through the notch for the afterburner. In Arcade it sets the speed, and the aircraft keeps that speed.
+**To land**, bring the runway in front of you, tap **GEAR** and let go of the joystick: the aircraft slows down, lands and stops by itself. Whoever
+wants to land by hand switches **Landing help** off.
+
+**Weapons.** In the air, four buttons appear by the right thumb. Fly so that a target is inside the circle; the game does the aiming, and a button
+turns green when now is the moment:
+
+| Button | How |
+| --- | --- |
+| **CANNON** | Hold it. It hits whatever is in the circle and near enough |
+| **MISSILE** | Tap it once the ring around the target is full |
+| **BOMB** | Tap it when the mark on the ground lies on a target |
+| **FLARES** | Tap it when a missile comes. A hard turn just before it arrives works, too |
+
+Thirteen targets wait on two islands and at sea, and an arrow shows the way to the nearest. What you use comes back by itself, and at once when you
+stand at the base.
 
 **Everything solid can be hit.** Touch the ground, the sea, a tree or a building, and what breaks depends on what touched it: without a wing tip or a
 part of the tail the aircraft flies crooked and can be brought home, without a wing it falls. Land it, stop, and it is repaired. Whoever would rather
 not crash switches **Keep clear of the ground** on.
 
-**Settings** has the size, the sensitivity and the direction of the joystick and a left-handed layout; **Arrange the controls** moves each
-of them to where your thumbs want it. The steering can be changed in flight from the pause screen.
+**Settings** has the **Flight display**, simple with km/h and metres or full with every instrument, and its **Transparency**. It also has the size,
+the sensitivity and the direction of the joystick and a left-handed layout; **Arrange the controls** moves each of them to where your thumbs want
+it. The steering can be changed in flight from the pause screen.
 
 | | Keyboard | Controller |
 | --- | --- | --- |
@@ -90,6 +104,10 @@ of them to where your thumbs want it. The steering can be changed in flight from
 | Throttle up, down | Shift, Z | Right, left trigger |
 | Brakes | Space | B |
 | Landing gear | G | A |
+| Cannon | F | X |
+| Missile | V | Press the right stick |
+| Bomb | X | D-pad down |
+| Flares | T | Press the left stick |
 | View | C | Y |
 | Pause | Esc or P | Menu |
 
@@ -101,17 +119,17 @@ of them to where your thumbs want it. The steering can be changed in flight from
 | The same tests and six more in Unity | **Window > General > Test Runner > EditMode** |
 | Performance of the aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` |
 | Look for missing or misplaced assets | **Black Horizon > Check Project** |
-| Browser preview | [`preview/README.md`](preview/README.md) |
+| Browser preview, and a script that plays it with touches | [`preview/README.md`](preview/README.md) |
 | Rebuild models and textures | [`tools/art/README.md`](tools/art/README.md) |
 
 ## Where things are
 
 | Folder | Content |
 | --- | --- |
-| `Assets/BlackHorizon/Scripts` | The game without Unity: flight, controls, displays, world, session, saves |
+| `Assets/BlackHorizon/Scripts` | The game without Unity: flight, controls, displays, fight, world, session, saves |
 | `Assets/BlackHorizon/Game` | The Unity side: rendering, input, sound, menus, set-up and build |
 | `Assets/BlackHorizon/Shaders` | Shaders. `Library` is shared with the preview |
-| `Assets/BlackHorizon/Data` | Flight data, rig, texts in both languages |
+| `Assets/BlackHorizon/Data` | Flight data, rig, numbers of the fight, texts in both languages |
 | `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences |
 | `Assets/BlackHorizon/Tests` | Tests |
 | `preview` | The browser preview |

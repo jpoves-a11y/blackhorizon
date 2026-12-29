@@ -126,8 +126,8 @@ water less, and a blow that is shared by several parts counts less for each.
 | Gear | Extension, brakes, steering, breaks leg by leg, warnings | Emergency extension, tyre failure |
 | Flaps | Automatic with gear | Damage, asymmetric failure |
 | Speed brake | Yes | |
-| Flight display | Navigation and landing symbology | Combat modes |
-| Radar and weapons | Not included | M2 |
+| Flight display | An easy form in km/h and metres, a full one with all instruments, marks for the fight | |
+| Weapons | Cannon with 240 shots, four missiles, four bombs, six flares. All of them come back in flight. Rules of an arcade game, see the [design document](GAME_DESIGN_DOCUMENT.md#7-combat) | Against opponents in the air: M2 |
 | Cockpit | Working displays, animated stick and throttle | Touchable switches, damage |
 
 ### Cockpit

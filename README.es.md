@@ -4,12 +4,12 @@
 
 Un juego de aviación militar para iPhone, hecho con Unity 6.3: una campaña con historia y un mundo abierto en torno al ficticio mar de
 Asteria, en el año 2034. El juego completo está diseñado en [`docs`](docs). Lo que se puede jugar hoy es el **hito 1, el prototipo de
-vuelo**: un caza, una base aérea y 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota, en español o en
-inglés.
+vuelo**: un caza, una base aérea y 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota y con objetivos que
+atacar por el camino, en español o en inglés.
 
 ![Despegue con poscombustión hacia la puesta de sol](docs/pictures/takeoff.jpg)
 
-| ![Cabina en un viraje cerrado sobre la costa](docs/pictures/cockpit.jpg) | ![Viraje sobre las islas con el joystick](docs/pictures/islands.jpg) |
+| ![Cabina en un viraje cerrado sobre la costa](docs/pictures/cockpit.jpg) | ![Un misil de camino a un depósito, con el anillo ya completo para el siguiente](docs/pictures/fight.jpg) |
 | --- | --- |
 
 *Imágenes de la [vista previa para el navegador](preview/README.md), que usa el mismo código de vuelo, los mismos modelos y el mismo sombreado
@@ -19,10 +19,10 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 604 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar que responden, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 784 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
-| **Hitos posteriores** | Armas, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
+| **Hitos posteriores** | Enemigos en el aire, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
 
 Los detalles están en el [informe del hito](docs/MILESTONE_1_REPORT.md). Los documentos de `docs` están en inglés.
 
@@ -73,16 +73,29 @@ cambia en la parte superior del menú principal o en **Ajustes**.
 
 El joystick aparece donde pongas el pulgar. Un dedo en el resto de la imagen solo sirve para mirar alrededor.
 
-La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En Arcade fija la velocidad, que se lee
-encima, y el avión la mantiene. **Para aterrizar**, pon la pista delante, toca **TREN** y suelta el joystick: el avión frena, aterriza y se
-detiene solo. Si prefieres aterrizar tú, desactiva **Ayuda al aterrizar**.
+La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En Arcade fija la velocidad, y el avión la
+mantiene. **Para aterrizar**, pon la pista delante, toca **TREN** y suelta el joystick: el avión frena, aterriza y se detiene solo. Si prefieres
+aterrizar tú, desactiva **Ayuda al aterrizar**.
+
+**Armas.** En el aire aparecen cuatro botones junto al pulgar derecho. Vuela de forma que un objetivo quede dentro del círculo; el juego apunta por ti
+y un botón se pone verde cuando es el momento:
+
+| Botón | Cómo se usa |
+| --- | --- |
+| **CAÑÓN** | Mantenlo pulsado. Acierta a lo que esté dentro del círculo y lo bastante cerca |
+| **MISIL** | Tócalo cuando el anillo del objetivo esté completo |
+| **BOMBA** | Tócalo cuando la marca del suelo esté sobre un objetivo |
+| **BENGALAS** | Tócalo cuando venga un misil. También sirve girar fuerte justo antes de que llegue |
+
+Hay trece objetivos en dos islas y en el mar, y una flecha indica el camino al más cercano. Lo que gastas vuelve solo, y de golpe si te paras en la
+base.
 
 **Contra todo lo sólido se puede chocar.** Si tocas el suelo, el mar, un árbol o un edificio, lo que se rompe depende de con qué te das: sin una punta del
 ala o parte de la cola el avión vuela torcido y puedes volver a casa; sin un ala, cae. Aterriza, párate y se repara. Si prefieres no estrellarte, activa
 **Protección contra el suelo**.
 
-En **Ajustes** están el tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada
-uno a donde lo quieran tus pulgares. La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
+En **Ajustes** está la **Pantalla de vuelo**, sencilla con km/h y metros o completa con todos los instrumentos, y su **Transparencia**. También el
+tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares. La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 
 | | Teclado | Mando |
 | --- | --- | --- |
@@ -91,6 +104,10 @@ uno a donde lo quieran tus pulgares. La forma de pilotar se puede cambiar en ple
 | Más o menos potencia | Mayús, Z | Gatillo derecho, izquierdo |
 | Frenos | Espacio | B |
 | Tren de aterrizaje | G | A |
+| Cañón | F | X |
+| Misil | V | Pulsar el joystick derecho |
+| Bomba | X | Cruceta abajo |
+| Bengalas | T | Pulsar el joystick izquierdo |
 | Vista | C | Y |
 | Pausa | Esc o P | Menú |
 
@@ -102,17 +119,17 @@ uno a donde lo quieran tus pulgares. La forma de pilotar se puede cambiar en ple
 | Las mismas pruebas y seis más, en Unity | **Window > General > Test Runner > EditMode** |
 | Prestaciones del avión en cifras | `dotnet run -c Release --project tools/dotnet/FlightTest` |
 | Buscar recursos que faltan o están mal colocados | **Black Horizon > Check Project** |
-| Vista previa para el navegador | [`preview/README.md`](preview/README.md) |
+| Vista previa para el navegador, y un programa que la juega con toques | [`preview/README.md`](preview/README.md) |
 | Volver a generar modelos y texturas | [`tools/art/README.md`](tools/art/README.md) |
 
 ## Dónde está cada cosa
 
 | Carpeta | Contenido |
 | --- | --- |
-| `Assets/BlackHorizon/Scripts` | El juego sin Unity: vuelo, controles, pantallas, mundo, sesión, partidas guardadas |
+| `Assets/BlackHorizon/Scripts` | El juego sin Unity: vuelo, controles, pantallas, combate, mundo, sesión, partidas guardadas |
 | `Assets/BlackHorizon/Game` | La parte de Unity: dibujo, entrada, sonido, menús, configuración y compilación |
 | `Assets/BlackHorizon/Shaders` | Shaders. `Library` se comparte con la vista previa |
-| `Assets/BlackHorizon/Data` | Datos de vuelo, articulaciones del modelo, textos en los dos idiomas |
+| `Assets/BlackHorizon/Data` | Datos de vuelo, articulaciones del modelo, números del combate, textos en los dos idiomas |
 | `Assets/BlackHorizon/Art`, `Audio` | Modelos, texturas, tipografías y sonidos, con sus licencias |
 | `Assets/BlackHorizon/Tests` | Pruebas |
 | `preview` | La vista previa para el navegador |

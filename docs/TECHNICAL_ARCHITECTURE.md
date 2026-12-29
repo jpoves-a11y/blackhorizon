@@ -37,11 +37,11 @@ What works today is in [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md); how to op
 ┌───────────────────┴──────────────────────────────────────────┴───────────────┐
 │ Gameplay      FlightSession: one flight from start to landing or crash       │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ Hud · Effects · Controls · Cameras · AircraftSystems · World · Audio         │
+│ Hud · Effects · Combat · Controls · Cameras · AircraftSystems · World · Audio│
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ FlightPhysics                    Localisation                 Saving         │
 └──────────────────────────────────────────────────────────────────────────────┘
-                  engine-independent, 11 assemblies, tested headless
+                  engine-independent, 12 assemblies, tested headless
 ```
 
 Everything below the two front ends is compiled with `noEngineReferences`, so a `using UnityEngine` there is a build error.
@@ -54,7 +54,7 @@ The same files are compiled three times: by Unity, by the .NET test project and 
 | `Assets/BlackHorizon/Scripts` | The engine-independent game |
 | `Assets/BlackHorizon/Game` | The Unity side, and `Game/Editor` with set-up, import rules, checks and the iPhone build |
 | `Assets/BlackHorizon/Shaders` | `Library` is shared with the preview; the rest is Unity only |
-| `Assets/BlackHorizon/Data` | Flight model, rig and texts as JSON |
+| `Assets/BlackHorizon/Data` | Flight model, rig, numbers of the fight and texts as JSON |
 | `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences |
 | `Assets/BlackHorizon/Settings` | URP assets |
 | `Assets/BlackHorizon/Tests` | `EditMode` runs with and without Unity; `Unity` needs the Editor |
@@ -75,12 +75,12 @@ The names in the first column are those of the project brief.
 | **WeatherSystem** | `Gameplay/Weather.cs`, `FlightPhysics/Environment`, `World/SkyClock.cs` | Three conditions, wind, gusts, day cycle. Moving fronts: M3 |
 | **WorldStreaming** | `Scripts/World`, `Game/Rendering/TerrainView`, `TreeView` | One region, streamed. More regions: M3, M5 |
 | **InputSystem** | `Game/Controls`, `Scripts/Controls` | Touch, tilt, keyboard, game controller |
-| **UIManager** | `Game/Boot/GameFlow`, `Game/UI`, `Scripts/Hud` | Menus, flight display, cockpit displays |
+| **UIManager** | `Game/Boot/GameFlow`, `Game/UI`, `Scripts/Hud` | Menus, flight display in an easy and a full form, marks of the fight, cockpit displays |
 | **AudioSystem** | `Scripts/Audio`, `Game/Audio` | Complete mix with placeholder sounds |
 | **SaveSystem** | `Scripts/Saving`, `Game/Boot/Profile` | Settings and pilot's record. Saving in mid-flight: M4 |
 | **ProgressionSystem** | `PilotLog` in `Gameplay/GameSettings.cs` | A record of flights. Ranks and qualifications: M5 |
 | **MissionSystem** | `FlightGuide` and `LandingJudge` in `Gameplay` | One guided lesson and landing grades. Missions: M2 (training), M4 |
-| **CombatSystem** | planned: `Scripts/Combat` | M2 |
+| **CombatSystem** | `Scripts/Combat`, `Gameplay/CombatDirector` | Cannon, missile, bomb and flares against thirteen targets that answer. Opponents in the air: M2 |
 | **EnemyAI**, **SquadronAI** | planned: `Scripts/Pilots` | M2 |
 | **CampaignSystem**, **NarrativeSystem** | planned: `Scripts/Campaign`, `Scripts/Narrative` | M4 |
 | **EconomySystem** | planned: `Scripts/Career` | M5 |
@@ -117,10 +117,25 @@ PilotInput ─► FlightControlComputer ─► Actuators ─► aerodynamics ┐
   `WorldObstacles` answers for buildings, masts, vehicles, parked aircraft and trees, from the same lists the picture is drawn from.
 - **Pieces.** `DebrisField` follows up to 24 broken parts as simple bodies that tumble, bounce, slide, burn, float and sink. They have no
   influence on the flight.
+- **The fight** runs once per frame beside the simulation, see below.
 - **Rendering between steps:** the picture shows an interpolated pose, so 30, 60 and 120 frames per second look equally smooth
   and fly identically.
 - **Cost:** about 1.8 µs per step on the development computer, without allocating memory. One aircraft needs less than half
   a millisecond per second of flight, so simulating a few dozen at once is realistic. Not yet measured on a phone.
+
+### The fight
+
+`Battle` holds all of the arcade fight. It takes the place, the attitude and the buttons of the player and returns events. It simulates
+nothing: it is a game of circles, clocks and chances.
+
+- **What counts** is decided by simple rules. `AimCircle` picks the target nearest to the middle of a circle around the flight path; a ring fills
+  while it stays inside; a clock runs until something arrives; a stock says what is left; a chance is drawn from a seeded series, so that the
+  same flight always goes the same way.
+- **What is seen** is a picture of that. Missiles, bombs and tracers move along drawn curves (`Pictures.cs`) and end where and when the rules say.
+- **Numbers** stand in `Data/Combat/weapons.json`. `WeaponsConfig` says what each one means and notices when one is missing.
+- **`CombatDirector`** connects it with the flight. Buttons go in; smoke, sounds, damage through `AircraftSimulation.Hit`, words for the display
+  and the shaking of the camera come out. `CombatModels` and `CombatLights` list what has to be drawn, for both front ends.
+- **Targets** are obstacles as well (`FlightObstacles`), so one can fly into them. No tree grows where one stands.
 
 ### Axes and units
 
@@ -143,7 +158,7 @@ nothing depends on Unity's script execution order.
 | --- | --- | --- |
 | 1 | Screen size, notch, points per pixel | `ScreenPoints` |
 | 2 | Fingers, tilt, keys, controller | `DeviceInput` |
-| 3 | Controls, simulation, camera, effects, sound mix, sky | `FlightSession.Update` |
+| 3 | Controls, simulation, fight, camera, effects, sound mix, sky | `FlightSession.Update` |
 | 4 | Events: sound, vibration, screens | `GameFlow.React` |
 | 5 | Quality and resolution | `PictureQuality` |
 | 6 | What is in the picture; uploads of new ground and trees | `WorldRenderer.Prepare` |
@@ -191,9 +206,9 @@ shading code. The price is that standard URP materials do not appear by themselv
 | # | Pass | Target | Note |
 | --- | --- | --- | --- |
 | 1 | Aircraft Shadow | 1024² or 2048² depth | Every frame, 19 m wide, sharp; 72 m wide around a wreck, so that its pieces have one too |
-| 2 | Wide Shadow | same size, 16 bit | Buildings and trees, 1.1 km wide. Redrawn only when the viewer moved 70 m, new trees arrived or the light turned |
+| 2 | Wide Shadow | same size, 16 bit | Buildings, targets and trees, 1.1 km wide. Redrawn only when the viewer moved 70 m, new trees arrived, a target fell or the light turned |
 | 3 | Mirror Image, Mirror Blur | 0.33–0.5 of the scene | Sea, or the wet runway when low above it. Off at Low |
-| 4 | Scene | B10G11R11, 1–4 samples | Opaque: aircraft, buildings, trees, ground, sky, sea, cockpit |
+| 4 | Scene | B10G11R11, 1–4 samples | Opaque: aircraft, buildings, the things of the fight, trees, ground, sky, sea, cockpit |
 | 5 | Depth Resolve | R32F | Only on chips that cannot do it themselves. No supported iPhone needs it |
 | 6 | Clouds And Light Shafts | 0.25–0.5 of the scene | Ray-marched |
 | 7 | Composition | B10G11R11 | Joins 4 and 6, bends light behind the nozzle, then draws everything see-through |
@@ -207,7 +222,7 @@ the world and both keep their precision.
 
 | Feature | Implementation |
 | --- | --- |
-| Procedural instancing | Trees, buildings, lamps and smoke are drawn from structured buffers with instanced procedural draws |
+| Procedural instancing | Trees, buildings, targets, missiles, lamps and smoke are drawn from structured buffers with instanced procedural draws |
 | Directional light | One light, sun or moon, from `SkyClock`; two shadow maps plus the shadows of the clouds |
 | Rigged 3D mesh | 40 bones, two per vertex: control surfaces, gear, doors, nozzle, canopy, stick, pedals, pilot's head, and every part that can break off |
 | PBR textures | Base colour, normal, metal/occlusion/smoothness and emission maps; GGX reflection, sky light with occlusion |
@@ -258,9 +273,9 @@ keys, controller ─────────┘        ▲
 - `TouchControls` lays out the widgets inside the safe area, follows every finger separately, and shows only what does something
   at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone. The joystick comes to a thumb that
   lands on its side of the screen; every other finger looks around.
-- The four weapon buttons are laid out, drawn and tested, and stay hidden until `TouchControls.Armed` is set: no aircraft carries weapons
-  yet. Each shows how many are left and a ring that closes while more come back (`ShowStock`). The cannon works while held (`CannonHeld`),
-  the other three raise one command per press.
+- The four weapon buttons stand beside brake and gear and are there in the air while `TouchControls.Armed` is set, which `CombatDirector` does.
+  Each shows how many are left, a ring that closes while more come back, and turns green when now is the moment (`ShowStock`). The cannon
+  works while held (`CannonHeld`), the other three raise one command per press.
 - A finger's number is a name and not an amount. Unity counts from zero; browsers on the iPhone use huge and negative numbers. The core
   accepts any of them, and the preview (`web/fingers.js`) also translates them and lets go of fingers the browser forgot.
 - `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
@@ -288,6 +303,12 @@ keys, controller ─────────┘        ▲
 
 - **Flight display and touch controls** are line drawings. `FlightDisplay` and `TouchControlsView` write lines, arcs and strokes of
   letters into a `VectorCanvas`; each front end uploads one buffer and draws it in one call. No textures, sharp at any size.
+- **The flight display has two forms.** The easy one is the default: speed, height and direction in a row, in km/h and metres, and beyond that
+  only what matters at the moment. The full one shows every instrument in knots and feet. `Figures` writes speeds and heights in the menus and
+  on the cards in the same units as the display.
+- **Nothing lies under a thumb.** `FreeSpace` knows what the buttons leave free on this screen, wherever the player moved them, and every reading and
+  every mark asks it for a place.
+- **Transparency** is a setting. Warnings, what the player holds and what should be pressed now stay solid.
 - **Cockpit displays** use the same canvas on the surfaces of the model.
 - **Menus** use UI Toolkit: one UXML document, one style sheet, one class (`GameMenus`) that shows the current screen of `GameFlow`.
 - **Units are points**, about 1/163 inch on every iPhone, which keeps thumb targets the same physical size on all of them.
@@ -304,7 +325,7 @@ instrument typeface is missing. A third language is one more field in `TextEntry
 
 | Kind | Format | Reason |
 | --- | --- | --- |
-| Flight model, rig, texts | JSON, read through a `TextAsset` | Tests, tools and preview read the same file without Unity |
+| Flight model, rig, numbers of the fight, texts | JSON, read through a `TextAsset` | Tests, tools and preview read the same file without Unity |
 | Aircraft, game content | `ScriptableObject` | References to meshes, textures, sounds, shaders; editable in the Inspector |
 | Settings, pilot's record | JSON in the app's storage | Readable, tolerant of new and missing fields |
 
@@ -334,7 +355,8 @@ Nothing requires a connection. The game opens none, and Unity's own statistics a
 for ground and trees; meshes and buffers are reused; large uploads are spread over frames.
 
 **Counted per frame** at High, with the real renderer and content (see the report for how): 150 to 200 draw calls and 380,000 to
-580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. **Calculated
+580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. That was before the fight,
+which adds up to 13 draw calls and 9,000 triangles to each view, the picture and the mirror image. **Calculated
 memory** for textures on the phone: about 87 MB. Speed on a phone has not been measured.
 
 ## 13. How the planned modules connect
@@ -345,7 +367,7 @@ weapons and the clock, and the session as the view of one pilot on it. The parts
 | Module | Data | Input | Output | Tested by |
 | --- | --- | --- | --- | --- |
 | **Pilots** (enemy and squadron) | Skill, habits, personality per pilot | What sensors and eyes report, orders | `PilotInput`, the same structure a player produces | Tournaments between pilots, headless |
-| **Combat** | Weapon and sensor files | Launch and tracking requests, positions | Tracks, hits by component, events | Fixed encounters with expected ranges |
+| **Combat** (against targets on the ground: done, see section 4) | `weapons.json` | Buttons, places | Events, hits by component | Battles without a flight around them, and flights with simulated fingers |
 | **Damage** (airframe: done, see section 4) | Component list per aircraft | Hits, overstress, fire | Changes to aerodynamics, engine, controls | Landing with each failure possible |
 | **Missions** | Mission asset: stages, triggers, goals, spawn lists | Theatre events | Goals, radio lines, result | Scripted pilots that fly every branch |
 | **Narrative** | Dialogue and facts, keyed text | Mission results, decisions | Lines to play, facts such as `respect.sokolov` | A search that proves every branch can be reached |
@@ -360,15 +382,17 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 604 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 784 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
+| The preview played with touches on three sizes of phone | `node preview/check.js` | Playwright with its Chromium |
 
 The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless
 thumbs loose on the arcade one, hold its landing help to its promises, fly into every kind of thing that can be hit, bring aircraft home
-without a wing tip or a tailplane, compare the flight model with a published check case, verify
+without a wing tip or a tailplane, hit every kind of target with every weapon, dodge what comes back and take what they do not dodge, look
+for words and marks under every button of six screens, compare the flight model with a published check case, verify
 that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a save half-way.
 
 ## 15. Decisions
@@ -381,6 +405,8 @@ that the model's wheels, control surfaces and displays agree with the simulation
 | The joystick is the only thing that steers in the arcade scheme | Pointing at the picture | Tried and taken out: players look for a joystick, and the picture is then free for looking around |
 | Ground as a function | Height map tiles | No storage, no seams, physics and picture always agree. Regions with hand-made shapes will combine both |
 | Own frame inside URP | Standard URP path with post-processing | One light model for everything, fewer passes, shared with the preview |
+| A fight of circles, clocks and chances | Simulated shells and missiles that steer | Easy to play and to tune, the same at every frame rate, and nothing can miss at high speed by accident. What flies only has to look right |
+| An easy flight display, the full one as a choice | One display for everybody | A pilot's display takes practice. Speed, height, direction and one word at the right time do not |
 | Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |
 | A part is hidden by shrinking its bones | Separate models of broken aircraft | Every combination of missing parts works, pieces fit where they broke, and nothing more has to be drawn by an artist |
 | JSON for flight data | Only `ScriptableObject`s | Can be tested and generated without the Editor |
@@ -389,7 +415,7 @@ that the model's wheels, control surfaces and displays agree with the simulation
 
 ## 16. Known limits
 
-- One region, one aircraft, no other traffic. Broken pieces do not touch each other or anything but ground and sea.
+- One region, one aircraft, nobody else in the air. Broken pieces do not touch each other or anything but ground and sea.
 - Standard URP materials are not drawn until the pass described in section 7 exists.
 - Requires reversed depth and structured buffers in vertex shaders: Metal, Direct3D 11/12 or Vulkan. OpenGL is not supported.
 - The picture of the Scene view in the Editor is empty; the game is visible in the Game view while playing.

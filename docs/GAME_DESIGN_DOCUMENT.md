@@ -146,8 +146,8 @@ Shared controls:
 
 - **Throttle:** vertical slider with a haptic detent at military power; pushing through it lights the afterburner.
 - **Tap targets:** at least 44 points; the critical ones 56.
-- **Buttons:** gear, speed brake, wheel brakes, camera, map, pause, weapon, countermeasures. Contextual: only what is
-  usable is lit.
+- **Buttons:** gear, brakes, camera, map, pause, cannon, missile, bomb, flares. Contextual: only what does something is there, and what
+  should be pressed now turns green.
 - **Camera:** drag anywhere beside the controls to look around, two-finger tap to look back, pinch to zoom.
 - **Layout editor:** every control can be moved, resized and mirrored for left-handed use.
 - **External controllers** work without setup.
@@ -163,24 +163,45 @@ reduced camera motion, no information carried by colour alone, adjustable game s
 - **Cockpit:** head movement under g, look around, instruments that work, reflections in the canopy.
 - **Fly-by, orbit and wing** cameras for replays and photographs.
 
-The flight display is drawn as thin emissive lines. In the cockpit it is projected at infinity and clipped to the glass.
-Outside it fills the screen with the same symbols: pitch ladder, flight path marker, speed, altitude, heading, load
-factor, angle of attack, Mach, radar altitude, gear and brakes, warnings. In chase view it reduces itself to what the
-current situation needs.
+The flight display is drawn as thin lines that let the picture through. How much, the player decides with a slider. It has two forms:
+
+| Form | Shows |
+| --- | --- |
+| **Simple** (default) | Speed, direction and height above what lies below in a row at the top, in km/h and metres, with the way home. Beyond that one thing at a time, and only while it matters: the target, a warning, the word that says what to do now |
+| **Full** | A pilot's display in knots and feet: pitch ladder, flight path marker, scales for speed and altitude, heading, load factor, angle of attack, Mach, radar altitude, gear and brakes, warnings. In the cockpit it lies on the glass, far away and cut off at its edge |
+
+Rules for both: amber is a target, green says "now", red is danger. Readings and marks keep out from under the buttons, also where the player has
+moved them. Warnings and what should be pressed now are never transparent.
 
 ## 7. Combat
 
-All weapons, sensors and countermeasures are fictional game systems. They are tuned for clear decisions and do not
-document real equipment or tactics.
+This is an arcade game: weapons are simple game mechanics in an invented world, with numbers chosen for fun. They imitate no real equipment or
+tactics.
+
+**What can be played today**, against thirteen targets on two islands and at sea. A circle around the flight path is all the aiming there is; the
+game picks the target.
+
+| Button | What it does | What the player has to do |
+| --- | --- | --- |
+| **Cannon**, 240 shots | Hits whatever is in the circle and near enough | Hold it while it is green |
+| **Missile**, 4 | A ring closes around the target. Once it is full, the missile flies there and arrives | Keep the target in the circle for a moment, then tap |
+| **Bomb**, 4 | A mark on the ground shows where it lands; near a target it jumps onto it | Tap when it turns green |
+| **Flares**, 6 | Three times out of four, a missile goes for them | Tap when one comes |
+
+Everything comes back by itself in flight, and at once at the base. Radars, launchers, gun turrets, depots and boats have health, burn and leave
+wrecks. A launcher shows three seconds before that it aims, and a hard turn just before its missile arrives dodges it. Turrets hit someone who turns
+far less often than someone who flies straight on. A radar that is gone makes the launcher of its island slower. The first hit never brings the
+aircraft down.
+
+**Planned:** the same weapons against opponents in the air, as the next step. Later ones are variations made of the same few pieces, circle, ring,
+clock and chance, so that nobody has to learn anything new to use them:
 
 | System | Design |
 | --- | --- |
-| **Sensors** | Radar cone with search and track, infrared tracker, eyes. A target seen by two sources is trustworthy. The third act teaches the player why that matters |
-| **SR-9 Pike** | Short-range heat-seeking missile. Needs the target's hot side; defeated by flares, turning and the sun |
-| **MR-4 Lance** | Medium-range radar missile. Needs the player to keep the target in the radar cone; defeated by turning across it, chaff and terrain |
-| **Cannon** | 6 seconds of fire. The display shows where rounds will pass, not where to aim |
-| **AG-2 Maul, AG-6 Quarrel** | Guided bomb and light anti-surface missile |
-| **Countermeasures** | Limited flares and chaff. Timing beats quantity |
+| **SR-9 Pike** | The quick missile: its ring closes fast, its reach is short |
+| **MR-4 Lance** | The far missile: long reach, a slow ring, and the target has to stay in the circle until it arrives |
+| **AG-2 Maul, AG-6 Quarrel** | The big bomb with a wide circle, and a small quick missile for targets on the ground |
+| **What the display shows** | Can be wrong in the third act: some marks have nothing behind them. The player learns to look out of the window |
 | **Damage** | By component: engine, hydraulics, fuel, surfaces, sensors, crew. Each changes the flight model. The airframe is built, see below |
 | **Emergencies** | Fire, asymmetric thrust, jammed surface, fuel leak, gear failure, smoke in the cockpit. Each has a decision and a landing |
 

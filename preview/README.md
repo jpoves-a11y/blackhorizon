@@ -6,7 +6,7 @@ It is not the Unity build. What the two share, and what they don't:
 
 | Part | Source | Shared with the iPhone game |
 |---|---|---|
-| Flight model, controls, cameras, head-up display, world, effects, session, saves | `Assets/BlackHorizon/Scripts/` compiled to WebAssembly | yes, the same C# files |
+| Flight model, controls, cameras, flight display, weapons and targets, world, effects, session, saves | `Assets/BlackHorizon/Scripts/` compiled to WebAssembly | yes, the same C# files |
 | Shading: light, sky, clouds, terrain, sea, aircraft, colour grading | `Assets/BlackHorizon/Shaders/Library/*.hlsl` | yes, the same files |
 | Words in English and Spanish | `Assets/BlackHorizon/Data/Text/texts.json` | yes |
 | Models, textures, sounds | `Assets/BlackHorizon/Art/`, `Assets/BlackHorizon/Audio/`, repacked by `pack_models.py` and `build.py` | yes, in other file formats |
@@ -24,8 +24,9 @@ python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 
 `build.py web`, `build.py art` and `build.py runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
 
-`node preview/check.js` then plays it on three sizes of phone in a browser without a window: real touches on the buttons the game draws,
-the pause among them. It needs Playwright with its Chromium.
+`node preview/check.js` then plays it on three sizes of phone in a browser without a window, with real touches on the buttons the game draws: pause,
+cannon with one thumb while the other steers, bomb, flares, a missile when its button turns green, and the settings of the display. It takes about
+15 seconds and needs Playwright with its Chromium.
 
 ## Files
 
@@ -36,7 +37,7 @@ the pause among them. It needs Playwright with its Chromium.
 
 ## Controls
 
-Touch: joystick on the left, throttle on the right; a finger in the rest of the view looks around. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause. Any standard gamepad also works.
+Touch: joystick on the left, throttle, weapons, brake and gear on the right; a finger in the rest of the view looks around. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause, F cannon, V missile, X bomb, T flares. Any standard gamepad also works.
 
 Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and the permission it asks for.
 
