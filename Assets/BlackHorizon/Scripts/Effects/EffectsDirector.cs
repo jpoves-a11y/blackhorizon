@@ -52,9 +52,12 @@ namespace BlackHorizon.Effects
         public PuffField Puffs { get; } = new PuffField();
         /// <summary>Everything that has come off an aircraft.</summary>
         public DebrisField Debris { get; } = new DebrisField();
+        /// <summary>Smoke and light of the fight, or nothing when the aircraft carries no weapons.</summary>
+        public CombatEffects Combat { get; set; }
         /// <summary>Left wingtip, right wingtip, contrail, what leaks where something broke off, a damaged engine.</summary>
-        public const int TrailCount = 5;
-        public const int MaxTrailVertices = 2 * (2 * VapourPoints + ContrailPoints + 2 * SmokePoints);
+        private const int OwnTrails = 5;
+        public const int TrailCount = OwnTrails + CombatEffects.TrailCount;
+        public const int MaxTrailVertices = 2 * (2 * VapourPoints + ContrailPoints + 2 * SmokePoints) + CombatEffects.MaxTrailVertices;
 
         public EffectsDirector()
         {
@@ -82,6 +85,7 @@ namespace BlackHorizon.Effects
         {
             Puffs.Clear();
             Debris.Clear();
+            Combat?.Clear();
             foreach (RibbonTrail trail in _trails)
             {
                 trail.Clear();
@@ -100,6 +104,7 @@ namespace BlackHorizon.Effects
             Wounds(f, dt);
             Debris.Update(ground, f.wind, dt);
             Burn(dt);
+            Combat?.Update(f.wind, dt);
 
             if (!f.crashed && f.telemetry.weightOnWheels)
             {
@@ -330,6 +335,12 @@ namespace BlackHorizon.Effects
                 total += counts[i];
             }
 
+            if (Combat != null)
+            {
+                return total + Combat.Write(target, total, counts, OwnTrails, origin, camera);
+            }
+
+            Array.Clear(counts, OwnTrails, CombatEffects.TrailCount);
             return total;
         }
     }

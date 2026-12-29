@@ -42,6 +42,8 @@ namespace BlackHorizon.Gameplay
         private TextTable _texts = TextTable.None;
 
         public GuideStep Step { get; private set; } = GuideStep.Idle;
+        /// <summary>A lesson is under way. The targets leave the player alone until it is over.</summary>
+        public bool Teaching => Step != GuideStep.Idle && Step != GuideStep.Finished;
         public string Message { get; private set; } = "";
         /// <summary>Goes up whenever the message was written anew, for screens that only want to hear about changes.</summary>
         public int Revision { get; private set; }

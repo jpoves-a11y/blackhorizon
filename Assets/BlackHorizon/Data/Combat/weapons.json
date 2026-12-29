@@ -41,23 +41,23 @@
     "reach": 2200,
     "lowest": 15,
     "burstSeconds": 1.2,
-    "restSeconds": 2.8,
-    "steady": 0.45,
-    "turning": 0.1,
-    "share": 0.12
+    "restSeconds": 4,
+    "steady": 0.3,
+    "turning": 0.06,
+    "share": 0.08
   },
   "launchers": {
     "reach": 5000,
     "lowest": 50,
     "warnSeconds": 3,
     "withoutRadar": 2,
-    "restSeconds": 12,
+    "restSeconds": 16,
     "pace": 480,
     "shortest": 5,
     "longest": 9,
     "dodgeSeconds": 3,
     "dodgeDeg": 30,
-    "share": 0.45
+    "share": 0.4
   },
   "targets": [
     { "kind": "Radar", "health": 70, "length": 9, "width": 9, "height": 12, "speed": 0, "score": 200 },

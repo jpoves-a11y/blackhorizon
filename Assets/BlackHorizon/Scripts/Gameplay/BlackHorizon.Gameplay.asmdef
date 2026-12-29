@@ -3,6 +3,7 @@
     "rootNamespace": "BlackHorizon.Gameplay",
     "references": [
         "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Combat",
         "BlackHorizon.Localisation",
         "BlackHorizon.Controls",
         "BlackHorizon.Cameras",

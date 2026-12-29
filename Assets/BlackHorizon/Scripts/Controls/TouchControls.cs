@@ -227,11 +227,13 @@ namespace BlackHorizon.Controls
 
         /// <summary>What the button of a weapon shows.</summary>
         /// <param name="refill">0..1, how much of what is missing has come back.</param>
-        public void ShowStock(WidgetId id, int left, double refill)
+        /// <param name="ready">It would hit something now.</param>
+        public void ShowStock(WidgetId id, int left, double refill, bool ready = false)
         {
             ControlWidget w = Find(id);
             w.Left = left;
             w.Refill = SimMath.Clamp01(refill);
+            w.Lit = ready;
         }
 
         public void TouchDown(int id, double x, double y)

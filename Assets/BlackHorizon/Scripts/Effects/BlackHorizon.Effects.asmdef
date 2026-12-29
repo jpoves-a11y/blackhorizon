@@ -3,6 +3,7 @@
     "rootNamespace": "BlackHorizon.Effects",
     "references": [
         "BlackHorizon.FlightPhysics",
+        "BlackHorizon.Combat",
         "BlackHorizon.AircraftSystems"
     ],
     "includePlatforms": [],

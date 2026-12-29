@@ -1,0 +1,435 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BlackHorizon.Combat;
+using BlackHorizon.Controls;
+using BlackHorizon.Effects;
+using BlackHorizon.FlightPhysics;
+using BlackHorizon.Gameplay;
+using BlackHorizon.Hud;
+using BlackHorizon.World;
+using NUnit.Framework;
+
+namespace BlackHorizon.Tests
+{
+    /// <summary>The fight as the player has it: joystick and buttons on the glass in; hits, messages and sounds out.</summary>
+    public sealed class CombatFlightTests
+    {
+        private const double Frame = 1 / 60.0;
+        private const int ButtonThumb = 7;
+        private static readonly CalderCoast Terrain = new CalderCoast();
+
+        private List<SessionEvent> _events;
+        private FlightSession _session;
+        private SyntheticPilot _pilot;
+
+        private Battle Battle => _session.Combat.Battle;
+        private TouchControls Glass => _session.Controls.Touch;
+
+        private void Create(bool armed = true)
+        {
+            _session = new FlightSession(TestData.LoadAircraft("kestrel"), new ControlSettings { scheme = ControlScheme.Arcade }, new PilotLog(), Terrain,
+                armed ? TestData.LoadWeapons() : null) { Texts = TestData.Texts("es") };
+            _session.SetLayout(ScreenLayout.Phone);
+            _events = new List<SessionEvent>();
+            _session.EventRaised += _events.Add;
+            _pilot = new SyntheticPilot(_session);
+        }
+
+        private void Begin(StartPoint start = StartPoint.OverTheIslands, bool guided = false)
+            => _session.Begin(new FlightPlan { start = start, hour = 9, guided = guided });
+
+        /// <summary>Puts the aircraft on its way to a target, so many metres before it and above the sea.</summary>
+        private void Approach(int target, double before, double height, double fromDeg = 0)
+        {
+            Vec3d there = Battle.Targets[target].position;
+            double heading = fromDeg * SimMath.Deg2Rad;
+            var from = new Vec3d(there.x - before * Math.Cos(heading), there.y - before * Math.Sin(heading), -height);
+            _session.Aircraft.ResetInFlight(from, heading, 190, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+        }
+
+        /// <summary>The turrets are gone, for tests about something else.</summary>
+        private void Quieten()
+        {
+            for (int i = 0; i < Battle.Targets.Count; i++)
+            {
+                if (Battle.Targets[i].kind == TargetKind.Gun)
+                {
+                    Battle.Targets.Hit(i, 1e6);
+                }
+            }
+        }
+
+        private int Heard(SessionCue cue) => _events.Count(e => e.cue == cue);
+
+        private void Hold(WidgetId id)
+        {
+            ControlWidget w = Glass.Find(id);
+            Glass.TouchDown(ButtonThumb, w.X, w.Y);
+        }
+
+        private void LetGo() => Glass.TouchUp(ButtonThumb);
+
+        private void Tap(WidgetId id)
+        {
+            Hold(id);
+            LetGo();
+        }
+
+        [Test]
+        public void An_aircraft_without_weapons_has_neither_buttons_nor_targets()
+        {
+            Create(armed: false);
+            Begin();
+            _pilot.FlyUntil(() => false, 1, null);
+            Assert.That(_session.Combat, Is.Null);
+            Assert.That(Glass.Find(WidgetId.Cannon).Visible, Is.False);
+            _session.Use(ControlCommand.LaunchMissile);
+            _pilot.FlyUntil(() => false, 0.1, null);
+            Assert.That(_events, Is.Empty);
+        }
+
+        [Test]
+        public void The_buttons_appear_in_the_air_and_show_what_is_left()
+        {
+            Create();
+            Begin(StartPoint.Runway);
+            _pilot.FlyUntil(() => false, 0.2, null);
+            WidgetId[] weapons = { WidgetId.Cannon, WidgetId.Missile, WidgetId.Bomb, WidgetId.Flares };
+            Assert.That(weapons.Any(id => Glass.Find(id).Visible), Is.False, "nobody fights on the runway");
+            Begin();
+            _pilot.FlyUntil(() => false, 0.2, null);
+            Assert.That(weapons.All(id => Glass.Find(id).Visible), Is.True);
+            Assert.That(Glass.Find(WidgetId.Missile).Left, Is.EqualTo(4));
+            Assert.That(Glass.Find(WidgetId.Missile).Refill, Is.EqualTo(1));
+            Tap(WidgetId.Flares);
+            Tap(WidgetId.Bomb);
+            _pilot.FlyUntil(() => false, 0.5, null);
+            Assert.That(Glass.Find(WidgetId.Flares).Left, Is.EqualTo(5));
+            Assert.That(Glass.Find(WidgetId.Bomb).Left, Is.EqualTo(3));
+            Assert.That(Glass.Find(WidgetId.Bomb).Refill, Is.InRange(0.01, 0.2));
+            Assert.That(Heard(SessionCue.FlaresAway) + Heard(SessionCue.BombAway), Is.EqualTo(2));
+            Hold(WidgetId.Cannon);
+            _pilot.FlyUntil(() => false, 1, null);
+            Assert.That(Heard(SessionCue.CannonShot), Is.EqualTo(12).Within(2));
+            Assert.That(Glass.Find(WidgetId.Cannon).Refill, Is.InRange(0.9, 0.99));
+        }
+
+        [Test]
+        public void A_missile_without_a_target_stays_where_it_is_and_says_why()
+        {
+            Create();
+            Begin();
+            Approach(3, 3000, 900, 90);
+            _pilot.FlyUntil(() => Battle.Aim.Target < 0, 20, () => _pilot.HoldPath(0.1, 1));
+            Tap(WidgetId.Missile);
+            _pilot.FlyUntil(() => false, 0.2, null);
+            Assert.That(Heard(SessionCue.WeaponRefused), Is.EqualTo(1));
+            Assert.That(Heard(SessionCue.MissileAway), Is.Zero);
+            Assert.That(Battle.Missiles.Left, Is.EqualTo(4));
+        }
+
+        // The first boat lies ahead of whoever begins over the islands. A thumb steers, another one holds the button.
+        [Test]
+        public void The_first_boat_is_sunk_with_joystick_and_cannon()
+        {
+            Create();
+            Begin();
+            const int Boat = 10;
+            bool firing = false;
+            bool sunk = _pilot.FlyUntil(() => Battle.Targets[Boat].destroyed, 60, () =>
+            {
+                _pilot.HeadFor(Battle.Targets[Boat].Middle);
+                if (Battle.Aim.CannonReaches != firing)
+                {
+                    firing = !firing;
+                    if (firing)
+                    {
+                        Hold(WidgetId.Cannon);
+                    }
+                    else
+                    {
+                        LetGo();
+                    }
+                }
+            });
+            TestContext.WriteLine($"{_pilot.Seconds:F0} s, {Battle.Cannon.Left} shots left, {_session.CrashCause}");
+            Assert.That(sunk, Is.True, $"{Battle.Targets[Boat].health:F0} left after {_pilot.Seconds:F0} s, {_session.CrashCause}");
+            Assert.That(Heard(SessionCue.TargetDestroyed), Is.EqualTo(1));
+            Assert.That(_session.Log.targetsDestroyed, Is.EqualTo(1));
+            Assert.That(Battle.Score, Is.EqualTo(300));
+        }
+
+        [Test]
+        public void A_missile_from_the_button_destroys_what_the_game_picked()
+        {
+            Create();
+            Begin();
+            Quieten();
+            Battle.Targets.Hit(0, 1e6);
+            Approach(1, 5200, 700, 60);
+            bool full = _pilot.FlyUntil(() => Battle.Aim.Full, 12, () => _pilot.HeadFor(Battle.Targets[1].Middle));
+            Assert.That(full, Is.True, $"picked {Battle.Aim.Target}, ring {Battle.Aim.Ring:F2}");
+            Assert.That(Battle.Aim.Target, Is.EqualTo(1));
+            Assert.That(Glass.Find(WidgetId.Missile).Lit, Is.True);
+            Tap(WidgetId.Missile);
+            Assert.That(_pilot.FlyUntil(() => Battle.Targets[1].destroyed, 9, () => _pilot.HoldPath(0.1, 0.5)), Is.True);
+            Assert.That(Heard(SessionCue.LockedOn), Is.GreaterThan(0));
+            Assert.That(Heard(SessionCue.Explosion), Is.GreaterThanOrEqualTo(2));
+        }
+
+        [Test]
+        public void A_bomb_dropped_on_its_mark_destroys_a_depot()
+        {
+            Create();
+            Begin();
+            Quieten();
+            Battle.Targets.Hit(1, 1e6);
+            Approach(3, 4500, 600, 90);
+            Vec3d depot = Battle.Targets[3].position;
+            bool marked = _pilot.FlyUntil(() => Battle.Aim.MarkOn == 3, 30, () =>
+            {
+                Vec3d to = depot - _session.Position;
+                _pilot.HoldPath(0, SimMath.WrapPi(Math.Atan2(to.y, to.x) - _pilot.See.track));
+            });
+            Assert.That(marked, Is.True, $"passed at {_session.Position}");
+            Assert.That(_session.Combat.Models.Places.Take(_session.Combat.Models.Count).Any(p => p.model == CombatModel.Bomb), Is.False);
+            Tap(WidgetId.Bomb);
+            _pilot.FlyUntil(() => false, 0.1, null);
+            Assert.That(_session.Combat.Models.Places.Take(_session.Combat.Models.Count).Any(p => p.model == CombatModel.Bomb), Is.True);
+            Assert.That(_pilot.FlyUntil(() => Battle.Targets[3].destroyed, 14, () => _pilot.HoldPath(0.05, 0)), Is.True);
+            Assert.That(_session.Combat.Models.Places[3].model, Is.EqualTo(CombatModel.DepotWreck));
+        }
+
+        /// <summary>Circles within reach of the launcher until its missile comes, then does something about it.</summary>
+        private void Provoke(double turn)
+        {
+            Create();
+            Begin();
+            Approach(1, 3500, 900, 20);
+            _pilot.FlyUntil(() => Battle.Rockets.Any(r => r.Live && r.atPlayer), 30, () => _pilot.HoldPath(0, 0.15));
+            Assert.That(Heard(SessionCue.Targeted), Is.GreaterThan(1), "one hears it coming");
+            _pilot.FlyUntil(() => !Battle.Rockets.Any(r => r.Live && r.atPlayer), 14, () => _pilot.HoldPath(0, Battle.Danger.dodge ? turn : 0));
+            Assert.That(Heard(SessionCue.MissileComing), Is.GreaterThan(8));
+        }
+
+        [Test]
+        public void Full_joystick_dodges_a_missile()
+        {
+            Provoke(3);
+            Assert.That(Heard(SessionCue.Dodged), Is.EqualTo(1));
+            Assert.That(_events.Any(e => e.cue == SessionCue.AircraftHit && e.value >= 1), Is.False);
+            Assert.That(_session.Log.missilesBeaten, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void One_missile_damages_the_aircraft_but_it_flies_on()
+        {
+            Provoke(0);
+            Assert.That(_events.Any(e => e.cue == SessionCue.AircraftHit && e.value >= 1), Is.True);
+            Assert.That(_session.Aircraft.Damage.Any, Is.True);
+            Assert.That(_session.Lost, Is.False);
+            Assert.That(_pilot.FlyUntil(() => false, 5, () => _pilot.HoldPath(0.1, 1)) || _session.Lost, Is.False);
+        }
+
+        [Test]
+        public void Too_many_hits_bring_it_down_and_the_card_says_what_it_was()
+        {
+            Create();
+            Begin();
+            Vec3d high = new Vec3d(4000, 4000, -2500);
+            _session.Aircraft.ResetInFlight(high, 0, 200, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+            for (int i = 0; i < 12 && !_session.Lost; i++)
+            {
+                _session.Aircraft.Hit(AirframePart.Fuselage, 0.18, CrashCause.Missile, _session.Position);
+                _pilot.FlyUntil(() => false, 0.2, null);
+            }
+
+            Assert.That(_session.Lost, Is.True);
+            foreach (string language in new[] { "en", "es" })
+            {
+                Assert.That(_session.Loss.Text(TestData.Texts(language)), Does.StartWith(TestData.Texts(language)["lost.missile"]));
+            }
+        }
+
+        [Test]
+        public void Nobody_shoots_at_whoever_is_learning_to_fly()
+        {
+            Create();
+            Begin(guided: true);
+            Approach(1, 2500, 700, 20);
+            _pilot.FlyUntil(() => false, 25, () => _pilot.HoldPath(0, 1));
+            Assert.That(_session.Guide.Teaching, Is.True);
+            Assert.That(Heard(SessionCue.Targeted) + Heard(SessionCue.MissileComing) + Heard(SessionCue.AircraftHit), Is.Zero);
+        }
+
+        [Test]
+        public void Standing_at_the_base_loads_everything_again()
+        {
+            Create();
+            Begin();
+            _pilot.FlyUntil(() => false, 0.2, null);
+            Tap(WidgetId.Bomb);
+            _pilot.FlyUntil(() => false, 0.2, null);
+            Assert.That(Battle.Bombs.Left, Is.EqualTo(3));
+            RunwayGuide r = Runways.West;
+            Vec3d p = r.threshold + r.direction * 400;
+            _session.Aircraft.ResetOnGround(p.x, p.y, Math.Atan2(r.direction.y, r.direction.x), 0.6);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, true);
+            Assert.That(_pilot.FlyUntil(() => Heard(SessionCue.Rearmed) > 0, 4, () => _pilot.HoldBrake()), Is.True);
+            Assert.That(Battle.Loaded, Is.True);
+        }
+
+        [Test]
+        public void Flying_into_a_boat_ends_the_flight()
+        {
+            Create();
+            _session.Controls.Settings.groundGuard = false;
+            Begin();
+            Vec3d boat = Battle.Targets[10].Middle;
+            _session.Aircraft.ResetInFlight(boat + new Vec3d(-220, 0, 0), 0, 200, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+            _pilot.FlyUntil(() => _session.Lost, 3, null);
+            Assert.That(_session.Loss.cause, Is.EqualTo(CrashCause.Ship));
+            Assert.That(_session.Loss.Text(TestData.Texts("es")), Does.Contain("lancha"));
+        }
+
+        [Test]
+        public void No_tree_grows_where_a_target_stands()
+        {
+            foreach (TargetSite site in TargetSites.CalderCoast.Where(s => s.circle <= 0))
+            {
+                Assert.That(SceneryScatter.Cleared(site.north, site.east), Is.True, $"{site.kind} at {site.east}, {site.north}");
+                double reach = 0.5 * TestData.LoadWeapons().Target(site.kind).length + 10, cell = SceneryScatter.CellSize;
+                for (int x = (int)((site.east - reach) / cell) - 2; x <= (site.east + reach) / cell + 2; x++)
+                {
+                    for (int z = (int)((site.north - reach) / cell) - 2; z <= (site.north + reach) / cell + 2; z++)
+                    {
+                        if (_trees.TryTree(x, z, out Tree tree))
+                        {
+                            double dn = tree.North - site.north, de = tree.East - site.east;
+                            Assert.That(Math.Sqrt(dn * dn + de * de), Is.GreaterThan(reach), $"{site.kind} at {site.east}, {site.north}");
+                        }
+                    }
+                }
+            }
+        }
+
+        private readonly SceneryScatter _trees = new SceneryScatter(Terrain);
+
+        [Test]
+        public void The_display_of_the_fight_draws_in_every_state_without_garbage([Values("en", "es")] string language)
+        {
+            Create();
+            _session.Texts = TestData.Texts(language);
+            Begin();
+            Approach(1, 4300, 700, 30);
+            var canvas = new VectorCanvas(32768);
+            var puffs = new PuffInstance[PuffField.Capacity];
+            var trails = new RibbonVertex[EffectsDirector.MaxTrailVertices];
+            var counts = new int[EffectsDirector.TrailCount];
+            Hold(WidgetId.Cannon);
+            bool picked = false, incoming = false, marked = false;
+            int frame = 0;
+            _pilot.FlyUntil(() => false, 20, () =>
+            {
+                // Everything at once, over the larger island.
+                _pilot.HoldPath(frame < 500 ? -0.05 : 0, frame < 300 ? 0 : 0.3);
+                if (frame++ % 97 == 0)
+                {
+                    _session.Use(ControlCommand.LaunchMissile);
+                    _session.Use(ControlCommand.DropBomb);
+                    _session.Use(ControlCommand.DropFlares);
+                }
+
+                picked |= Battle.Aim.Target >= 0;
+                incoming |= Battle.Danger.incoming;
+                marked |= Battle.Aim.HasMark;
+                _session.DrawOverlay(canvas);
+                for (int i = 0; i < canvas.VertexCount; i++)
+                {
+                    CanvasVertex v = canvas.Vertices[i];
+                    Assert.That(float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsInfinity(v.x) || float.IsInfinity(v.y), Is.False);
+                }
+
+                int count = _session.Trails.WriteTrails(trails, counts, _session.Position, _session.View.Pose.position);
+                Assert.That(counts.Sum(), Is.EqualTo(count));
+                for (int i = 0; i < count; i++)
+                {
+                    Assert.That(float.IsNaN(trails[i].x + trails[i].y + trails[i].z), Is.False);
+                    Assert.That(trails[i].alpha, Is.InRange(0, 1));
+                }
+
+                Assert.That(_session.Trails.Puffs.Write(puffs, _session.Position, _session.View.Pose.position), Is.LessThanOrEqualTo(PuffField.Capacity));
+                Assert.That(_session.Combat.Lights.Count, Is.LessThanOrEqualTo(CombatLights.Most));
+            });
+            Assert.That(picked && marked && incoming, Is.True, $"{picked} {marked} {incoming}");
+        }
+
+        [Test]
+        public void A_frame_of_a_flight_with_a_fight_allocates_nothing()
+        {
+            Create();
+            Begin();
+            Approach(1, 4300, 900, 30);
+            _session.EventRaised -= _events.Add;
+            var canvas = new VectorCanvas(32768);
+            var trails = new RibbonVertex[EffectsDirector.MaxTrailVertices];
+            var puffs = new PuffInstance[PuffField.Capacity];
+            var counts = new int[EffectsDirector.TrailCount];
+            Hold(WidgetId.Cannon);
+            void Step(int i)
+            {
+                if (i % 90 == 0)
+                {
+                    _session.Use(ControlCommand.LaunchMissile);
+                    _session.Use(ControlCommand.DropBomb);
+                    _session.Use(ControlCommand.DropFlares);
+                }
+
+                _session.Update(default, Frame);
+                _session.DrawOverlay(canvas);
+                _session.Trails.WriteTrails(trails, counts, _session.Position, _session.View.Pose.position);
+                _session.Trails.Puffs.Write(puffs, _session.Position, _session.View.Pose.position);
+            }
+
+            // Until everything has happened once, a hit on the aircraft included.
+            int step = 0;
+            while (step < 300 || !_session.Aircraft.Damage.Any && step < 2400)
+            {
+                Step(step++);
+            }
+
+            Assert.That(_session.Aircraft.Damage.Any, Is.True);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int end = step + 600; step < end;)
+            {
+                Step(step++);
+            }
+
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+        }
+
+        [Test]
+        public void Words_of_the_fight_fit_the_screen([Values("en", "es")] string language)
+        {
+            var words = new HudWords(TestData.Texts(language));
+            foreach (string word in new[]
+            {
+                words.Destroyed, words.AllDestroyed, words.Dodged, words.Fooled, words.NotReady, words.NoTarget, words.Empty, words.Hit, words.Loaded, words.Warned,
+            })
+            {
+                Assert.That(StrokeFont.Measure(word, 14), Is.LessThan(330), word);
+            }
+
+            foreach (TargetKind kind in Enum.GetValues(typeof(TargetKind)))
+            {
+                Assert.That(StrokeFont.Measure(words.Target(kind), 9), Is.LessThan(80), kind.ToString());
+            }
+
+            Assert.That(StrokeFont.Measure(words.Turn, 22), Is.LessThan(140));
+        }
+    }
+}

@@ -12,7 +12,7 @@ namespace BlackHorizon.Effects
         /// <summary>-1 or 1.</summary>
         public float side;
         public float alpha;
-        /// <summary>0 black smoke, 1 white vapour.</summary>
+        /// <summary>0 black smoke, 1 white vapour. 2 yellow light, 3 red light.</summary>
         public float shade;
     }
 
@@ -138,7 +138,7 @@ namespace BlackHorizon.Effects
             return v - start;
         }
 
-        private static void Put(ref RibbonVertex v, in Vec3d p, float side, float alpha, float shade)
+        internal static void Put(ref RibbonVertex v, in Vec3d p, float side, float alpha, float shade)
         {
             v.x = (float)p.y;
             v.y = (float)-p.z;

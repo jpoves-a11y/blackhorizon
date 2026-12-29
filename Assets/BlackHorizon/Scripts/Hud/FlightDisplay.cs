@@ -567,63 +567,15 @@ namespace BlackHorizon.Hud
             canvas.Color = _color;
         }
 
-        // A diamond on the place itself, or an arrow at the edge of the display pointing the shorter way round.
         private void DrawWaypoint(VectorCanvas canvas, in HudFrame f)
         {
-            if (!f.showWaypoint)
+            if (f.showWaypoint)
             {
-                return;
-            }
-
-            Vec3d to = f.waypoint - f.view.Pose.position;
-            double miles = (f.waypoint - f.position).Magnitude / 1852;
-            Vec3d local = f.view.Pose.attitude.InverseRotate(to);
-            double limitX = f.layout.width * 0.34, limitY = f.layout.height * 0.33;
-            double cx = f.layout.CentreX, cy = f.layout.CentreY;
-            bool ahead = f.view.ProjectDirection(to, out double x, out double y);
-            uint color = VectorCanvas.WithAlpha(HudPalette.Accent, _alpha);
-            canvas.Color = color;
-            canvas.Width = 1.5;
-            if (ahead && Math.Abs(x - cx) < limitX && Math.Abs(y - cy) < limitY)
-            {
-                const double R = 7;
-                canvas.Line(x - R, y, x, y + R);
-                canvas.Line(x, y + R, x + R, y);
-                canvas.Line(x + R, y, x, y - R);
-                canvas.Line(x, y - R, x - R, y);
-                canvas.Text(f.waypointName, x, y + 14, 9, TextAlign.Centre);
-                canvas.Decimal(miles, x, y - 22, 9, TextAlign.Centre);
+                double miles = (f.waypoint - f.position).Magnitude / 1852;
+                PlaceMark.Draw(canvas, f, f.waypoint, f.waypointName, miles, VectorCanvas.WithAlpha(HudPalette.Accent, _alpha));
                 canvas.Width = 1.4;
                 canvas.Color = _color;
-                return;
             }
-
-            double dx = local.y, dy = -local.z;
-            if (local.x < 0)
-            {
-                // Behind: turning is always sideways, never over the top.
-                dy = 0;
-                dx = dx == 0 ? 1 : dx;
-            }
-
-            double m = Math.Max(1e-6, Math.Sqrt(dx * dx / (limitX * limitX) + dy * dy / (limitY * limitY)));
-            x = cx + dx / m;
-            y = cy + dy / m;
-            double length = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy));
-            double ux = dx / length, uy = dy / length;
-            for (int i = 0; i < 2; i++)
-            {
-                double ax = x - ux * 7 * i, ay = y - uy * 7 * i;
-                canvas.Line(ax, ay, ax - ux * 7 - uy * 7, ay - uy * 7 + ux * 7);
-                canvas.Line(ax, ay, ax - ux * 7 + uy * 7, ay - uy * 7 - ux * 7);
-            }
-
-            double side = ux > 0.3 ? -1 : ux < -0.3 ? 1 : 0;
-            TextAlign align = side < 0 ? TextAlign.Right : side > 0 ? TextAlign.Left : TextAlign.Centre;
-            canvas.Text(f.waypointName, x + side * 24, y + 3, 9, align);
-            canvas.Decimal(miles, x + side * 24, y - 11, 9, align);
-            canvas.Width = 1.4;
-            canvas.Color = _color;
         }
 
         // Where the arcade scheme takes the aircraft to keep it clear of the ground.

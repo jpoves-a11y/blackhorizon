@@ -97,7 +97,7 @@ namespace BlackHorizon.World
             tree = default;
             double east = (cx + 0.1 + 0.8 * Noise.Cell(cx, cz, Seed)) * CellSize;
             double north = (cz + 0.1 + 0.8 * Noise.Cell(cx, cz, Seed + 1)) * CellSize;
-            if (CalderCoast.FieldDistance(north, east) < 60)
+            if (CalderCoast.FieldDistance(north, east) < 60 || Cleared(north, east))
             {
                 return false;
             }
@@ -124,6 +124,34 @@ namespace BlackHorizon.World
             tree.Seed = (float)Noise.Cell(cx, cz, Seed + 5);
             tree.Conifer = Noise.Cell(cx, cz, Seed + 4) < 0.15 + 0.85 * upland;
             return true;
+        }
+
+        /// <summary>Open places in the woods of the two islands without a village: centre east, centre north, radius (m).</summary>
+        private static readonly double[,] Clearings =
+        {
+            { -11405, -5115, 34 }, { -11140, -4990, 32 }, { -11235, -5265, 28 }, { -10850, -3505, 44 }, { -11035, -3410, 28 }, { -11380, -5890, 44 },
+            { -6555, -9435, 34 }, { -6495, -9605, 32 }, { -6315, -9705, 28 }, { -5940, -10140, 44 },
+        };
+
+        /// <summary>Whether a place is kept free of trees.</summary>
+        public static bool Cleared(double north, double east)
+        {
+            // Nearly every question is about somewhere else.
+            if (east < -11500 || east > -5850 || north < -10250 || north > -3350)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < Clearings.GetLength(0); i++)
+            {
+                double de = east - Clearings[i, 0], dn = north - Clearings[i, 1], radius = Clearings[i, 2];
+                if (de * de + dn * dn < radius * radius)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Villages and farms: centre east, centre north, radius (m), houses, street direction (degrees).</summary>

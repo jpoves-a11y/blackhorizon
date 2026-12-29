@@ -89,6 +89,10 @@ namespace BlackHorizon.Combat
     /// </summary>
     public sealed class Battle
     {
+        public const int MostStreaks = 80;
+        public const int MostRockets = 6;
+        public const int MostDrops = 6;
+        public const int MostSparks = 24;
         private const int MostEvents = 64;
         /// <summary>A radar helps the launchers within this distance.</summary>
         private const double Island = 3000;
@@ -135,10 +139,10 @@ namespace BlackHorizon.Combat
         public int EventCount { get; private set; }
 
         // The pictures. A place in a list is free while its clock has no length.
-        public Streak[] Streaks { get; } = new Streak[80];
-        public Rocket[] Rockets { get; } = new Rocket[6];
-        public Drop[] Drops { get; } = new Drop[6];
-        public Spark[] Sparks { get; } = new Spark[24];
+        public Streak[] Streaks { get; } = new Streak[MostStreaks];
+        public Rocket[] Rockets { get; } = new Rocket[MostRockets];
+        public Drop[] Drops { get; } = new Drop[MostDrops];
+        public Spark[] Sparks { get; } = new Spark[MostSparks];
         public Danger Danger { get; private set; }
 
         public Battle(WeaponsConfig config, TargetSite[] sites, IGroundModel ground)
@@ -159,6 +163,9 @@ namespace BlackHorizon.Combat
         }
 
         public ref readonly BattleEvent Event(int index) => ref _events[index];
+
+        /// <summary>0..1, how far a launcher has got with its warning. Always 0 for other targets.</summary>
+        public double Warning(int target) => _warning[target];
 
         /// <summary>A new flight: everything stands, everything is loaded, nothing is in the air.</summary>
         public void Reset(ulong seed)
@@ -188,6 +195,9 @@ namespace BlackHorizon.Combat
             _turnRate = _sinceShot = 0;
             _wasFull = _wantsMissile = _wantsBomb = _wantsFlares = false;
         }
+
+        /// <summary>Nothing is missing.</summary>
+        public bool Loaded => Cannon.Left == Cannon.Most && Missiles.Left == Missiles.Most && Bombs.Left == Bombs.Most && Flares.Left == Flares.Most;
 
         /// <summary>Everything is loaded at once, as it is at the base.</summary>
         public void FillUp()

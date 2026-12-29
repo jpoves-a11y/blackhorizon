@@ -61,6 +61,9 @@ namespace BlackHorizon.Gameplay
                 case CrashCause.Mast: return "lost.mast";
                 case CrashCause.Vehicle: return "lost.vehicle";
                 case CrashCause.Aircraft: return "lost.aircraft";
+                case CrashCause.Ship: return "lost.ship";
+                case CrashCause.Missile: return "lost.missile";
+                case CrashCause.Gunfire: return "lost.gunfire";
                 default: return null;
             }
         }

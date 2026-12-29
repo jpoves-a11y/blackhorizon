@@ -383,7 +383,7 @@ namespace BlackHorizon.Tests
             }
 
             int steady = Hits(0), turning = Hits(25);
-            Assert.That(steady, Is.GreaterThan(20));
+            Assert.That(steady, Is.GreaterThan(10));
             Assert.That(turning, Is.LessThan(steady / 2));
         }
 

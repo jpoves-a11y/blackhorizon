@@ -83,6 +83,9 @@ namespace BlackHorizon.Gameplay
         public double topMach;
         public double topAltitudeFt;
         public double topLoadFactor;
+        public int targetsDestroyed;
+        /// <summary>Missiles that were dodged or went for the flares.</summary>
+        public int missilesBeaten;
 
         public void Record(in LandingReport r)
         {
@@ -112,6 +115,8 @@ namespace BlackHorizon.Gameplay
             takeoffs = Math.Max(0, takeoffs);
             landings = Math.Max(0, landings);
             bestScore = Math.Max(0, Math.Min(100, bestScore));
+            targetsDestroyed = Math.Max(0, targetsDestroyed);
+            missilesBeaten = Math.Max(0, missilesBeaten);
         }
     }
 }

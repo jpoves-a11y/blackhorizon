@@ -2,6 +2,7 @@ using System;
 using BlackHorizon.AircraftSystems;
 using BlackHorizon.Audio;
 using BlackHorizon.Cameras;
+using BlackHorizon.Combat;
 using BlackHorizon.Controls;
 using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
@@ -49,6 +50,29 @@ namespace BlackHorizon.Gameplay
         Debris,
         /// <summary>A damaged aircraft was brought back and is whole again.</summary>
         Repaired,
+        /// <summary>One shot of the cannon.</summary>
+        CannonShot,
+        MissileAway,
+        BombAway,
+        FlaresAway,
+        /// <summary>The ring is full: a missile would hit.</summary>
+        LockedOn,
+        /// <summary>A weapon has nothing left, or the ring is not full yet.</summary>
+        WeaponRefused,
+        /// <summary>The value is how big it is, 1 for a missile.</summary>
+        Explosion,
+        /// <summary>The value is what it was worth.</summary>
+        TargetDestroyed,
+        /// <summary>One beep of the warning that a launcher takes aim.</summary>
+        Targeted,
+        /// <summary>One beep while a missile is on its way. The value is the seconds left.</summary>
+        MissileComing,
+        /// <summary>It missed.</summary>
+        Dodged,
+        /// <summary>The value is 1 for a missile and less for a gun.</summary>
+        AircraftHit,
+        /// <summary>Back at the base, all weapons are loaded again.</summary>
+        Rearmed,
     }
 
     public struct SessionEvent
@@ -114,6 +138,7 @@ namespace BlackHorizon.Gameplay
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
         private readonly FlightDisplay _display = new FlightDisplay();
+        private readonly CombatDisplay _combatDisplay = new CombatDisplay();
         private readonly TouchControlsView _controlsView = new TouchControlsView();
         private readonly MfdPages _pages = new MfdPages();
         private readonly StandardAtmosphere _atmosphere = new StandardAtmosphere();
@@ -157,6 +182,8 @@ namespace BlackHorizon.Gameplay
         public SceneryScatter Scatter { get; }
         public WorldGround Ground { get; }
         public PilotLog Log { get; }
+        /// <summary>The fight with the targets on the ground, or nothing when the aircraft carries no weapons.</summary>
+        public CombatDirector Combat { get; }
 
         public FlightPlan Plan { get; private set; }
         public Weather Weather { get; private set; }
@@ -203,6 +230,7 @@ namespace BlackHorizon.Gameplay
             {
                 var words = new HudWords(value);
                 _display.Words = words;
+                _combatDisplay.Words = words;
                 _controlsView.Words = words;
                 _pages.Words = words;
                 Guide.Texts = value;
@@ -211,7 +239,8 @@ namespace BlackHorizon.Gameplay
 
         public event Action<SessionEvent> EventRaised;
 
-        public FlightSession(AircraftConfig aircraft, ControlSettings controls, PilotLog log, CalderCoast terrain = null)
+        /// <param name="weapons">Nothing for an aircraft without weapons, in a region without targets.</param>
+        public FlightSession(AircraftConfig aircraft, ControlSettings controls, PilotLog log, CalderCoast terrain = null, WeaponsConfig weapons = null)
         {
             Terrain = terrain ?? new CalderCoast();
             Ground = new WorldGround(Terrain);
@@ -220,7 +249,8 @@ namespace BlackHorizon.Gameplay
             Aircraft = new AircraftSimulation(aircraft, Ground, new WindField(Weather.Wind, 20340611));
             Aircraft.EventRaised += OnFlightEvent;
             Scatter = new SceneryScatter(Terrain);
-            Aircraft.Obstacles = Trails.Debris.Obstacles = new WorldObstacles(Terrain, Scatter);
+            var obstacles = new FlightObstacles(new WorldObstacles(Terrain, Scatter));
+            Aircraft.Obstacles = Trails.Debris.Obstacles = obstacles;
             Trails.Debris.Hit += ComeDown;
             Controls = new PilotControls(controls, aircraft);
             Controls.Touch.CommandRaised += OnCommand;
@@ -230,6 +260,11 @@ namespace BlackHorizon.Gameplay
             Warnings = new WarningSystem(aircraft);
             Guide.StepReached += step => Raise(SessionCue.GuideStep, (double)step);
             _glass = DefaultGlass(aircraft.geometry.pilotEye);
+            if (weapons != null)
+            {
+                Combat = new CombatDirector(this, weapons);
+                obstacles.Targets = Combat.Battle.Targets;
+            }
         }
 
         /// <summary>Glass 0.62 m ahead of the eye, 15 degrees to each side, 13 down and 8 up.</summary>
@@ -300,6 +335,7 @@ namespace BlackHorizon.Gameplay
             Controls.Reset(Aircraft.State, Aircraft.Telemetry, gearDown);
             Warnings.Reset();
             Effects.Reset();
+            Combat?.Begin();
             Trails.Clear();
             _judge.Reset();
             _lastGear = Aircraft.Telemetry.gear;
@@ -405,6 +441,7 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
+            Combat?.Update(Fighting, Controls.Touch.CannonHeld || input.hardware.cannon, Guide.Teaching, dt);
             Camera.Update(Subject(), dt);
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             FlightTelemetry t = Aircraft.Telemetry;
@@ -428,6 +465,9 @@ namespace BlackHorizon.Gameplay
             bool show = HudVisible && Phase == SessionPhase.Flying && Camera.Mode < CameraMode.Orbit;
             _hudOpacity = SimMath.Damp(_hudOpacity, show ? 1 : 0, HudFade, dt);
         }
+
+        /// <summary>In the air and in one piece: nobody fights on the runway.</summary>
+        private bool Fighting => Phase == SessionPhase.Flying && !_lost && !Aircraft.Telemetry.weightOnWheels;
 
         private void Fly(in SessionInput input, double dt)
         {
@@ -497,17 +537,29 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // Whoever brings a damaged aircraft back and stops gets it mended.
+        // Whoever brings a damaged aircraft back and stops gets it mended, and new ammunition.
         private void Repair(in FlightTelemetry t, in PilotInput pilot, double dt)
         {
-            bool standing = Aircraft.Damage.Any && t.weightOnWheels && t.groundSpeedKnots < 2 && !Aircraft.Gear.Collapsed;
+            bool damaged = Aircraft.Damage.Any, used = Combat != null && !Combat.Battle.Loaded;
+            bool standing = (damaged || used) && t.weightOnWheels && t.groundSpeedKnots < 2 && !Aircraft.Gear.Collapsed;
             _standing = standing ? _standing + dt : 0;
-            if (_standing > RepairSeconds)
+            if (_standing <= RepairSeconds)
             {
-                _standing = 0;
+                return;
+            }
+
+            _standing = 0;
+            if (damaged)
+            {
                 Aircraft.Repair(pilot.throttle);
                 Notice(HudNotice.Repaired);
                 Raise(SessionCue.Repaired);
+            }
+
+            if (used)
+            {
+                Combat.Rearm();
+                Raise(SessionCue.Rearmed);
             }
         }
 
@@ -539,7 +591,7 @@ namespace BlackHorizon.Gameplay
                 lateralG = t.lateralG,
                 axialG = t.axialG,
                 shake = SimMath.Clamp01(t.buffet + (t.weightOnWheels ? 0.25 * SimMath.SmoothStep(20, 160, t.groundSpeedKnots) : 0)
-                    + 0.12 * t.afterburner),
+                    + 0.12 * t.afterburner + (Combat?.Shake ?? 0)),
                 pilotEye = Aircraft.Config.geometry.pilotEye,
                 calm = Controls.ArcadeActive,
                 turning = Controls.ArcadeActive ? Controls.Arcade.Turning : 0,
@@ -600,6 +652,20 @@ namespace BlackHorizon.Gameplay
                 case ControlCommand.Pause:
                     Raise(SessionCue.PauseRequested);
                     break;
+                default:
+                    Use(command);
+                    break;
+            }
+        }
+
+        /// <summary>Launches a missile, drops a bomb or drops flares. A key does the same as the button on the glass.</summary>
+        public void Use(ControlCommand weapon)
+        {
+            switch (weapon)
+            {
+                case ControlCommand.LaunchMissile: Combat?.Battle.PressMissile(); break;
+                case ControlCommand.DropBomb: Combat?.Battle.PressBomb(); break;
+                case ControlCommand.DropFlares: Combat?.Battle.PressFlares(); break;
             }
         }
 
@@ -678,7 +744,7 @@ namespace BlackHorizon.Gameplay
 
             // It keeps most of its speed, unless it stays behind in whatever it hit.
             DebrisField debris = Trails.Debris;
-            bool hit = e.cause >= CrashCause.Tree && e.cause <= CrashCause.Aircraft;
+            bool hit = e.cause >= CrashCause.Tree && e.cause <= CrashCause.Aircraft || e.cause == CrashCause.Ship;
             Vec3d at = s.position + s.attitude.Rotate(root.from);
             Vec3d velocity = s.velocity * (hit ? 0.5 : 0.92) + debris.Scatter(4) + s.attitude.Rotate(new Vec3d(0, 0, -4));
             debris.Throw(Aircraft.Config, e.parts, Pose, s.position, s.attitude, velocity, s.angularVelocity + debris.Scatter(4),
@@ -805,7 +871,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        private void Raise(SessionCue cue, double value = 0, Vec3d position = default, CrashCause cause = CrashCause.None, uint parts = 0)
+        internal void Raise(SessionCue cue, double value = 0, Vec3d position = default, CrashCause cause = CrashCause.None, uint parts = 0)
             => EventRaised?.Invoke(new SessionEvent
             {
                 cue = cue, value = value, cause = cause, parts = parts, position = position, loudness = Loudness(cue, value, position),
@@ -820,6 +886,8 @@ namespace BlackHorizon.Gameplay
                 case SessionCue.Scrape: return Math.Min(1, 0.3 + 0.1 * value);
                 case SessionCue.PartLost: return Math.Min(1, 0.6 + 0.02 * value);
                 case SessionCue.Debris: return Math.Min(0.9, 0.09 * value) * 45 / Math.Max(45, Vec3d.Distance(position, Camera.Pose.position));
+                case SessionCue.Explosion: return Math.Min(1, 0.7 * value) * Math.Sqrt(300 / Math.Max(300, Vec3d.Distance(position, Camera.Pose.position)));
+                case SessionCue.AircraftHit: return Math.Min(1, 0.4 + 0.6 * value);
                 default: return 1;
             }
         }
@@ -863,6 +931,11 @@ namespace BlackHorizon.Gameplay
                 opacity = _hudOpacity,
             };
             _display.Draw(canvas, frame);
+            if (Combat != null)
+            {
+                _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching));
+            }
+
             var throttle = new ThrottleReading
             {
                 enginePower = t.enginePower, burning = t.afterburner > 0.01, wantedKnots = Controls.CruiseKnots, knots = t.calibratedKnots,

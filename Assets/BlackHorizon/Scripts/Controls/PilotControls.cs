@@ -12,6 +12,7 @@ namespace BlackHorizon.Controls
         /// <summary>-1..1, how fast the lever moves.</summary>
         public double throttleRate;
         public bool brake;
+        public bool cannon;
 
         public bool Steering => Math.Abs(pitch) > 0.02 || Math.Abs(roll) > 0.02 || Math.Abs(yaw) > 0.02;
     }
