@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using BlackHorizon.AircraftSystems;
+using BlackHorizon.Combat;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Localisation;
 
@@ -38,6 +39,8 @@ namespace BlackHorizon.Tests
         public static AircraftConfig LoadAircraft(string id) => Load<AircraftConfig>("Aircraft/" + id + ".json");
 
         public static RigDefinition LoadRig(string id) => Load<RigDefinition>("Aircraft/" + id + "_rig.json");
+
+        public static WeaponsConfig LoadWeapons() => Load<WeaponsConfig>("Combat/weapons.json");
 
         public static TextFile LoadTexts() => Load<TextFile>("Text/texts.json");
 

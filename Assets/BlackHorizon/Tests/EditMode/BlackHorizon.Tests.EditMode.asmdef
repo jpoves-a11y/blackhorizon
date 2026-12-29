@@ -11,6 +11,7 @@
         "BlackHorizon.Hud",
         "BlackHorizon.World",
         "BlackHorizon.Audio",
+        "BlackHorizon.Combat",
         "BlackHorizon.Saving",
         "BlackHorizon.Gameplay",
         "UnityEngine.TestRunner",

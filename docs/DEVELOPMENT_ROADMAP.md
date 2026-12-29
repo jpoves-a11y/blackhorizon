@@ -63,8 +63,10 @@ Agreed with the player on 2026-12-29, after step 1. The handling stays as it is:
 | Piece | State |
 | --- | --- |
 | The four buttons on the glass: places on every screen, drawing, words, tests | Done. They appear once `TouchControls.Armed` is set. `CannonHeld` and three new commands say what the player wants, `ShowStock` fills in the number and the ring |
-| Data classes in `Scripts/Combat` (`WeaponsConfig.cs`, `Targets.cs`) | Written, not used |
-| `Data/Combat/weapons.json` and the weapons and targets themselves | Not begun |
+| Data classes in `Scripts/Combat` (`WeaponsConfig.cs`, `Targets.cs`) and their numbers in `Data/Combat/weapons.json` | Written and checked by tests, not used. The numbers are a first guess: nobody has played with them |
+| Ammunition that comes back piece by piece, and all at once when asked to (`WeaponStock.cs`) | Written and tested, not used |
+| Places of the thirteen targets (`TargetSites` in `Targets.cs`): ten on level ground on the two islands, three circles for boats | Chosen and tested. Trees still grow there |
+| The weapons themselves, what targets do, how they are hit and how they shoot back | Not begun |
 | Keys and gamepad, combat display, models, effects, sounds, both front ends | Not begun. They need the row above |
 
 **The player's choices**
@@ -213,3 +215,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | Steps 2 and 3 written down in detail under milestone 2, with the player's choices. Of step 2 only the first data classes exist; nothing uses them yet |
 | 2026-12-29 | The two tests left open from step 1 are written. They found one fault, now corrected: a wreck that still slides leaves its smoke behind it, just where the view stood |
 | 2026-12-29 | The four buttons of step 2 are laid out, drawn and tested, and stay hidden until the aircraft carries weapons |
+| 2026-12-29 | Step 2: the numbers of the weapons, the ammunition that comes back and the places of the targets, with ten tests. Nothing uses them yet, so the buttons stay hidden. The pause button of the preview works on touch |
