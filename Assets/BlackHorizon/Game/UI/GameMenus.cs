@@ -29,10 +29,12 @@ namespace BlackHorizon.Game.UI
         private readonly VisualElement _languageSwitch;
         private readonly VisualElement _cardPlace;
         private readonly Label _lesson;
+        private readonly VisualElement _lessonPlace;
         private readonly Label _hint;
         private readonly Button _first;
         private readonly Dictionary<GameScreen, VisualElement> _screens = new Dictionary<GameScreen, VisualElement>();
         private readonly List<Action> _refresh = new List<Action>();
+        private ScreenLayout _screen;
         private float _hintUntil;
 
         public GameMenus(VisualElement document, GameFlow flow)
@@ -45,6 +47,7 @@ namespace BlackHorizon.Game.UI
             _languageSwitch = _root.Q("language-switch");
             _cardPlace = _root.Q("card-place");
             _lesson = _root.Q<Label>("lesson");
+            _lessonPlace = _root.Q("lesson-place");
             _hint = _root.Q<Label>("hint");
             _first = _root.Q<Button>("go-first");
 
@@ -78,6 +81,7 @@ namespace BlackHorizon.Game.UI
         /// <summary>Keeps everything clear of the notch, the rounded corners and the home indicator.</summary>
         public void SetLayout(in ScreenLayout screen)
         {
+            _screen = screen;
             _safe.style.left = (float)screen.insetLeft;
             _safe.style.right = (float)screen.insetRight;
             _safe.style.top = (float)screen.insetTop;
@@ -102,6 +106,11 @@ namespace BlackHorizon.Game.UI
             if (lesson)
             {
                 _lesson.text = guide.Message;
+                // Between the controls for the two thumbs.
+                FreeSpace free = _flow.Session.Free;
+                _lessonPlace.style.left = (float)(free.messageLeft - _screen.Left);
+                _lessonPlace.style.right = (float)(_screen.Right - free.messageRight);
+                _lessonPlace.style.bottom = (float)(free.messageBottom - _screen.Bottom);
             }
 
             _lesson.EnableInClassList("shown", lesson);

@@ -83,19 +83,34 @@ class Phone {
     await this.page.getByRole('button', { name: text, exact: true }).tap();
   }
 
-  /** What is left of cannon, missiles, bombs and flares, points, targets standing, and one bit for each button that says "now". */
+  /**
+   * What is left of cannon, missiles, bombs and flares, points, targets standing, one bit for each button that says "now", fighters in the
+   * air and fighters shot down.
+   */
   fight() {
     return this.page.evaluate(() => [...window.preview.game.bridge.Fight()]);
   }
 
-  /** Flies to the nearest target, faster than the clock and with the axes of a gamepad, until a button says "now". */
-  hunt(button) {
-    return this.page.evaluate(bit => {
-      const { game, AT } = window.preview, s = game.state, STANDING = [2, 3, 4, 5, 6], NUMBERS = 8;
+  /** Flies straight on, faster than the clock, until so many pictures have passed or one of these numbers of the fight is above zero. */
+  wait(pictures, number) {
+    return this.page.evaluate(([pictures, number]) => {
+      const { bridge } = window.preview.game;
+      for (let i = 0; i < pictures; i++) {
+        if (bridge.Fight()[number] > 0) return true;
+        bridge.Frame(1 / 60, 0, 0, 0, 0.1, 0, 0, 0, false, false);
+      }
+      return false;
+    }, [pictures, number]);
+  }
+
+  /** Flies to the nearest target of these kinds, faster than the clock and with the axes of a gamepad, until a button says "now". */
+  hunt(button, kinds = ON_THE_GROUND) {
+    return this.page.evaluate(([bit, kinds]) => {
+      const { game, AT } = window.preview, s = game.state, NUMBERS = 8;
       const nearest = (east, north) => {
         let first = 0, best = null, least = Infinity;
         [...game.fightCounts].forEach((count, kind) => {
-          for (let i = first; i < first + count && STANDING.includes(kind); i++) {
+          for (let i = first; i < first + count && kinds.includes(kind); i++) {
             const [x, y, z] = game.fightModels.subarray(i * NUMBERS, i * NUMBERS + 3), away = Math.hypot(x - east, z - north);
             if (away < least) [best, least] = [[x, y, z], away];
           }
@@ -105,19 +120,21 @@ class Phone {
       };
       for (let frame = 0; frame < 9000; frame++) {
         const [east, up, north] = [0, 1, 2].map(i => s[AT.eye + i] + s[AT.body + i] + (i === 0 ? s[AT.originEast] : i === 2 ? s[AT.originNorth] : 0));
-        const [fx, fy, fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), goal = nearest(east, north);
+        const [fx, fy, fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), goal = nearest(east, north) ?? [east + 1000 * fx, up, north + 1000 * fz];
         const turn = Math.atan2(goal[0] - east, goal[2] - north) - Math.atan2(fx, fz), slope = Math.atan2(goal[1] - up, Math.hypot(goal[0] - east, goal[2] - north));
         const limit = v => Math.max(-1, Math.min(1, v));
         game.bridge.Frame(1 / 60, 0, 0, 0, limit((Math.max(-0.3, slope) - Math.asin(fy)) * 2), limit(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.6), 0, 0, false, false);
         if (game.bridge.Fight()[6] >> bit & 1) return true;
       }
       return false;
-    }, button);
+    }, [button, kinds]);
   }
 }
 
 const expect = (what, holds) => { if (!holds) throw new Error(what); };
-const [CANNON, MISSILE, BOMB, FLARES] = [0, 1, 2, 3], IN_THE_AIR = 2;
+const [CANNON, MISSILE, BOMB, FLARES] = [0, 1, 2, 3], [STANDING, COMING, DOWN] = [5, 7, 8], IN_THE_AIR = 2;
+/** Places in the list of models that the core counts: what can be aimed at. */
+const ON_THE_GROUND = [2, 3, 4, 5, 6], FIGHTER = 12;
 
 const CHECKS = {
   async 'the pause button stops the flight, and it goes on'(phone) {
@@ -178,17 +195,52 @@ const CHECKS = {
 
   async 'the missile leaves once its button is green, and destroys something'(phone) {
     await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
-    const [, before, , , , standing] = await phone.fight();
+    const fight = await phone.fight(), before = fight[MISSILE], standing = fight[STANDING];
     expect('no target came into the circle', await phone.hunt(MISSILE));
     await phone.tap('Missile');
     await wait(200);
     expect('the missile did not leave', (await phone.fight())[MISSILE] === before - 1);
-    for (let i = 0; i < 6 && (await phone.fight())[5] === standing; i++) {
+    for (let i = 0; i < 6 && (await phone.fight())[STANDING] === standing; i++) {
       await phone.hunt(MISSILE);
       await phone.tap('Missile');
-      await phone.page.evaluate(() => { for (let k = 0; k < 420; k++) window.preview.game.bridge.Frame(1 / 60, 0, 0, 0, 0.1, 0, 0, 0, false, false); });
+      await phone.wait(420);
     }
-    expect('nothing was destroyed', (await phone.fight())[5] < standing);
+    expect('nothing was destroyed', (await phone.fight())[STANDING] < standing);
+  },
+
+  async 'a fighter comes after a while, and a missile brings it down'(phone) {
+    await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
+    expect('somebody is there from the start', (await phone.fight())[COMING] === 0);
+    expect('nobody came', await phone.wait(3000, COMING));
+    for (let i = 0; i < 8 && !(await phone.fight())[DOWN]; i++) {
+      expect('no fighter came into the circle', await phone.hunt(MISSILE, [FIGHTER]));
+      await phone.tap('Missile');
+      await phone.wait(240, DOWN);
+    }
+    expect('no fighter was shot down', (await phone.fight())[DOWN] > 0);
+  },
+
+  async 'the messages of the guided flight cover no button'(phone) {
+    await phone.page.evaluate(start => window.preview.fly(start, true), IN_THE_AIR);
+    await phone.until(() => document.getElementById('guide').classList.contains('show'), 'message');
+    const covered = await phone.page.evaluate(async () => {
+      const { bridge } = window.preview.game, box = document.getElementById('guide'), stage = document.getElementById('stage'), found = new Set();
+      const names = ['Stick', 'Throttle', 'Brake', 'Gear', 'Pause', 'Camera', 'Cannon', 'Missile', 'Bomb', 'Flares'];
+      const { entries } = await (await fetch('data/texts.json')).json(), shown = box.textContent;
+      for (const text of entries.filter(e => e.key.startsWith('guide.')).flatMap(e => [e.en, e.es])) {
+        box.textContent = text;
+        // The box is moved to the left by half its width.
+        const middle = box.offsetLeft, up = stage.offsetHeight - box.offsetTop - box.offsetHeight / 2;
+        if (middle - box.offsetWidth / 2 < 0 || middle + box.offsetWidth / 2 > stage.offsetWidth) found.add(`the edge: ${text}`);
+        for (const name of names) {
+          const [x, y, wide, high] = bridge.Control(name);
+          if (Math.abs(x - middle) < (wide + box.offsetWidth) / 2 && Math.abs(y - up) < (high + box.offsetHeight) / 2) found.add(`${name}: ${text}`);
+        }
+      }
+      box.textContent = shown;
+      return [...found];
+    });
+    expect(covered.join('; '), !covered.length);
   },
 
   async 'the display can be changed in the settings'(phone) {
@@ -202,6 +254,18 @@ const CHECKS = {
     await phone.page.locator('#transparency').fill('0.5');
     const { detail, transparency } = await display();
     expect('the choice was not kept', detail === 0 && Math.abs(transparency - 0.5) < 0.01);
+  },
+
+  async 'the level of the opponents can be chosen and is kept'(phone) {
+    const level = () => phone.page.evaluate(() => JSON.parse(window.preview.game.bridge.SettingsJson()).difficulty);
+    await phone.page.evaluate(() => window.preview.menu());
+    await phone.page.locator('#go-settings').tap();
+    expect('easy is not the first choice', (await level()) === 0);
+    await phone.page.locator('#difficulties button').nth(2).tap();
+    expect('hard was not chosen', (await level()) === 2);
+    expect('hard was not kept', await phone.page.evaluate(() => /"difficulty": ?2/.test(JSON.parse(localStorage.getItem('black-horizon-preview')).settings)));
+    await phone.page.locator('#difficulties button').nth(0).tap();
+    expect('easy was not chosen again', (await level()) === 0);
   },
 };
 

@@ -743,6 +743,14 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static string GuideMessage() => _session.Guide.Message;
 
+        /// <summary>Where a message can stand: from where to where, and how far above the lower edge.</summary>
+        [JSExport]
+        internal static double[] MessagePlace()
+        {
+            FreeSpace free = _session.Free;
+            return new[] { free.messageLeft, free.messageRight, free.messageBottom };
+        }
+
         [JSExport]
         internal static string LandingReport()
         {

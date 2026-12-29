@@ -923,6 +923,9 @@ namespace BlackHorizon.Gameplay
             }
         }
 
+        /// <summary>What the controls leave free of the screen.</summary>
+        public FreeSpace Free => FreeSpace.Find(_layout, Controls.Touch.Widgets);
+
         /// <summary>Flight display and touch controls, in points over the whole screen.</summary>
         public void DrawOverlay(VectorCanvas canvas)
         {
@@ -944,7 +947,7 @@ namespace BlackHorizon.Gameplay
                 velocity = Aircraft.State.velocity,
                 view = View,
                 layout = _layout,
-                free = FreeSpace.Find(_layout, Controls.Touch.Widgets),
+                free = Free,
                 full = !easy,
                 cockpit = Camera.Mode == CameraMode.Cockpit,
                 combiner = _glass,

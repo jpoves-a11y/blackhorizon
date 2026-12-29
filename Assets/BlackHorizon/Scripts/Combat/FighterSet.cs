@@ -75,6 +75,23 @@ namespace BlackHorizon.Combat
             }
         }
 
+        /// <summary>Somebody is here and does not mean to leave.</summary>
+        public bool Fighting
+        {
+            get
+            {
+                foreach (Fighter f in _fighters)
+                {
+                    if (f.Flies && f.mood != FighterMood.Leaving)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>How many more there is a place for. Whoever burns and falls still needs one.</summary>
         public int Room
         {

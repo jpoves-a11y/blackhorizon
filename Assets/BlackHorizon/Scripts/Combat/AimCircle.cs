@@ -78,8 +78,8 @@ namespace BlackHorizon.Combat
         {
             int before = Target, best = -1;
             double least = double.MaxValue, nearest = double.MaxValue;
-            // With a fighter ahead, a target on the ground counts only inside the circle.
-            double ground = FighterAhead(player, ahead) ? 1 : Marked;
+            // While fighters are about, a target on the ground counts only inside the circle.
+            double ground = _foes.Air.Fighting ? 1 : Marked;
             Nearest = -1;
             for (int i = 0; i < _foes.Count; i++)
             {
@@ -122,20 +122,6 @@ namespace BlackHorizon.Combat
             {
                 Ring = 0;
             }
-        }
-
-        private bool FighterAhead(in PlayerState player, in Vec3d ahead)
-        {
-            for (int i = 0; i < _foes.Air.Count; i++)
-            {
-                Vec3d to = _foes.Air[i].position - player.position;
-                if (_foes.Air[i].Flies && _foes.Air[i].mood != FighterMood.Leaving && to.Magnitude < _config.aim.reach && FromMiddle(to, ahead) < Marked)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         // 0 in the middle of the circle, 1 at its rim.

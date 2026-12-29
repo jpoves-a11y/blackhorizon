@@ -422,7 +422,7 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void With_a_fighter_ahead_the_ground_counts_only_inside_the_circle([Values] bool inside)
+        public void While_fighters_are_about_the_ground_counts_only_inside_the_circle([Values] bool inside)
         {
             // A depot straight ahead, or 18 degrees to the right of that and so outside of the circle.
             var battle = new Battle(TestData.LoadWeapons(), new[] { new TargetSite(TargetKind.Depot, inside ? 0 : 2400, 7400, 0) }, Flat);
@@ -434,6 +434,9 @@ namespace BlackHorizon.Tests
 
             int fighter = battle.Foes.OfFighter(0);
             battle.SendTame(700);
+            me.Step();
+            Assert.That(battle.Aim.Target, Is.EqualTo(inside ? 0 : -1));
+            Assert.That(battle.Aim.Nearest, Is.EqualTo(fighter), "the arrow points to the fighter, which is still behind");
             for (int i = 0; i < 30 * 20 && !(battle.Aim.Target == fighter && battle.Aim.Full); i++)
             {
                 me.Step();

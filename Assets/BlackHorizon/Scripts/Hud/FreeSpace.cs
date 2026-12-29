@@ -7,7 +7,8 @@ namespace BlackHorizon.Hud
 {
     /// <summary>
     /// What the buttons leave free. The readings stand in the middle of the top edge, the state of the aircraft and of the fight in
-    /// the corner that has no button, and marks on the world keep out from under the thumbs.
+    /// the corner that has no button, messages stand between the controls for the two thumbs, and marks on the world keep out from under
+    /// them.
     /// </summary>
     public struct FreeSpace
     {
@@ -18,6 +19,10 @@ namespace BlackHorizon.Hud
         private const double Row = 58;
         private const double Inset = 12;
         private const double CornerWidth = 118;
+        /// <summary>A message stands this share of the screen above the lower edge, and needs so many points of height and width.</summary>
+        private const double MessageShare = 0.13;
+        private const double MessageHeight = 105;
+        private const double MessageWidth = 190;
 
         /// <summary>Baseline of the readings.</summary>
         public double readings;
@@ -29,6 +34,10 @@ namespace BlackHorizon.Hud
         public int side;
         /// <summary>The controls for the thumbs end at this height.</summary>
         public double thumbs;
+        /// <summary>Between these two, and from here upwards, there is room for a message.</summary>
+        public double messageLeft;
+        public double messageRight;
+        public double messageBottom;
         private double _middle;
         private IReadOnlyList<ControlWidget> _widgets;
 
@@ -71,8 +80,53 @@ namespace BlackHorizon.Hud
                 _widgets = widgets,
             };
             space.cornerX = space.side > 0 ? layout.Left + Inset : layout.Right - Inset;
+            space.FindMessage(layout);
             return space;
         }
+
+        // Low between the thumbs, or above them when it is too narrow there.
+        private void FindMessage(in ScreenLayout layout)
+        {
+            messageBottom = layout.Bottom + MessageShare * layout.height;
+            FindGap(layout);
+            if (messageRight - messageLeft < MessageWidth)
+            {
+                messageBottom = thumbs + Inset;
+                FindGap(layout);
+            }
+        }
+
+        // The widest gap between two controls, or between one of them and the edge.
+        private void FindGap(in ScreenLayout layout)
+        {
+            messageLeft = messageRight = 0;
+            for (int i = -1; i < _widgets.Count; i++)
+            {
+                if (i >= 0 && !BesideMessage(_widgets[i]))
+                {
+                    continue;
+                }
+
+                double from = i < 0 ? layout.Left : _widgets[i].X + 0.5 * _widgets[i].Width, to = layout.Right;
+                for (int k = 0; k < _widgets.Count; k++)
+                {
+                    ControlWidget w = _widgets[k];
+                    if (k != i && BesideMessage(w) && w.X + 0.5 * w.Width > from)
+                    {
+                        to = Math.Min(to, w.X - 0.5 * w.Width);
+                    }
+                }
+
+                if (to - from > messageRight - messageLeft)
+                {
+                    messageLeft = from;
+                    messageRight = to;
+                }
+            }
+        }
+
+        private bool BesideMessage(ControlWidget w)
+            => w.Visible && w.Y + 0.5 * w.Height > messageBottom && w.Y - 0.5 * w.Height < messageBottom + MessageHeight;
 
         /// <summary>Whether a box around this place touches no control.</summary>
         public bool Clear(double x, double y, double halfWidth, double halfHeight) => InTheWay(x, y, halfWidth, halfHeight) == null;

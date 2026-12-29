@@ -54,6 +54,7 @@ function layout() {
   unit = Math.max(1, Math.min(w / 900, h / 420));
   if (!game) return;
   bridge.Layout(w / unit, h / unit, safe.l / unit, safe.r / unit, safe.t / unit, safe.b / unit);
+  lesson = -1;
   renderer.resize(w / unit, h / unit, (devicePixelRatio || 1) * unit);
 }
 
@@ -420,6 +421,14 @@ function react(e) {
   }
 }
 
+/** The message of the guided flight stands between the controls for the two thumbs. */
+function teach(text) {
+  const [left, right, bottom] = bridge.MessagePlace().map(v => v * unit), box = $('guide');
+  Object.assign(box.style, { left: `${(left + right) / 2}px`, bottom: `${bottom}px`, maxWidth: `min(44cqw, ${right - left - 16}px)` });
+  if (text) box.textContent = text;
+  box.classList.toggle('show', !!text);
+}
+
 function tick(now) {
   requestAnimationFrame(tick);
   if (document.hidden || screenName === 'failed') return;
@@ -459,9 +468,7 @@ function tick(now) {
   const message = screenName === 'flight' && state[AT.step] ? state[AT.message] : 0;
   if (message !== lesson) {
     lesson = message;
-    const text = message ? bridge.GuideMessage() : '';
-    if (text) $('guide').textContent = text;
-    $('guide').classList.toggle('show', !!text);
+    teach(message ? bridge.GuideMessage() : '');
   }
   sound.update(state.subarray(AT.sound, AT.sound + 18), state[AT.paused] > 0, flying ? state[AT.warnings] : 0);
 }

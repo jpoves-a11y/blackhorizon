@@ -110,7 +110,7 @@ dd { text-align: right; font-weight: 500; }
 #card.wide #cardbuttons { flex-direction: row; }
 #card.wide #cardbuttons button { width: auto; flex: 1 1 auto; }
 
-#guide { position: absolute; left: 50%; bottom: calc(var(--b) + 13cqh); transform: translateX(-50%); max-width: 44cqw; padding: .3em .9em .4em; border-radius: 3px; background: rgb(11 16 20 / .62); text-align: center; pointer-events: none; font-weight: 500; font-size: clamp(17px, 4.9cqh, 27px); line-height: 1.2; opacity: 0; transition: opacity .25s; }
+#guide { position: absolute; transform: translateX(-50%); width: max-content; padding: .3em .9em .4em; border-radius: 3px; background: rgb(11 16 20 / .62); text-align: center; pointer-events: none; font-weight: 500; font-size: clamp(17px, 4.9cqh, 27px); line-height: 1.2; opacity: 0; transition: opacity .25s; }
 #guide.show { opacity: 1; }
 
 #tools { position: absolute; right: calc(var(--r) + 12px); top: calc(var(--t) + 8px); display: none; gap: 8px; }

@@ -111,6 +111,23 @@ namespace BlackHorizon.Tests
             }
         }
 
+        // The lessons of the guided flight. Three lines of them are as high as a button.
+        [Test]
+        public void There_is_room_for_a_message_that_covers_no_control([Values] ControlScheme scheme, [Values] bool leftHanded, [Range(0, 5)] int screen)
+        {
+            ScreenLayout layout = Screens[screen];
+            TouchControls touch = Glass(layout, scheme, leftHanded);
+            FreeSpace free = FreeSpace.Find(layout, touch.Widgets);
+            Assert.That(free.messageRight - free.messageLeft, Is.GreaterThan(190));
+            Assert.That(free.messageLeft, Is.GreaterThanOrEqualTo(layout.Left));
+            Assert.That(free.messageRight, Is.LessThanOrEqualTo(layout.Right));
+            // The advanced scheme fills the lower half of a phone. There it goes above the controls.
+            Assert.That(free.messageBottom, Is.InRange(layout.Bottom, scheme == ControlScheme.Advanced ? 0.7 * layout.height : layout.CentreY));
+            double x = 0.5 * (free.messageLeft + free.messageRight), half = 0.5 * (free.messageRight - free.messageLeft) - 1;
+            Assert.That(free.Clear(x, free.messageBottom + 40, half, 39), Is.True);
+            TestContext.WriteLine($"{free.messageLeft:0} to {free.messageRight:0} at {free.messageBottom:0}");
+        }
+
         [Test]
         public void Only_the_most_urgent_warning_shows()
         {

@@ -387,14 +387,12 @@
 
 .lesson-place {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 13%;
+    padding: 0 8px;
     align-items: center;
 }
 
 .interface .lesson {
-    max-width: 44%;
+    max-width: 100%;
     padding: 5px 14px 6px 14px;
     border-radius: 3px;
     font-size: 19px;
