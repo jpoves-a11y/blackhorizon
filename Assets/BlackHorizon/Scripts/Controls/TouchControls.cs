@@ -197,7 +197,8 @@ namespace BlackHorizon.Controls
         }
 
         /// <summary>Shows only the controls that do something in the current situation.</summary>
-        public void SetContext(bool onGround, bool gearDown)
+        /// <param name="wheelsWanted">Lowering the wheels makes sense here. Those that are down can always be raised.</param>
+        public void SetContext(bool onGround, bool gearDown, bool wheelsWanted = true)
         {
             _onGround = onGround;
             _gearDown = gearDown;
@@ -208,7 +209,7 @@ namespace BlackHorizon.Controls
             _speedBrake.Visible = advanced;
             _wheelBrake.Visible = advanced && (onGround || gearDown || Editing);
             _recentre.Visible = _settings.scheme == ControlScheme.Gyroscope;
-            _gear.Visible = !onGround || Editing;
+            _gear.Visible = !onGround && (gearDown || wheelsWanted) || Editing;
             _gear.Lit = gearDown;
             _cannon.Visible = _missile.Visible = _bomb.Visible = _flares.Visible = Armed && (!onGround || Editing);
             _throttle.Visible = true;

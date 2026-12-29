@@ -29,6 +29,8 @@ namespace BlackHorizon.Hud
         /// </summary>
         public const float Feather = 2.2f;
         private const float SolidFill = 1000f;
+        /// <summary>Cosine of the sharpest turn at which the parts of a path still share a corner.</summary>
+        private const double Sharpest = -0.5;
 
         private CanvasVertex[] _vertices;
         private int[] _indices;
@@ -112,6 +114,96 @@ namespace BlackHorizon.Hud
             Quad(start);
         }
 
+        /// <summary>
+        /// A line through several points, pairs of x and y. Its parts share their corners instead of lying on top of each other, so
+        /// that it keeps one even tone while it is half transparent.
+        /// </summary>
+        public void Path(ReadOnlySpan<double> points, bool closed = false)
+        {
+            int count = points.Length / 2, parts = closed ? count : count - 1;
+            if (_clipCount > 0 || parts < 2)
+            {
+                for (int i = 0; i < parts; i++)
+                {
+                    int next = 2 * ((i + 1) % count);
+                    Line(points[2 * i], points[2 * i + 1], points[next], points[next + 1]);
+                }
+
+                return;
+            }
+
+            float half = (float)(0.5 * Width), reach = half + Feather;
+            int before = -1, first = -1;
+            if (closed && Joint(points, count, 0, reach, out double cx, out double cy))
+            {
+                before = first = Pair(points[0], points[1], cx, cy, reach, half);
+            }
+
+            for (int i = 0; i < parts; i++)
+            {
+                int to = (i + 1) % count;
+                Direction(points, i, to, out double dx, out double dy);
+                int from = before >= 0 ? before
+                    : Pair(points[2 * i] - dx * half * 0.9, points[2 * i + 1] - dy * half * 0.9, -dy * reach, dx * reach, reach, half);
+                int end;
+                if (to == 0 && first >= 0)
+                {
+                    end = first;
+                }
+                else if ((closed || to < count - 1) && Joint(points, count, to, reach, out cx, out cy))
+                {
+                    before = end = Pair(points[2 * to], points[2 * to + 1], cx, cy, reach, half);
+                }
+                else
+                {
+                    before = -1;
+                    end = Pair(points[2 * to] + dx * half * 0.9, points[2 * to + 1] + dy * half * 0.9, -dy * reach, dx * reach, reach, half);
+                }
+
+                Between(from, end);
+            }
+        }
+
+        private static void Direction(ReadOnlySpan<double> points, int from, int to, out double dx, out double dy)
+        {
+            dx = points[2 * to] - points[2 * from];
+            dy = points[2 * to + 1] - points[2 * from + 1];
+            double length = Math.Max(1e-9, Math.Sqrt(dx * dx + dy * dy));
+            dx /= length;
+            dy /= length;
+        }
+
+        // From a point of the path to the corner that the parts before and after it share. None where the path turns back sharply:
+        // it would stick out like a thorn.
+        private static bool Joint(ReadOnlySpan<double> points, int count, int at, double reach, out double cx, out double cy)
+        {
+            Direction(points, (at + count - 1) % count, at, out double ax, out double ay);
+            Direction(points, at, (at + 1) % count, out double bx, out double by);
+            double turn = ax * bx + ay * by, scale = reach / Math.Max(0.1, 1 + turn);
+            cx = -(ay + by) * scale;
+            cy = (ax + bx) * scale;
+            return turn > Sharpest;
+        }
+
+        // Both edges of a line at one place.
+        private int Pair(double x, double y, double nx, double ny, float reach, float half)
+        {
+            int start = Reserve(2, 6);
+            Put(start, x + nx, y + ny, reach, half);
+            Put(start + 1, x - nx, y - ny, -reach, half);
+            return start;
+        }
+
+        private void Between(int from, int to)
+        {
+            _indices[IndexCount++] = from;
+            _indices[IndexCount++] = from + 1;
+            _indices[IndexCount++] = to + 1;
+            _indices[IndexCount++] = from;
+            _indices[IndexCount++] = to + 1;
+            _indices[IndexCount++] = to;
+        }
+
         public void Dashed(double x0, double y0, double x1, double y1, double dash, double gap)
         {
             double dx = x1 - x0, dy = y1 - y0;
@@ -135,6 +227,28 @@ namespace BlackHorizon.Hud
         {
             double sweep = to - from;
             int segments = Math.Max(3, (int)Math.Ceiling(Math.Abs(sweep) * Math.Sqrt(Math.Max(radius, 1)) * 1.1));
+            if (_clipCount == 0)
+            {
+                // One strip without joints: its edges are circles as well.
+                float half = (float)(0.5 * Width), outside = half + Feather, inside = -(float)Math.Min(outside, radius);
+                int before = 0;
+                for (int i = 0; i <= segments; i++)
+                {
+                    double a = from + sweep * i / segments, cos = Math.Cos(a), sin = Math.Sin(a);
+                    int start = Reserve(2, 6);
+                    Put(start, cx + (radius + outside) * cos, cy + (radius + outside) * sin, outside, half);
+                    Put(start + 1, cx + (radius + inside) * cos, cy + (radius + inside) * sin, inside, half);
+                    if (i > 0)
+                    {
+                        Between(before, start);
+                    }
+
+                    before = start;
+                }
+
+                return;
+            }
+
             double px = cx + radius * Math.Cos(from), py = cy + radius * Math.Sin(from);
             for (int i = 1; i <= segments; i++)
             {
@@ -150,10 +264,8 @@ namespace BlackHorizon.Hud
 
         public void Rect(double x, double y, double width, double height)
         {
-            Line(x, y, x + width, y);
-            Line(x + width, y, x + width, y + height);
-            Line(x + width, y + height, x, y + height);
-            Line(x, y + height, x, y);
+            ReadOnlySpan<double> corners = stackalloc[] { x, y, x + width, y, x + width, y + height, x, y + height };
+            Path(corners, true);
         }
 
         public void FillRect(double x, double y, double width, double height)

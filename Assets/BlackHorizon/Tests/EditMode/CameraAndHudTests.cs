@@ -130,6 +130,7 @@ namespace BlackHorizon.Tests
                 velocity = attitude.Rotate(new Vec3d(170, 2, 14)),
                 view = new CameraView(new CameraPose { position = cockpit ? eye : position + new Vec3d(-10, -5, -4), attitude = attitude, fovDeg = 57 }, 852, 393),
                 layout = ScreenLayout.Phone,
+                free = FreeSpace.Find(ScreenLayout.Phone, new TouchControls(new ControlSettings(), 0.77).Widgets),
                 cockpit = cockpit,
                 combiner = new[]
                 {
@@ -143,18 +144,21 @@ namespace BlackHorizon.Tests
                 },
                 showApproach = true, showTarget = true, target = new Vec3d(0.8, 0.6, 0),
                 showWaypoint = true, waypoint = new Vec3d(3000, -8000, -160), waypointName = "LIGHTHOUSE",
-                wheelBrakes = true, approachPower = true, time = 0.1, opacity = 1,
+                showHome = true, home = new Vec3d(9000, 4000, -30), showFuel = true,
+                wheelBrakes = true, approachPower = true, time = 0.1, opacity = 1, clarity = 0.7,
             };
         }
 
         [Test]
-        public void Flight_display_draws_without_garbage([Values] bool cockpit, [Values("en", "es")] string language)
+        public void Flight_display_draws_without_garbage([Values] bool cockpit, [Values] bool full, [Values("en", "es")] string language)
         {
             var canvas = new VectorCanvas(16384);
             var display = new FlightDisplay { Words = new HudWords(TestData.Texts(language)) };
             HudFrame frame = Frame(cockpit, (Warning)0x3FF & ~Warning.PullUp);
+            frame.full = full;
+            frame.telemetry.fuelFraction = 0.2;
             display.Draw(canvas, frame);
-            Assert.That(canvas.VertexCount, Is.GreaterThan(400));
+            Assert.That(canvas.VertexCount, Is.GreaterThan(full ? 600 : 250));
             for (int i = 0; i < canvas.VertexCount; i++)
             {
                 CanvasVertex v = canvas.Vertices[i];

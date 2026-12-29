@@ -8,18 +8,30 @@ namespace BlackHorizon.Hud
     {
         public static readonly HudWords None = new HudWords(TextTable.None);
 
+        public readonly string Speed, SpeedUnit, Height, Metres, Kilometres, FuelLeft, Turbo;
         public readonly string Fuel, Gear, Brakes, SpeedBrake, AutoPower;
         public readonly string PullUp, Stall, EngineOut, GearUp, SinkRate, Overspeed, GearSpeed, OverG, FuelLow, Bingo;
         public readonly string Damaged, Repaired;
         public readonly string GearButton, BrakeButton, WheelButton, SpeedBrakeButton;
         public readonly string CannonButton, MissileButton, BombButton, FlaresButton;
         public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget;
-        public readonly string Targets, Points, Locked, Drop, Warned, Incoming, Turn;
+        public readonly string Targets, Points, Fire, Drop, Warned, Incoming, Turn;
         public readonly string Destroyed, AllDestroyed, Dodged, Fooled, NotReady, NoTarget, Empty, Hit, Loaded;
         public readonly string Flow, Nozzle, Temperature, Flaps, SpeedBrakeShort, Home, North, East, South, West;
 
+        /// <summary>What stands before the decimal places.</summary>
+        public char Point { get; }
+
         public HudWords(TextTable texts)
         {
+            Point = texts.Numbers.NumberDecimalSeparator[0];
+            Speed = texts["hud.speed"];
+            SpeedUnit = texts["hud.kmh"];
+            Height = texts["hud.height"];
+            Metres = texts["hud.metres"];
+            Kilometres = texts["hud.kilometres"];
+            FuelLeft = texts["hud.fuelLeft"];
+            Turbo = texts["hud.turbo"];
             Fuel = texts["hud.fuel"];
             Gear = texts["hud.gear"];
             Brakes = texts["hud.brakes"];
@@ -52,7 +64,7 @@ namespace BlackHorizon.Hud
             BoatTarget = texts["hud.target.Boat"];
             Targets = texts["hud.targets"];
             Points = texts["hud.points"];
-            Locked = texts["hud.locked"];
+            Fire = texts["hud.fire"];
             Drop = texts["hud.drop"];
             Warned = texts["hud.warned"];
             Incoming = texts["hud.incoming"];

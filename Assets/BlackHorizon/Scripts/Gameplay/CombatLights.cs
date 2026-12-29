@@ -7,11 +7,13 @@ namespace BlackHorizon.Gameplay
 {
     /// <summary>
     /// Everything of the fight that shines, in the same form as the lamps of the region: engines of missiles, flares, the flash of
-    /// the cannon and the red light of a launcher that is about to fire.
+    /// the cannon, the heads of the streaks and the red light of a launcher that is about to fire.
     /// </summary>
     public sealed class CombatLights
     {
-        public const int Most = Battle.MostRockets + Battle.MostSparks + 6;
+        public const int Most = Battle.MostRockets + Battle.MostSparks + 6 + MostHeads;
+        /// <summary>Streaks that glow at their head. Seen from behind there is little more of them to see.</summary>
+        private const int MostHeads = 30;
         private const float AllAround = -10;
         private const double FlashSeconds = 0.045;
 
@@ -40,7 +42,7 @@ namespace BlackHorizon.Gameplay
                 if (s.left > 0)
                 {
                     double power = Math.Min(1, s.left / 0.5) * (0.82 + 0.18 * Math.Sin(time * 53 + 2.4 * i));
-                    Add(s.position, 1.3, 84 * power, 50 * power, 19 * power);
+                    Add(s.position, 0.42, 52 * power, 31 * power, 12 * power);
                 }
             }
 
@@ -54,6 +56,16 @@ namespace BlackHorizon.Gameplay
                 if (battle.Warning(i) > 0 && time * 3.5 % 1 < 0.5)
                 {
                     Add(battle.Targets[i].Top + new Vec3d(0, 0, -0.6), 1.1, 70, 5, 2);
+                }
+            }
+
+            for (int i = 0, heads = 0; i < battle.Streaks.Length && heads < MostHeads; i++)
+            {
+                ref readonly Streak s = ref battle.Streaks[i];
+                if (s.Live && s.clock > 0)
+                {
+                    heads++;
+                    Add(s.Position, 0.42, s.atPlayer ? 58 : 44, s.atPlayer ? 11 : 28, s.atPlayer ? 5 : 9);
                 }
             }
         }

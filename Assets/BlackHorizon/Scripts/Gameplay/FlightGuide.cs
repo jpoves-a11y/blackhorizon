@@ -32,6 +32,8 @@ namespace BlackHorizon.Gameplay
     {
         private const double MinimumShow = 1.4;
         private const double GateDistance = 7000;
+        /// <summary>Knots at which the wheels can come out.</summary>
+        private const double SlowEnough = 285;
 
         private double _shown;
         private double _turned;
@@ -40,6 +42,7 @@ namespace BlackHorizon.Gameplay
         private bool _landsItself;
         private string _runway;
         private TextTable _texts = TextTable.None;
+        private bool _everyday = true;
 
         public GuideStep Step { get; private set; } = GuideStep.Idle;
         /// <summary>A lesson is under way. The targets leave the player alone until it is over.</summary>
@@ -61,6 +64,19 @@ namespace BlackHorizon.Gameplay
                 _texts = value;
                 _runway = null;
                 Write();
+            }
+        }
+
+        /// <summary>Kilometres per hour instead of knots.</summary>
+        public bool Everyday
+        {
+            set
+            {
+                if (_everyday != value)
+                {
+                    _everyday = value;
+                    Write();
+                }
             }
         }
 
@@ -208,7 +224,7 @@ namespace BlackHorizon.Gameplay
                     return !OnFinal(position, t, runway) ? Step
                         : _scheme == ControlScheme.Arcade ? GuideStep.LowerGear : GuideStep.SlowDown;
                 case GuideStep.SlowDown:
-                    return t.calibratedKnots < 285 ? GuideStep.LowerGear : Step;
+                    return t.calibratedKnots < SlowEnough ? GuideStep.LowerGear : Step;
                 case GuideStep.LowerGear:
                     return wheels ? GuideStep.FinalApproach : Step;
                 case GuideStep.FinalApproach:
@@ -253,7 +269,7 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Steer: return _texts["guide.steer" + how];
                 case GuideStep.Lighthouse: return _texts["guide.lighthouse"];
                 case GuideStep.ReturnToBase: return _texts["guide.return"];
-                case GuideStep.SlowDown: return _texts["guide.slowDown"];
+                case GuideStep.SlowDown: return _texts.Format("guide.slowDown", Figures.Speed(_texts, SlowEnough, _everyday));
                 case GuideStep.LowerGear: return _texts[arcade ? "guide.lowerGear.arcade" : "guide.lowerGear"];
                 case GuideStep.FinalApproach:
                     return _texts[_landsItself ? "guide.final.itself" : arcade ? "guide.final.arcade" : "guide.final.stick"];

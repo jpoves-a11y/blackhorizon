@@ -40,6 +40,9 @@ namespace BlackHorizon.Hud
         public Vec3d velocity;
         public CameraView view;
         public ScreenLayout layout;
+        public FreeSpace free;
+        /// <summary>The complete set of symbols, in knots and feet, instead of the easy readings.</summary>
+        public bool full;
         /// <summary>True inside the cockpit: symbols are green and clipped to the combiner glass.</summary>
         public bool cockpit;
         /// <summary>Corners of the glass in aircraft axes, counter-clockwise as the pilot sees them.</summary>
@@ -57,13 +60,27 @@ namespace BlackHorizon.Hud
         public bool showWaypoint;
         public Vec3d waypoint;
         public string waypointName;
+        /// <summary>The base, marked on the compass.</summary>
+        public bool showHome;
+        public Vec3d home;
+        /// <summary>The fuel can run out. In the arcade scheme it cannot.</summary>
+        public bool showFuel;
         public bool wheelBrakes;
         public bool approachPower;
         public bool avoidingTerrain;
         public double time;
+        /// <summary>0..1, fades the whole display in and out.</summary>
         public double opacity;
+        /// <summary>0..1, how solid everything is that is no warning.</summary>
+        public double clarity;
+
+        /// <summary>The same for thin lines and letters. They stay a little stronger, otherwise nobody could read them.</summary>
+        public double Ink => InkOf(clarity);
+
+        public static double InkOf(double clarity) => 0.5 + 0.5 * clarity;
     }
 
+    /// <summary>One meaning for each colour: amber is a target or a caution, green is "now", red is danger, blue is the player's hand.</summary>
     public static class HudPalette
     {
         public static readonly uint Projected = VectorCanvas.Rgba(0.42, 1.00, 0.62, 0.95);
@@ -72,6 +89,7 @@ namespace BlackHorizon.Hud
         public static readonly uint Accent = VectorCanvas.Rgba(0.38, 0.84, 0.96, 0.96);
         public static readonly uint Caution = VectorCanvas.Rgba(1.00, 0.74, 0.25, 0.98);
         public static readonly uint Danger = VectorCanvas.Rgba(1.00, 0.33, 0.27, 1.00);
+        /// <summary>Good news, and "now": what is green can be used at this moment.</summary>
         public static readonly uint Good = VectorCanvas.Rgba(0.45, 0.95, 0.60, 0.96);
         public static readonly uint Panel = VectorCanvas.Rgba(0.03, 0.06, 0.09, 0.34);
     }

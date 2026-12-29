@@ -36,6 +36,10 @@ namespace BlackHorizon.Controls
     /// </summary>
     public sealed class PilotControls
     {
+        /// <summary>The button for the wheels is there this close to the runway, metres, and wherever the aircraft is this slow, knots.</summary>
+        private const double WheelsNear = 15000;
+        private const double WheelsSlow = 260;
+
         private readonly ControlSettings _settings;
         private readonly CruiseControl _cruise;
         private readonly double _wheelsKnots;
@@ -97,7 +101,8 @@ namespace BlackHorizon.Controls
         {
             FlightTelemetry t = f.telemetry;
             bool onGround = _onGround = t.weightOnWheels;
-            Touch.SetContext(onGround, GearDown || GearWaiting);
+            bool near = f.runway.valid && Vec3d.Distance(f.runway.aim, f.state.position) < WheelsNear;
+            Touch.SetContext(onGround, GearDown || GearWaiting, near || t.calibratedKnots < WheelsSlow);
             Gyro.Update(f.gravity, _settings, dt);
 
             if (f.hardware.throttleRate != 0)

@@ -25,13 +25,14 @@ namespace BlackHorizon.Gameplay
 
         public string Title(TextTable texts) => texts[unharmed ? "lost.titleUnharmed" : "lost.title"];
 
-        public string Text(TextTable texts)
+        /// <param name="everyday">Kilometres per hour instead of knots.</param>
+        public string Text(TextTable texts, bool everyday = true)
         {
             var text = new StringBuilder();
             string key = cause == CrashCause.None && resting && wheelsUp ? "lost.wheelsUp" : Key(cause);
             if (key != null)
             {
-                text.Append(texts.Format(key, (int)System.Math.Round(knots)));
+                text.Append(texts.Format(key, Figures.Speed(texts, knots, everyday)));
             }
 
             if (unharmed)

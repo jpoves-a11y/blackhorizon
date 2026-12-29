@@ -6,25 +6,54 @@ namespace BlackHorizon.Hud
     /// <summary>Shows where a place is: a diamond on it, or an arrow at the edge of the display that points the shorter way round.</summary>
     internal static class PlaceMark
     {
-        /// <param name="number">Written under the name with one decimal, for example how far away it is.</param>
-        public static void Draw(VectorCanvas canvas, in HudFrame f, in Vec3d place, string name, double number, uint color)
+        /// <summary>In the cockpit the picture ends here above the panel, as a share of the height, counted from the middle.</summary>
+        private const double Panel = 0.13;
+        private const double Letters = 9;
+        /// <summary>From the tip of an arrow to the end of what is written beside it.</summary>
+        private const double ArrowWidth = 72;
+
+        /// <summary>Below this height there is no picture: the panel of the cockpit, or the edge of the screen.</summary>
+        public static double Lowest(in HudFrame f) => f.cockpit ? f.layout.CentreY - Panel * f.layout.height : f.layout.Bottom;
+
+        /// <summary>Whether something of this size can be marked at a place of the screen: not under a thumb, a reading or the panel.</summary>
+        public static bool Fits(in HudFrame f, double x, double y, double radius)
+            => Math.Abs(x - f.layout.CentreX) < 0.42 * f.layout.width && y < f.free.readings - 46 && y > Lowest(f) + 14
+                && f.free.Clear(x, y, radius, radius);
+
+        /// <summary>A line of text that belongs to a mark: centred on it, or a little beside, so that it ends before the buttons.</summary>
+        public static void Label(VectorCanvas canvas, in HudFrame f, string text, double x, double y, double size)
+            => canvas.Text(text, f.free.Aside(x, y + 0.5 * size, 0.5 * StrokeFont.Measure(text, size) + 2, 0.5 * size + 2), y, size, TextAlign.Centre);
+
+        /// <summary>The same for a distance.</summary>
+        public static void Label(VectorCanvas canvas, HudWords words, in HudFrame f, double metres, double x, double y)
+            => Quantity.Distance(canvas, words, metres, !f.full, f.free.Aside(x, y + 0.5 * Letters, 0.5 * Quantity.WidestDistance, 0.5 * Letters + 2), y, Letters,
+                TextAlign.Centre);
+
+        /// <param name="name">Written beside it, or nothing.</param>
+        /// <param name="distance">Says how far away it is as well.</param>
+        public static void Draw(VectorCanvas canvas, HudWords words, in HudFrame f, in Vec3d place, string name, bool distance, uint color)
         {
             Vec3d to = place - f.view.Pose.position;
             Vec3d local = f.view.Pose.attitude.InverseRotate(to);
-            double limitX = f.layout.width * 0.34, limitY = f.layout.height * 0.33;
-            double cx = f.layout.CentreX, cy = f.layout.CentreY;
+            double cx = f.layout.CentreX, cy = f.layout.CentreY, metres = Vec3d.Distance(place, f.position);
             bool ahead = f.view.ProjectDirection(to, out double x, out double y);
             canvas.Color = color;
-            canvas.Width = 1.5;
-            if (ahead && Math.Abs(x - cx) < limitX && Math.Abs(y - cy) < limitY)
+            const double R = 7;
+            if (ahead && Fits(f, x, y, R))
             {
-                const double R = 7;
-                canvas.Line(x - R, y, x, y + R);
-                canvas.Line(x, y + R, x + R, y);
-                canvas.Line(x + R, y, x, y - R);
-                canvas.Line(x, y - R, x - R, y);
-                canvas.Text(name, x, y + 14, 9, TextAlign.Centre);
-                canvas.Decimal(number, x, y - 22, 9, TextAlign.Centre);
+                canvas.Width = 1.8;
+                canvas.Path(stackalloc[] { x - R, y, x, y + R, x + R, y, x, y - R }, true);
+                canvas.Width = 1.4;
+                if (name != null)
+                {
+                    Label(canvas, f, name, x, y + 13, Letters);
+                }
+
+                if (distance)
+                {
+                    Label(canvas, words, f, metres, x, y - 21);
+                }
+
                 return;
             }
 
@@ -36,22 +65,49 @@ namespace BlackHorizon.Hud
                 dx = dx == 0 ? 1 : dx;
             }
 
+            double limitX = Math.Max(f.layout.width * 0.24, Math.Min(f.layout.width * 0.42, 150)), limitY = f.layout.height * 0.30;
             double m = Math.Max(1e-6, Math.Sqrt(dx * dx / (limitX * limitX) + dy * dy / (limitY * limitY)));
+            double length = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy)), ux = dx / length, uy = dy / length;
             x = cx + dx / m;
-            y = cy + dy / m;
-            double length = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy));
-            double ux = dx / length, uy = dy / length;
-            for (int i = 0; i < 2; i++)
+            y = Math.Max(cy + dy / m, Lowest(f) + 8);
+            double side = ux > 0.3 ? -1 : ux < -0.3 ? 1 : 0;
+            if (name != null || distance)
             {
-                double ax = x - ux * 7 * i, ay = y - uy * 7 * i;
-                canvas.Line(ax, ay, ax - ux * 7 - uy * 7, ay - uy * 7 + ux * 7);
-                canvas.Line(ax, ay, ax - ux * 7 + uy * 7, ay - uy * 7 - ux * 7);
+                // The arrow and its words move together.
+                double middle = x + side * 0.5 * ArrowWidth, moved = f.free.Aside(middle, y, 0.5 * ArrowWidth + 2, 14);
+                if (f.free.Clear(moved, y, 0.5 * ArrowWidth + 2, 14))
+                {
+                    x += moved - middle;
+                }
+                else
+                {
+                    y = f.free.thumbs + 24;
+                }
             }
 
-            double side = ux > 0.3 ? -1 : ux < -0.3 ? 1 : 0;
+            Arrow(canvas, x, y, ux, uy);
+            canvas.Width = 1.4;
             TextAlign align = side < 0 ? TextAlign.Right : side > 0 ? TextAlign.Left : TextAlign.Centre;
-            canvas.Text(name, x + side * 24, y + 3, 9, align);
-            canvas.Decimal(number, x + side * 24, y - 11, 9, align);
+            // Beside the arrow, or on the inner side of one that points up or down.
+            double textX = x + side * 23, textY = side == 0 ? y - Math.Sign(uy) * 28 : y;
+            if (name != null)
+            {
+                canvas.Text(name, textX, distance ? textY + 2.5 : textY - 4.5, Letters, align);
+            }
+
+            if (distance)
+            {
+                Quantity.Distance(canvas, words, metres, !f.full, textX, name != null ? textY - 11.5 : textY - 4.5, Letters, align);
+            }
+        }
+
+        // Longer than wide and with a notch, so that nobody has to guess which corner is the tip.
+        private static void Arrow(VectorCanvas canvas, double x, double y, double ux, double uy)
+        {
+            const double Long = 18, Half = 8, Notch = 13;
+            double backX = x - ux * Long, backY = y - uy * Long, notchX = x - ux * Notch, notchY = y - uy * Notch;
+            canvas.FillTriangle(x, y, backX - uy * Half, backY + ux * Half, notchX, notchY);
+            canvas.FillTriangle(x, y, notchX, notchY, backX + uy * Half, backY - ux * Half);
         }
     }
 }

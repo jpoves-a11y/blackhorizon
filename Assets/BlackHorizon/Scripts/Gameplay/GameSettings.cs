@@ -1,6 +1,7 @@
 using System;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
+using BlackHorizon.Hud;
 using BlackHorizon.Localisation;
 
 namespace BlackHorizon.Gameplay
@@ -25,6 +26,7 @@ namespace BlackHorizon.Gameplay
         public int version = CurrentVersion;
         public LanguageChoice language = LanguageChoice.Automatic;
         public ControlSettings controls = new ControlSettings();
+        public DisplaySettings display = new DisplaySettings();
         public QualityTier quality = QualityTier.Automatic;
         /// <summary>0 lets the device decide between 30 and 60.</summary>
         public int frameRate;
@@ -47,6 +49,8 @@ namespace BlackHorizon.Gameplay
 
             version = CurrentVersion;
             controls.Sanitise();
+            display ??= new DisplaySettings();
+            display.Sanitise();
             if (!Enum.IsDefined(typeof(LanguageChoice), language))
             {
                 language = LanguageChoice.Automatic;

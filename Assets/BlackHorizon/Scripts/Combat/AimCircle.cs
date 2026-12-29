@@ -140,13 +140,13 @@ namespace BlackHorizon.Combat
             }
 
             double down = 100 / (_config.bomb.fallSeconds * _config.bomb.fallSeconds), sinking = player.velocity.z;
-            Vec3d mark = player.position;
+            Vec3d mark = player.position, thrown = player.velocity + player.velocity.Normalized * _config.bomb.ahead;
             double seconds = 0, floor = _ground.Elevation(mark.x, mark.y);
             for (int i = 0; i < 4; i++)
             {
                 double height = Math.Max(1, -player.position.z - floor);
                 seconds = (Math.Sqrt(sinking * sinking + 4 * down * height) - sinking) / (2 * down);
-                mark = player.position + player.velocity * seconds;
+                mark = player.position + thrown * seconds;
                 floor = _ground.Elevation(mark.x, mark.y);
             }
 

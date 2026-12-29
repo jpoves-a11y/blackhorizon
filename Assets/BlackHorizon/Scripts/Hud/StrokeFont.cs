@@ -19,6 +19,8 @@ namespace BlackHorizon.Hud
     {
         private const double Advance = 5.6 / 6.0;
         private const double NarrowAdvance = 2.0 / 6.0;
+        /// <summary>Digits in the longest polyline of the alphabet.</summary>
+        private const int LongestLine = 40;
 
         private static readonly Dictionary<char, byte[][]> Glyphs = Build();
 
@@ -75,6 +77,30 @@ namespace BlackHorizon.Hud
             }
         }
 
+        /// <summary>How wide <see cref="Number"/> draws a value.</summary>
+        public static double MeasureNumber(int value, double height, int minimumDigits = 1)
+        {
+            int count = 1;
+            for (long v = Math.Abs((long)value) / 10; v > 0; v /= 10)
+            {
+                count++;
+            }
+
+            return (Math.Max(count, minimumDigits) + (value < 0 ? 1 : 0)) * Advance * height - 1.6 / 6.0 * height;
+        }
+
+        /// <summary>How wide <see cref="Decimal"/> draws a value.</summary>
+        public static double MeasureDecimal(double value, double height, int places = 1)
+        {
+            int total = Smallest(value, places);
+            return MeasureNumber(total / Scale(places), height) + (NarrowAdvance + (places + (value < 0 && total > 0 ? 1 : 0)) * Advance) * height;
+        }
+
+        private static int Scale(int places) => places == 2 ? 100 : 10;
+
+        // The value in units of its last decimal place, without a sign.
+        private static int Smallest(double value, int places) => (int)Math.Round(Math.Abs(value) * Scale(places));
+
         /// <summary>Whole numbers without creating a string every frame.</summary>
         public static void Number(this VectorCanvas canvas, int value, double x, double y, double height,
             TextAlign align = TextAlign.Left, int minimumDigits = 1)
@@ -94,14 +120,9 @@ namespace BlackHorizon.Hud
                 digits[count++] = '-';
             }
 
-            double width = (count * Advance - 1.6 / 6.0) * height;
-            if (align == TextAlign.Centre)
+            if (align != TextAlign.Left)
             {
-                x -= width * 0.5;
-            }
-            else if (align == TextAlign.Right)
-            {
-                x -= width;
+                x -= MeasureNumber(value, height, minimumDigits) * (align == TextAlign.Centre ? 0.5 : 1.0);
             }
 
             double unit = height / 6.0;
@@ -113,34 +134,26 @@ namespace BlackHorizon.Hud
         }
 
         /// <summary>One decimal place, again without garbage.</summary>
+        /// <param name="point">What stands between the whole and the decimal places in the player's language.</param>
         public static void Decimal(this VectorCanvas canvas, double value, double x, double y, double height,
-            TextAlign align = TextAlign.Left, int places = 1)
+            TextAlign align = TextAlign.Left, int places = 1, char point = '.')
         {
-            int scale = places == 2 ? 100 : 10;
-            int total = (int)Math.Round(Math.Abs(value) * scale);
-            int whole = total / scale, fraction = total % scale;
-            bool negative = value < 0 && total > 0;
-            int wholeDigits = whole >= 1000 ? 4 : whole >= 100 ? 3 : whole >= 10 ? 2 : 1;
-            double width = ((wholeDigits + places + (negative ? 1 : 0)) * Advance + NarrowAdvance - 1.6 / 6.0) * height;
-            if (align == TextAlign.Centre)
+            int total = Smallest(value, places), whole = total / Scale(places), fraction = total % Scale(places);
+            if (align != TextAlign.Left)
             {
-                x -= width * 0.5;
-            }
-            else if (align == TextAlign.Right)
-            {
-                x -= width;
+                x -= MeasureDecimal(value, height, places) * (align == TextAlign.Centre ? 0.5 : 1.0);
             }
 
             double unit = height / 6.0;
-            if (negative)
+            if (value < 0 && total > 0)
             {
                 DrawGlyph(canvas, Glyphs['-'], x, y, unit, 0, 1);
                 x += Advance * height;
             }
 
             canvas.Number(whole, x, y, height);
-            x += wholeDigits * Advance * height;
-            DrawGlyph(canvas, Glyphs['.'], x, y, unit, 0, 1);
+            x += MeasureNumber(whole, height) + 1.6 / 6.0 * height;
+            DrawGlyph(canvas, Glyphs[point], x, y, unit, 0, 1);
             x += NarrowAdvance * height;
             canvas.Number(fraction, x, y, height, TextAlign.Left, places);
         }
@@ -169,21 +182,17 @@ namespace BlackHorizon.Hud
 
         private static void DrawGlyph(VectorCanvas canvas, byte[][] lines, double x, double y, double unit, double sin, double cos)
         {
+            Span<double> points = stackalloc double[LongestLine];
             foreach (byte[] line in lines)
             {
-                double px = 0, py = 0;
                 for (int i = 0; i < line.Length; i += 2)
                 {
                     double gx = line[i] * unit, gy = line[i + 1] * unit;
-                    double qx = x + gx * cos - gy * sin, qy = y + gx * sin + gy * cos;
-                    if (i > 0)
-                    {
-                        canvas.Line(px, py, qx, qy);
-                    }
-
-                    px = qx;
-                    py = qy;
+                    points[i] = x + gx * cos - gy * sin;
+                    points[i + 1] = y + gx * sin + gy * cos;
                 }
+
+                canvas.Path(points.Slice(0, line.Length));
             }
         }
 
@@ -240,9 +249,9 @@ namespace BlackHorizon.Hud
                 ['>'] = "053301",
                 ['='] = "0242 0444",
                 ['\''] = "0604",
-                ['!'] = "0602 0001",
+                ['!'] = "0603 0000",
                 ['?'] = "051636454422 2120",
-                ['\u00A1'] = "0004 0506",
+                ['\u00A1'] = "0003 0606",
                 ['\u00BF'] = "413010010224 2526",
                 ['*'] = "0541 0145 2125",
                 ['^'] = "042644",

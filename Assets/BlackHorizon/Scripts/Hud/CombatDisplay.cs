@@ -25,7 +25,7 @@ namespace BlackHorizon.Hud
         public Battle battle;
         /// <summary>In the air: circle, marks and warnings make sense.</summary>
         public bool flying;
-        /// <summary>Show where a bomb would land.</summary>
+        /// <summary>Show where a bomb would land even with no target near that place.</summary>
         public bool mark;
         /// <summary>Point to the nearest target when there is none ahead.</summary>
         public bool seek;
@@ -36,16 +36,23 @@ namespace BlackHorizon.Hud
     }
 
     /// <summary>
-    /// The symbols of the arcade fight: circle, target with its ring and health, mark of the bomb, warnings and score. All of them lie
-    /// on top of what they are about, in every view.
+    /// The symbols of the arcade fight, few and always with the same meaning: amber is a target, green says "now", red is danger.
+    /// All of them lie on top of what they are about, in every view.
     /// </summary>
     public sealed class CombatDisplay
     {
-        private const double MetresPerMile = 1852;
-        private const double BarWidth = 36;
-        private const double BarHeight = 3.4;
+        private const double BarWidth = 34;
+        private const double BarHeight = 3;
+        private const double AlertBar = 92;
+        /// <summary>The mark of a bomb shows this close to a target, metres.</summary>
+        private const double MarkNear = 1000;
+        /// <summary>What aims at the player and is the picked target as well needs no second sign, metres.</summary>
+        private const double SamePlace = 60;
+        private const double SameSite = 260;
 
+        /// <summary>For what may be looked through, and for what must be seen.</summary>
         private double _alpha;
+        private double _solid;
 
         public HudWords Words { get; set; } = HudWords.None;
 
@@ -56,200 +63,241 @@ namespace BlackHorizon.Hud
                 return;
             }
 
-            _alpha = f.opacity;
+            _solid = f.opacity;
+            _alpha = f.opacity * f.Ink;
             canvas.ClearClip();
+            // One thing at a time: whoever has to dodge now needs neither the way to the next target nor the news.
+            bool danger = c.flying && (c.battle.Danger.incoming || c.battle.Danger.warning > 0);
             if (c.flying)
             {
                 DrawOthers(canvas, f, c.battle);
                 DrawMark(canvas, f, c);
-                DrawTarget(canvas, f, c);
-                DrawDanger(canvas, f, c.battle.Danger);
+                DrawTarget(canvas, f, c, danger);
+                DrawDanger(canvas, f, c);
             }
 
             DrawScore(canvas, f, c.battle);
-            DrawNotice(canvas, f, c);
+            if (!danger)
+            {
+                DrawNotice(canvas, f, c);
+            }
+
             canvas.Width = 1.4;
         }
 
-        private uint Ink(uint color, double strength = 1) => VectorCanvas.WithAlpha(color, _alpha * strength);
+        private uint Glass(uint color, double strength = 1) => VectorCanvas.WithAlpha(color, _alpha * strength);
+
+        private uint Solid(uint color, double strength = 1) => VectorCanvas.WithAlpha(color, _solid * strength);
 
         // A small wedge over every target in reach that is not the picked one.
         private void DrawOthers(VectorCanvas canvas, in HudFrame f, Battle battle)
         {
-            canvas.Color = Ink(HudPalette.Caution, 0.75);
+            canvas.Color = Glass(HudPalette.Caution);
             for (int i = 0; i < battle.Targets.Count; i++)
             {
                 ref readonly GroundTarget t = ref battle.Targets[i];
                 if (i == battle.Aim.Target || t.destroyed || Vec3d.Distance(t.position, f.position) > 1.3 * battle.Config.aim.reach
-                    || !f.view.ProjectPoint(t.Top, out double x, out double y))
+                    || !f.view.ProjectPoint(t.Top, out double x, out double y) || y < PlaceMark.Lowest(f))
                 {
                     continue;
                 }
 
-                canvas.FillTriangle(x - 4.5, y + 14, x, y + 7, x + 4.5, y + 14);
+                Wedge(canvas, x, y + 7);
             }
         }
 
-        private void DrawTarget(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
+        /// <summary>The sign for a target, with its tip at the place.</summary>
+        private static void Wedge(VectorCanvas canvas, double x, double y) => canvas.FillTriangle(x - 4.5, y + 7, x, y, x + 4.5, y + 7);
+
+        private void DrawTarget(VectorCanvas canvas, in HudFrame f, in CombatFrame c, bool danger)
         {
             AimCircle aim = c.battle.Aim;
             if (aim.Target < 0)
             {
-                if (c.seek && aim.Nearest >= 0)
+                if (c.seek && !danger && aim.Nearest >= 0)
                 {
-                    ref readonly GroundTarget nearest = ref c.battle.Targets[aim.Nearest];
-                    PlaceMark.Draw(canvas, f, nearest.Middle, Words.Target(nearest.kind), Miles(nearest.position, f), Ink(HudPalette.Caution, 0.85));
+                    PlaceMark.Draw(canvas, Words, f, c.battle.Targets[aim.Nearest].Middle, null, true, Glass(HudPalette.Caution));
                 }
 
                 return;
             }
 
-            DrawCircle(canvas, f, c.battle);
             ref readonly GroundTarget t = ref c.battle.Targets[aim.Target];
-            string name = Words.Target(t.kind);
-            uint color = aim.Full ? HudPalette.Danger : HudPalette.Caution;
-            bool seen = f.view.ProjectPoint(t.Middle, out double x, out double y)
-                && x > f.layout.Left && x < f.layout.Right && y > f.layout.Bottom && y < f.layout.Top;
+            bool ready = aim.Full || aim.CannonReaches;
+            uint color = Solid(ready ? HudPalette.Good : HudPalette.Caution);
+            // Behind the buttons there is no room for its symbols: there an arrow says which way to turn.
+            double size = Math.Max(c.battle.Targets.Config(aim.Target).length, t.height);
+            double half = SimMath.Clamp(0.6 * size * f.view.Focal / Math.Max(1, aim.Distance), 11, 44), ring = half * 1.42 + 3;
+            bool seen = f.view.ProjectPoint(t.Middle, out double x, out double y) && PlaceMark.Fits(f, x, y, ring);
+            if (!aim.Inside)
+            {
+                DrawCircle(canvas, f, c.battle.Config.aim.circleDeg);
+            }
+
             if (!seen)
             {
-                PlaceMark.Draw(canvas, f, t.Middle, name, Miles(t.position, f), Ink(color));
+                if (f.view.ProjectPoint(t.Top, out double wx, out double wy) && wy > PlaceMark.Lowest(f))
+                {
+                    canvas.Color = color;
+                    Wedge(canvas, wx, wy + 7);
+                }
+
+                if (!danger && aim.MarkOn != aim.Target)
+                {
+                    PlaceMark.Draw(canvas, Words, f, t.Middle, null, true, color);
+                }
+
                 return;
             }
 
-            double size = Math.Max(c.battle.Targets.Config(aim.Target).length, t.height);
-            double half = SimMath.Clamp(0.6 * size * f.view.Focal / Math.Max(1, aim.Distance), 10, 44), ring = half * 1.42 + 4;
-            canvas.Color = Ink(color);
-            canvas.Width = 1.7;
+            canvas.Color = color;
+            canvas.Width = 1.8;
             Corners(canvas, x, y, half);
             if (aim.Ring > 0)
             {
-                canvas.Width = aim.Full ? 2.6 : 2.2;
+                canvas.Width = 2.6;
                 canvas.Arc(x, y, ring, Math.PI * (0.5 - 2 * aim.Ring), Math.PI * 0.5);
             }
 
-            canvas.Width = 1.4;
-            if (aim.Full)
+            if (aim.MarkOn >= 0 && Vec3d.Distance(c.battle.Targets[aim.MarkOn].position, t.position) < SameSite)
             {
-                canvas.Text(Words.Locked, x, y + ring + 6, 12, TextAlign.Centre);
-            }
-            else
-            {
-                canvas.Text(name, x, y + ring + 6, 9, TextAlign.Centre);
+                // The mark of the bomb lies on it, or next to it, and says all there is to say.
+                return;
             }
 
-            double under = y - ring - 7;
-            Bar(canvas, x, under - BarHeight, t.Share, t.Share > 0.5 ? HudPalette.Caution : HudPalette.Danger);
-            canvas.Color = Ink(color);
-            canvas.Decimal(Miles(t.position, f), x, under - BarHeight - 14, 9, TextAlign.Centre);
+            // Name and distance stand above it, except where the flight path marker is.
+            double word = ready ? 13 : 9;
+            bool below = f.view.ProjectDirection(f.velocity, out double mx, out double my) && my > y && my < y + ring + 44 && Math.Abs(mx - x) < 60;
+            double nameY = below ? y - ring - 6 - word : y + ring + 20, distanceY = below ? nameY - 15 : y + ring + 6;
+            canvas.Width = ready ? 1.8 : 1.3;
+            PlaceMark.Label(canvas, f, ready ? Words.Fire : Words.Target(t.kind), x, nameY, word);
+            canvas.Width = 1.3;
+            PlaceMark.Label(canvas, Words, f, aim.Distance, x, distanceY);
+            if (t.Share < 0.995)
+            {
+                // Only once it has been hit: a full bar says nothing.
+                Quantity.Bar(canvas, x - BarWidth / 2, below ? distanceY - 9 : nameY + word + 5, BarWidth, BarHeight, t.Share, HudPalette.Caution,
+                    _solid);
+            }
         }
 
-        // Where the cannon and the missiles look. Four ticks appear while the cannon would hit.
-        private void DrawCircle(VectorCanvas canvas, in HudFrame f, Battle battle)
+        // Like the viewfinder of a camera: bring the target in here. It goes away as soon as the target is inside.
+        private void DrawCircle(VectorCanvas canvas, in HudFrame f, double degrees)
         {
             if (!f.view.ProjectDirection(f.velocity, out double x, out double y))
             {
                 return;
             }
 
-            AimCircle aim = battle.Aim;
-            double r = Math.Tan(battle.Config.aim.circleDeg * SimMath.Deg2Rad) * f.view.Focal;
-            canvas.Width = 1.3;
-            canvas.Color = Ink(aim.Inside ? HudPalette.Caution : HudPalette.Overlay, aim.Inside ? 0.7 : 0.35);
-            canvas.Circle(x, y, r);
-            if (!aim.CannonReaches)
+            double r = Math.Tan(degrees * SimMath.Deg2Rad) * f.view.Focal;
+            canvas.Width = 1.5;
+            canvas.Color = Glass(HudPalette.Overlay, 0.6);
+            // On a small phone the lower half would run into the buttons.
+            double corner = 0.71 * r, half = 0.24 * r;
+            int arcs = f.free.Clear(x - corner, y - corner, half, half) && f.free.Clear(x + corner, y - corner, half, half) ? 4 : 2;
+            for (int i = 0; i < arcs; i++)
             {
-                return;
-            }
-
-            canvas.Width = 2.4;
-            canvas.Color = Ink(HudPalette.Danger);
-            for (int i = 0; i < 4; i++)
-            {
-                double dx = i == 0 ? 1 : i == 1 ? -1 : 0, dy = i == 2 ? 1 : i == 3 ? -1 : 0;
-                canvas.Line(x + dx * (r - 10), y + dy * (r - 10), x + dx * (r + 3), y + dy * (r + 3));
+                double middle = Math.PI * (0.25 + 0.5 * i);
+                canvas.Arc(x, y, r, middle - 0.42, middle + 0.42);
             }
         }
 
         private void DrawMark(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
         {
             AimCircle aim = c.battle.Aim;
-            if (!c.mark || !aim.HasMark || !f.view.ProjectPoint(aim.Mark, out double x, out double y))
+            bool on = aim.MarkOn >= 0;
+            // Whoever has a target in the circle is busy with that one.
+            if (!aim.HasMark || !(on || c.mark || !aim.Inside && NearTarget(c.battle.Targets, aim.Mark))
+                || !f.view.ProjectPoint(aim.Mark, out double x, out double y) || y < PlaceMark.Lowest(f))
             {
                 return;
             }
 
-            bool on = aim.MarkOn >= 0;
             double r = on ? 14 + 1.6 * Math.Sin(f.time * 11) : 9;
-            uint color = on ? Ink(HudPalette.Danger) : Ink(HudPalette.Overlay, 0.7);
-            if (f.view.ProjectDirection(f.velocity, out double px, out double py))
-            {
-                // From the flight path marker down to it, so that one sees which way it moves.
-                double dx = x - px, dy = y - py, length = Math.Sqrt(dx * dx + dy * dy);
-                if (length > 24 + r)
-                {
-                    canvas.Color = VectorCanvas.WithAlpha(color, 0.5);
-                    canvas.Width = 1.1;
-                    canvas.Dashed(px + dx * 16 / length, py + dy * 16 / length, x - dx * r / length, y - dy * r / length, 6, 6);
-                }
-            }
-
-            canvas.Color = color;
-            canvas.Width = on ? 2.2 : 1.4;
+            canvas.Color = on ? Solid(HudPalette.Good) : Glass(HudPalette.Overlay);
+            canvas.Width = on ? 2.4 : 1.6;
             canvas.Circle(x, y, r);
-            canvas.FillCircle(x, y, 1.8);
+            canvas.FillCircle(x, y, 2);
             if (on)
             {
-                canvas.Text(Words.Drop, x, y - r - 17, 11, TextAlign.Centre);
+                canvas.Width = 1.8;
+                canvas.Text(Words.Drop, x, y - r - 18, 12, TextAlign.Centre);
             }
         }
 
-        // First a warning with a bar that fills, then the missile with its seconds, then the moment to turn.
-        private void DrawDanger(VectorCanvas canvas, in HudFrame f, in Danger d)
+        private static bool NearTarget(TargetSet targets, in Vec3d place)
         {
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (!targets[i].destroyed && Vec3d.Distance(targets[i].position, place) < MarkNear)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Where it comes from, and in the middle one word: they aim at you, a missile is coming, turn now.
+        private void DrawDanger(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
+        {
+            Danger d = c.battle.Danger;
             if (!d.incoming && d.warning <= 0)
             {
                 return;
             }
 
             double x = f.layout.CentreX, y = f.layout.CentreY + f.layout.height * 0.235;
-            uint color = Ink(d.incoming ? HudPalette.Danger : HudPalette.Caution);
-            PlaceMark.Draw(canvas, f, d.position, d.incoming ? Words.Incoming : Words.LauncherTarget,
-                d.incoming ? d.secondsLeft : Miles(d.position, f), color);
+            uint color = Solid(d.incoming ? HudPalette.Danger : HudPalette.Caution);
+            int picked = c.battle.Aim.Target;
+            if (picked < 0 || Vec3d.Distance(d.position, c.battle.Targets[picked].position) > SamePlace)
+            {
+                PlaceMark.Draw(canvas, Words, f, d.position, null, false, color);
+            }
+
             canvas.Color = color;
-            canvas.Width = 2;
+            canvas.Width = 2.2;
             if (d.dodge)
             {
-                if (f.time * 5 % 1 < 0.7)
+                if (f.time * 5 % 1 < 0.75)
                 {
                     canvas.Text(Words.Turn, x, y, 22, TextAlign.Centre);
                 }
 
-                Bar(canvas, x, y - 9, d.dodged, HudPalette.Good, 96);
+                Quantity.Bar(canvas, x - AlertBar / 2, y - 10, AlertBar, 4, d.dodged, HudPalette.Good, _solid);
             }
             else if (d.incoming)
             {
-                canvas.Text(Words.Incoming, x, y, 17, TextAlign.Centre);
+                canvas.Text(Words.Incoming, x, y, 18, TextAlign.Centre);
             }
             else
             {
-                canvas.Text(Words.Warned, x, y, 14, TextAlign.Centre);
-                Bar(canvas, x, y - 9, d.warning, HudPalette.Caution, 96);
+                canvas.Width = 1.8;
+                canvas.Text(Words.Warned, x, y, 13, TextAlign.Centre);
+                Quantity.Bar(canvas, x - AlertBar / 2, y - 10, AlertBar, 4, d.warning, HudPalette.Caution, _solid);
             }
         }
 
+        // In the corner: the sign that floats over the targets and how many are left of them. Points once there are any.
         private void DrawScore(VectorCanvas canvas, in HudFrame f, Battle battle)
         {
-            const double Size = 9;
-            double x = f.layout.CentreX, y = f.layout.Top - 14;
-            canvas.Width = 1.2;
-            canvas.Color = Ink(HudPalette.Muted);
-            canvas.Text(Words.Targets, x - 28, y, Size, TextAlign.Right);
-            canvas.Text(Words.Points, x + 12, y, Size);
-            canvas.Color = Ink(HudPalette.Overlay);
-            canvas.Number(battle.Targets.Standing, x - 8, y, Size, TextAlign.Right);
-            canvas.Number(battle.Score, x + 18 + StrokeFont.Measure(Words.Points, Size), y, Size);
+            double x = f.free.cornerX, y = f.free.cornerY;
+            int side = f.free.side;
+            TextAlign align = side > 0 ? TextAlign.Left : TextAlign.Right;
+            canvas.Color = Glass(HudPalette.Caution);
+            Wedge(canvas, x + side * 6, y + 2);
+            canvas.Width = 1.5;
+            canvas.Color = Glass(HudPalette.Overlay);
+            Quantity.Whole(canvas, battle.Targets.Standing, Words.Targets, x + side * 17, y, 12, 7, align);
+            if (battle.Score > 0)
+            {
+                canvas.Width = 1.2;
+                canvas.Color = Glass(HudPalette.Muted);
+                Quantity.Whole(canvas, battle.Score, Words.Points, x, y - 17, 8.5, 7, align);
+            }
         }
 
+        // What has just happened, under the readings, where it hides neither the aircraft nor the target.
         private void DrawNotice(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
         {
             if (c.notice == CombatNotice.None || c.noticeStrength <= 0)
@@ -257,14 +305,17 @@ namespace BlackHorizon.Hud
                 return;
             }
 
-            double x = f.layout.CentreX, y = f.layout.CentreY - f.layout.height * 0.265;
-            canvas.Width = 1.9;
-            canvas.Color = Ink(Color(c.notice), c.noticeStrength);
-            canvas.Text(Text(c.notice), x, y, 14, TextAlign.Centre);
+            double x = f.layout.CentreX, y = f.free.readings - 44;
+            canvas.Width = 1.8;
+            canvas.Color = Solid(Color(c.notice), c.noticeStrength);
+            string text = Text(c.notice);
             if (c.points > 0)
             {
-                canvas.Color = Ink(HudPalette.Overlay, c.noticeStrength);
-                canvas.Number(c.points, x, y - 18, 12, TextAlign.Centre);
+                Quantity.Labelled(canvas, text, c.points, x, y, 13);
+            }
+            else
+            {
+                canvas.Text(text, x, y, 13, TextAlign.Centre);
             }
         }
 
@@ -296,27 +347,19 @@ namespace BlackHorizon.Hud
             }
         }
 
-        private void Bar(VectorCanvas canvas, double x, double y, double share, uint color, double width = BarWidth)
-        {
-            canvas.Color = Ink(HudPalette.Panel, 1.6);
-            canvas.FillRect(x - width / 2 - 1, y - 1, width + 2, BarHeight + 2);
-            canvas.Color = Ink(color, 0.3);
-            canvas.FillRect(x - width / 2, y, width, BarHeight);
-            canvas.Color = Ink(color);
-            canvas.FillRect(x - width / 2, y, width * SimMath.Clamp01(share), BarHeight);
-        }
-
         private static void Corners(VectorCanvas canvas, double x, double y, double half)
         {
             double arm = half * 0.5;
+            Span<double> corner = stackalloc double[6];
             for (int i = 0; i < 4; i++)
             {
                 double sx = (i & 1) == 0 ? -1 : 1, sy = i < 2 ? -1 : 1, cx = x + sx * half, cy = y + sy * half;
-                canvas.Line(cx, cy, cx - sx * arm, cy);
-                canvas.Line(cx, cy, cx, cy - sy * arm);
+                corner[0] = cx - sx * arm;
+                corner[1] = corner[3] = cy;
+                corner[2] = corner[4] = cx;
+                corner[5] = cy - sy * arm;
+                canvas.Path(corner);
             }
         }
-
-        private static double Miles(in Vec3d place, in HudFrame f) => Vec3d.Distance(place, f.position) / MetresPerMile;
     }
 }

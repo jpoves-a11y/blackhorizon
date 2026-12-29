@@ -125,6 +125,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>Standing still for this long repairs the aircraft.</summary>
         private const double RepairSeconds = 1.5;
         private const double NoticeSeconds = 4;
+        /// <summary>Closer than this nobody needs a sign that says where the base is, metres.</summary>
+        private const double HomeInSight = 2500;
         /// <summary>A blow like this, m/s, leaves no part on another.</summary>
         private const double Shattering = 32;
         /// <summary>What breaks within this many seconds belongs to one blow, or to one accident.</summary>
@@ -205,6 +207,8 @@ namespace BlackHorizon.Gameplay
         public Quatd Attitude { get; private set; }
         public AirframePose Pose { get; private set; }
         public CameraView View { get; private set; }
+        /// <summary>How much the flight display shows and how strongly. After a change, call <see cref="SettingsChanged"/>.</summary>
+        public DisplaySettings Display { get; set; } = new DisplaySettings();
         /// <summary>Hides the flight display and controls, for screenshots and menus.</summary>
         public bool HudVisible { get; set; } = true;
         /// <summary>How far the clouds have drifted since the start, metres north and east.</summary>
@@ -296,6 +300,8 @@ namespace BlackHorizon.Gameplay
             Controls.Touch.SetLayout(_layout);
             Controls.Gyro.Recentre();
             Controls.Arcade.Hold(Aircraft.State, Aircraft.Telemetry.weightOnWheels);
+            Display.Sanitise();
+            Guide.Everyday = Display.Everyday;
             Guide.Refresh(Controls);
         }
 
@@ -906,7 +912,8 @@ namespace BlackHorizon.Gameplay
 
             FlightTelemetry t = Aircraft.Telemetry;
             Vec3d toRunway = _runways.Active.threshold - Position;
-            bool near = toRunway.Magnitude < 18000;
+            bool near = toRunway.Magnitude < 18000, easy = Display.detail == HudDetail.Simple;
+            double clarity = 1 - Display.transparency;
             var frame = new HudFrame
             {
                 telemetry = t,
@@ -915,6 +922,8 @@ namespace BlackHorizon.Gameplay
                 velocity = Aircraft.State.velocity,
                 view = View,
                 layout = _layout,
+                free = FreeSpace.Find(_layout, Controls.Touch.Widgets),
+                full = !easy,
                 cockpit = Camera.Mode == CameraMode.Cockpit,
                 combiner = _glass,
                 warnings = Warnings.Active,
@@ -927,23 +936,28 @@ namespace BlackHorizon.Gameplay
                 showWaypoint = Guide.HasWaypoint,
                 waypoint = Guide.Waypoint,
                 waypointName = Guide.WaypointName,
+                showHome = !t.weightOnWheels && toRunway.Magnitude > HomeInSight,
+                home = _runways.Active.threshold + _runways.Active.direction * (0.5 * _runways.Active.length),
+                showFuel = !Controls.ArcadeActive,
                 wheelBrakes = Controls.Last.brakeLeft + Controls.Last.brakeRight > 0.1,
                 approachPower = Controls.AutomaticPower,
                 avoidingTerrain = Controls.Arcade.AvoidingTerrain,
                 time = _time,
                 opacity = _hudOpacity,
+                clarity = clarity,
             };
             _display.Draw(canvas, frame);
             if (Combat != null)
             {
-                _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching));
+                _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching || Controls.GearDown));
             }
 
             var throttle = new ThrottleReading
             {
                 enginePower = t.enginePower, burning = t.afterburner > 0.01, wantedKnots = Controls.CruiseKnots, knots = t.calibratedKnots,
+                easy = easy,
             };
-            _controlsView.Draw(canvas, Controls.Touch, throttle, Guide.Control, _time, _hudOpacity);
+            _controlsView.Draw(canvas, Controls.Touch, throttle, Guide.Control, _time, _hudOpacity, clarity);
         }
 
         public enum CockpitScreen

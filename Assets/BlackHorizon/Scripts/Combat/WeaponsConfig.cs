@@ -55,7 +55,7 @@ namespace BlackHorizon.Combat
                     && cannon.pace > 0) ? "the cannon is incomplete"
                 : !(missile.count > 0 && missile.backSeconds > 0 && missile.fillSeconds > 0 && missile.reach > 0 && missile.damage > 0
                     && missile.pace > 0 && missile.shortest > 0 && missile.longest >= missile.shortest) ? "the missile is incomplete"
-                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.circle > 0 && bomb.damage > 0)
+                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.ahead >= 0 && bomb.circle > 0 && bomb.damage > 0)
                     ? "the bomb is incomplete"
                 : !(flares.count > 0 && flares.backSeconds > 0 && flares.sparks > 0 && flares.seconds > 0 && IsChance(flares.chance))
                     ? "the flares are incomplete"
@@ -115,6 +115,11 @@ namespace BlackHorizon.Combat
         public double backSeconds;
         /// <summary>Seconds that a drop from 100 metres takes.</summary>
         public double fallSeconds;
+        /// <summary>
+        /// Metres per second by which it is faster than the aircraft. It flies ahead in an arc, so the player sees it, and its mark
+        /// stays inside the picture.
+        /// </summary>
+        public double ahead;
         /// <summary>Everything inside this circle around the mark is hit, the middle hardest.</summary>
         public double circle;
         /// <summary>A mark this close to a target jumps onto it.</summary>

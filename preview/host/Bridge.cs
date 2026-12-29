@@ -114,8 +114,9 @@ namespace BlackHorizon.Preview
             _log.Sanitise();
             _session = new FlightSession(config, _settings.controls, _log, Terrain, JsonSerializer.Deserialize(weapons, Json.Default.WeaponsConfig))
             {
-                Model = _rig.Definition,
+                Model = _rig.Definition, Display = _settings.display,
             };
+            _session.SettingsChanged();
             _session.EventRaised += e =>
             {
                 if ((_eventCount + 1) * EventStride > Events.Length)
@@ -228,6 +229,14 @@ namespace BlackHorizon.Preview
         }
 
         [JSExport]
+        internal static void ApplyDisplay(int detail, double transparency)
+        {
+            _settings.display.detail = (HudDetail)detail;
+            _settings.display.transparency = transparency;
+            _session.SettingsChanged();
+        }
+
+        [JSExport]
         internal static void Layout(double width, double height, double left, double right, double top, double bottom)
             => _session.SetLayout(new ScreenLayout
             {
@@ -304,12 +313,21 @@ namespace BlackHorizon.Preview
             }
         }
 
-        /// <summary>For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, and how many targets still stand.</summary>
+        /// <summary>
+        /// For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, how many targets still stand, and
+        /// which of the four buttons say "now", one bit each.
+        /// </summary>
         [JSExport]
         internal static double[] Fight()
         {
             Battle b = _session.Combat.Battle;
-            return new double[] { b.Cannon.Left, b.Missiles.Left, b.Bombs.Left, b.Flares.Left, b.Score, b.Targets.Standing };
+            int now = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                now |= _session.Controls.Touch.Find(WidgetId.Cannon + i).Lit ? 1 << i : 0;
+            }
+
+            return new double[] { b.Cannon.Left, b.Missiles.Left, b.Bombs.Left, b.Flares.Left, b.Score, b.Targets.Standing, now };
         }
 
         /// <summary>Advances the flight by one displayed frame and fills the state block. Returns the number of events.</summary>
@@ -730,7 +748,16 @@ namespace BlackHorizon.Preview
 
         /// <summary>What to say about a lost aircraft: a line for the heading, the rest for the text.</summary>
         [JSExport]
-        internal static string LossReport() => _session.Loss.Title(_words) + "\n" + _session.Loss.Text(_words);
+        internal static string LossReport() => _session.Loss.Title(_words) + "\n" + _session.Loss.Text(_words, _settings.display.Everyday);
+
+        /// <summary>A speed in knots, a height in feet or a sinking speed in feet per minute, in the units and the language of the player.</summary>
+        [JSExport]
+        internal static string Figure(string kind, double value)
+        {
+            bool everyday = _settings.display.Everyday;
+            return kind == "speed" ? Figures.Speed(_words, value, everyday)
+                : kind == "height" ? Figures.Height(_words, value, everyday) : Figures.Sinking(_words, value, everyday);
+        }
 
         /// <summary>Height in metres and spread of an average conifer and an average broadleaf.</summary>
         [JSExport]

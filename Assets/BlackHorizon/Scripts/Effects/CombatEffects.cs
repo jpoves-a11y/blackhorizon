@@ -15,10 +15,10 @@ namespace BlackHorizon.Effects
         private const int SmokePoints = 64;
         private const int StreakVertices = 6;
         /// <summary>Metres from the head of a streak to its tail.</summary>
-        private const double StreakLength = 30;
+        private const double StreakLength = 42;
         /// <summary>Half the width of a streak, metres, and per metre of distance, so that a far one does not disappear.</summary>
-        private const double StreakHalf = 0.10;
-        private const double StreakHalfAway = 0.0012;
+        private const double StreakHalf = 0.13;
+        private const double StreakHalfAway = 0.0021;
         /// <summary>In place of a shade: light instead of smoke, yellow for the player's shots and red for the others. See BHRibbon.</summary>
         private const float Yellow = 2;
         private const float Red = 3;

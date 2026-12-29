@@ -15,8 +15,7 @@ namespace BlackHorizon.Gameplay
     {
         private const double NoticeSeconds = 2.6;
         private const double NoticeFades = 0.5;
-        /// <summary>The mark of the bomb shows this close to a target, metres, and for some seconds after the button was used.</summary>
-        private const double MarkNear = 7000;
+        /// <summary>For so long after a drop the mark stays, wherever it is.</summary>
         private const double MarkSeconds = 6;
         /// <summary>A held button that has nothing left complains this often, not with every shot.</summary>
         private const double BetweenComplaints = 0.7;
@@ -245,16 +244,14 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        internal CombatFrame Frame(bool flying, bool lesson)
+        internal CombatFrame Frame(bool flying, bool landing)
         {
-            AimCircle aim = Battle.Aim;
-            bool near = aim.Nearest >= 0 && Vec3d.Distance(Battle.Targets[aim.Nearest].position, _session.Position) < MarkNear;
             return new CombatFrame
             {
                 battle = Battle,
                 flying = flying,
-                mark = near || _sinceBomb < MarkSeconds,
-                seek = !lesson,
+                mark = _sinceBomb < MarkSeconds,
+                seek = !landing,
                 notice = _notice,
                 noticeStrength = SimMath.Clamp01((NoticeSeconds - _noticeAge) / NoticeFades),
                 points = _points,

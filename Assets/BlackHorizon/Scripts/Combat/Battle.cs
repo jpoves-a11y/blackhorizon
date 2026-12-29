@@ -363,12 +363,12 @@ namespace BlackHorizon.Combat
                     continue;
                 }
 
-                // A fan to both sides and downwards.
+                // A fan to both sides that rises a little and then falls.
                 double side = lights - 0.5 * (Config.flares.sparks + 1);
                 Sparks[i] = new Spark
                 {
                     position = tail,
-                    velocity = player.velocity * 0.6 + player.attitude.Rotate(new Vec3d(_dice.Range(-12, 4), 13 * side, _dice.Range(6, 20))),
+                    velocity = player.velocity + player.attitude.Rotate(new Vec3d(_dice.Range(-5, 5), 6 * side, _dice.Range(-9, 0))),
                     left = Config.flares.seconds * _dice.Range(0.85, 1.1),
                 };
                 lights--;
@@ -543,7 +543,8 @@ namespace BlackHorizon.Combat
 
         private void MoveSparks(double dt)
         {
-            double slower = Math.Exp(-1.3 * dt);
+            // They stay behind little by little, so that the player sees the fan open.
+            double slower = Math.Exp(-0.1 * dt);
             for (int i = 0; i < Sparks.Length; i++)
             {
                 ref Spark s = ref Sparks[i];

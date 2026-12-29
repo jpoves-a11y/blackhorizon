@@ -6,12 +6,17 @@ using BlackHorizon.FlightPhysics;
 namespace BlackHorizon.Hud
 {
     /// <summary>
-    /// Navigation and landing symbology. Symbols that describe the outside world (horizon, ladder, flight
+    /// Navigation and landing symbology, easy or complete. Symbols that describe the outside world (horizon, ladder, flight
     /// path, runway) are projected through the active camera, so they lie on top of the real thing both
     /// from the cockpit and from outside.
     /// </summary>
     public sealed class FlightDisplay
     {
+        /// <summary>From this share of the tanks on the easy display shows a gauge.</summary>
+        private const double LittleFuel = 0.35;
+        /// <summary>Seconds for which a call about the fuel stays in the picture. It goes on for minutes, and the gauge is there as well.</summary>
+        private const double FuelCall = 7;
+
         private readonly double[] _clipX = new double[8];
         private readonly double[] _clipY = new double[8];
 
@@ -24,7 +29,10 @@ namespace BlackHorizon.Hud
         private double _halfWidth;
         private double _halfHeight;
         private double _text;
+        /// <summary>For everything that may be looked through, and for what must be seen.</summary>
         private double _alpha;
+        private double _solid;
+        private double _fuelSince = -1;
 
         public void Draw(VectorCanvas canvas, in HudFrame f)
         {
@@ -33,41 +41,72 @@ namespace BlackHorizon.Hud
                 return;
             }
 
-            _alpha = f.opacity;
+            _solid = f.opacity;
+            _alpha = f.opacity * f.Ink;
             _color = VectorCanvas.WithAlpha(f.cockpit ? HudPalette.Projected : HudPalette.Overlay, _alpha);
             canvas.Color = _color;
             canvas.Width = f.cockpit ? 1.25 : 1.4;
             canvas.ClearClip();
+            bool visible = true;
             if (f.cockpit)
             {
-                if (!PlaceOnGlass(canvas, f))
-                {
-                    DrawDamage(canvas, f);
-                    DrawWarnings(canvas, f);
-                    return;
-                }
+                visible = PlaceOnGlass(canvas, f);
             }
             else
             {
                 PlaceOnScreen(f);
             }
 
-            DrawLadder(canvas, f);
-            DrawRunway(canvas, f);
-            DrawFlightPath(canvas, f);
-            DrawHeading(canvas, f);
-            DrawSpeed(canvas, f);
-            DrawAltitude(canvas, f);
-            canvas.ClearClip();
-            if (!f.cockpit)
+            if (visible)
+            {
+                DrawOutside(canvas, f);
+                canvas.ClearClip();
+            }
+
+            if (!f.full)
+            {
+                EasyReadouts.Draw(canvas, Words, f, _alpha);
+                Again(canvas);
+            }
+            else if (!f.cockpit)
             {
                 DrawStatus(canvas, f);
             }
 
             DrawWaypoint(canvas, f);
             DrawTarget(canvas, f);
-            DrawDamage(canvas, f);
+            DrawCorner(canvas, f);
             DrawWarnings(canvas, f);
+        }
+
+        // Everything that lies on the world, or in the cockpit on the glass.
+        private void DrawOutside(VectorCanvas canvas, in HudFrame f)
+        {
+            if (f.full)
+            {
+                DrawLadder(canvas, f);
+            }
+            else
+            {
+                double outer = f.cockpit ? _halfWidth * 0.8 : 104;
+                EasyReadouts.Horizon(canvas, f, _cx, _cy, 0.46 * outer, outer, _halfHeight, VectorCanvas.WithAlpha(_color, 0.6));
+                canvas.Color = _color;
+            }
+
+            DrawRunway(canvas, f);
+            DrawFlightPath(canvas, f);
+            if (f.full)
+            {
+                DrawHeading(canvas, f);
+                DrawSpeed(canvas, f);
+                DrawAltitude(canvas, f);
+            }
+        }
+
+        private void Again(VectorCanvas canvas)
+        {
+            canvas.Width = 1.4;
+            canvas.Color = _color;
         }
 
         private void PlaceOnScreen(in HudFrame f)
@@ -253,7 +292,7 @@ namespace BlackHorizon.Hud
 
         private void DrawFlightPath(VectorCanvas canvas, in HudFrame f)
         {
-            if (f.view.ProjectDirection(f.attitude.Rotate(new Vec3d(1, 0, 0)), out double nx, out double ny) && f.cockpit)
+            if (f.full && f.cockpit && f.view.ProjectDirection(f.attitude.Rotate(new Vec3d(1, 0, 0)), out double nx, out double ny))
             {
                 canvas.Line(nx - 7, ny, nx - 2.5, ny);
                 canvas.Line(nx + 2.5, ny, nx + 7, ny);
@@ -286,7 +325,7 @@ namespace BlackHorizon.Hud
             }
 
             FlightTelemetry t = f.telemetry;
-            if (t.weightOnWheels || !(f.cockpit || t.gearHandleDown))
+            if (!f.full || t.weightOnWheels || !(f.cockpit || t.gearHandleDown))
             {
                 return;
             }
@@ -338,7 +377,18 @@ namespace BlackHorizon.Hud
             }
 
             // Fly the marker into this ring.
-            canvas.Circle(x, y, 10);
+            if (f.full)
+            {
+                canvas.Circle(x, y, 10);
+            }
+            else
+            {
+                canvas.Color = VectorCanvas.WithAlpha(HudPalette.Good, _solid);
+                canvas.Width = 2.2;
+                canvas.Circle(x, y, 13 + 1.5 * Math.Sin(f.time * 5));
+                Again(canvas);
+            }
+
             Vec3d toAim = r.AimPoint - f.position;
             double along = Vec3d.Dot(toAim, r.direction);
             if (along < 200)
@@ -346,7 +396,7 @@ namespace BlackHorizon.Hud
                 return;
             }
 
-            if (!f.cockpit)
+            if (f.full && !f.cockpit)
             {
                 double angle = Math.Atan2(r.AimPoint.z - f.position.z, along) * SimMath.Rad2Deg;
                 GlideScale(canvas, SimMath.Clamp(angle - r.glidePathDeg, -2, 2));
@@ -571,10 +621,8 @@ namespace BlackHorizon.Hud
         {
             if (f.showWaypoint)
             {
-                double miles = (f.waypoint - f.position).Magnitude / 1852;
-                PlaceMark.Draw(canvas, f, f.waypoint, f.waypointName, miles, VectorCanvas.WithAlpha(HudPalette.Accent, _alpha));
-                canvas.Width = 1.4;
-                canvas.Color = _color;
+                PlaceMark.Draw(canvas, Words, f, f.waypoint, f.waypointName, true, VectorCanvas.WithAlpha(HudPalette.Accent, _solid));
+                Again(canvas);
             }
         }
 
@@ -586,7 +634,7 @@ namespace BlackHorizon.Hud
                 return;
             }
 
-            canvas.Color = VectorCanvas.WithAlpha(f.avoidingTerrain ? HudPalette.Danger : HudPalette.Accent, _alpha);
+            canvas.Color = VectorCanvas.WithAlpha(f.avoidingTerrain ? HudPalette.Danger : HudPalette.Accent, _solid);
             canvas.Circle(x, y, 13);
             canvas.Line(x - 19, y, x - 13, y);
             canvas.Line(x + 13, y, x + 19, y);
@@ -595,28 +643,45 @@ namespace BlackHorizon.Hud
             canvas.Color = _color;
         }
 
-        private void DrawDamage(VectorCanvas canvas, in HudFrame f)
+        // The state of the aircraft in the corner of the screen, under what the fight writes there. Nothing while all is well.
+        private void DrawCorner(VectorCanvas canvas, in HudFrame f)
         {
-            if (f.damage == null || !f.damage.Any)
+            // Where the readings had to go below the buttons, they run through here as well.
+            double y = Math.Min(f.free.cornerY - 56, f.free.readings < f.free.cornerY - 10 ? f.free.readings - 48 : double.MaxValue);
+            if (f.damage != null && f.damage.Any)
             {
-                return;
+                DamagePicture.Draw(canvas, f.damage, f.free.cornerX + f.free.side * 22, y, _solid, f.time * 2 % 1.0 < 0.65);
+                y -= 50;
             }
 
-            DamagePicture.Draw(canvas, f.damage, f.layout.CentreX, f.layout.Bottom + 52, _alpha, f.time * 2 % 1.0 < 0.65);
-            canvas.Width = 1.4;
-            canvas.Color = _color;
+            FlightTelemetry t = f.telemetry;
+            if (!f.full && f.showFuel && t.fuelFraction < LittleFuel)
+            {
+                const double Wide = 52;
+                double left = f.free.side > 0 ? f.free.cornerX : f.free.cornerX - Wide;
+                Quantity.Bar(canvas, left, y, Wide, 4, t.fuelFraction / LittleFuel, HudPalette.Caution, _solid);
+                canvas.Width = 1.1;
+                canvas.Text(Words.FuelLeft, f.free.cornerX, y + 9, 7, f.free.side > 0 ? TextAlign.Left : TextAlign.Right);
+            }
+
+            Again(canvas);
         }
 
         private void DrawWarnings(VectorCanvas canvas, in HudFrame f)
         {
             Warning w = f.warnings;
+            const Warning Fuel = Warning.FuelLow | Warning.Bingo;
+            _fuelSince = (w & Fuel) == 0 || _fuelSince > f.time ? -1 : _fuelSince < 0 ? f.time : _fuelSince;
+            w = _fuelSince >= 0 && f.time - _fuelSince > FuelCall ? w & ~Fuel : w;
+            // They are declared in order of urgency. The easy display says one thing at a time.
+            w = f.full ? w : (Warning)((int)w & -(int)w);
             if (w == Warning.None)
             {
                 if (f.notice != HudNotice.None)
                 {
                     bool good = f.notice == HudNotice.Repaired;
                     canvas.Width = 1.9;
-                    canvas.Color = VectorCanvas.WithAlpha(good ? HudPalette.Good : HudPalette.Danger, _alpha);
+                    canvas.Color = VectorCanvas.WithAlpha(good ? HudPalette.Good : HudPalette.Danger, _solid);
                     canvas.Text(good ? Words.Repaired : Words.Damaged, f.layout.CentreX, f.layout.CentreY + f.layout.height * 0.155, 15, TextAlign.Centre);
                     canvas.Width = 1.4;
                 }

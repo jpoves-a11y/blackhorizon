@@ -26,8 +26,9 @@
     "count": 4,
     "backSeconds": 12,
     "fallSeconds": 2.8,
+    "ahead": 90,
     "circle": 60,
-    "magnet": 70,
+    "magnet": 120,
     "damage": 280
   },
   "flares": {

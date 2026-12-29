@@ -13,24 +13,30 @@ namespace BlackHorizon.Hud
         /// <summary>Zero where the throttle stands for power.</summary>
         public double wantedKnots;
         public double knots;
+        /// <summary>Write the speed in km/h and only while the player moves the lever, and leave the marks beside it away.</summary>
+        public bool easy;
     }
 
     /// <summary>Draws the on-screen controls with the same thin lines as the flight display.</summary>
     public sealed class TouchControlsView
     {
-        private const double Idle = 0.50;
+        private const double Idle = 0.70;
         private const double IdleStick = 0.80;
         private const double Held = 1.0;
         /// <summary>Height of the word on a button. A long one gets smaller, so that it stays inside.</summary>
         private const double CaptionHeight = 7.4;
+        /// <summary>The ring around a button at rest, compared with the sign inside.</summary>
+        private const double Rim = 0.55;
 
         public HudWords Words { get; set; } = HudWords.None;
 
         /// <param name="attention">The control the lesson is talking about; it gets a pulsing frame.</param>
+        /// <param name="clarity">0..1, how solid a control is that nobody holds and that is not waiting to be pressed.</param>
         public void Draw(VectorCanvas canvas, TouchControls controls, in ThrottleReading reading, WidgetId attention, double time,
-            double opacity)
+            double opacity, double clarity = 1)
         {
             canvas.ClearClip();
+            clarity = controls.Editing ? 1 : clarity;
             // Indexed on purpose: enumerating an interface allocates.
             for (int i = 0; i < controls.Widgets.Count; i++)
             {
@@ -40,18 +46,20 @@ namespace BlackHorizon.Hud
                     continue;
                 }
 
-                double a = opacity * (w.Pressed || controls.Editing ? Held : w.Id == WidgetId.Stick ? IdleStick : Idle);
+                double ground = opacity * (w.Pressed ? 1 : clarity);
+                double a = opacity * (w.Pressed || controls.Editing ? Held
+                    : HudFrame.InkOf(clarity) * (w.Id == WidgetId.Stick ? IdleStick : Idle));
                 canvas.Width = 1.4;
                 switch (w.Id)
                 {
                     case WidgetId.Stick: Stick(canvas, w, a); break;
-                    case WidgetId.Throttle: Throttle(canvas, w, controls.Throttle, reading, opacity); break;
+                    case WidgetId.Throttle: Throttle(canvas, w, controls.Throttle, reading, ground); break;
                     case WidgetId.Rudder: Rudder(canvas, w, a); break;
                     case WidgetId.Cannon:
                     case WidgetId.Missile:
                     case WidgetId.Bomb:
-                    case WidgetId.Flares: Weapon(canvas, w, a, opacity); break;
-                    default: Button(canvas, w, a, opacity); break;
+                    case WidgetId.Flares: Weapon(canvas, w, a, ground, opacity, time); break;
+                    default: Button(canvas, w, a, ground, opacity); break;
                 }
 
                 if (w.Id == attention && !w.Pressed && !controls.Editing)
@@ -110,7 +118,7 @@ namespace BlackHorizon.Hud
             c.Circle(kx, ky, knob);
         }
 
-        private static void Throttle(VectorCanvas c, ControlWidget w, ThrottleLever lever, in ThrottleReading reading, double opacity)
+        private void Throttle(VectorCanvas c, ControlWidget w, ThrottleLever lever, in ThrottleReading reading, double opacity)
         {
             double a = opacity * (w.Pressed ? 1.0 : 0.72);
             double x = w.X, half = w.Height * 0.43, bottom = w.Y - half, travel = 2 * half;
@@ -132,7 +140,7 @@ namespace BlackHorizon.Hud
             c.Color = VectorCanvas.WithAlpha(HudPalette.Caution, a);
             c.Line(x - slot - 7, gate, x + slot + 7, gate);
             c.Color = Ink(a * 0.55);
-            for (int i = 1; i < 4; i++)
+            for (int i = 1; i < 4 && !reading.easy; i++)
             {
                 double y = bottom + travel * lever.Gate * i / 4;
                 c.Line(x - slot - 5, y, x - slot, y);
@@ -153,13 +161,14 @@ namespace BlackHorizon.Hud
             if (lever.InAfterburner)
             {
                 c.Color = VectorCanvas.WithAlpha(HudPalette.Caution, a);
-                c.Text("AB", x, ty, 11, TextAlign.Centre);
+                c.Text(Words.Turbo, x, ty, 10, TextAlign.Centre);
             }
-            else
+            else if (!reading.easy || w.Pressed)
             {
                 c.Color = Ink(a);
-                c.Number((int)Math.Round(reading.wantedKnots > 0 ? reading.wantedKnots : lever.Value / lever.Gate * 100), x, ty, 11,
-                    TextAlign.Centre);
+                double value = reading.wantedKnots <= 0 ? lever.Value / lever.Gate * 100
+                    : reading.easy ? Math.Round(reading.wantedKnots * SimMath.KnotsToMs * 0.36) * 10 : reading.wantedKnots;
+                c.Number((int)Math.Round(value), x, ty, 11, TextAlign.Centre);
             }
         }
 
@@ -177,11 +186,11 @@ namespace BlackHorizon.Hud
             c.Rect(kx - 9, w.Y - 15, 18, 30);
         }
 
-        private void Button(VectorCanvas c, ControlWidget w, double a, double opacity)
+        private void Button(VectorCanvas c, ControlWidget w, double a, double ground, double opacity)
         {
             double r = w.Width / 2;
             bool strong = w.Pressed || w.Lit;
-            c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, opacity);
+            c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, ground);
             c.FillCircle(w.X, w.Y, r);
             if (w.Pressed)
             {
@@ -189,10 +198,11 @@ namespace BlackHorizon.Hud
                 c.FillCircle(w.X, w.Y, r);
             }
 
-            uint ink = strong ? VectorCanvas.WithAlpha(HudPalette.Accent, opacity) : Ink(Math.Max(a, opacity * 0.62));
-            c.Color = ink;
+            uint ink = strong ? VectorCanvas.WithAlpha(HudPalette.Accent, opacity) : Ink(a);
+            c.Color = VectorCanvas.WithAlpha(ink, strong ? 1 : Rim);
             c.Width = strong ? 1.8 : 1.3;
             c.Circle(w.X, w.Y, r);
+            c.Color = ink;
             c.Width = 1.5;
             string caption = Caption(w.Id);
             Icon(c, w.Id, w.X, w.Y + (caption != null ? r * 0.18 : 0), r / 27.0);
@@ -207,27 +217,35 @@ namespace BlackHorizon.Hud
         public static double FitCaption(string word, double radius)
             => Math.Min(CaptionHeight, CaptionHeight * 1.52 * radius / Math.Max(1, StrokeFont.Measure(word, CaptionHeight)));
 
-        // A weapon: how many are left at the top, and around it a ring that closes while more of them come back.
-        private void Weapon(VectorCanvas c, ControlWidget w, double a, double opacity)
+        // A weapon: how many are left at the top, and around it a ring that closes while more of them come back. When it would do
+        // something now it turns green and beckons. That is all anybody has to learn about it.
+        private void Weapon(VectorCanvas c, ControlWidget w, double a, double ground, double opacity, double time)
         {
             double r = w.Width / 2, s = r / 27.0;
-            bool strong = w.Pressed || w.Lit, empty = w.Left == 0;
-            c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, opacity);
+            bool empty = w.Left == 0, ready = w.Lit && !empty;
+            c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, ready ? opacity : ground);
             c.FillCircle(w.X, w.Y, r);
-            if (w.Pressed)
+            if (w.Pressed || ready)
             {
-                c.Color = VectorCanvas.WithAlpha(empty ? HudPalette.Caution : HudPalette.Accent, opacity * 0.28);
+                c.Color = VectorCanvas.WithAlpha(w.Pressed ? empty ? HudPalette.Caution : HudPalette.Accent : HudPalette.Good, opacity * (w.Pressed ? 0.28 : 0.16));
                 c.FillCircle(w.X, w.Y, r);
             }
 
-            double shown = Math.Max(a, opacity * 0.62);
-            uint ink = empty ? Ink(shown * 0.6) : strong ? VectorCanvas.WithAlpha(HudPalette.Accent, opacity) : Ink(shown);
-            c.Color = VectorCanvas.WithAlpha(ink, w.Refill < 1 ? 0.35 : 1);
-            c.Width = strong ? 1.8 : 1.3;
+            uint ink = ready ? VectorCanvas.WithAlpha(HudPalette.Good, opacity) : empty ? Ink(a * 0.6)
+                : w.Pressed ? VectorCanvas.WithAlpha(HudPalette.Accent, opacity) : Ink(a);
+            c.Color = VectorCanvas.WithAlpha(ink, ready || w.Pressed ? 1 : w.Refill < 1 ? 0.3 : Rim);
+            c.Width = ready || w.Pressed ? 2.2 : 1.3;
             c.Circle(w.X, w.Y, r);
+            if (ready && !w.Pressed)
+            {
+                double pulse = time * 1.6 % 1;
+                c.Color = VectorCanvas.WithAlpha(HudPalette.Good, opacity * (1 - pulse) * 0.8);
+                c.Circle(w.X, w.Y, r + 1 + 6 * pulse);
+            }
+
             if (w.Refill > 0 && w.Refill < 1)
             {
-                c.Color = VectorCanvas.WithAlpha(empty ? HudPalette.Caution : HudPalette.Accent, opacity);
+                c.Color = VectorCanvas.WithAlpha(empty ? HudPalette.Caution : HudPalette.Accent, empty ? opacity : ground);
                 c.Width = 2.4;
                 c.Arc(w.X, w.Y, r, Math.PI * (0.5 - 2 * w.Refill), Math.PI * 0.5);
             }

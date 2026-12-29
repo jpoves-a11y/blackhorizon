@@ -215,7 +215,7 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void The_bomb_leaves_with_the_speed_of_the_aircraft()
+        public void The_bomb_leaves_ahead_of_the_aircraft()
         {
             Begin(At(TargetKind.Radar, 90000));
             _player.velocity = new Vec3d(210, 0, 40);
@@ -225,14 +225,14 @@ namespace BlackHorizon.Tests
             Vec3d a = _battle.Drops[0].Position;
             Step();
             Vec3d moved = (_battle.Drops[0].Position - a) / Frame;
-            Assert.That(moved.x, Is.EqualTo(210).Within(3));
+            Assert.That(moved.x, Is.EqualTo(210 + TestData.LoadWeapons().bomb.ahead).Within(4));
             Assert.That(moved.z, Is.EqualTo(40).Within(3));
         }
 
         [Test]
         public void A_mark_close_to_a_target_jumps_onto_it_and_the_bomb_destroys_it()
         {
-            Begin(At(TargetKind.Depot, 1400));
+            Begin(At(TargetKind.Depot, 3000));
             bool on = RunUntil(() => _battle.Aim.MarkOn == 0, 8);
             Assert.That(on, Is.True);
             Assert.That(_battle.Aim.Mark, Is.EqualTo(_battle.Targets[0].position));

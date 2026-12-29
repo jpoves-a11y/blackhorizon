@@ -19,6 +19,7 @@ const GUIDE_DONE = 12;          // GuideStep.Finished
 const SCHEMES = ['tilt', 'stick', 'arcade', 'advanced'], EASIEST_FIRST = [2, 1, 3, 0];
 const STARTS = ['runway', 'approach', 'islands', 'fjord'];
 const WEATHERS = ['clear', 'breezy', 'afterRain'];
+const DETAILS = ['simple', 'full'];                              // HudDetail
 const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
 const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer level for each fixed quality.
 
@@ -226,7 +227,7 @@ function landed() {
   card({
     name: 'landed', title: t(`landing.${r.grade.toLowerCase()}`), text: t(`landing.advice${flaws.find(f => f[0])[1]}`),
     figures: [
-      ['landing.score', t('landing.points', r.score)], ['landing.touchdown', t('landing.touchdownValue', number(r.sink), r.knots)],
+      ['landing.score', t('landing.points', r.score)], ['landing.touchdown', t('landing.touchdownValue', bridge.Figure('sinking', r.sink), bridge.Figure('speed', r.knots))],
       ['landing.centre', t('landing.metres', number(r.centre, 1))], [r.aim >= 0 ? 'landing.beyond' : 'landing.before', t('landing.metres', Math.abs(r.aim))],
       ['landing.rollout', t('landing.metres', number(r.rollout))],
     ],
@@ -246,8 +247,8 @@ function record() {
     ['record.time', minutes < 60 ? t('record.minutes', minutes) : t('record.hours', Math.floor(minutes / 60), minutes % 60)],
     ['record.takeoffs', log.takeoffs], ['record.landings', log.landings], ['record.superb', log.superbLandings],
     ['record.best', log.landings ? t('landing.points', log.bestScore) : none],
-    ['record.softest', log.softestSinkFpm > 0 ? `${number(log.softestSinkFpm)} ft/min` : none],
-    ['record.speed', `Mach ${number(log.topMach, 2)}`], ['record.altitude', `${number(log.topAltitudeFt)} ft`],
+    ['record.softest', log.softestSinkFpm > 0 ? bridge.Figure('sinking', log.softestSinkFpm) : none],
+    ['record.speed', `Mach ${number(log.topMach, 2)}`], ['record.altitude', bridge.Figure('height', log.topAltitudeFt)],
     ['record.load', `${number(log.topLoadFactor, 1)} g`], ['record.targets', log.targetsDestroyed],
     ['record.beaten', log.missilesBeaten], ['record.lost', log.aircraftLost],
   ]);
@@ -307,6 +308,7 @@ function chooseScheme(scheme) {
 function apply() {
   const c = settings.controls;
   bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.landingHelp, c.groundGuard, c.haptics);
+  bridge.ApplyDisplay(settings.display.detail, settings.display.transparency);
   bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
   sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
   save();
@@ -365,6 +367,8 @@ function wire() {
   };
   slider('sticksize', settings.controls, 'stickRadius', JOYSTICK);
   slider('sensitivity', settings.controls, 'stickSensitivity');
+  choices('details', listed('display', DETAILS, true), () => settings.display.detail, detail => { settings.display.detail = detail; apply(); });
+  slider('transparency', settings.display, 'transparency');
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
   slider('effects', settings, 'effectsVolume');
