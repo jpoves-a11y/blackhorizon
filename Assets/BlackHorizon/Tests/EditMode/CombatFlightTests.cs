@@ -321,6 +321,45 @@ namespace BlackHorizon.Tests
             }
         }
 
+        // A band of smoke that is thick from its first metre ends in a straight cut right in front of the camera.
+        [Test]
+        public void The_smoke_of_a_missile_grows_out_of_nothing()
+        {
+            Create();
+            Begin();
+            Approach(1, 5200, 700, 60);
+            Assert.That(_pilot.FlyUntil(() => Battle.Aim.Full, 12, () => _pilot.HeadFor(Battle.Targets[1].Middle)), Is.True);
+            Tap(WidgetId.Missile);
+            var trails = new RibbonVertex[EffectsDirector.MaxTrailVertices];
+            var counts = new int[EffectsDirector.TrailCount];
+            int looked = 0;
+            float strongest = 0;
+            _pilot.FlyUntil(() => false, 1.5, () =>
+            {
+                _session.Trails.WriteTrails(trails, counts, _session.Position, _session.View.Pose.position);
+                int first = 0;
+                for (int k = 0; k < counts.Length; first += counts[k++])
+                {
+                    // The smoke of missiles comes after the vapour of the aircraft, the streaks of the cannon come last.
+                    if (k < counts.Length - CombatEffects.TrailCount || k == counts.Length - 1)
+                    {
+                        continue;
+                    }
+
+                    for (int i = first; i + 3 < first + counts[k]; i += 2)
+                    {
+                        RibbonVertex a = trails[i], b = trails[i + 2];
+                        double apart = Math.Sqrt(Math.Pow(a.x - b.x, 2) + Math.Pow(a.y - b.y, 2) + Math.Pow(a.z - b.z, 2));
+                        Assert.That(Math.Abs(a.alpha - b.alpha), Is.LessThan(0.12 + 0.02 * apart));
+                        strongest = Math.Max(strongest, a.alpha);
+                        looked++;
+                    }
+                }
+            });
+            Assert.That(looked, Is.GreaterThan(300));
+            Assert.That(strongest, Is.GreaterThan(0.6));
+        }
+
         private readonly SceneryScatter _trees = new SceneryScatter(Terrain);
 
         [Test]

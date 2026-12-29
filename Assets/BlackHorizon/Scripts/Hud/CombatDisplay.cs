@@ -165,9 +165,9 @@ namespace BlackHorizon.Hud
                 canvas.Arc(x, y, ring, Math.PI * (0.5 - 2 * aim.Ring), Math.PI * 0.5);
             }
 
-            if (aim.MarkOn >= 0 && Vec3d.Distance(c.battle.Targets[aim.MarkOn].position, t.position) < SameSite)
+            if (c.battle.Danger.incoming || aim.MarkOn >= 0 && Vec3d.Distance(c.battle.Targets[aim.MarkOn].position, t.position) < SameSite)
             {
-                // The mark of the bomb lies on it, or next to it, and says all there is to say.
+                // No words: a missile is on its way and matters more, or the mark of the bomb lies next to it and says all there is to say.
                 return;
             }
 

@@ -190,7 +190,7 @@
   { "key": "hud.points", "en": "POINTS", "es": "PUNTOS" },
   { "key": "hud.fire", "en": "FIRE!", "es": "¡DISPARA!" },
   { "key": "hud.drop", "en": "DROP!", "es": "¡SUELTA!" },
-  { "key": "hud.warned", "en": "THEY AIM AT YOU", "es": "TE APUNTAN" },
+  { "key": "hud.warned", "en": "AIMING AT YOU", "es": "TE APUNTAN" },
   { "key": "hud.incoming", "en": "MISSILE!", "es": "¡MISIL!" },
   { "key": "hud.turn", "en": "TURN!", "es": "¡GIRA!" },
   { "key": "hud.destroyed", "en": "DESTROYED", "es": "DESTRUIDO" },

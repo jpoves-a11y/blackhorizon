@@ -72,6 +72,22 @@ namespace BlackHorizon.Tests
             Assert.That(easy, Is.LessThan(0.5 * full), $"{easy} of {full}");
         }
 
+        [Test]
+        public void The_easy_display_counts_the_height_from_what_lies_below()
+        {
+            TouchControls touch = Glass(ScreenLayout.Phone, ControlScheme.Arcade, false);
+            HudFrame frame = Frame(ScreenLayout.Phone, touch.Widgets);
+            float[] Picture(double aboveSea, double aboveGround)
+            {
+                frame.telemetry.altitudeFt = aboveSea;
+                frame.telemetry.radarAltitudeFt = aboveGround;
+                return Vertices(Draw(frame)).SelectMany(v => new[] { v.x, v.y }).ToArray();
+            }
+
+            Assert.That(Picture(8000, 2700), Is.EqualTo(Picture(2700, 2700)), "the same over a mountain as over the sea");
+            Assert.That(Picture(2700, 1200), Is.Not.EqualTo(Picture(2700, 2700)));
+        }
+
         // In plain flight all of it stands in the top line, except the horizon and the marker of the flight path.
         [Test]
         public void Readings_and_corner_keep_clear_of_the_buttons([Values] ControlScheme scheme, [Values] bool leftHanded, [Range(0, 5)] int screen)

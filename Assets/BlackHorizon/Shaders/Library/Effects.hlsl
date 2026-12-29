@@ -82,9 +82,12 @@ float4 BHPuff(float2 corner, float spin, float heat, float alpha, float shade, f
 }
 
 // Ribbons behind wingtips and engines: vapour where `shade` is 1, black smoke where it is 0. From 2 on it is a streak of light
-// that shows a shot: 2 yellow, 3 red.
+// that shows a shot: 2 yellow, 3 red. A ribbon that passes the camera fades before it gets there, where the near plane would cut it.
 float4 BHRibbon(float side, float alpha, float shade, float3 position, float shadow)
 {
+    float3 toEye = _BH_Eye.xyz - position;
+    float distance = length(toEye);
+    alpha *= smoothstep(8.0, 16.0, distance);
     if (shade > 1.5)
     {
         float core = BHSquare(1.0 - side * side);
@@ -92,8 +95,7 @@ float4 BHRibbon(float side, float alpha, float shade, float3 position, float sha
         return float4(BHApplyHaze(glow, position), saturate(alpha * core * 1.8));
     }
 
-    float3 toEye = normalize(_BH_Eye.xyz - position);
-    float forward = BHPhase(-dot(toEye, _BH_LightDir.xyz), 0.55);
+    float forward = BHPhase(-dot(toEye / distance, _BH_LightDir.xyz), 0.55);
     float3 color = _BH_LightColor.rgb * (shadow * (0.34 + 0.13 * min(forward, 6.0))) + _BH_AmbientSky.rgb * 1.1;
     float soft = BHSquare(1.0 - side * side);
     return float4(BHApplyHaze(color * shade, position), saturate(alpha * soft * 0.75));

@@ -23,6 +23,8 @@ namespace BlackHorizon.Effects
         private const float Yellow = 2;
         private const float Red = 3;
         private const double BetweenFlarePuffs = 0.17;
+        /// <summary>Seconds in which the smoke of a missile grows out of nothing. It would start with a cut edge otherwise.</summary>
+        private const double SmokeGrows = 0.35;
 
         /// <summary>The smoke of every missile, then all streaks together.</summary>
         public const int TrailCount = Battle.MostRockets + 1;
@@ -60,7 +62,7 @@ namespace BlackHorizon.Effects
             for (int i = 0; i < _smoke.Length; i++)
             {
                 ref readonly Rocket r = ref _battle.Rockets[i];
-                _smoke[i].Update(r.position - r.heading * 1.7, r.Live ? 0.85 : 0, wind, dt);
+                _smoke[i].Update(r.position - r.heading * 1.7, r.Live ? 0.85 * SimMath.Clamp01(r.clock / SmokeGrows) : 0, wind, dt);
             }
 
             Burn(dt);

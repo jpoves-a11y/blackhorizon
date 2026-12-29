@@ -24,11 +24,11 @@ namespace BlackHorizon.Hud
             // In steps of ten: the last digit of a running number only distracts.
             int speed = (int)Math.Round(t.calibratedKnots * SimMath.KnotsToMs * 0.36) * 10;
             Quantity.Whole(canvas, Math.Max(0, speed), words.SpeedUnit, x - off, y, big, small, TextAlign.Right);
-            double metres = Math.Max(0, t.altitudeFt * SimMath.FeetToMetres);
-            bool low = t.radarAltitudeFt * SimMath.FeetToMetres < LowMetres && !t.gearHandleDown;
-            canvas.Color = low ? VectorCanvas.WithAlpha(HudPalette.Caution, alpha) : ink;
-            Quantity.Whole(canvas, metres < 100 ? (int)Math.Round(metres / 5) * 5 : (int)Math.Round(metres / 10) * 10, words.Metres,
-                x + off, y, big, small, TextAlign.Left);
+            // Counted from what lies below: 0 on every runway, and over a mountain the air that is left. The higher, the coarser.
+            double metres = t.radarAltitudeFt * SimMath.FeetToMetres;
+            int step = metres < 100 ? 5 : metres < 1000 ? 10 : 50;
+            canvas.Color = metres < LowMetres && !t.gearHandleDown ? VectorCanvas.WithAlpha(HudPalette.Caution, alpha) : ink;
+            Quantity.Whole(canvas, (int)Math.Round(metres / step) * step, words.Metres, x + off, y, big, small, TextAlign.Left);
             canvas.Width = 1.05;
             canvas.Color = quiet;
             canvas.Text(words.Speed, x - off, y - 12.5 * s, 7 * s, TextAlign.Right);
