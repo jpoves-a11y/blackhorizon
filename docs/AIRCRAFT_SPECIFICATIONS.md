@@ -90,6 +90,21 @@ Half fuel unless noted, no wind, standard day.
 | Approach speed at 13° angle of attack | 134 kt |
 | Landing roll, brakes from touchdown / nose held high first | 620 m / 1,091 m |
 
+### Structure
+
+How fast a part can be driven sideways into hard ground before it comes off, as game values (`EST`). Buildings and rock count fully, trees and
+water less, and a blow that is shared by several parts counts less for each.
+
+| Part | Breaks from | Carries | Weight |
+| --- | --- | --- | --- |
+| Fuselage | 26 m/s | everything else | 4,470 kg |
+| Wing, each, with its tip | 14 m/s | 30% of the lift | 670 kg |
+| Wing tip, each | 6 m/s | 6.5% of the lift, on the longest lever | 150 kg |
+| Tailplane, each | 6 m/s | half of the pitch control | 110 kg |
+| Fin | 8 m/s | most of the steadiness in yaw | 190 kg |
+| Nose | 8 m/s | | 350 kg |
+| Nose leg / main leg | 5 / 6 m/s, or 5.5 m/s of sink on landing | | 90 / 170 kg |
+
 ### Data sources and accuracy
 
 - Below Mach 0.6 the aerodynamic tables come from NASA Technical Paper 1538 (1979), a public-domain wind tunnel data set, in
@@ -107,7 +122,8 @@ Half fuel unless noted, no wind, standard day.
 | --- | --- | --- |
 | Engine | Spool, afterburner, fuel flow, flame-out without fuel | Start sequence, damage, fire |
 | Fuel | One quantity, affects mass and balance | Tanks, transfer, leaks, refuelling |
-| Gear | Extension, brakes, steering, collapse, warnings | Emergency extension, tyre failure |
+| Structure | Thirteen parts that wear, break off and change the handling | Fire, leaks |
+| Gear | Extension, brakes, steering, breaks leg by leg, warnings | Emergency extension, tyre failure |
 | Flaps | Automatic with gear | Damage, asymmetric failure |
 | Speed brake | Yes | |
 | Flight display | Navigation and landing symbology | Combat modes |

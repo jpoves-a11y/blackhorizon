@@ -17,6 +17,7 @@ phone. Nobody has opened it in the Unity Editor or installed it on an iPhone yet
 | Steering by touch does nothing | Corrected. The iPhone's browsers number fingers with huge and often negative numbers, and the game took a negative number for "no finger" |
 | A joystick would be welcome | Added |
 | Handling should be more like an arcade game, steered with the joystick only, easier to turn and to fly | New default scheme, **Arcade**: quick, level turns, a throttle that sets the speed, protection from the ground everywhere, and landings by itself. Pointing at the picture is gone. The old handling is still there as Simulation |
+| The handling is right. Now real accidents, with wings and parts that break off depending on what is hit; weapons, opponents and targets | Accidents are done, see below. Weapons and opponents follow |
 
 The arcade scheme helps the aircraft beyond what a real one can do. The three other schemes get no such help. All of this still has to be
 confirmed on that phone.
@@ -27,9 +28,10 @@ confirmed on that phone.
 | --- | --- |
 | **Flight** | Six degrees of freedom at 240 steps per second: lift, drag, thrust, mass and balance that follow the fuel, stall, high-speed effects, ground effect, wind, gusts. Fly-by-wire control system with limits |
 | **Aircraft** | AF-7 Kestrel with moving control surfaces, gear, wheels, speed brake, nozzle, canopy, stick and throttle; engine with afterburner; fuel |
-| **Ground** | Sprung gear, tyres, brakes, steering, wet runway, collapse and crash, restart |
+| **Ground** | Sprung gear, tyres, brakes, steering, wet runway |
+| **Accidents** | Ground, sea, trees, buildings, masts, vehicles and parked aircraft are solid. Wings, tips, tail, nose, engine and legs break one by one, fly off and change the handling; belly landings and ditchings; repair after landing |
 | **Steering** | Arcade with the joystick alone, simulation with joystick, advanced, tilt; keyboard and game controller. Can be changed in flight. Every control can be moved, the joystick also resized |
-| **Assistance** | Arcade: turns of 30° per second up to 430 knots, without losing speed; levels itself, keeps clear of terrain, takes off, slows down for the gear, lines up, lands and brakes by itself. In Simulation and Tilt: runway steering and automatic approach speed |
+| **Assistance** | Arcade: turns of 30° per second up to 430 knots, without losing speed; levels itself, takes off, slows down for the gear, lines up, lands and brakes by itself. In Simulation and Tilt: runway steering and automatic approach speed |
 | **Views** | Chase, cockpit, fly-by; looking around |
 | **Displays** | Flight display with navigation and landing symbols and warnings; three working cockpit displays |
 | **World** | Calder Point with runway lights and approach lights, coast, islands, fjord, sea, forests, fields, villages, lighthouse; free choice of the time of day; three kinds of weather |
@@ -39,7 +41,7 @@ confirmed on that phone.
 | **Languages** | English and Spanish everywhere, following the phone or chosen by the player at any time |
 | **iPhone** | Quality levels by model, automatic resolution, reaction to heat and Low Power Mode, safe areas, vibration, Xcode project from the menu |
 
-Not part of this milestone: weapons, damage by components, other aircraft, other pilots, campaign, walkable base, touchable cockpit switches.
+Not part of this milestone: weapons, failures of systems, other aircraft, other pilots, campaign, walkable base, touchable cockpit switches.
 
 ## 2. Exit criteria
 
@@ -62,10 +64,12 @@ All on Linux, 28 and 29 December 2026.
 
 | Test | Result |
 | --- | --- |
-| Automated tests without Unity | **368 of 368 pass** |
-| Careless flying in the arcade scheme: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point | No aircraft lost |
+| Automated tests without Unity | **487 of 487 pass** |
+| Careless flying in the arcade scheme with **Keep clear of the ground** switched on: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point | No aircraft lost |
+| A wing tip torn off in flight, 16 different cases | With the right reaction all 16 can be flown on; without any, none |
 | Letting go in the arcade scheme: 1,500 approaches from random places after random manoeuvres | In 1,028 the game said that it would land by itself, and it landed in all of them, at most 182 ft/min and 2.1 m from the centreline. The other 472 flew on, because the runway was out of reach |
-| Careless steering on the ground: 1,500 take-off runs and landing rolls | No aircraft lost |
+| Careless steering on the ground: 1,500 take-off runs and landing rolls in the arcade scheme | No aircraft lost |
+| The same in the others, 300 each | Simulation and Tilt lost 120 aircraft, Advanced 157 |
 | Preview with touches numbered like an iPhone's, upright and sideways: joystick in every direction, thumb beside it, both thumbs, a finger that rests, taps or slides elsewhere, forgotten and cancelled fingers; also with the browser's own touches and with a mouse | The joystick steers, everything else only looks around |
 | Guided first flight in the preview from the menu to standstill, with touches only | Every step appears; landing with 100 points |
 | Compiling all C# against the assemblies of Unity 6000.3.31f1 and its packages, for the Editor on two systems and for the iPhone | No errors |
@@ -181,7 +185,7 @@ resolution leaves its highest step. The profiler shows every pass under its own 
 
 ## 8. Next development tasks
 
-1. Open the project in Unity 6000.3.31f1, correct what appears, run the 374 tests there, commit the files Unity creates.
+1. Open the project in Unity 6000.3.31f1, correct what appears, run the 493 tests there, commit the files Unity creates.
 2. Install it on an iPhone 11 and an iPhone 13 Pro or newer. Measure frame rate, memory over 20 minutes and heat; correct the table of devices.
 3. Check tilt, thumb reach, legibility and vibration with real hands, first with people who have never flown a simulator.
 4. Record on a device which shaders a flight uses and prepare them while loading.

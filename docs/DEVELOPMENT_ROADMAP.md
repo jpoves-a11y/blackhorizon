@@ -39,7 +39,7 @@ First task: split `FlightSession` into a `Theatre` that owns all aircraft and a 
 
 | Part | Exit criterion |
 | --- | --- |
-| Aircraft systems | Component damage changes handling; five emergencies can be flown to a landing |
+| Aircraft systems | Component damage changes handling (airframe: done); five emergencies can be flown to a landing |
 | Second and third aircraft | Levanter and Korshun pass their own test cards and feel different in a blind test |
 | Cockpit | Gear, lights, autopilot, radio and display pages work by touching them |
 | Combat | Radar, infrared tracker, Pike, Lance, cannon, countermeasures |
@@ -138,4 +138,5 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-28 | Unity project: rendering, input, menus, sound, saves, quality control, first-open set-up, iPhone build. Compiled against Unity 6.3; not opened in the Editor yet |
 | 2026-12-28 | Milestone 1 report written. Open: first run in the Editor and on phones, measurements, corrections from both |
 | 2026-12-29 | First report from a phone: steering by touch did nothing, because the iPhone's browsers number fingers differently. Corrected. The default scheme now has a joystick beside pointing; terrain protection also covers a forgotten gear |
-| 2026-12-29 | Second report: handling should be more like an arcade game, steered with the joystick only, easier to turn and to fly. New default scheme "Arcade": quick, level turns, a throttle that sets the speed, terrain protection everywhere, landing help. Pointing is gone. The three other schemes stay pure simulation. Found on the way and corrected in all of them: hard steering on the runway tipped the aircraft over |
+| 2026-12-29 | Second report: handling should be more like an arcade game, steered with the joystick only, easier to turn and to fly. New default scheme "Arcade": quick, level turns, a throttle that sets the speed, terrain protection everywhere, landing help. Pointing is gone. The three other schemes stay pure simulation. Found on the way and corrected in Arcade, Simulation and Tilt: hard steering on the runway tipped the aircraft over. In Advanced it still can |
+| 2026-12-29 | Third report: the handling is right. Wanted: real accidents, weapons, opponents that attack, targets on the ground. Taken out of milestone 2 and built in three steps. **Step 1, accidents, is done:** the aircraft breaks where it is hit, pieces fly off, damage changes the handling and can be brought home. Protection from the ground is now a switch and off at the start |

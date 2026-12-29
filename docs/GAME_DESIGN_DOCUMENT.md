@@ -104,7 +104,7 @@ In the simulation schemes:
 
 | Level | Pitch and roll | Speed | Limits |
 | --- | --- | --- | --- |
-| **Arcade** | The joystick says how tight to turn and how steep to climb; its middle is straight and level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and turns and climbs do not slow the aircraft down | Cannot stall. Stays clear of the ground and the mountains by itself, with the wheels out too. Lands and stops by itself if the player wants |
+| **Arcade** | The joystick says how tight to turn and how steep to climb; its middle is straight and level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and turns and climbs do not slow the aircraft down | Cannot stall. Can hit the ground, and is warned before; the switch **Keep clear of the ground** makes it avoid that by itself. Lands and stops by itself if the player wants |
 | **Simulation** | Direct stick, turn compensation, runway steering help | Manual; the landing speed is kept automatically if the player wants | Angle of attack and g limited by the flight control system |
 | **Advanced** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
 
@@ -181,8 +181,25 @@ document real equipment or tactics.
 | **Cannon** | 6 seconds of fire. The display shows where rounds will pass, not where to aim |
 | **AG-2 Maul, AG-6 Quarrel** | Guided bomb and light anti-surface missile |
 | **Countermeasures** | Limited flares and chaff. Timing beats quantity |
-| **Damage** | By component: engine, hydraulics, fuel, surfaces, sensors, crew. Each changes the flight model |
+| **Damage** | By component: engine, hydraulics, fuel, surfaces, sensors, crew. Each changes the flight model. The airframe is built, see below |
 | **Emergencies** | Fire, asymmetric thrust, jammed surface, fuel leak, gear failure, smoke in the cockpit. Each has a decision and a landing |
+
+### Accidents
+
+What breaks depends on what hits what, and how fast. Realistic, and sometimes possible to survive:
+
+| What happens | Result |
+| --- | --- |
+| A wing tip touches ground, sea or a tree | The tip comes off. The aircraft flies crooked and can be brought home |
+| A wing hits a building, a mast or a trunk near the body | The wing is gone and the aircraft falls, spinning |
+| Fin or tailplane | Worse turns, a nose that swings |
+| A landing that is too hard | A leg breaks. The aircraft drops onto that wing and slides on it with sparks |
+| Nose or belly at speed | Explosion and pieces on land, a column of water at sea |
+| Water, slowly and nearly level | Ditching: it slides, floats for a while and sinks |
+| Pulling hard on a wing that is already damaged | It tears off in the air |
+
+The player sees where the parts end up: the camera stays with the largest one until it lies still, and the card then says what was hit and what
+broke. Whoever brings a damaged aircraft back and stops gets it repaired on the spot.
 
 Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences.
 

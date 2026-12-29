@@ -95,7 +95,7 @@ matter except for their names. Transforms of nodes are baked on import, so any h
 
 | Node | Content | Triangles now | Limit |
 | --- | --- | --- | --- |
-| `Airframe_LOD0`, `1`, `2` | Body, wings, gear, nozzle. Material `Kestrel`; the glowing inside of the nozzle `KestrelBurner` | 22,722 / 7,892 / 3,508 | 30,000 / 10,000 / 4,000 |
+| `Airframe_LOD0`, `1`, `2` | Body, wings, gear, nozzle. Material `Kestrel`; the glowing inside of the nozzle `KestrelBurner` | 25,150 / 8,148 / 3,748 | 30,000 / 10,000 / 4,000 |
 | `Canopy_LOD0`, `1` | Glass | 836 / 220 | 1,200 / 300 |
 | `Cockpit`, `Cockpit_LOD1` | Tub, panels, seat, stick, throttle | 8,708 / 2,121 | 15,000 / 2,500 |
 | `Pilot` | | 1,190 | 6,000 |
@@ -106,7 +106,13 @@ The first level is used up to 45 m, the second up to 130 m, the third beyond tha
 *Moving parts* follow at most two bones per vertex. The bones must carry these names:
 
 > `Body` · `FlaperonL/R` · `SlatL/R` · `StabilatorL/R` · `Rudder` · `BrakeUpL/R` · `BrakeLowL/R` · `NozzleExit` · `Canopy` · `Stick` · `Throttle` ·
-> `PedalL/R` · `PilotHead` · `NoseStrut` · `NoseOleo` · `NoseWheel` · `NoseDoorL/R` · `MainStrutL/R` · `MainOleoL/R` · `MainWheelL/R` · `MainDoorL/R`
+> `PedalL/R` · `PilotHead` · `NoseStrut` · `NoseOleo` · `NoseWheel` · `NoseDoorL/R` · `MainStrutL/R` · `MainOleoL/R` · `MainWheelL/R` · `MainDoorL/R` ·
+> `WingL/R` · `WingTipL/R` · `SlatTipL/R` · `Fin` · `Nose`
+
+*Parts that can break off* are the wings, the wing tips, the tailplanes, the fin, the nose and the three legs. A missing part is drawn by shrinking its
+bones to nothing, and a flying piece by shrinking everything else, so there are no separate models. Every break therefore needs a dark closing
+face on **both** sides of the cut, made of vertices that belong to one side only. `tools/art/kestrel_airframe.py` builds them and refuses to
+export a mesh in which they poke through the skin.
 
 The rig file `Data/Aircraft/<name>_rig.json` gives each bone its parent, pivot and motions, the places of the cockpit displays and the
 points where lamps, trails and vapour start. Its axes are those of the simulation: x forward, y right, z down. If a new model moves a

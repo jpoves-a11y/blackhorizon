@@ -18,7 +18,7 @@ Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, crash and restart, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 368 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 487 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
 | **Later milestones** | Weapons, other aircraft, wingmen, the campaign, the walkable base, the living open world |
@@ -65,7 +65,7 @@ language at the top of the main menu or in **Settings**.
 
 | Steering | How |
 | --- | --- |
-| **Arcade** (default) | Only the joystick at the bottom left. Sideways turns, quickly and without losing height or speed; down climbs, up descends; all the way down for three seconds makes a loop. Let go and it flies straight and level. It stays clear of the ground and the mountains by itself |
+| **Arcade** (default) | Only the joystick at the bottom left. Sideways turns, quickly and without losing height or speed; down climbs, up descends; all the way down for three seconds makes a loop. Let go and it flies straight and level |
 | **Simulation** | The joystick moves the aircraft's own stick and only physics decides: you bank and pull yourself |
 | **Advanced** | The same with a rudder and separate brakes, and without any help |
 | **Tilt** | Simulation, with the phone held like a control stick. The button at the top left makes the current position the neutral one |
@@ -75,6 +75,10 @@ The joystick comes to where your thumb lands. A finger in the rest of the pictur
 The throttle is at the right edge; push through the notch for the afterburner. In Arcade it sets the speed, shown above it, and the
 aircraft keeps that speed. **To land**, bring the runway in front of you, tap **GEAR** and let go of the joystick: the aircraft slows
 down, lands and stops by itself. Whoever wants to land by hand switches **Landing help** off.
+
+**Everything solid can be hit.** Touch the ground, the sea, a tree or a building, and what breaks depends on what touched it: without a wing tip or a
+part of the tail the aircraft flies crooked and can be brought home, without a wing it falls. Land it, stop, and it is repaired. Whoever would rather
+not crash switches **Keep clear of the ground** on.
 
 **Settings** has the size, the sensitivity and the direction of the joystick and a left-handed layout; **Arrange the controls** moves each
 of them to where your thumbs want it. The steering can be changed in flight from the pause screen.

@@ -70,7 +70,7 @@ The names in the first column are those of the project brief.
 | --- | --- | --- |
 | **FlightPhysics** | `Scripts/FlightPhysics` | Complete for conventional aircraft |
 | **AircraftController** | `Scripts/Controls`, `FlightPhysics/FlightControl` | Complete: four schemes, assistance, flight control computer |
-| **AircraftSystems** | `Scripts/AircraftSystems`; engine, fuel and gear in `FlightPhysics` | Rig, moving parts, warnings, engine, fuel, gear, brakes, flaps. Failures and damage: M2 |
+| **AircraftSystems** | `Scripts/AircraftSystems`; engine, fuel, gear and structure in `FlightPhysics` | Rig, moving parts, warnings, engine, fuel, gear, brakes, flaps, an airframe that breaks part by part. Failures of systems: M2 |
 | **CameraSystem** | `Scripts/Cameras` | Chase, cockpit, fly-by, orbit, wreck |
 | **WeatherSystem** | `Gameplay/Weather.cs`, `FlightPhysics/Environment`, `World/SkyClock.cs` | Three conditions, wind, gusts, day cycle. Moving fronts: M3 |
 | **WorldStreaming** | `Scripts/World`, `Game/Rendering/TerrainView`, `TreeView` | One region, streamed. More regions: M3, M5 |
@@ -109,6 +109,14 @@ PilotInput ─► FlightControlComputer ─► Actuators ─► aerodynamics ┐
   simulation works out what the real forces give and adds what is missing, and the nose follows the path. Only the arcade
   scheme fills it in; in the other schemes nothing is added, and a test watches over that. Everything downstream still sees
   one consistent aircraft: load, angle of attack, engine, sound, vapour.
+- **Structure.** `AirframeDamage` keeps the health of thirteen parts, described in the aircraft's data file: where a part is, how much it stands,
+  what it weighs, which share of the lift it carries. A lost part takes its lift, control, mass and drag balance with it, so an aircraft without a
+  wing tip flies crooked by itself, and one without a wing cannot be held. The help of the arcade scheme fades with the damage.
+- **Contact.** `HullContacts` tests the parts against the ground, the sea and whatever `IObstacles` knows near them. Blows are shared: a part
+  takes what the speed across the surface and its own toughness say, and pushes the aircraft by the rest. Sliding wears parts down.
+  `WorldObstacles` answers for buildings, masts, vehicles, parked aircraft and trees, from the same lists the picture is drawn from.
+- **Pieces.** `DebrisField` follows up to 24 broken parts as simple bodies that tumble, bounce, slide, burn, float and sink. They have no
+  influence on the flight.
 - **Rendering between steps:** the picture shows an interpolated pose, so 30, 60 and 120 frames per second look equally smooth
   and fly identically.
 - **Cost:** about 1.8 µs per step on the development computer, without allocating memory. One aircraft needs less than half
@@ -182,7 +190,7 @@ shading code. The price is that standard URP materials do not appear by themselv
 
 | # | Pass | Target | Note |
 | --- | --- | --- | --- |
-| 1 | Aircraft Shadow | 1024² or 2048² depth | Every frame, 19 m wide, sharp |
+| 1 | Aircraft Shadow | 1024² or 2048² depth | Every frame, 19 m wide, sharp; 72 m wide around a wreck, so that its pieces have one too |
 | 2 | Wide Shadow | same size, 16 bit | Buildings and trees, 1.1 km wide. Redrawn only when the viewer moved 70 m, new trees arrived or the light turned |
 | 3 | Mirror Image, Mirror Blur | 0.33–0.5 of the scene | Sea, or the wet runway when low above it. Off at Low |
 | 4 | Scene | B10G11R11, 1–4 samples | Opaque: aircraft, buildings, trees, ground, sky, sea, cockpit |
@@ -201,7 +209,7 @@ the world and both keep their precision.
 | --- | --- |
 | Procedural instancing | Trees, buildings, lamps and smoke are drawn from structured buffers with instanced procedural draws |
 | Directional light | One light, sun or moon, from `SkyClock`; two shadow maps plus the shadows of the clouds |
-| Rigged 3D mesh | 32 bones, two per vertex: control surfaces, gear, doors, nozzle, canopy, stick, pedals, pilot's head |
+| Rigged 3D mesh | 40 bones, two per vertex: control surfaces, gear, doors, nozzle, canopy, stick, pedals, pilot's head, and every part that can break off |
 | PBR textures | Base colour, normal, metal/occlusion/smoothness and emission maps; GGX reflection, sky light with occlusion |
 | Planar reflections | A mirrored view of the scene for sea or wet runway, blurred by waves and roughness |
 | Emissive bloom | Emission textures, burner, lamps and displays feed the glare pass |
@@ -259,7 +267,8 @@ keys, controller ─────────┘        ▲
   player has, and requests the rest as `PathHelp`. On the wheels it keeps the aircraft between the edges of the runway.
 - `CruiseControl` gives the throttle its meaning in the arcade scheme: a speed. It also looks after the speed on the way in to land and
   slows down before the wheels come out.
-- `PathGuard` tells the pilot the lowest and the highest path angle that are safe now: from the ground ahead, the speed, and the load the
+- `PathGuard` works while the aircraft lands by itself, and all the time if the player switches **Keep clear of the ground** on. It tells the pilot
+  the lowest and the highest path angle that are safe now: from the ground ahead, the speed, and the load the
   aircraft can still pull, which is little with the gear down. On the way to the runway (`RunwayAhead.Clearance`) it asks for less height
   the nearer the runway is; beside it, a hill is still a hill.
 - `LandingHelp` lines the aircraft up and leads it down the glide path while the player leaves the joystick alone. Before it offers that,
@@ -334,7 +343,7 @@ weapons and the clock, and the session as the view of one pilot on it. The parts
 | --- | --- | --- | --- | --- |
 | **Pilots** (enemy and squadron) | Skill, habits, personality per pilot | What sensors and eyes report, orders | `PilotInput`, the same structure a player produces | Tournaments between pilots, headless |
 | **Combat** | Weapon and sensor files | Launch and tracking requests, positions | Tracks, hits by component, events | Fixed encounters with expected ranges |
-| **Damage** | Component list per aircraft | Hits, overstress, fire | Changes to aerodynamics, engine, controls | Landing with each failure possible |
+| **Damage** (airframe: done, see section 4) | Component list per aircraft | Hits, overstress, fire | Changes to aerodynamics, engine, controls | Landing with each failure possible |
 | **Missions** | Mission asset: stages, triggers, goals, spawn lists | Theatre events | Goals, radio lines, result | Scripted pilots that fly every branch |
 | **Narrative** | Dialogue and facts, keyed text | Mission results, decisions | Lines to play, facts such as `respect.sokolov` | A search that proves every branch can be reached |
 | **Campaign** | Act and mission graph | Facts, results | Available missions, world changes | Same search, over the whole graph |
@@ -348,14 +357,15 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 368 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 487 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
 
 The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless
-thumbs loose on the arcade one, hold its landing help to its promises, compare the flight model with a published check case, verify
+thumbs loose on the arcade one, hold its landing help to its promises, fly into every kind of thing that can be hit, bring aircraft home
+without a wing tip or a tailplane, compare the flight model with a published check case, verify
 that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a save half-way.
 
 ## 15. Decisions
@@ -369,13 +379,14 @@ that the model's wheels, control surfaces and displays agree with the simulation
 | Ground as a function | Height map tiles | No storage, no seams, physics and picture always agree. Regions with hand-made shapes will combine both |
 | Own frame inside URP | Standard URP path with post-processing | One light model for everything, fewer passes, shared with the preview |
 | Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |
+| A part is hidden by shrinking its bones | Separate models of broken aircraft | Every combination of missing parts works, pieces fit where they broke, and nothing more has to be drawn by an artist |
 | JSON for flight data | Only `ScriptableObject`s | Can be tested and generated without the Editor |
 | Set-up by code on first open | Scene and assets committed from the start | The first milestone was written without an Editor. From then on the generated files are normal, committed assets |
-| 32 bones, two per vertex | Unity's skinning | Rigid parts need no more, and one draw call covers the whole aircraft |
+| 40 bones, two per vertex | Unity's skinning | Rigid parts need no more, and one draw call covers the whole aircraft |
 
 ## 16. Known limits
 
-- One region, one aircraft, no other traffic.
+- One region, one aircraft, no other traffic. Broken pieces do not touch each other or anything but ground and sea.
 - Standard URP materials are not drawn until the pass described in section 7 exists.
 - Requires reversed depth and structured buffers in vertex shaders: Metal, Direct3D 11/12 or Vulkan. OpenGL is not supported.
 - The picture of the Scene view in the Editor is empty; the game is visible in the Game view while playing.
