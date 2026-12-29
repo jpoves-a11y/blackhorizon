@@ -24,6 +24,9 @@ python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 
 `build.py web`, `build.py art` and `build.py runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
 
+`node preview/check.js` then plays it on three sizes of phone in a browser without a window: real touches on the buttons the game draws,
+the pause among them. It needs Playwright with its Chromium.
+
 ## Files
 
 - `host/Bridge.cs`: the only C# made for the page. Passes numbers in and out of `FlightSession`; holds no rules of the game.

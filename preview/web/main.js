@@ -61,6 +61,12 @@ function toPoints(e) {
   return [x / unit, (size.h - y) / unit];
 }
 
+/** The other way round: where a control of the core lies in the window, or nothing while it is hidden. */
+function find(control) {
+  const [x, y] = bridge.Control(control).map(v => v * unit);
+  return x === undefined ? null : turned ? [box.W - size.h + y, x] : [x + box.left, size.h - y + box.top];
+}
+
 /** In flight, and while the controls are being arranged, the core gets every finger. In the menus a finger looks around. */
 const steering = () => screenName === 'flight' || screenName === 'arrange';
 const fingers = new Fingers(canvas, {
@@ -397,7 +403,7 @@ const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 
 function react(e) {
   sound.play(e);
   if (settings.controls.haptics && BUZZ[e.cue]) navigator.vibrate?.(BUZZ[e.cue]);
-  if (e.cue === 'pauseRequested') pause();
+  if (e.cue === 'pauseRequested' && screenName === 'flight') pause();
   else if (e.cue === 'landed') due = { at: clock + 1.1, run: landed };
   else if (e.cue === 'guideStep' && e.value === GUIDE_DONE) {
     settings.firstFlightDone = true;
@@ -505,7 +511,7 @@ async function boot(kept = {}) {
     bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false);
     for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
     window.claude?.hot?.snapshot?.(() => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), plan, flying: screenName === 'flight' || screenName === 'pause' }));
-    window.preview = { game, renderer, AT, fly, menu, pause, setLanguage, get screen() { return screenName; } };   // For tests in the console.
+    window.preview = { game, renderer, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
     requestAnimationFrame(tick);
     await frame();
     await frame();

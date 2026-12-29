@@ -271,6 +271,14 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static void ReleaseTouches() => _session.Controls.Touch.CancelAll();
 
+        /// <summary>Where a control lies, for preview/check.js: its middle from the bottom left, then its size, in points. Empty while hidden.</summary>
+        [JSExport]
+        internal static double[] Control(string name)
+        {
+            ControlWidget w = _session.Controls.Touch.Find((WidgetId)Enum.Parse(typeof(WidgetId), name));
+            return w.Visible ? new[] { w.X, w.Y, w.Width, w.Height } : Array.Empty<double>();
+        }
+
         [JSExport]
         internal static void Command(int command)
         {
@@ -287,7 +295,6 @@ namespace BlackHorizon.Preview
         internal static int Frame(double dt, double gravityX, double gravityY, double gravityZ,
             double pitch, double roll, double yaw, double throttle, bool brake)
         {
-            _eventCount = 0;
             _session.Update(new SessionInput
             {
                 gravity = new Vec3d(gravityX, gravityY, gravityZ),
@@ -295,7 +302,10 @@ namespace BlackHorizon.Preview
             }, dt);
             bool moved = Origin.Follow(_session.Position);
             WriteState(moved);
-            return _eventCount;
+            // The page reads them before anything else runs. What a finger raises after that, such as a pause, belongs to the next frame.
+            int events = _eventCount;
+            _eventCount = 0;
+            return events;
         }
 
         private static void WriteState(bool originMoved)
