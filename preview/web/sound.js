@@ -5,6 +5,9 @@ const SHOTS = {
   click: 'Click', throttleGate: 'ThrottleGate', throttleGateThrough: 'ThrottleGateThrough', gearMoving: 'GearMoving', gearLocked: 'GearLocked',
   gearBlocked: 'GearBlocked', liftoff: 'Liftoff', touchdown: 'Touchdown', scrape: 'Scrape', overStress: 'OverStress', crash: 'Crash', landed: 'Landed',
   guideStep: 'GuideStep', warning: 'Caution', partLost: 'Tear', debris: 'Debris', repaired: 'Repaired',
+  cannonShot: 'Cannon', missileAway: 'MissileLaunch', bombAway: 'BombRelease', flaresAway: 'Flares', lockedOn: 'LockOn', weaponRefused: 'GearBlocked',
+  explosion: 'Explosion', targetDestroyed: 'TargetDestroyed', targeted: 'Targeted', missileComing: 'MissileComing', dodged: 'Dodged', aircraftHit: 'AircraftHit',
+  rearmed: 'Repaired',
 };
 const PULL_UP = 1, WATER = 2;   // Bits of Warning.PullUp and value of CrashCause.Water in the C# core.
 

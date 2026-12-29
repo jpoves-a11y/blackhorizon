@@ -194,12 +194,16 @@ namespace BlackHorizon.Tests
                 _pilot.HoldPath(0, SimMath.WrapPi(Math.Atan2(to.y, to.x) - _pilot.See.track));
             });
             Assert.That(marked, Is.True, $"passed at {_session.Position}");
-            Assert.That(_session.Combat.Models.Places.Take(_session.Combat.Models.Count).Any(p => p.model == CombatModel.Bomb), Is.False);
+            CombatModels models = _session.Combat.Models;
+            Assert.That(models.CountOf(CombatModel.Bomb), Is.Zero);
             Tap(WidgetId.Bomb);
             _pilot.FlyUntil(() => false, 0.1, null);
-            Assert.That(_session.Combat.Models.Places.Take(_session.Combat.Models.Count).Any(p => p.model == CombatModel.Bomb), Is.True);
+            Assert.That(models.CountOf(CombatModel.Bomb), Is.EqualTo(1));
+            Assert.That(models.Places[0].model, Is.EqualTo(CombatModel.Bomb), "sorted by model");
+            Assert.That(models.Places[0].pitch, Is.LessThan(0), "it points where it falls");
             Assert.That(_pilot.FlyUntil(() => Battle.Targets[3].destroyed, 14, () => _pilot.HoldPath(0.05, 0)), Is.True);
-            Assert.That(_session.Combat.Models.Places[3].model, Is.EqualTo(CombatModel.DepotWreck));
+            Assert.That(models.CountOf(CombatModel.DepotWreck), Is.EqualTo(1));
+            Assert.That(models.Count, Is.EqualTo(Battle.Targets.Count));
         }
 
         /// <summary>Circles within reach of the launcher until its missile comes, then does something about it.</summary>

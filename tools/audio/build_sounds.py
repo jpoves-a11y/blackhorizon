@@ -308,6 +308,107 @@ def pull_up():
     return put(a, whoop, 0.46)
 
 
+# --- The fight: short and clear rather than true to life -------------------------------------------------------------------
+
+def rush(s, start, end, curve=1.0):
+    """Air whose brightness moves from one frequency to another."""
+    steps = np.geomspace(min(start, end) / 1.5, max(start, end) * 1.5, 9)
+    middle = np.log(start) + (np.log(end) - np.log(start)) * (time(s) / s) ** curve
+    width = np.log(steps[1] / steps[0]) * 1.2
+    return sum(noise(s, (1.0, band(f / 1.2, f * 1.2, 18, 18))) * np.exp(-((np.log(f) - middle) / width) ** 2) for f in steps)
+
+
+def cannon(s=0.2):
+    """One shot. The game plays twelve a second while the button is held."""
+    t = time(s)
+    thump = np.sin(TAU * np.cumsum(66 + 160 * np.exp(-t * 60)) / RATE) * decay(s, 0.022, 0.0008) * 1.2
+    snap = noise(s, (1.0, band(600, 5200, 9, 9))) * decay(s, 0.010, 0.0004) * 0.5
+    return np.tanh(1.4 * (thump + snap + 0.7 * noise(s, (1.0, band(120, 900, 9, 9))) * decay(s, 0.026, 0.0006)))
+
+
+def missile_launch(s=1.7):
+    """A thump, then a rush that goes away."""
+    t = time(s)
+    away = rush(s, 2300, 380, 0.6) * np.minimum(1, t / 0.05) * 0.5 ** (t / 0.36)
+    rumble = noise(s, (1.0, band(60, 260, 12, 9))) * np.minimum(1, t / 0.03) * 0.5 ** (t / 0.28)
+    return np.tanh(put((away + 0.7 * rumble) * np.clip((s - t) / 0.9, 0, 1), clack(88, 0.3), 0, 1.3))
+
+
+def bomb_release(s=1.3):
+    """The hook lets go, and the whistle everybody knows from cartoons."""
+    t = time(s)
+    whistle = glide(s, 1650, 720, 1.3) * np.minimum(1, t / 0.18) * np.clip((s - t) / 0.7, 0, 1) ** 1.5
+    a = 0.30 * whistle + 0.05 * noise(s, (1.0, band(900, 2600, 12, 12))) * np.clip((s - t) / 0.7, 0, 1)
+    put(a, clack(96, 0.26), 0, 1.2)
+    return put(a, clack(150, 0.16), 0.07, 0.6)
+
+
+def flares(s=1.0):
+    """Six pops, one after another, and fizzing."""
+    t = time(s)
+    a = noise(s, (1.0, band(2600, 8000, 9, 9))) * np.minimum(1, t / 0.12) * 0.5 ** (t / 0.22) * np.clip((s - t) / 0.5, 0, 1) * 0.35
+    for k in range(6):
+        pop = np.sin(TAU * np.cumsum(180 + 260 * np.exp(-time(0.12) * 50)) / RATE) * decay(0.12, 0.018, 0.001)
+        put(a, pop + 0.4 * noise(0.12, (1.0, band(900, 5000, 9, 9))) * decay(0.12, 0.008, 0.0005), 0.075 * k, 0.95 - 0.09 * k)
+    return a
+
+
+def beep(frequency, seconds, bite=1.0):
+    t = time(seconds)
+    a = np.sin(TAU * frequency * t) + 0.25 * np.sin(TAU * 2 * frequency * t)
+    return np.tanh(bite * a) * np.minimum(1, np.minimum(t, seconds - t) / 0.006)
+
+
+def lock_on():
+    a = np.zeros(int(0.30 * RATE))
+    put(a, beep(1396.9, 0.06), 0, 0.8)
+    return put(a, beep(1864.7, 0.17), 0.08)
+
+
+def targeted():
+    """One slow beep: somebody takes aim."""
+    return put(np.zeros(int(0.22 * RATE)), beep(622.3, 0.16, 1.6), 0)
+
+
+def missile_coming():
+    """One fast beep. The closer the missile, the faster the game repeats it."""
+    return put(np.zeros(int(0.10 * RATE)), beep(1174.7, 0.075, 2.6), 0)
+
+
+def explosion(s=1.9):
+    t = time(s)
+    boom = np.sin(TAU * np.cumsum(34 + 88 * np.exp(-t * 9)) / RATE) * decay(s, 0.20, 0.003) * 1.5
+    blast = noise(s, (1.0, band(50, 900, 12, 6))) * decay(s, 0.15, 0.002) * 1.1
+    crackle = np.maximum(noise(s, (1.0, band(700, 5200, 9, 6))) - 1.1, 0) * decay(s, 0.30, 0.05) * 0.9
+    return outdoors(np.tanh(1.6 * (boom + blast + crackle)), 1.3, 0.4)
+
+
+def target_destroyed():
+    """Points."""
+    a = np.zeros(int(1.3 * RATE))
+    for f, at, g in [(659.26, 0, .7), (987.77, .09, .75), (1318.5, .18, .8), (1975.5, .27, .35)]:
+        put(a, bell(f, 1.0, .20), at, g)
+    return a
+
+
+def dodged(s=1.1):
+    """It goes past, and a small reward."""
+    t = time(s)
+    a = rush(s, 900, 2600, 1.0) * np.exp(-((t - 0.22) / 0.10) ** 2) + 0.7 * rush(s, 1500, 320, 0.7) * np.exp(-((t - 0.36) / 0.16) ** 2)
+    a *= 0.7 / np.abs(a).max()
+    put(a, bell(987.77, 0.6, .13), 0.38, 0.30)
+    return put(a, bell(1480.0, 0.6, .13), 0.46, 0.30)
+
+
+def aircraft_hit(s=0.9):
+    """Something strikes the airframe."""
+    ring = sum(g * np.sin(TAU * f * time(s)) * decay(s, h, 0.001) for f, g, h in [(97, 1.0, .07), (236, .55, .08), (571, .40, .06), (1210, .28, .05), (2330, .16, .03)])
+    a = ring + noise(s, (1.0, band(160, 3800, 9, 6))) * decay(s, 0.030, 0.0006) * 1.2
+    for at, gain in [(0.10, .40), (0.17, .30), (0.29, .18)]:
+        put(a, clack(rng.uniform(260, 460), 0.12), at, gain)
+    return np.tanh(1.3 * a)
+
+
 # --- Theme --------------------------------------------------------------------------------------------------------------
 
 def theme():
@@ -372,6 +473,9 @@ SHOTS = {
     "GearLocked": (gear_locked, .7), "GearBlocked": (gear_blocked, .4), "Liftoff": (liftoff, .55), "Touchdown": (touchdown, .9), "Scrape": (scrape, .8),
     "OverStress": (overstress, .6), "Crash": (crash, .97), "Splash": (splash, .9), "Landed": (landed, .42), "GuideStep": (guide_step, .36),
     "Caution": (caution, .42), "PullUp": (pull_up, .6), "Tear": (tear, .92), "Debris": (debris, .7), "Repaired": (repaired, .4),
+    "Cannon": (cannon, .55), "MissileLaunch": (missile_launch, .75), "BombRelease": (bomb_release, .55), "Flares": (flares, .5), "LockOn": (lock_on, .34),
+    "Targeted": (targeted, .34), "MissileComing": (missile_coming, .36), "Explosion": (explosion, .95), "TargetDestroyed": (target_destroyed, .42),
+    "Dodged": (dodged, .5), "AircraftHit": (aircraft_hit, .85),
 }
 LOOP_LOUDNESS = 0.16
 

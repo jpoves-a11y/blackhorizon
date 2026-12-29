@@ -248,7 +248,8 @@ function record() {
     ['record.best', log.landings ? t('landing.points', log.bestScore) : none],
     ['record.softest', log.softestSinkFpm > 0 ? `${number(log.softestSinkFpm)} ft/min` : none],
     ['record.speed', `Mach ${number(log.topMach, 2)}`], ['record.altitude', `${number(log.topAltitudeFt)} ft`],
-    ['record.load', `${number(log.topLoadFactor, 1)} g`], ['record.lost', log.aircraftLost],
+    ['record.load', `${number(log.topLoadFactor, 1)} g`], ['record.targets', log.targetsDestroyed],
+    ['record.beaten', log.missilesBeaten], ['record.lost', log.aircraftLost],
   ]);
   back = 'menu';
   show('record');
@@ -262,7 +263,7 @@ function command(name) {
     else if (screenName === 'arrange') doneArranging();
     else if (!['menu', 'lost', 'landed'].includes(screenName)) goBack();
   } else if (screenName === 'flight') {
-    bridge.Command({ gear: 0, camera: 1, recentre: 2 }[name]);
+    bridge.Command({ gear: 0, camera: 1, recentre: 2, missile: 3, bomb: 4, flares: 5 }[name]);
   }
 }
 
@@ -398,7 +399,8 @@ function wire() {
 
 // --- Frames ----------------------------------------------------------------------------------------------------------------------
 
-const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180, partLost: 90, repaired: 14 };
+const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180, partLost: 90, repaired: 14,
+  cannonShot: 6, missileAway: 24, bombAway: 18, flaresAway: 10, lockedOn: 10, targetDestroyed: 35, aircraftHit: 80, rearmed: 14 };
 
 function react(e) {
   sound.play(e);
@@ -431,7 +433,7 @@ function tick(now) {
   input.active = flying;
   if (stage.classList.contains('menu') && !fingers.count) bridge.Look(-dt * 7, 0);
   const events = bridge.Frame(dt, ...(tilting ? input.gravity : [0, 0, 0]), flying ? keys.pitch * flip : 0, flying ? keys.roll : 0, flying ? keys.yaw : 0,
-    flying ? keys.throttle : 0, flying && keys.brake);
+    flying ? keys.throttle : 0, flying && keys.brake, flying && keys.cannon);
   if (events) game.events(events).forEach(react);
   if (game.state[AT.lost]) {
     due = null;
@@ -487,10 +489,10 @@ async function boot(kept = {}) {
 
     renderer = new Renderer(canvas);
     const started = loadLibrary('shaders/').then(library => G.startPrograms(buildSources(library)));
-    const [aircraft, rig] = await Promise.all([files.text('data/kestrel.json'), files.text('data/kestrel_rig.json')]);
+    const [aircraft, rig, weapons] = await Promise.all(['kestrel', 'kestrel_rig', 'weapons'].map(name => files.text(`data/${name}.json`)));
     const [textures, models, blob, core] = await Promise.all([
       loadTextures(renderer.gl, files), files.json('art/models.json'), files.raw('art/models.txt'),
-      startGame({ aircraft, rig, texts, settings: saved.settings ?? '', log: saved.log ?? '', onProgress: files.group('runtime/') }),
+      startGame({ aircraft, rig, texts, weapons, settings: saved.settings ?? '', log: saved.log ?? '', onProgress: files.group('runtime/') }),
       sound.load(files),
       ...['400 1em Barlow', '500 1em Barlow', '600 1em "Barlow Condensed"'].map(face => document.fonts.load(face).catch(() => {})),
     ]);
@@ -508,7 +510,7 @@ async function boot(kept = {}) {
     wire();
     setLanguage(settings.language);
     backdrop(0);
-    bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false);
+    bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false, false);
     for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
     window.claude?.hot?.snapshot?.(() => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), plan, flying: screenName === 'flight' || screenName === 'pause' }));
     window.preview = { game, renderer, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.

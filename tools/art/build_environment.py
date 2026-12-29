@@ -1,4 +1,4 @@
-"""Exports the airbase kit and the trees as static meshes for Unity (FBX) and the browser preview (GLB)."""
+"""Exports buildings, trees and what belongs to the fight as static meshes for Unity (FBX) and the browser preview (GLB)."""
 import argparse
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import bpy
 import numpy as np
 
 import airbase_kit
+import combat_kit
 import vegetation
 from meshkit import polygons, to_blender
 
@@ -46,21 +47,36 @@ def export(folder, name, glb):
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_materials="EXPORT")
 
 
+def painted(make):
+    a = make().arrays()
+    return a, airbase_kit.colors(a)
+
+
+def grown(make):
+    a = vegetation.oriented(make())
+    return a, a.colors
+
+
+# File, where it goes below the art folder, its models, how one is made, and the name of the material.
+KITS = (
+    ("AirbaseKit", "Environment/Buildings", airbase_kit.PROPS, painted, "Buildings"),
+    ("Trees", "Environment/Vegetation", vegetation.TREES, grown, "Vegetation"),
+    ("CombatKit", "Combat", combat_kit.MODELS, painted, "Buildings"),
+)
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--out", type=Path, default=ROOT / "Assets/BlackHorizon/Art/Environment")
+    p.add_argument("--out", type=Path, default=ROOT / "Assets/BlackHorizon/Art")
     p.add_argument("--glb", type=Path)
+    p.add_argument("--only", choices=[k[0] for k in KITS])
     args = p.parse_args()
-    fresh()
-    for name, make in airbase_kit.PROPS.items():
-        a = make().arrays()
-        print(f"{name}: {add(name, a, airbase_kit.colors(a), 'Buildings')} triangles")
-    export(args.out / "Buildings", "AirbaseKit", args.glb)
-    fresh()
-    for name, make in vegetation.TREES.items():
-        a = vegetation.oriented(make())
-        print(f"{name}: {add(name, a, a.colors, 'Vegetation')} triangles")
-    export(args.out / "Vegetation", "Trees", args.glb)
+    for file, folder, models, build, material in KITS:
+        if args.only in (None, file):
+            fresh()
+            for name, make in models.items():
+                print(f"{name}: {add(name, *build(make), material)} triangles")
+            export(args.out / folder, file, args.glb)
 
 
 if __name__ == "__main__":

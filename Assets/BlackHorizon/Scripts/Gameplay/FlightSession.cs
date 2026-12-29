@@ -71,7 +71,7 @@ namespace BlackHorizon.Gameplay
         Dodged,
         /// <summary>The value is 1 for a missile and less for a gun.</summary>
         AircraftHit,
-        /// <summary>Back at the base, all weapons are loaded again.</summary>
+        /// <summary>Back at the base, all weapons are loaded again. <see cref="Repaired"/> stands for both.</summary>
         Rearmed,
     }
 
@@ -559,7 +559,10 @@ namespace BlackHorizon.Gameplay
             if (used)
             {
                 Combat.Rearm();
-                Raise(SessionCue.Rearmed);
+                if (!damaged)
+                {
+                    Raise(SessionCue.Rearmed);
+                }
             }
         }
 

@@ -8,6 +8,7 @@ recordings of an engine and must be replaced before release. `docs/ASSET_REQUIRE
 |---|---|
 | `Roar`, `Whine`, `Burner`, `Wind`, `Tyres`, `Cabin` | Seamless five-second loops. `FlightSoundscape` sets the gain, pitch and low-pass filter of each one every frame |
 | `Click`, `ThrottleGate`, `ThrottleGateThrough`, `GearMoving`, `GearLocked`, `GearBlocked`, `Liftoff`, `Touchdown`, `Scrape`, `OverStress`, `Crash`, `Splash`, `Tear`, `Debris`, `Repaired`, `Landed`, `GuideStep`, `Caution`, `PullUp` | One-shots, one per `SessionCue` |
+| `Cannon`, `MissileLaunch`, `BombRelease`, `Flares`, `LockOn`, `Targeted`, `MissileComing`, `Explosion`, `TargetDestroyed`, `Dodged`, `AircraftHit` | The fight: one-shots as well. The game repeats `Cannon` with every shot, and the two warning beeps faster or slower |
 | `Theme` | Menu music, 53 seconds, loops |
 
 Rebuild with `python3 tools/audio/build_sounds.py` (needs numpy and ffmpeg), or name single files: `… build_sounds.py Roar Whine`.

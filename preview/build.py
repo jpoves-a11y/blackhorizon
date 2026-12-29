@@ -42,7 +42,7 @@ def web():
         # Served as plain text everywhere.
         shutil.copy(f, folder / f"{f.stem}.txt")
     folder = fresh("data")
-    for f in ["Aircraft/kestrel.json", "Aircraft/kestrel_rig.json", "Text/texts.json"]:
+    for f in ["Aircraft/kestrel.json", "Aircraft/kestrel_rig.json", "Combat/weapons.json", "Text/texts.json"]:
         shutil.copy(DATA / f, folder / Path(f).name)
     check_texts()
     folder = fresh("fonts")

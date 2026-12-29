@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using BlackHorizon.AircraftSystems;
 using BlackHorizon.Audio;
 using BlackHorizon.Cameras;
+using BlackHorizon.Combat;
 using BlackHorizon.Controls;
 using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
@@ -27,6 +28,7 @@ namespace BlackHorizon.Preview
     [JsonSerializable(typeof(GameSettings))]
     [JsonSerializable(typeof(PilotLog))]
     [JsonSerializable(typeof(TextFile))]
+    [JsonSerializable(typeof(WeaponsConfig))]
     internal partial class Json : JsonSerializerContext
     {
     }
@@ -44,6 +46,8 @@ namespace BlackHorizon.Preview
         // A piece of an aircraft: id, parts, soot, place from the eye, three axes; then its bones like those of the aircraft.
         private const int PieceHead = 16;
         private const int PieceSize = PieceHead + 12 * AirframeRig.MostBones;
+        // A model of the fight: east, up, north, size, sine and cosine of the heading, droop, nothing.
+        private const int ModelSize = 8;
 
         private static readonly float[] State = GC.AllocateArray<float>(StateSize, pinned: true);
         private static readonly float[] Chunk = GC.AllocateArray<float>(TerrainMesher.VertexCount * 3, pinned: true);
@@ -53,6 +57,9 @@ namespace BlackHorizon.Preview
         private static readonly RibbonVertex[] Trails = GC.AllocateArray<RibbonVertex>(EffectsDirector.MaxTrailVertices, pinned: true);
         private static readonly int[] TrailCounts = GC.AllocateArray<int>(EffectsDirector.TrailCount, pinned: true);
         private static readonly float[] Pieces = GC.AllocateArray<float>(DebrisField.Capacity * PieceSize, pinned: true);
+        private static readonly LampInstance[] FightLamps = GC.AllocateArray<LampInstance>(CombatLights.Most, pinned: true);
+        private static readonly float[] FightModels = GC.AllocateArray<float>(CombatModels.Most * ModelSize, pinned: true);
+        private static readonly int[] FightCounts = GC.AllocateArray<int>(CombatModels.Kinds, pinned: true);
         private static readonly double[] Events = GC.AllocateArray<double>(64 * EventStride, pinned: true);
         private static CanvasVertex[] _lineVertices = GC.AllocateArray<CanvasVertex>(16384, pinned: true);
         private static int[] _lineIndices = GC.AllocateArray<int>(32768, pinned: true);
@@ -92,10 +99,11 @@ namespace BlackHorizon.Preview
         {
             Address(State), Address(Chunk), Address(ChunkIndices), Address(Lists), Address(Puffs), Address(Trails), Address(TrailCounts),
             Address(Events), Address(_lineVertices), Address(_lineIndices), Address(_bulk), Address(Pieces),
+            Address(FightLamps), Address(FightModels), Address(FightCounts),
         };
 
         [JSExport]
-        internal static void Create(string aircraft, string rig, string texts, string settings, string log)
+        internal static void Create(string aircraft, string rig, string texts, string weapons, string settings, string log)
         {
             AircraftConfig config = JsonSerializer.Deserialize(aircraft, Json.Default.AircraftConfig);
             _rig = new AirframeRig(JsonSerializer.Deserialize(rig, Json.Default.RigDefinition));
@@ -104,7 +112,10 @@ namespace BlackHorizon.Preview
             _settings.Sanitise();
             _log = Read(log, Json.Default.PilotLog) ?? new PilotLog();
             _log.Sanitise();
-            _session = new FlightSession(config, _settings.controls, _log, Terrain) { Model = _rig.Definition };
+            _session = new FlightSession(config, _settings.controls, _log, Terrain, JsonSerializer.Deserialize(weapons, Json.Default.WeaponsConfig))
+            {
+                Model = _rig.Definition,
+            };
             _session.EventRaised += e =>
             {
                 if ((_eventCount + 1) * EventStride > Events.Length)
@@ -287,18 +298,29 @@ namespace BlackHorizon.Preview
                 case 0: _session.ToggleGear(); break;
                 case 1: _session.Camera.Next(); break;
                 case 2: _session.Controls.Gyro.Recentre(); break;
+                case 3: _session.Use(ControlCommand.LaunchMissile); break;
+                case 4: _session.Use(ControlCommand.DropBomb); break;
+                case 5: _session.Use(ControlCommand.DropFlares); break;
             }
+        }
+
+        /// <summary>For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, and how many targets still stand.</summary>
+        [JSExport]
+        internal static double[] Fight()
+        {
+            Battle b = _session.Combat.Battle;
+            return new double[] { b.Cannon.Left, b.Missiles.Left, b.Bombs.Left, b.Flares.Left, b.Score, b.Targets.Standing };
         }
 
         /// <summary>Advances the flight by one displayed frame and fills the state block. Returns the number of events.</summary>
         [JSExport]
         internal static int Frame(double dt, double gravityX, double gravityY, double gravityZ,
-            double pitch, double roll, double yaw, double throttle, bool brake)
+            double pitch, double roll, double yaw, double throttle, bool brake, bool cannon)
         {
             _session.Update(new SessionInput
             {
                 gravity = new Vec3d(gravityX, gravityY, gravityZ),
-                hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake },
+                hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake, cannon = cannon },
             }, dt);
             bool moved = Origin.Follow(_session.Position);
             WriteState(moved);
@@ -398,7 +420,32 @@ namespace BlackHorizon.Preview
             i = 121;
             Place(ref i, s.Lamps.BeamFrom - origin);
             Axis(ref i, s.Lamps.BeamDirection);
+            State[127] = s.Combat.Battle.Targets.Revision;
             MemoryMarshal.Cast<LampInstance, float>(s.Lamps.Lamps).CopyTo(State.AsSpan(OwnLampsAt));
+            State[106] = WriteFight(s.Combat);
+        }
+
+        // From the airfield, as the buildings are. Returns the number of lights.
+        private static int WriteFight(CombatDirector fight)
+        {
+            for (int k = 0; k < FightCounts.Length; k++)
+            {
+                FightCounts[k] = fight.Models.CountOf((CombatModel)k);
+            }
+
+            for (int k = 0; k < fight.Models.Count; k++)
+            {
+                ref readonly ModelPlace p = ref fight.Models.Places[k];
+                int at = k * ModelSize;
+                Turn(FightModels, at, p.position);
+                FightModels[at + 3] = 1;
+                FightModels[at + 4] = (float)Math.Sin(p.heading);
+                FightModels[at + 5] = (float)Math.Cos(p.heading);
+                FightModels[at + 6] = (float)-p.pitch;
+            }
+
+            fight.Lights.Lamps.AsSpan(0, fight.Lights.Count).CopyTo(FightLamps);
+            return fight.Lights.Count;
         }
 
         // Every piece keeps its place for as long as it exists, so its bones are only written once.

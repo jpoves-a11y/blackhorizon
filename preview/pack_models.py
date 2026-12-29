@@ -1,6 +1,6 @@
 """Packs the glTF models written by tools/art into one small binary for the browser preview.
 
-    python3 preview/pack_models.py <folder with Kestrel.glb, KestrelParked.glb, AirbaseKit.glb, Trees.glb>
+    python3 preview/pack_models.py <folder with Kestrel.glb, KestrelParked.glb, AirbaseKit.glb, Trees.glb, CombatKit.glb>
 
 Writes preview/assets/models.bin and models.json, which are committed: rebuilding the preview needs no Blender. Also writes the size and
 place of every model to Assets/BlackHorizon/Game/Editor/ModelBounds.json, against which Unity checks what it imported.
@@ -22,6 +22,7 @@ RIG = ROOT / "Data/Aircraft/kestrel_rig.json"
 FILES = {
     "Kestrel": "Art/Aircraft/Kestrel/Kestrel.fbx", "KestrelParked": "Art/Aircraft/Kestrel/KestrelParked.fbx",
     "AirbaseKit": "Art/Environment/Buildings/AirbaseKit.fbx", "Trees": "Art/Environment/Vegetation/Trees.fbx",
+    "CombatKit": "Art/Combat/CombatKit.fbx",
 }
 TYPES = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 SIZE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}

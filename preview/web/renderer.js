@@ -15,6 +15,10 @@ const HERE = [0, 0, 0];
 const PROPS = ['ControlTower', 'Hangar', 'MaintenanceHangar', 'SquadronBuilding', 'Shelter', 'FuelTank', 'FireStation', 'RadarDome', 'Windsock', 'Lighthouse',
   'House', 'Barn', 'ParkedAircraft', 'FuelTruck', 'FloodLight'];
 
+// Order of CombatModel in Gameplay/CombatModels.cs, and which of them cast a shadow: those that stay where they are.
+const FIGHT = ['Missile', 'Bomb', 'Radar', 'Launcher', 'Gun', 'Depot', 'Boat', 'RadarWreck', 'LauncherWreck', 'GunWreck', 'DepotWreck', 'BoatWreck'];
+const STANDS = name => /^(Radar|Launcher|Gun|Depot)/.test(name);
+
 /** What each quality step costs. The governor in the C# core walks down this list when frames take too long. */
 const LEVELS = [
   { samples: 4, reflection: 0.5, cloudSteps: 40, shaftSteps: 14, volume: 0.5, shadow: 2048, trees: 2300, detail: 1.7, mirrorClouds: 14 },
@@ -155,6 +159,11 @@ export class Renderer {
     this.trails.vao = G.vertexArray([[0, this.trails.buffer, 3, gl.FLOAT, false, 24, 0], [1, this.trails.buffer, 3, gl.FLOAT, false, 24, 12]]);
     this.ownLamps = { buffer: G.buffer(null) };
     this.ownLamps.vao = this.lampArray(this.ownLamps.buffer);
+    const places = G.buffer(null), lamps = G.buffer(null);
+    this.fight = { places, lamps, lampArray: this.lampArray(lamps), count: 0, models: FIGHT.map(name => {
+      const mesh = this.meshes[name], instances = [[5, places, 4, gl.FLOAT, false, 32, 0, 1], [6, places, 4, gl.FLOAT, false, 32, 16, 1]];
+      return { name, mesh, vao: this.meshArray(mesh, instances), first: 0, count: 0 };
+    }) };
     const lines = () => {
       const vertices = G.buffer(null), indices = G.buffer(null, gl.ELEMENT_ARRAY_BUFFER);
       const vao = G.vertexArray([[0, vertices, 2, gl.FLOAT, false, 20, 0], [1, vertices, 2, gl.FLOAT, false, 20, 8], [2, vertices, 4, gl.UNSIGNED_BYTE, true, 20, 16]], indices);
@@ -325,6 +334,29 @@ export class Renderer {
     }
 
     upload(this.ownLamps.buffer, s.subarray(AT.ownLamps, AT.ownLamps + OWN_LAMPS * 12));
+
+    const fight = this.fight;
+    upload(fight.places, this.game.fightModels);
+    let first = 0;
+    this.game.fightCounts.forEach((count, i) => {
+      Object.assign(fight.models[i], { first, count });
+      first += count;
+    });
+    fight.count = s[AT.fightLamps];
+    if (fight.count) upload(fight.lamps, this.game.fightLamps(fight.count));
+  }
+
+  /** Targets, missiles and bombs. All stand in one buffer, sorted by kind. */
+  drawFight(standing = false) {
+    const gl = this.gl;
+    for (const m of this.fight.models) {
+      if (!m.count || (standing && !STANDS(m.name))) continue;
+      gl.bindVertexArray(m.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.fight.places);
+      gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 32, m.first * 32);
+      gl.vertexAttribPointer(6, 4, gl.FLOAT, false, 32, m.first * 32 + 16);
+      gl.drawElementsInstanced(gl.TRIANGLES, m.mesh.indices, gl.UNSIGNED_SHORT, m.mesh.indexAt, m.count);
+    }
   }
 
   /** A point of the aircraft (right, up, forward) in render space. */
@@ -374,9 +406,9 @@ export class Renderer {
     const w = this.wide, origin = this.origin, light = this.globals._BH_LightDir;
     const here = [eye[0] + origin[0], Math.max(0, Math.min(eye[1], 200)), eye[2] + origin[2]];
     const stale = !w.valid || w.origin[0] !== origin[0] || w.origin[2] !== origin[2] || Math.hypot(here[0] - w.at[0], here[2] - w.at[2]) > 70
-      || G.dot(light, w.light) < 0.99998 || w.trees !== this.visibleTiles.length;
+      || G.dot(light, w.light) < 0.99998 || w.trees !== this.visibleTiles.length || w.targets !== this.game.state[AT.targets];
     if (stale) {
-      Object.assign(w, { valid: true, origin, at: here, light: [...light], trees: this.visibleTiles.length });
+      Object.assign(w, { valid: true, origin, at: here, light: [...light], trees: this.visibleTiles.length, targets: this.game.state[AT.targets] });
       const centre = [here[0] - origin[0], 28, here[2] - origin[2]];
       w.view = this.lightView(centre, 560, 900, 900, 2048);
       G.drawInto(this.shadowWide);
@@ -384,6 +416,7 @@ export class Renderer {
       gl.polygonOffset(2, 3);
       G.use(p.depthParked, {}, { ...w.view.uniforms, uAt: origin });
       for (const b of [...this.props, this.parked[1]]) this.drawInstances(b);
+      this.drawFight(true);
       const planes = G.frustum(w.view.matrix);
       G.use(p.depthTrees, {}, { ...this.globals, ...w.view.uniforms, uTree: [1, 1, 1e6, 2e6] });
       this.drawTrees(p.depthTrees, planes, centre, { near: 0, range: 800 });
@@ -441,6 +474,7 @@ export class Renderer {
 
     G.use(p.props, maps, uniforms);
     for (const b of this.props) this.drawInstances(b);
+    this.drawFight();
     if (!mirror) {
       gl.disable(gl.CULL_FACE);
       G.use(p.cloth, maps, uniforms);
@@ -512,7 +546,8 @@ export class Renderer {
   drawLamps(uniforms) {
     const gl = this.gl, p = this.programs.lamps;
     G.use(p, this.library, uniforms);
-    for (const [vao, count] of [[this.lamps.vao, this.lamps.count], [this.ownLamps.vao, OWN_LAMPS]]) {
+    for (const [vao, count] of [[this.lamps.vao, this.lamps.count], [this.ownLamps.vao, OWN_LAMPS], [this.fight.lampArray, this.fight.count]]) {
+      if (!count) continue;
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0, count);
     }

@@ -559,5 +559,209 @@
    0.992,
    0.225
   ]
+ },
+ "Boat": {
+  "vertices": 1438,
+  "stride": 36,
+  "vertexAt": 4164636,
+  "indices": 2220,
+  "indexAt": 4216404,
+  "low": [
+   -3.514,
+   -1.1,
+   -16.0
+  ],
+  "high": [
+   3.514,
+   9.813,
+   16.0
+  ]
+ },
+ "BoatWreck": {
+  "vertices": 1501,
+  "stride": 36,
+  "vertexAt": 4220844,
+  "indices": 2220,
+  "indexAt": 4274880,
+  "low": [
+   -5.007,
+   -5.957,
+   -16.168
+  ],
+  "high": [
+   3.971,
+   5.875,
+   15.324
+  ]
+ },
+ "Bomb": {
+  "vertices": 475,
+  "stride": 36,
+  "vertexAt": 4279320,
+  "indices": 696,
+  "indexAt": 4296420,
+  "low": [
+   -0.42,
+   -0.42,
+   -1.55
+  ],
+  "high": [
+   0.42,
+   0.42,
+   1.3
+  ]
+ },
+ "Depot": {
+  "vertices": 822,
+  "stride": 36,
+  "vertexAt": 4297812,
+  "indices": 1170,
+  "indexAt": 4327404,
+  "low": [
+   -8.0,
+   0.0,
+   -13.0
+  ],
+  "high": [
+   8.0,
+   7.721,
+   13.0
+  ]
+ },
+ "DepotWreck": {
+  "vertices": 1186,
+  "stride": 36,
+  "vertexAt": 4329744,
+  "indices": 1674,
+  "indexAt": 4372440,
+  "low": [
+   -10.349,
+   -0.561,
+   -13.322
+  ],
+  "high": [
+   10.555,
+   4.371,
+   13.003
+  ]
+ },
+ "Gun": {
+  "vertices": 835,
+  "stride": 36,
+  "vertexAt": 4375788,
+  "indices": 1206,
+  "indexAt": 4405848,
+  "low": [
+   -3.0,
+   0.0,
+   -2.925
+  ],
+  "high": [
+   3.0,
+   3.759,
+   3.639
+  ]
+ },
+ "GunWreck": {
+  "vertices": 1067,
+  "stride": 36,
+  "vertexAt": 4408260,
+  "indices": 1530,
+  "indexAt": 4446672,
+  "low": [
+   -4.779,
+   -0.467,
+   -4.749
+  ],
+  "high": [
+   3.609,
+   2.913,
+   3.655
+  ]
+ },
+ "Launcher": {
+  "vertices": 2677,
+  "stride": 36,
+  "vertexAt": 4449732,
+  "indices": 3996,
+  "indexAt": 4546104,
+  "low": [
+   -1.8,
+   0.0,
+   -6.0
+  ],
+  "high": [
+   1.8,
+   6.136,
+   6.05
+  ]
+ },
+ "LauncherWreck": {
+  "vertices": 2907,
+  "stride": 36,
+  "vertexAt": 4554096,
+  "indices": 4320,
+  "indexAt": 4658748,
+  "low": [
+   -6.038,
+   -0.483,
+   -6.01
+  ],
+  "high": [
+   6.162,
+   4.142,
+   6.534
+  ]
+ },
+ "Missile": {
+  "vertices": 375,
+  "stride": 36,
+  "vertexAt": 4667388,
+  "indices": 528,
+  "indexAt": 4680888,
+  "low": [
+   -0.438,
+   -0.438,
+   -1.95
+  ],
+  "high": [
+   0.438,
+   0.438,
+   1.95
+  ]
+ },
+ "Radar": {
+  "vertices": 1407,
+  "stride": 36,
+  "vertexAt": 4681944,
+  "indices": 2508,
+  "indexAt": 4732596,
+  "low": [
+   -4.5,
+   0.0,
+   -4.5
+  ],
+  "high": [
+   4.5,
+   12.059,
+   5.305
+  ]
+ },
+ "RadarWreck": {
+  "vertices": 1733,
+  "stride": 36,
+  "vertexAt": 4737612,
+  "indices": 2832,
+  "indexAt": 4800000,
+  "low": [
+   -7.651,
+   -0.534,
+   -6.524
+  ],
+  "high": [
+   4.526,
+   6.394,
+   6.791
+  ]
  }
 }

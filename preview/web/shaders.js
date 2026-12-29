@@ -248,14 +248,16 @@ layout(location = 6) in vec4 iTurn;
 uniform vec3 uAt;
 out vec3 vPosition, vNormal; out vec2 vUv; out vec4 vColor;
 void main() {
-  vec3 q = aPosition * iPlace.w;
+  vec3 q = aPosition * iPlace.w, n = aNormal;
 #ifdef CLOTH
-  float droop = iTurn.z, flap = sin(_BH_Origin.w * 7.0 + aPosition.z * 2.2) * 0.05 * aPosition.z;
-  q.x += flap;
-  q = vec3(q.x, q.y * cos(droop) - q.z * sin(droop), q.z * cos(droop) + q.y * sin(droop));
+  q.x += sin(_BH_Origin.w * 7.0 + aPosition.z * 2.2) * 0.05 * aPosition.z;
 #endif
+  // How far the front hangs down: cloth in still air, a bomb on its way. Nothing for what stands on the ground.
+  float s = sin(iTurn.z), c = cos(iTurn.z);
+  q = vec3(q.x, q.y * c - q.z * s, q.z * c + q.y * s);
+  n = vec3(n.x, n.y * c - n.z * s, n.z * c + n.y * s);
   vPosition = vec3(q.x * iTurn.y + q.z * iTurn.x, q.y, q.z * iTurn.y - q.x * iTurn.x) + iPlace.xyz - uAt;
-  vNormal = vec3(aNormal.x * iTurn.y + aNormal.z * iTurn.x, aNormal.y, aNormal.z * iTurn.y - aNormal.x * iTurn.x);
+  vNormal = vec3(n.x * iTurn.y + n.z * iTurn.x, n.y, n.z * iTurn.y - n.x * iTurn.x);
   vUv = aUv; vColor = aColor;
   gl_Position = toClip(vPosition);
 }`,

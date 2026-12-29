@@ -61,7 +61,7 @@
   },
   "targets": [
     { "kind": "Radar", "health": 70, "length": 9, "width": 9, "height": 12, "speed": 0, "score": 200 },
-    { "kind": "Launcher", "health": 90, "length": 12, "width": 4, "height": 5, "speed": 0, "score": 300 },
+    { "kind": "Launcher", "health": 90, "length": 12, "width": 4, "height": 6, "speed": 0, "score": 300 },
     { "kind": "Gun", "health": 100, "length": 6, "width": 6, "height": 4, "speed": 0, "score": 200 },
     { "kind": "Depot", "health": 240, "length": 26, "width": 16, "height": 8, "speed": 0, "score": 250 },
     { "kind": "Boat", "health": 180, "length": 32, "width": 7, "height": 10, "speed": 9, "score": 300 }
