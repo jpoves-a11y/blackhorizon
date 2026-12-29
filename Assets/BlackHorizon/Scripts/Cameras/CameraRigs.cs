@@ -247,7 +247,9 @@ namespace BlackHorizon.Cameras
         private const double FallingHeight = 9;
         /// <summary>Radians per second around the wreck.</summary>
         private const double Drift = 0.045;
-        /// <summary>The view stays within this angle of straight upwind, or the smoke would hide what there is to see.</summary>
+        /// <summary>
+        /// The view stays within this angle, in radians, of the side from which the smoke comes, or it would hide what there is to see.
+        /// </summary>
         private const double ClearOfSmoke = 1.05;
 
         private double _yaw;
@@ -282,9 +284,11 @@ namespace BlackHorizon.Cameras
             Vec3d expected = _followed + s.velocity * dt;
             _followed = Vec3d.Lerp(expected, s.position, 1 - Math.Exp(-6 * dt));
             _yaw += Drift * dt;
-            if (s.wind.Magnitude > 0.5)
+            // Smoke goes with the wind. What still slides also leaves it behind.
+            Vec3d drift = s.wind - s.velocity;
+            if (drift.x * drift.x + drift.y * drift.y > 0.25)
             {
-                double downwind = SimMath.WrapPi(_yaw - Math.Atan2(-s.wind.y, -s.wind.x));
+                double downwind = SimMath.WrapPi(_yaw - Math.Atan2(-drift.y, -drift.x));
                 double excess = downwind - SimMath.Clamp(downwind, -ClearOfSmoke, ClearOfSmoke);
                 _yaw -= excess * (1 - Math.Exp(-0.9 * _ground * dt));
             }

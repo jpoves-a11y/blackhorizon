@@ -357,7 +357,7 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 487 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 512 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |

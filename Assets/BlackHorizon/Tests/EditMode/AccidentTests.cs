@@ -381,6 +381,120 @@ namespace BlackHorizon.Tests
             Assert.That(Heard(SessionCue.Scrape), Is.False);
         }
 
+        /// <summary>Which lamps were lit at any moment of two and a half seconds; the strobes flash.</summary>
+        private static bool[] Burning(FlightSession session)
+        {
+            var lit = new bool[AircraftLamps.Count];
+            // What was torn off a moment ago still shines until the next frame.
+            session.Update(default, Frame);
+            Watch(session, 2.5, () =>
+            {
+                for (int i = 0; i < lit.Length; i++)
+                {
+                    LampInstance lamp = session.Lamps.Lamps[i];
+                    lit[i] |= lamp.r + lamp.g + lamp.b > 0;
+                }
+
+                return false;
+            });
+            return lit;
+        }
+
+        // The part whose middle line runs closest to the place of a lamp on the aircraft.
+        private static AirframePart Carrier(FlightSession session, in LampInstance lamp)
+        {
+            Vec3d at = session.Attitude.InverseRotate(new Vec3d(lamp.z, lamp.x, -lamp.y) - session.Position);
+            return ((AirframePart[])Enum.GetValues(typeof(AirframePart))).OrderBy(part =>
+            {
+                PartConfig bar = session.Aircraft.Config.parts.First(p => p.part == part.ToString());
+                Vec3d along = bar.to - bar.from;
+                return Vec3d.Distance(at, bar.from + along * SimMath.Clamp01(Vec3d.Dot(at - bar.from, along) / along.SqrMagnitude));
+            }).First();
+        }
+
+        // It goes out with the part it sits on, also when a wing takes the tip along, and no other lamp does.
+        [Test]
+        public void A_lamp_goes_out_with_the_part_it_sits_on([Values] AirframePart part)
+        {
+            (FlightSession session, SyntheticPilot _) = Begin();
+            session.Model = TestData.LoadRig("kestrel");
+            session.SetConditions(23, WeatherKind.Clear);
+            Place(session, -9000, -14000, 1500, 180, 220, gear: true);
+            Assert.That(Burning(session), Is.All.True, "all of them burn on a whole aircraft with its wheels out");
+            Assert.That(session.Lamps.Beam, Is.EqualTo(1).Within(0.01), "and it is night");
+            AirframePart[] carriers = session.Lamps.Lamps.Select(lamp => Carrier(session, lamp)).ToArray();
+            Assert.That(carriers, Does.Contain(AirframePart.LeftTip).And.Contain(AirframePart.RightTip).And.Contain(AirframePart.NoseGear));
+
+            Tear(session, part);
+            bool[] lit = Burning(session);
+            AirframeDamage damage = session.Aircraft.Damage;
+            for (int i = 0; i < lit.Length; i++)
+            {
+                Assert.That(lit[i], Is.EqualTo(!damage.Destroyed && damage.Has(carriers[i])), $"lamp {i} on the {carriers[i]}");
+            }
+
+            Assert.That(session.Lamps.Beam > 0, Is.EqualTo(!damage.Destroyed && damage.Has(AirframePart.NoseGear)), "the beam of the landing light");
+        }
+
+        /// <summary>Share of the light from the wreck that comes through the smoke to somebody who looks from there.</summary>
+        private static double Seen(FlightSession session, in Vec3d eye, PuffInstance[] scratch)
+        {
+            Vec3d line = session.Position - eye;
+            double length = line.Magnitude, through = 1;
+            int count = session.Trails.Puffs.Write(scratch, Vec3d.Zero, eye);
+            for (int i = 0; i < count; i++)
+            {
+                PuffInstance puff = scratch[i];
+                Vec3d to = new Vec3d(puff.z, puff.x, -puff.y) - eye;
+                double ahead = Vec3d.Dot(to, line) / length, aside = (to - line * (ahead / length)).Magnitude;
+                // What rises right at the wreck belongs to it.
+                if (ahead > 2 && ahead < length - 14 && aside < puff.size)
+                {
+                    through *= 1 - puff.alpha * (1 - aside / puff.size);
+                }
+            }
+
+            return through;
+        }
+
+        // The wreck slides on for a while and leaves its smoke behind, where the view was a moment ago. Later the wind takes it along.
+        [Test]
+        public void The_view_of_a_wreck_stays_out_of_its_smoke([Values] WeatherKind weather, [Values(0, 90, 180, 270)] double heading)
+        {
+            (FlightSession session, SyntheticPilot _) = Begin(scheme: ControlScheme.VirtualStick);
+            session.SetConditions(9, weather);
+            Place(session, 200, 1500, Field + 200, heading, 300, -50);
+            Watch(session, 10, () => session.Phase == SessionPhase.Crashed);
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Crashed));
+
+            var scratch = new PuffInstance[PuffField.Capacity];
+            Vec3d wind = session.FieldWind, last = session.Position;
+            double upwind = Math.Atan2(-wind.y, -wind.x), widest = 0, worst = 1, behind = 1;
+            Watch(session, 25, () =>
+            {
+                Vec3d eye = session.Camera.Pose.position, back = eye - session.Position, drift = wind - (session.Position - last) / Frame;
+                last = session.Position;
+                if (session.SinceCrash > 1.5)
+                {
+                    worst = Math.Min(worst, Seen(session, eye, scratch));
+                    var there = new Vec3d(drift.x, drift.y, 0);
+                    behind = Math.Min(behind, Seen(session, last + there.Normalized * 62 + new Vec3d(0, 0, back.z), scratch));
+                }
+
+                if (session.SinceCrash > 17)
+                {
+                    widest = Math.Max(widest, Math.Abs(SimMath.WrapPi(Math.Atan2(back.y, back.x) - upwind)));
+                }
+
+                return false;
+            });
+            TestContext.WriteLine($"{worst:P0} of the light gets through, {behind:P0} to where the smoke goes; "
+                + $"at rest {widest * SimMath.Rad2Deg:F0} degrees from upwind");
+            Assert.That(worst, Is.GreaterThan(0.8), "the smoke hides nothing");
+            Assert.That(behind, Is.LessThan(0.5), "there is smoke that could");
+            Assert.That(widest * SimMath.Rad2Deg, Is.LessThan(66));
+        }
+
         [Test]
         public void After_a_loss_everything_begins_anew()
         {

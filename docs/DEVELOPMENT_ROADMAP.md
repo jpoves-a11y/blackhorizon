@@ -111,7 +111,8 @@ a piece belongs to.
   opponents; touches on the joystick and a weapon at the same time; buttons that do not overlap on small screens; the whole first flight
   with opponents.
 
-**Left open from step 1:** tests that a lamp goes out with the part it sits on, and that the wreck camera stays upwind of the smoke.
+**Left open from step 1:** nothing any more. The last two tests are written: a lamp goes out with the part it sits on, and the view of a
+wreck stays out of its smoke.
 
 ## Milestone 3: world and airbase
 
@@ -203,3 +204,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | Second report: handling should be more like an arcade game, steered with the joystick only, easier to turn and to fly. New default scheme "Arcade": quick, level turns, a throttle that sets the speed, terrain protection everywhere, landing help. Pointing is gone. The three other schemes stay pure simulation. Found on the way and corrected in Arcade, Simulation and Tilt: hard steering on the runway tipped the aircraft over. In Advanced it still can |
 | 2026-12-29 | Third report: the handling is right. Wanted: real accidents, weapons, opponents that attack, targets on the ground. Taken out of milestone 2 and built in three steps. **Step 1, accidents, is done:** the aircraft breaks where it is hit, pieces fly off, damage changes the handling and can be brought home. Protection from the ground is now a switch and off at the start |
 | 2026-12-29 | Steps 2 and 3 written down in detail under milestone 2, with the player's choices. Of step 2 only the first data classes exist; nothing uses them yet |
+| 2026-12-29 | The two tests left open from step 1 are written. They found one fault, now corrected: a wreck that still slides leaves its smoke behind it, just where the view stood |
