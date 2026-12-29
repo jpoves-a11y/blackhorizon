@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
@@ -268,7 +269,7 @@ namespace BlackHorizon.Tests
         [Test]
         public void Controls_fit_every_screen_without_overlapping(
             [ValueSource(nameof(Screens))] ScreenLayout screen, [Values] ControlScheme scheme, [Values] bool leftHanded,
-            [Values] bool onGround)
+            [Values] bool onGround, [Values] bool armed)
         {
             // The ends of the slider for the size of the joystick, and its middle.
             foreach (double size in new[] { 0.75, 1, 1.35 })
@@ -276,16 +277,17 @@ namespace BlackHorizon.Tests
                 CheckLayout(screen, new ControlSettings
                 {
                     scheme = scheme, leftHanded = leftHanded, stickRadius = size * ControlSettings.StandardStickRadius,
-                }, onGround);
+                }, onGround, armed);
             }
         }
 
-        private static void CheckLayout(in ScreenLayout screen, ControlSettings settings, bool onGround)
+        private static void CheckLayout(in ScreenLayout screen, ControlSettings settings, bool onGround, bool armed)
         {
-            var touch = new TouchControls(settings, Gate);
+            var touch = new TouchControls(settings, Gate) { Armed = armed };
             touch.SetLayout(screen);
             touch.SetContext(onGround, gearDown: true);
             ControlWidget[] shown = touch.Widgets.Where(w => w.Visible).ToArray();
+            Assert.That(shown.Count(w => Weapons.Contains(w.Id)), Is.EqualTo(armed && !onGround ? Weapons.Length : 0));
             foreach (ControlWidget w in shown)
             {
                 Assert.That(w.X - w.Width / 2, Is.GreaterThanOrEqualTo(screen.Left - 0.01), $"{w.Id} left");
@@ -305,6 +307,82 @@ namespace BlackHorizon.Tests
                     Assert.That(apart, Is.True, $"{w.Id} overlaps {other.Id}");
                 }
             }
+        }
+
+        private static readonly WidgetId[] Weapons = { WidgetId.Cannon, WidgetId.Missile, WidgetId.Bomb, WidgetId.Flares };
+
+        private static TouchControls Arm(ControlScheme scheme)
+        {
+            TouchControls touch = Create(scheme);
+            touch.Armed = true;
+            touch.SetContext(onGround: false, gearDown: false);
+            return touch;
+        }
+
+        [Test]
+        public void The_cannon_works_while_it_is_held_and_the_other_weapons_once_per_press()
+        {
+            TouchControls touch = Arm(ControlScheme.Arcade);
+            var raised = new List<ControlCommand>();
+            touch.CommandRaised += raised.Add;
+            for (int i = 0; i < Weapons.Length; i++)
+            {
+                ControlWidget button = touch.Find(Weapons[i]);
+                touch.TouchDown(i, button.X + 6, button.Y - 6);
+                Assert.That(button.Pressed, Is.True, $"{Weapons[i]}");
+            }
+
+            Assert.That(touch.CannonHeld, Is.True);
+            Assert.That(raised, Is.EqualTo(new[] { ControlCommand.LaunchMissile, ControlCommand.DropBomb, ControlCommand.DropFlares }));
+            touch.TouchMove(0, 500, 300);
+            Assert.That(touch.CannonHeld, Is.True, "a thumb that slips keeps hold of it");
+            touch.TouchUp(0);
+            Assert.That(touch.CannonHeld, Is.False);
+            Assert.That(raised.Count, Is.EqualTo(3));
+            Assert.That(touch.StickHeld || touch.LookHeld, Is.False);
+
+            touch.TouchDown(7, touch.Find(WidgetId.Cannon).X, touch.Find(WidgetId.Cannon).Y);
+            touch.CancelAll();
+            Assert.That(touch.CannonHeld, Is.False, "an incoming call lets go of it");
+        }
+
+        [Test]
+        public void One_thumb_steers_while_the_other_holds_the_cannon(
+            [Values(ControlScheme.Arcade, ControlScheme.VirtualStick, ControlScheme.Advanced)] ControlScheme scheme)
+        {
+            TouchControls touch = Arm(scheme);
+            ControlWidget cannon = touch.Find(WidgetId.Cannon), missile = touch.Find(WidgetId.Missile);
+            touch.TouchDown(1, 190, 150);
+            touch.TouchDown(2, cannon.X, cannon.Y);
+            touch.TouchMove(1, 250, 150);
+            Assert.That((touch.StickHeld, touch.CannonHeld), Is.EqualTo((true, true)));
+            Assert.That(touch.ThumbRight, Is.EqualTo(1).Within(1e-6));
+            int launched = 0;
+            touch.CommandRaised += c => launched += c == ControlCommand.LaunchMissile ? 1 : 0;
+            touch.TouchDown(3, missile.X, missile.Y);
+            touch.TouchUp(3);
+            Assert.That((launched, touch.StickHeld, touch.CannonHeld), Is.EqualTo((1, true, true)), "a third finger disturbs neither");
+            touch.TouchUp(1);
+            Assert.That((touch.ThumbRight, touch.CannonHeld), Is.EqualTo((0.0, true)));
+        }
+
+        [Test]
+        public void Weapons_cannot_be_reached_on_the_ground_nor_without_any([Values] bool armed)
+        {
+            TouchControls touch = Arm(ControlScheme.Arcade);
+            ControlWidget cannon = touch.Find(WidgetId.Cannon), missile = touch.Find(WidgetId.Missile);
+            touch.TouchDown(1, cannon.X, cannon.Y);
+            touch.Armed = armed;
+            touch.SetContext(onGround: armed, gearDown: true);
+            Assert.That(touch.CannonHeld, Is.False, "it goes out of reach under the thumb");
+            touch.TouchUp(1);
+            int raised = 0;
+            touch.CommandRaised += _ => raised++;
+            touch.TouchDown(2, cannon.X, cannon.Y);
+            touch.TouchDown(3, missile.X, missile.Y);
+            Assert.That(touch.CannonHeld, Is.False);
+            Assert.That(raised, Is.Zero);
+            Assert.That(touch.LookHeld, Is.True, "it is empty sky now");
         }
 
         [Test]
@@ -335,13 +413,15 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void Arranging_shows_every_control_of_the_scheme_even_on_the_ground([Values] ControlScheme scheme)
+        public void Arranging_shows_every_control_of_the_scheme_even_on_the_ground([Values] ControlScheme scheme, [Values] bool armed)
         {
-            var touch = new TouchControls(new ControlSettings { scheme = scheme }, Gate);
+            var touch = new TouchControls(new ControlSettings { scheme = scheme }, Gate) { Armed = armed };
             touch.SetContext(onGround: true, gearDown: true);
             Assert.That(touch.Find(WidgetId.Gear).Visible, Is.False);
+            Assert.That(Weapons.Any(id => touch.Find(id).Visible), Is.False);
             touch.BeginEditing();
             Assert.That(touch.Find(WidgetId.Gear).Visible, Is.True);
+            Assert.That(Weapons.Count(id => touch.Find(id).Visible), Is.EqualTo(armed ? 4 : 0));
             Assert.That(touch.Find(WidgetId.Stick).Visible, Is.EqualTo(scheme != ControlScheme.Gyroscope));
             touch.EndEditing();
             Assert.That(touch.Find(WidgetId.Gear).Visible, Is.False);

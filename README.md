@@ -18,7 +18,7 @@ Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 512 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 604 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
 | **Later milestones** | Weapons, other aircraft, wingmen, the campaign, the walkable base, the living open world |

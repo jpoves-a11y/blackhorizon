@@ -258,6 +258,9 @@ keys, controller ─────────┘        ▲
 - `TouchControls` lays out the widgets inside the safe area, follows every finger separately, and shows only what does something
   at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone. The joystick comes to a thumb that
   lands on its side of the screen; every other finger looks around.
+- The four weapon buttons are laid out, drawn and tested, and stay hidden until `TouchControls.Armed` is set: no aircraft carries weapons
+  yet. Each shows how many are left and a ring that closes while more come back (`ShowStock`). The cannon works while held (`CannonHeld`),
+  the other three raise one command per press.
 - A finger's number is a name and not an amount. Unity counts from zero; browsers on the iPhone use huge and negative numbers. The core
   accepts any of them, and the preview (`web/fingers.js`) also translates them and lets go of fingers the browser forgot.
 - `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
@@ -357,7 +360,7 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 512 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 604 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |

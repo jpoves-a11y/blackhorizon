@@ -19,7 +19,7 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 512 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 604 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Armas, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |

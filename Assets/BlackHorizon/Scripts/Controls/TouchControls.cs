@@ -10,6 +10,9 @@ namespace BlackHorizon.Controls
         NextCamera,
         Pause,
         RecentreGyro,
+        LaunchMissile,
+        DropBomb,
+        DropFlares,
     }
 
     public enum HapticCue
@@ -42,6 +45,10 @@ namespace BlackHorizon.Controls
         private readonly ControlWidget _wheelBrake;
         private readonly ControlWidget _gear;
         private readonly ControlWidget _recentre;
+        private readonly ControlWidget _cannon;
+        private readonly ControlWidget _missile;
+        private readonly ControlWidget _bomb;
+        private readonly ControlWidget _flares;
 
         private ScreenLayout _layout;
         private double _stickHomeX;
@@ -74,6 +81,10 @@ namespace BlackHorizon.Controls
         public bool SpeedBrakeOn { get; private set; }
         public bool WheelBrakeHeld => _wheelBrake.Pressed;
         public bool ThrottleHeld => _throttle.Pressed;
+        public bool CannonHeld => _cannon.Pressed;
+
+        /// <summary>The aircraft carries weapons. The buttons of an unarmed one are nowhere, not even while arranging.</summary>
+        public bool Armed { get; set; }
 
         public bool LookHeld => _lookTouch != NoFinger;
 
@@ -102,6 +113,10 @@ namespace BlackHorizon.Controls
             _recentre = Add(WidgetId.Recentre, WidgetShape.Round, 46, 46);
             Add(WidgetId.Camera, WidgetShape.Round, 46, 46);
             Add(WidgetId.Pause, WidgetShape.Round, 46, 46);
+            _cannon = Add(WidgetId.Cannon, WidgetShape.Round, 76, 76);
+            _missile = Add(WidgetId.Missile, WidgetShape.Round, 58, 58);
+            _bomb = Add(WidgetId.Bomb, WidgetShape.Round, 54, 54);
+            _flares = Add(WidgetId.Flares, WidgetShape.Round, 58, 58);
             SetLayout(ScreenLayout.Phone);
             SetContext(onGround: true, gearDown: true);
         }
@@ -145,6 +160,13 @@ namespace BlackHorizon.Controls
             Place(Find(WidgetId.Pause), r - 24 * s, t - 30 * s, 46 * s, 46 * s);
             Place(Find(WidgetId.Camera), r - 82 * s, t - 30 * s, 46 * s, 46 * s);
             Place(_recentre, l + 24 * s, t - 30 * s, 46 * s, 46 * s);
+
+            // The weapons lie around the largest of them, left of brake and gear and above what the advanced scheme has down there.
+            double w = b + (_settings.scheme == ControlScheme.Advanced ? 66 * s : 0);
+            Place(_cannon, r - 182 * s, w + 58 * s, 76 * s, 76 * s);
+            Place(_missile, r - 176 * s, w + 132 * s, 58 * s, 58 * s);
+            Place(_bomb, r - 247 * s, w + 118 * s, 54 * s, 54 * s);
+            Place(_flares, r - 254 * s, w + 50 * s, 58 * s, 58 * s);
             _stickHomeX = _stick.X;
             _stickHomeY = _stick.Y;
         }
@@ -188,6 +210,7 @@ namespace BlackHorizon.Controls
             _recentre.Visible = _settings.scheme == ControlScheme.Gyroscope;
             _gear.Visible = !onGround || Editing;
             _gear.Lit = gearDown;
+            _cannon.Visible = _missile.Visible = _bomb.Visible = _flares.Visible = Armed && (!onGround || Editing);
             _throttle.Visible = true;
             Find(WidgetId.Camera).Visible = true;
             Find(WidgetId.Pause).Visible = true;
@@ -200,6 +223,15 @@ namespace BlackHorizon.Controls
                     ReleaseWidget(w);
                 }
             }
+        }
+
+        /// <summary>What the button of a weapon shows.</summary>
+        /// <param name="refill">0..1, how much of what is missing has come back.</param>
+        public void ShowStock(WidgetId id, int left, double refill)
+        {
+            ControlWidget w = Find(id);
+            w.Left = left;
+            w.Refill = SimMath.Clamp01(refill);
         }
 
         public void TouchDown(int id, double x, double y)
@@ -406,6 +438,15 @@ namespace BlackHorizon.Controls
                     break;
                 case WidgetId.Recentre:
                     Raise(ControlCommand.RecentreGyro);
+                    break;
+                case WidgetId.Missile:
+                    Raise(ControlCommand.LaunchMissile);
+                    break;
+                case WidgetId.Bomb:
+                    Raise(ControlCommand.DropBomb);
+                    break;
+                case WidgetId.Flares:
+                    Raise(ControlCommand.DropFlares);
                     break;
                 default:
                     HapticRequested?.Invoke(HapticCue.Tick);

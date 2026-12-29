@@ -61,6 +61,19 @@ namespace BlackHorizon.Tests
                 Assert.That(StrokeFont.Measure(word, 7.4), Is.LessThan(43), word);
             }
 
+            // Those of the weapons get smaller to fit, but not too small to read.
+            var touch = new TouchControls(new ControlSettings(), 0.77);
+            foreach ((WidgetId id, string word) in new[]
+            {
+                (WidgetId.Cannon, words.CannonButton), (WidgetId.Missile, words.MissileButton), (WidgetId.Bomb, words.BombButton),
+                (WidgetId.Flares, words.FlaresButton),
+            })
+            {
+                double radius = touch.Find(id).Width / 2, size = TouchControlsView.FitCaption(word, radius);
+                Assert.That(size, Is.GreaterThan(6), word);
+                Assert.That(StrokeFont.Measure(word, size), Is.LessThan(1.55 * radius), word);
+            }
+
             Assert.That(StrokeFont.Measure(words.Fuel, 9), Is.LessThan(36));
             Assert.That(StrokeFont.Measure(words.SpeedBrakeShort, 4.2), Is.LessThan(28));
             foreach (string word in new[] { words.Fuel, words.Flow, words.Nozzle })

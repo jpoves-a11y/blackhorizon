@@ -56,9 +56,16 @@ inputs as the player, and are tested in headless tournaments before anyone sees 
 
 ### Steps 2 and 3 of the third report: weapons and opponents
 
-Agreed with the player on 2026-12-29, after step 1. Of step 2 only the first data classes exist, in `Scripts/Combat`
-(`WeaponsConfig.cs`, `Targets.cs`): nothing uses them yet, and `Data/Combat/weapons.json` is still to be written. The handling stays as
-it is: joystick only, easy, quick turns.
+Agreed with the player on 2026-12-29, after step 1. The handling stays as it is: joystick only, easy, quick turns.
+
+**Where step 2 stands.** The game does not use any of it yet, so the player sees nothing new:
+
+| Piece | State |
+| --- | --- |
+| The four buttons on the glass: places on every screen, drawing, words, tests | Done. They appear once `TouchControls.Armed` is set. `CannonHeld` and three new commands say what the player wants, `ShowStock` fills in the number and the ring |
+| Data classes in `Scripts/Combat` (`WeaponsConfig.cs`, `Targets.cs`) | Written, not used |
+| `Data/Combat/weapons.json` and the weapons and targets themselves | Not begun |
+| Keys and gamepad, combat display, models, effects, sounds, both front ends | Not begun. They need the row above |
 
 **The player's choices**
 
@@ -205,3 +212,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | Third report: the handling is right. Wanted: real accidents, weapons, opponents that attack, targets on the ground. Taken out of milestone 2 and built in three steps. **Step 1, accidents, is done:** the aircraft breaks where it is hit, pieces fly off, damage changes the handling and can be brought home. Protection from the ground is now a switch and off at the start |
 | 2026-12-29 | Steps 2 and 3 written down in detail under milestone 2, with the player's choices. Of step 2 only the first data classes exist; nothing uses them yet |
 | 2026-12-29 | The two tests left open from step 1 are written. They found one fault, now corrected: a wreck that still slides leaves its smoke behind it, just where the view stood |
+| 2026-12-29 | The four buttons of step 2 are laid out, drawn and tested, and stay hidden until the aircraft carries weapons |

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using BlackHorizon.AircraftSystems;
 using BlackHorizon.Cameras;
 using BlackHorizon.Controls;
@@ -168,6 +169,52 @@ namespace BlackHorizon.Tests
             canvas.Clear();
             long before = GC.GetAllocatedBytesForCurrentThread();
             display.Draw(canvas, frame);
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+        }
+
+        // The number, the word and the ring that closes: all of it inside the button, whatever there is to show.
+        [Test]
+        public void Weapon_buttons_show_what_is_left_and_what_comes_back([Values("en", "es")] string language)
+        {
+            var touch = new TouchControls(new ControlSettings(), 0.77);
+            var view = new TouchControlsView { Words = new HudWords(TestData.Texts(language)) };
+            var canvas = new VectorCanvas(16384);
+            int Draw(bool armed)
+            {
+                touch.Armed = armed;
+                touch.SetContext(onGround: false, gearDown: false);
+                canvas.Clear();
+                view.Draw(canvas, touch, default, WidgetId.None, 0, 1);
+                return canvas.VertexCount;
+            }
+
+            ControlWidget[] weapons = { touch.Find(WidgetId.Cannon), touch.Find(WidgetId.Missile), touch.Find(WidgetId.Bomb), touch.Find(WidgetId.Flares) };
+            int Show(int left, double refill)
+            {
+                foreach (ControlWidget w in weapons)
+                {
+                    touch.ShowStock(w.Id, left, refill);
+                }
+
+                int others = Draw(armed: false), count = Draw(armed: true);
+                for (int i = others; i < count; i++)
+                {
+                    CanvasVertex v = canvas.Vertices[i];
+                    double outside = weapons.Min(w => Math.Sqrt((v.x - w.X) * (v.x - w.X) + (v.y - w.Y) * (v.y - w.Y)) - w.Width / 2);
+                    Assert.That(outside, Is.LessThan(4), $"{left} left");
+                }
+
+                return count - others;
+            }
+
+            int full = Show(4, 1);
+            Assert.That(full, Is.GreaterThan(400));
+            Assert.That(Show(3, 0.5), Is.GreaterThan(full), "a ring for what is on its way back");
+            Assert.That(Show(0, 0.9), Is.GreaterThan(Show(0, 0.2)), "and it grows");
+            Show(999, 1);
+            canvas.Clear();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            view.Draw(canvas, touch, default, WidgetId.None, 0, 1);
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
         }
 

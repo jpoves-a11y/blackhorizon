@@ -21,6 +21,8 @@ namespace BlackHorizon.Hud
         private const double Idle = 0.50;
         private const double IdleStick = 0.80;
         private const double Held = 1.0;
+        /// <summary>Height of the word on a button. A long one gets smaller, so that it stays inside.</summary>
+        private const double CaptionHeight = 7.4;
 
         public HudWords Words { get; set; } = HudWords.None;
 
@@ -45,6 +47,10 @@ namespace BlackHorizon.Hud
                     case WidgetId.Stick: Stick(canvas, w, a); break;
                     case WidgetId.Throttle: Throttle(canvas, w, controls.Throttle, reading, opacity); break;
                     case WidgetId.Rudder: Rudder(canvas, w, a); break;
+                    case WidgetId.Cannon:
+                    case WidgetId.Missile:
+                    case WidgetId.Bomb:
+                    case WidgetId.Flares: Weapon(canvas, w, a, opacity); break;
                     default: Button(canvas, w, a, opacity); break;
                 }
 
@@ -193,7 +199,50 @@ namespace BlackHorizon.Hud
             if (caption != null)
             {
                 c.Width = 1.05;
-                c.Text(caption, w.X, w.Y - r * 0.64, 7.4, TextAlign.Centre);
+                c.Text(caption, w.X, w.Y - r * 0.64, CaptionHeight, TextAlign.Centre);
+            }
+        }
+
+        /// <summary>How high the word on a button of this radius can be.</summary>
+        public static double FitCaption(string word, double radius)
+            => Math.Min(CaptionHeight, CaptionHeight * 1.52 * radius / Math.Max(1, StrokeFont.Measure(word, CaptionHeight)));
+
+        // A weapon: how many are left at the top, and around it a ring that closes while more of them come back.
+        private void Weapon(VectorCanvas c, ControlWidget w, double a, double opacity)
+        {
+            double r = w.Width / 2, s = r / 27.0;
+            bool strong = w.Pressed || w.Lit, empty = w.Left == 0;
+            c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, opacity);
+            c.FillCircle(w.X, w.Y, r);
+            if (w.Pressed)
+            {
+                c.Color = VectorCanvas.WithAlpha(empty ? HudPalette.Caution : HudPalette.Accent, opacity * 0.28);
+                c.FillCircle(w.X, w.Y, r);
+            }
+
+            double shown = Math.Max(a, opacity * 0.62);
+            uint ink = empty ? Ink(shown * 0.6) : strong ? VectorCanvas.WithAlpha(HudPalette.Accent, opacity) : Ink(shown);
+            c.Color = VectorCanvas.WithAlpha(ink, w.Refill < 1 ? 0.35 : 1);
+            c.Width = strong ? 1.8 : 1.3;
+            c.Circle(w.X, w.Y, r);
+            if (w.Refill > 0 && w.Refill < 1)
+            {
+                c.Color = VectorCanvas.WithAlpha(empty ? HudPalette.Caution : HudPalette.Accent, opacity);
+                c.Width = 2.4;
+                c.Arc(w.X, w.Y, r, Math.PI * (0.5 - 2 * w.Refill), Math.PI * 0.5);
+            }
+
+            c.Color = ink;
+            c.Width = 1.5;
+            Icon(c, w.Id, w.X, w.Y + r * 0.04, s * 0.72);
+            string caption = Caption(w.Id);
+            c.Width = 1.05;
+            c.Text(caption, w.X, w.Y - r * 0.58, FitCaption(caption, r), TextAlign.Centre);
+            if (w.Left >= 0)
+            {
+                c.Color = empty ? VectorCanvas.WithAlpha(HudPalette.Caution, opacity) : ink;
+                c.Width = 1.4;
+                c.Number(w.Left, w.X, w.Y + r * 0.42, 0.34 * r, TextAlign.Centre);
             }
         }
 
@@ -205,6 +254,10 @@ namespace BlackHorizon.Hud
                 case WidgetId.Brake: return Words.BrakeButton;
                 case WidgetId.WheelBrake: return Words.WheelButton;
                 case WidgetId.SpeedBrake: return Words.SpeedBrakeButton;
+                case WidgetId.Cannon: return Words.CannonButton;
+                case WidgetId.Missile: return Words.MissileButton;
+                case WidgetId.Bomb: return Words.BombButton;
+                case WidgetId.Flares: return Words.FlaresButton;
                 default: return null;
             }
         }
@@ -249,6 +302,36 @@ namespace BlackHorizon.Hud
                     {
                         double angle = i * Math.PI / 2, o = Math.Cos(angle), n = Math.Sin(angle);
                         c.Line(x + 6 * s * o, y + 6 * s * n, x + 11 * s * o, y + 11 * s * n);
+                    }
+
+                    break;
+                case WidgetId.Cannon:
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        double cx = x + 8 * s * i, low = y - (i == 0 ? 4 : 8) * s;
+                        c.FillRect(cx - 1.7 * s, low, 3.4 * s, 7.5 * s);
+                        c.FillTriangle(cx - 1.7 * s, low + 7.5 * s, cx + 1.7 * s, low + 7.5 * s, cx, low + 12 * s);
+                    }
+
+                    break;
+                case WidgetId.Missile:
+                    c.Line(x, y - 8 * s, x, y + 6 * s);
+                    c.FillTriangle(x - 2.6 * s, y + 6 * s, x + 2.6 * s, y + 6 * s, x, y + 12 * s);
+                    c.Line(x, y - 4 * s, x - 5.5 * s, y - 8.5 * s);
+                    c.Line(x, y - 4 * s, x + 5.5 * s, y - 8.5 * s);
+                    break;
+                case WidgetId.Bomb:
+                    c.Circle(x, y - 3 * s, 6 * s);
+                    c.Line(x, y + 3 * s, x, y + 7 * s);
+                    c.Line(x, y + 6 * s, x - 5 * s, y + 11 * s);
+                    c.Line(x, y + 6 * s, x + 5 * s, y + 11 * s);
+                    break;
+                case WidgetId.Flares:
+                    for (int i = -2; i <= 2; i++)
+                    {
+                        double angle = i * 0.52, o = Math.Sin(angle), n = -Math.Cos(angle), far = i % 2 == 0 ? 12 : 9;
+                        c.Line(x + 4 * s * o, y + (8 + 4 * n) * s, x + far * s * o, y + (8 + far * n) * s);
+                        c.FillCircle(x + (far + 3) * s * o, y + (8 + (far + 3) * n) * s, 1.6 * s);
                     }
 
                     break;

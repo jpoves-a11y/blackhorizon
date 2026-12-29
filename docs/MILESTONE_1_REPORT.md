@@ -64,7 +64,7 @@ All on Linux, 28 and 29 December 2026.
 
 | Test | Result |
 | --- | --- |
-| Automated tests without Unity | **512 of 512 pass** |
+| Automated tests without Unity | **604 of 604 pass** |
 | Careless flying in the arcade scheme with **Keep clear of the ground** switched on: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point | No aircraft lost |
 | A wing tip torn off in flight, 16 different cases | With the right reaction all 16 can be flown on; without any, none |
 | Letting go in the arcade scheme: 1,500 approaches from random places after random manoeuvres | In 1,028 the game said that it would land by itself, and it landed in all of them, at most 182 ft/min and 2.1 m from the centreline. The other 472 flew on, because the runway was out of reach |

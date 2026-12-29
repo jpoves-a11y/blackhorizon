@@ -16,6 +16,11 @@ namespace BlackHorizon.Controls
         Camera,
         Pause,
         Recentre,
+        /// <summary>Works for as long as it is held. The three after it work once per press.</summary>
+        Cannon,
+        Missile,
+        Bomb,
+        Flares,
     }
 
     public enum WidgetShape
@@ -43,6 +48,10 @@ namespace BlackHorizon.Controls
         /// <summary>Stick and rudder: -1..1. Throttle: 0..1.</summary>
         public double ValueX;
         public double ValueY;
+        /// <summary>How many are left of what runs out. Below zero for a control that never does.</summary>
+        public int Left = -1;
+        /// <summary>0..1, how much of what is missing has come back. 1 when nothing is missing.</summary>
+        public double Refill = 1;
 
         /// <summary>
         /// Stands for "nobody touches it". Platforms number fingers as they like, and browsers on the iPhone use huge and
