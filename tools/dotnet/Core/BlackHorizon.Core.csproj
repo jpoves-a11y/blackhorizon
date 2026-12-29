@@ -24,5 +24,6 @@
     <Compile Include="$(GameRoot)/Audio/**/*.cs" LinkBase="Audio" />
     <Compile Include="$(GameRoot)/Saving/**/*.cs" LinkBase="Saving" />
     <Compile Include="$(GameRoot)/Gameplay/**/*.cs" LinkBase="Gameplay" />
+    <Compile Include="$(GameRoot)/Combat/**/*.cs" LinkBase="Combat" />
   </ItemGroup>
 </Project>
