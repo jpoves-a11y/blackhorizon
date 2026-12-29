@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using BlackHorizon.AircraftSystems;
 using BlackHorizon.Cameras;
 using BlackHorizon.FlightPhysics;
@@ -103,6 +105,36 @@ namespace BlackHorizon.Tests
             Assert.That(Moved("Stick", grip).x, Is.LessThan(grip.x), "pulling brings the stick to the pilot");
             Assert.That(Moved("Stick", grip).y, Is.GreaterThan(grip.y), "rolling right moves it right");
             Assert.That(Moved("Throttle", lever).x, Is.GreaterThan(lever.x + 0.1), "more power is forward");
+        }
+
+        [Test]
+        public void Every_part_that_can_break_off_has_bones_of_its_own()
+        {
+            var parts = new HashSet<AirframePart>(_config.parts.Select(p => AirframeDamage.Parse(p.part)));
+            var boned = new HashSet<AirframePart>(_definition.bones.Where(b => !string.IsNullOrEmpty(b.part)).Select(b => AirframeDamage.Parse(b.part)));
+            Assert.That(boned.Except(parts), Is.Empty, "the model has parts that the simulation does not know");
+            // Without these two there is nothing left to see.
+            Assert.That(parts.Except(boned), Is.EquivalentTo(new[] { AirframePart.Fuselage, AirframePart.Engine }));
+            Assert.That(_definition.bones.Length, Is.LessThanOrEqualTo(AirframeRig.MostBones));
+        }
+
+        [Test]
+        public void Missing_parts_shrink_to_nothing_and_leave_the_others_alone([Values] AirframePart part)
+        {
+            AirframePose pose = GearDown();
+            pose.flaperonLeft = pose.flaperonRight = 12;
+            pose.stabilatorLeft = pose.rudder = -8;
+            _rig.Evaluate(pose);
+            var whole = (RigTransform[])_rig.Bones.Clone();
+            _rig.Evaluate(pose, ~AirframeDamage.Bit(part));
+            var probe = new Vec3d(2.1, -1.4, 0.3);
+            for (int i = 0; i < whole.Length; i++)
+            {
+                string name = _definition.bones[i].part;
+                bool gone = (string.IsNullOrEmpty(name) ? AirframePart.Fuselage : AirframeDamage.Parse(name)) == part;
+                Vec3d now = _rig.Bones[i].Apply(probe);
+                Assert.That(Vec3d.Distance(now, gone ? Vec3d.Zero : whole[i].Apply(probe)), Is.LessThan(1e-9), _definition.bones[i].name);
+            }
         }
 
         [Test]

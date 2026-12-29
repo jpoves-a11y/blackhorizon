@@ -42,6 +42,7 @@ namespace BlackHorizon.Hud
             {
                 if (!PlaceOnGlass(canvas, f))
                 {
+                    DrawDamage(canvas, f);
                     DrawWarnings(canvas, f);
                     return;
                 }
@@ -65,6 +66,7 @@ namespace BlackHorizon.Hud
 
             DrawWaypoint(canvas, f);
             DrawTarget(canvas, f);
+            DrawDamage(canvas, f);
             DrawWarnings(canvas, f);
         }
 
@@ -641,11 +643,32 @@ namespace BlackHorizon.Hud
             canvas.Color = _color;
         }
 
+        private void DrawDamage(VectorCanvas canvas, in HudFrame f)
+        {
+            if (f.damage == null || !f.damage.Any)
+            {
+                return;
+            }
+
+            DamagePicture.Draw(canvas, f.damage, f.layout.CentreX, f.layout.Bottom + 52, _alpha, f.time * 2 % 1.0 < 0.65);
+            canvas.Width = 1.4;
+            canvas.Color = _color;
+        }
+
         private void DrawWarnings(VectorCanvas canvas, in HudFrame f)
         {
             Warning w = f.warnings;
             if (w == Warning.None)
             {
+                if (f.notice != HudNotice.None)
+                {
+                    bool good = f.notice == HudNotice.Repaired;
+                    canvas.Width = 1.9;
+                    canvas.Color = VectorCanvas.WithAlpha(good ? HudPalette.Good : HudPalette.Danger, _alpha);
+                    canvas.Text(good ? Words.Repaired : Words.Damaged, f.layout.CentreX, f.layout.CentreY + f.layout.height * 0.155, 15, TextAlign.Centre);
+                    canvas.Width = 1.4;
+                }
+
                 return;
             }
 

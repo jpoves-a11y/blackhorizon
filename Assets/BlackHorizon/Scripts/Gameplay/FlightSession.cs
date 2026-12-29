@@ -43,6 +43,12 @@ namespace BlackHorizon.Gameplay
         GuideStep,
         PauseRequested,
         Warning,
+        /// <summary>Something was torn off the aircraft.</summary>
+        PartLost,
+        /// <summary>A piece came down on the ground or the water.</summary>
+        Debris,
+        /// <summary>A damaged aircraft was brought back and is whole again.</summary>
+        Repaired,
     }
 
     public struct SessionEvent
@@ -51,7 +57,11 @@ namespace BlackHorizon.Gameplay
         /// <summary>Metres per second for contacts, 0..1 or an enum value for others.</summary>
         public double value;
         public CrashCause cause;
+        /// <summary>One bit per <see cref="AirframePart"/> that came off.</summary>
+        public uint parts;
         public Vec3d position;
+        /// <summary>0..1, how loud its sound is where the camera is.</summary>
+        public double loudness;
     }
 
     public struct FlightPlan
@@ -83,6 +93,23 @@ namespace BlackHorizon.Gameplay
         private const double ArcadeReserve = 0.25;
         /// <summary>Runway that has to lie ahead for a touchdown to make sense, metres.</summary>
         private const double RunwayToStop = 900;
+        /// <summary>Seconds from a crash to the word about it: after a hard one there is more to see.</summary>
+        private const double WreckShown = 3.6;
+        private const double RestShown = 2.6;
+        /// <summary>Nobody has to watch a fall from high up to the end.</summary>
+        private const double LongestFall = 9;
+        /// <summary>Standing still for this long repairs the aircraft.</summary>
+        private const double RepairSeconds = 1.5;
+        private const double NoticeSeconds = 4;
+        /// <summary>A blow like this, m/s, leaves no part on another.</summary>
+        private const double Shattering = 32;
+        /// <summary>What breaks within this many seconds belongs to one blow, or to one accident.</summary>
+        private const double OneBlow = 0.8;
+        private const double OneAccident = 10;
+        /// <summary>Seconds after which contact counts as a new one.</summary>
+        private const double OneTouch = 1.5;
+        /// <summary>Seconds between the sounds of pieces that come down; closer together they only make noise.</summary>
+        private const double BetweenThuds = 0.09;
 
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
@@ -99,18 +126,35 @@ namespace BlackHorizon.Gameplay
         private Vec3d _lastCamera;
         private Warning _lastWarnings;
         private Vec3d[] _glass;
+        private LossReport _loss;
+        private CrashCause _firstCause;
+        private double _firstKnots;
+        private double _firstBreak;
+        private double _lastBreak;
+        private double _touchKnots;
+        private double _lastTouch;
+        private bool _lost;
+        private int _wreck;
+        private Vec3d _wreckVelocity;
+        private double _sinceLost;
+        private double _standing;
+        private HudNotice _notice;
+        private double _noticeAge;
+        private double _lastThud;
 
         public AircraftSimulation Aircraft { get; }
         public PilotControls Controls { get; }
         public CameraDirector Camera { get; } = new CameraDirector();
         public WarningSystem Warnings { get; }
         public AirframeEffects Effects { get; } = new AirframeEffects();
+        public AircraftLamps Lamps { get; } = new AircraftLamps();
         /// <summary>Smoke, spray, fire and trails that stay behind in the world.</summary>
         public EffectsDirector Trails { get; } = new EffectsDirector();
         public FlightSoundscape Sound { get; } = new FlightSoundscape();
         public FlightGuide Guide { get; } = new FlightGuide();
         public SkyClock Sky { get; } = new SkyClock();
         public CalderCoast Terrain { get; }
+        public SceneryScatter Scatter { get; }
         public WorldGround Ground { get; }
         public PilotLog Log { get; }
 
@@ -120,6 +164,11 @@ namespace BlackHorizon.Gameplay
         public bool Paused { get; private set; }
         public LandingReport LastLanding { get; private set; }
         public CrashCause CrashCause { get; private set; }
+        /// <summary>The aircraft is out of control or gone. Nothing the player does changes that.</summary>
+        public bool Lost => _lost;
+        /// <summary>It is lost, and there was time enough to see what happened.</summary>
+        public bool Over => Phase == SessionPhase.Crashed ? SinceCrash > (_loss.resting ? RestShown : WreckShown) : _lost && _sinceLost > LongestFall;
+        public LossReport Loss => _loss;
         /// <summary>Seconds since the crash, for the front end's timing.</summary>
         public double SinceCrash { get; private set; }
         public RunwayGuide Runway => _runways.Active;
@@ -143,6 +192,7 @@ namespace BlackHorizon.Gameplay
             {
                 _glass = value.glass;
                 Trails.Attach(value);
+                Lamps.Attach(value);
             }
         }
 
@@ -169,6 +219,9 @@ namespace BlackHorizon.Gameplay
             Weather = Weather.For(WeatherKind.Clear);
             Aircraft = new AircraftSimulation(aircraft, Ground, new WindField(Weather.Wind, 20340611));
             Aircraft.EventRaised += OnFlightEvent;
+            Scatter = new SceneryScatter(Terrain);
+            Aircraft.Obstacles = Trails.Debris.Obstacles = new WorldObstacles(Terrain, Scatter);
+            Trails.Debris.Hit += ComeDown;
             Controls = new PilotControls(controls, aircraft);
             Controls.Touch.CommandRaised += OnCommand;
             Controls.Touch.HapticRequested += cue => Raise(
@@ -255,7 +308,14 @@ namespace BlackHorizon.Gameplay
             LastLanding = default;
             Phase = SessionPhase.Flying;
             Paused = false;
-            SinceCrash = 0;
+            SinceCrash = _sinceLost = _standing = 0;
+            _loss = default;
+            _firstCause = CrashCause.None;
+            _firstBreak = _lastBreak = _lastTouch = _lastThud = -1000;
+            CrashCause = CrashCause.None;
+            _lost = false;
+            _wreck = 0;
+            _notice = HudNotice.None;
             Camera.Restart();
             Aircraft.GetInterpolatedPose(out Vec3d position, out Quatd attitude);
             Position = position;
@@ -302,7 +362,7 @@ namespace BlackHorizon.Gameplay
         public void Restart()
         {
             FlightPlan plan = Plan;
-            if (Phase == SessionPhase.Crashed && Aircraft.Telemetry.gearHandleDown && !Aircraft.Telemetry.weightOnWheels
+            if (_lost && Aircraft.Telemetry.gearHandleDown && !Aircraft.Telemetry.weightOnWheels
                 && Guide.Step >= GuideStep.ReturnToBase)
             {
                 plan.start = StartPoint.Approach;
@@ -324,6 +384,8 @@ namespace BlackHorizon.Gameplay
             }
 
             _time += dt;
+            _noticeAge += dt;
+            _sinceLost += _lost ? dt : 0;
             if (Phase == SessionPhase.Flying)
             {
                 Fly(input, dt);
@@ -331,6 +393,16 @@ namespace BlackHorizon.Gameplay
             else
             {
                 SinceCrash += dt;
+                if (Trails.Debris.TryFind(_wreck, out DebrisPiece wreck))
+                {
+                    Position = wreck.centre;
+                    Attitude = wreck.attitude;
+                    _wreckVelocity = wreck.velocity;
+                }
+                else
+                {
+                    _wreckVelocity = Vec3d.Zero;
+                }
             }
 
             Camera.Update(Subject(), dt);
@@ -346,10 +418,12 @@ namespace BlackHorizon.Gameplay
                 telemetry = t,
                 wetness = Weather.Wetness,
                 crashed = Phase == SessionPhase.Crashed,
+                damage = Aircraft.Damage,
                 groundHeight = Ground.Elevation(Position.x, Position.y),
-            }, Effects, dt);
+            }, Effects, Ground, dt);
             CloudDrift += Aircraft.Wind.MeanWind(1800) * dt;
             Sky.Update(dt);
+            Lamps.Update(Position, Attitude, Effects.Strobe, t.gear, Sky.State.lamps, Phase == SessionPhase.Crashed ? uint.MaxValue : Aircraft.Damage.Missing);
             Listen(t, dt);
             bool show = HudVisible && Phase == SessionPhase.Flying && Camera.Mode < CameraMode.Orbit;
             _hudOpacity = SimMath.Damp(_hudOpacity, show ? 1 : 0, HudFade, dt);
@@ -365,6 +439,7 @@ namespace BlackHorizon.Gameplay
                 telemetry = before,
                 ground = Ground,
                 runway = Ahead(_runways.Active),
+                damage = Aircraft.Damage,
                 gravity = input.gravity,
                 hardware = input.hardware,
             };
@@ -390,7 +465,14 @@ namespace BlackHorizon.Gameplay
 
             FlightTelemetry t = Aircraft.Telemetry;
             _runways.Follow(position, t.track);
-            Warnings.Update(Aircraft.State, t, Controls.ArcadeActive ? null : Ground, dt);
+            if (_lost)
+            {
+                return;
+            }
+
+            Repair(t, pilot, dt);
+            bool guarded = Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
+            Warnings.Update(Aircraft.State, t, guarded ? null : Ground, Controls.ArcadeActive, dt);
             Warning raised = Warnings.Active & ~_lastWarnings;
             _lastWarnings = Warnings.Active;
             if (raised != Warning.None)
@@ -400,7 +482,7 @@ namespace BlackHorizon.Gameplay
 
             Guide.Update(t, position, _runways.Active, Controls, dt);
             Log.Record(t, dt);
-            if (_judge.Update(t, position, dt, out LandingReport report))
+            if (_judge.Update(t, position, dt, out LandingReport report) && !Aircraft.Gear.Collapsed)
             {
                 LastLanding = report;
                 Log.Record(report);
@@ -413,6 +495,26 @@ namespace BlackHorizon.Gameplay
             {
                 Raise(SessionCue.GearLocked);
             }
+        }
+
+        // Whoever brings a damaged aircraft back and stops gets it mended.
+        private void Repair(in FlightTelemetry t, in PilotInput pilot, double dt)
+        {
+            bool standing = Aircraft.Damage.Any && t.weightOnWheels && t.groundSpeedKnots < 2 && !Aircraft.Gear.Collapsed;
+            _standing = standing ? _standing + dt : 0;
+            if (_standing > RepairSeconds)
+            {
+                _standing = 0;
+                Aircraft.Repair(pilot.throttle);
+                Notice(HudNotice.Repaired);
+                Raise(SessionCue.Repaired);
+            }
+        }
+
+        private void Notice(HudNotice notice)
+        {
+            _notice = notice;
+            _noticeAge = 0;
         }
 
         private static RunwayAhead Ahead(in RunwayGuide r) => new RunwayAhead
@@ -432,7 +534,7 @@ namespace BlackHorizon.Gameplay
             {
                 position = Position,
                 attitude = Attitude,
-                velocity = Phase == SessionPhase.Crashed ? Vec3d.Zero : Aircraft.State.velocity,
+                velocity = Phase == SessionPhase.Crashed ? _wreckVelocity : Aircraft.State.velocity,
                 loadFactor = t.loadFactor,
                 lateralG = t.lateralG,
                 axialG = t.axialG,
@@ -441,6 +543,8 @@ namespace BlackHorizon.Gameplay
                 pilotEye = Aircraft.Config.geometry.pilotEye,
                 calm = Controls.ArcadeActive,
                 turning = Controls.ArcadeActive ? Controls.Arcade.Turning : 0,
+                falling = Phase == SessionPhase.Flying && t.radarAltitudeFt > 250,
+                wind = FieldWind,
                 ground = Ground,
             };
         }
@@ -507,7 +611,7 @@ namespace BlackHorizon.Gameplay
         {
             FlightTelemetry t = Aircraft.Telemetry;
             bool tooFast = !Controls.GearDown && t.calibratedKnots > Aircraft.Config.gear.maxExtendSpeedKnots;
-            if (Phase != SessionPhase.Flying || t.weightOnWheels || tooFast && !Controls.ArcadeActive)
+            if (_lost || t.weightOnWheels || tooFast && !Controls.ArcadeActive)
             {
                 Raise(SessionCue.GearBlocked);
                 return;
@@ -537,30 +641,188 @@ namespace BlackHorizon.Gameplay
                     Raise(SessionCue.Touchdown, e.severity, e.position);
                     break;
                 case FlightEventKind.HullScrape:
+                    _touchKnots = _time - _lastTouch > OneTouch ? Aircraft.State.velocity.Magnitude * SimMath.MsToKnots : _touchKnots;
+                    _lastTouch = _time;
                     Trails.Scrape(e.position, Aircraft.State.velocity, e.severity);
                     Raise(SessionCue.Scrape, e.severity, e.position);
                     break;
                 case FlightEventKind.OverStress:
                     Raise(SessionCue.OverStress, e.severity, e.position);
                     break;
+                case FlightEventKind.PartLost:
+                    Tear(e);
+                    break;
                 case FlightEventKind.Crash:
-                    Phase = SessionPhase.Crashed;
-                    CrashCause = e.cause;
-                    SinceCrash = 0;
-                    Log.aircraftLost++;
-                    Trails.Crash(e.position, Aircraft.State.velocity, Ground.Elevation(e.position.x, e.position.y), e.cause == CrashCause.Water);
-                    Controls.Touch.CancelAll();
-                    Camera.SetMode(CameraMode.Wreck);
-                    EventRaised?.Invoke(new SessionEvent
-                    {
-                        cue = SessionCue.Crash, value = e.severity, cause = e.cause, position = e.position,
-                    });
+                    End(e);
                     break;
             }
         }
 
-        private void Raise(SessionCue cue, double value = 0, Vec3d position = default)
-            => EventRaised?.Invoke(new SessionEvent { cue = cue, value = value, position = position });
+        // Something came off. The aircraft may still fly, or this was the beginning of the end.
+        private void Tear(in FlightEvent e)
+        {
+            RigidState s = Aircraft.State;
+            AirframeDamage damage = Aircraft.Damage;
+            double mass = 0;
+            PartConfig root = null;
+            for (int i = 0; i < AirframeDamage.PartCount; i++)
+            {
+                if ((e.parts & 1u << i) != 0)
+                {
+                    // The parts are in an order in which whatever carries another comes first.
+                    PartConfig part = damage.Config((AirframePart)i);
+                    root ??= part;
+                    mass += part.massKg;
+                }
+            }
+
+            // It keeps most of its speed, unless it stays behind in whatever it hit.
+            DebrisField debris = Trails.Debris;
+            bool hit = e.cause >= CrashCause.Tree && e.cause <= CrashCause.Aircraft;
+            Vec3d at = s.position + s.attitude.Rotate(root.from);
+            Vec3d velocity = s.velocity * (hit ? 0.5 : 0.92) + debris.Scatter(4) + s.attitude.Rotate(new Vec3d(0, 0, -4));
+            debris.Throw(Aircraft.Config, e.parts, Pose, s.position, s.attitude, velocity, s.angularVelocity + debris.Scatter(4),
+                fire: 0, floats: 2 + 3 * Math.Abs(debris.Scatter(1).x));
+            bool wing = (e.parts & (AirframeDamage.Bit(AirframePart.LeftWing) | AirframeDamage.Bit(AirframePart.RightWing))) != 0;
+            Trails.Tear(at, s.velocity, mass, fuel: wing);
+            if (_time - _lastBreak > OneAccident || damage.Missing == e.parts)
+            {
+                _firstCause = e.cause;
+                _firstKnots = s.velocity.Magnitude * SimMath.MsToKnots;
+                _firstBreak = _time;
+            }
+
+            _lastBreak = _time;
+            Notice(HudNotice.Damaged);
+            Raise(SessionCue.PartLost, e.severity, e.position, e.cause, e.parts);
+            if (!damage.Controllable)
+            {
+                Lose(e.cause);
+            }
+        }
+
+        // From here on the player only watches. What counts is what the accident began with, not the last blow of it.
+        private void Lose(CrashCause cause)
+        {
+            _loss.parts = Aircraft.Damage.Missing;
+            if (_lost)
+            {
+                return;
+            }
+
+            _lost = true;
+            _sinceLost = 0;
+            bool resting = cause == CrashCause.Ditched || cause == CrashCause.Stranded, begun = _time - _lastBreak < OneAccident;
+            _loss.cause = begun || resting ? _firstCause : cause;
+            _loss.knots = begun || resting ? _firstKnots
+                : _time - _lastTouch < OneTouch ? _touchKnots : Aircraft.State.velocity.Magnitude * SimMath.MsToKnots;
+            Log.aircraftLost += cause == CrashCause.Stranded ? 0 : 1;
+            Warnings.Reset();
+            _lastWarnings = Warning.None;
+            Controls.Touch.CancelAll();
+            Camera.SetMode(CameraMode.Wreck);
+        }
+
+        private void End(in FlightEvent e)
+        {
+            Lose(e.cause);
+            bool afloat = e.cause == CrashCause.Ditched, resting = afloat || e.cause == CrashCause.Stranded;
+            AirframeDamage damage = Aircraft.Damage;
+            _loss.shattered = !resting && Violence(e.severity, Aircraft.State.velocity) > 0.5
+                && (damage.Missing == 0 || _time - _firstBreak < OneBlow);
+            _loss.resting = resting;
+            _loss.afloat = afloat;
+            _loss.unharmed = resting && damage.Controllable && damage.Has(AirframePart.Nose);
+            _loss.wheelsUp = !afloat && !Controls.GearDown;
+            Phase = SessionPhase.Crashed;
+            CrashCause = e.cause;
+            SinceCrash = 0;
+            if (!resting)
+            {
+                Trails.Crash(e.position, Aircraft.State.velocity, Ground.Elevation(e.position.x, e.position.y), e.cause == CrashCause.Water);
+            }
+
+            BreakUp(e, resting);
+            Raise(SessionCue.Crash, e.severity, e.position, e.cause, _loss.parts);
+        }
+
+        private static readonly AirframePart[] Shed =
+        {
+            AirframePart.LeftWing, AirframePart.RightWing, AirframePart.LeftTip, AirframePart.RightTip, AirframePart.LeftTail,
+            AirframePart.RightTail, AirframePart.Fin, AirframePart.Nose, AirframePart.NoseGear, AirframePart.LeftGear, AirframePart.RightGear,
+        };
+
+        // 0 it stays in one piece, 1 nothing does.
+        private static double Violence(double blow, in Vec3d velocity)
+            => SimMath.Clamp01(Math.Max(blow, 0.12 * velocity.Magnitude) / Shattering);
+
+        // What is left goes on as pieces: many after a hard blow, one after a soft end.
+        private void BreakUp(in FlightEvent e, bool resting)
+        {
+            RigidState s = Aircraft.State;
+            DebrisField debris = Trails.Debris;
+            uint left = ~Aircraft.Damage.Missing;
+            bool water = e.cause == CrashCause.Water;
+            Vec3d onward = s.velocity;
+            if (!resting)
+            {
+                // The blow into the ground is over; what goes on slides, and is thrown up and aside.
+                Ground.Sample(e.position.x, e.position.y, out GroundSample g);
+                double into = e.cause == CrashCause.Terrain || water ? Math.Min(0, Vec3d.Dot(onward, g.normal)) : 0;
+                onward = (onward - g.normal * into) * (water ? 0.6 : 0.85);
+                double violence = Violence(e.severity, onward);
+                foreach (AirframePart part in Shed)
+                {
+                    uint bit = AirframeDamage.Bit(part);
+                    if ((left & bit) == 0 || Aircraft.Damage.Config(part) == null || 0.5 + 0.5 * debris.Scatter(1).x > violence)
+                    {
+                        continue;
+                    }
+
+                    left &= ~bit;
+                    bool wing = part == AirframePart.LeftWing || part == AirframePart.RightWing;
+                    Vec3d thrown = onward * (0.75 + 0.2 * debris.Scatter(1).x) + debris.Scatter(5 + 9 * violence);
+                    thrown.z = -(2 + 13 * violence * Math.Abs(debris.Scatter(1).x));
+                    debris.Throw(Aircraft.Config, bit, Pose, s.position, s.attitude, thrown, s.angularVelocity + debris.Scatter(3 + 5 * violence),
+                        fire: water ? 0 : wing ? EffectsDirector.WingBurns : 0, floats: 1 + 3 * Math.Abs(debris.Scatter(1).x));
+                }
+
+                onward.z -= 3 * violence;
+            }
+
+            _wreck = debris.Throw(Aircraft.Config, left, Pose, s.position, s.attitude, onward, s.angularVelocity * 0.7,
+                fire: resting || water ? 0 : EffectsDirector.WreckBurns, floats: resting ? 6 : 1.5);
+            _wreckVelocity = onward;
+        }
+
+        // A heavy piece is heard more than a light one that falls as fast.
+        private void ComeDown(DebrisHit hit)
+        {
+            if (_time - _lastThud > BetweenThuds)
+            {
+                _lastThud = _time;
+                Raise(SessionCue.Debris, hit.closing * Math.Sqrt(hit.massKg / 1000), hit.position, hit.water ? CrashCause.Water : CrashCause.Terrain);
+            }
+        }
+
+        private void Raise(SessionCue cue, double value = 0, Vec3d position = default, CrashCause cause = CrashCause.None, uint parts = 0)
+            => EventRaised?.Invoke(new SessionEvent
+            {
+                cue = cue, value = value, cause = cause, parts = parts, position = position, loudness = Loudness(cue, value, position),
+            });
+
+        // Harder contacts are louder, distant ones softer.
+        private double Loudness(SessionCue cue, double value, in Vec3d position)
+        {
+            switch (cue)
+            {
+                case SessionCue.Touchdown: return Math.Min(1, 0.35 + 0.2 * value);
+                case SessionCue.Scrape: return Math.Min(1, 0.3 + 0.1 * value);
+                case SessionCue.PartLost: return Math.Min(1, 0.6 + 0.02 * value);
+                case SessionCue.Debris: return Math.Min(0.9, 0.09 * value) * 45 / Math.Max(45, Vec3d.Distance(position, Camera.Pose.position));
+                default: return 1;
+            }
+        }
 
         /// <summary>Flight display and touch controls, in points over the whole screen.</summary>
         public void DrawOverlay(VectorCanvas canvas)
@@ -585,6 +847,8 @@ namespace BlackHorizon.Gameplay
                 cockpit = Camera.Mode == CameraMode.Cockpit,
                 combiner = _glass,
                 warnings = Warnings.Active,
+                notice = _noticeAge < NoticeSeconds ? _notice : HudNotice.None,
+                damage = Aircraft.Damage,
                 runway = _runways.Active,
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,
                 showTarget = Controls.ArcadeActive && Controls.Arcade.AvoidingTerrain && !t.weightOnWheels,

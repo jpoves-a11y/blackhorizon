@@ -1,6 +1,7 @@
 // Starts the C# core (compiled to WebAssembly) and gives the page typed views of its memory.
 
-const PUFF_CAPACITY = 320, TRAIL_CAPACITY = 700, EVENT_CAPACITY = 64;
+// Sizes of the shared arrays, as in preview/host/Bridge.cs.
+const PUFFS = 512, TRAIL_VERTICES = 1020, TRAILS = 5, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
 
 /** Where each value sits in the state block that preview/host/Bridge.cs writes once per frame. `body` counts from the eye. */
 export const AT = {
@@ -9,14 +10,14 @@ export const AT = {
   haze: 46, stars: 47, lamps: 48, exposure: 49, saturation: 50, contrast: 51, cover: 52, wetness: 53, driftEast: 54, driftNorth: 55, windEast: 56, windNorth: 57,
   body: 58, bodyRight: 61, bodyUp: 64, bodyForward: 67, burner: 70, heat: 71, vapour: 72, strobe: 73, power: 74, gear: 75,
   camera: 76, phase: 77, paused: 78, sinceCrash: 79, knots: 80, altitude: 81, radarAltitude: 82, load: 83, mach: 84, onGround: 85, step: 86, throttle: 87,
-  sound: 88, puffs: 107, trailVertices: 108, low: 110, high: 111, cloudBase: 112, cloudTop: 113, waves: 114, whiteCaps: 115, warnings: 116, message: 117,
-  bones: 512,
+  sound: 88, puffs: 107, trailVertices: 108, low: 110, high: 111, cloudBase: 112, cloudTop: 113, waves: 114, whiteCaps: 115, warnings: 116, message: 117, lost: 118, over: 119,
+  beam: 120, beamFrom: 121, beamDirection: 124, ownLamps: 128, bones: 512,
 };
 
 export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4 };
 
 export const CUES = ['click', 'throttleGate', 'throttleGateThrough', 'gearMoving', 'gearLocked', 'gearBlocked', 'liftoff', 'touchdown', 'scrape', 'overStress',
-  'crash', 'landed', 'guideStep', 'pauseRequested', 'warning'];
+  'crash', 'landed', 'guideStep', 'pauseRequested', 'warning', 'partLost', 'debris', 'repaired'];
 
 export async function startGame({ aircraft, rig, texts, settings, log, onProgress }) {
   const { dotnet } = await import('./runtime/dotnet.js');
@@ -26,7 +27,7 @@ export async function startGame({ aircraft, rig, texts, settings, log, onProgres
   const exports = await runtime.getAssemblyExports(config.mainAssemblyName);
   const bridge = exports.BlackHorizon.Preview.Bridge;
   bridge.Create(aircraft, rig, texts, settings, log);
-  const [state, chunk, chunkIndices, lists, puffs, trails, trailCounts, events, , , bulk] = bridge.Addresses();
+  const [state, chunk, chunkIndices, lists, puffs, trails, trailCounts, events, , , bulk, pieces] = bridge.Addresses();
   // WebAssembly memory can move when it grows, so views are made when they are needed.
   const view = (address, length, heap) => heap.subarray(address / heap.BYTES_PER_ELEMENT, address / heap.BYTES_PER_ELEMENT + length);
   return {
@@ -35,14 +36,24 @@ export async function startGame({ aircraft, rig, texts, settings, log, onProgres
     get chunk() { return view(chunk, 1221 * 3, runtime.localHeapViewF32()); },
     chunkIndices: count => view(chunkIndices, count, runtime.localHeapViewI32()),
     get lists() { return view(lists, 4096, runtime.localHeapViewI32()); },
-    puffs: count => view(puffs, Math.min(count, PUFF_CAPACITY) * 32, runtime.localHeapViewU8()),
-    trails: count => view(trails, Math.min(count, TRAIL_CAPACITY) * 20, runtime.localHeapViewU8()),
-    get trailCounts() { return view(trailCounts, 3, runtime.localHeapViewI32()); },
+    /** The moving parts of the player's aircraft. */
+    get bones() { return new Float32Array(this.state.subarray(AT.bones, AT.bones + BONES)); },
+    /** What has come off an aircraft: where it lies from the eye, its axes and bones, and how much soot is on it. */
+    get pieces() {
+      const size = PIECE_HEAD + BONES, all = view(pieces, PIECES * size, runtime.localHeapViewF32()), out = [];
+      for (let i = 0; i < PIECES * size; i += size) {
+        if (all[i]) out.push({ parts: all[i + 1], scorch: all[i + 2], seen: Array.from(all.subarray(i + 4, i + 7)), axes: all.slice(i + 7, i + 16), bones: all.slice(i + PIECE_HEAD, i + size) });
+      }
+      return out;
+    },
+    puffs: count => view(puffs, Math.min(count, PUFFS) * 32, runtime.localHeapViewU8()),
+    trails: count => view(trails, Math.min(count, TRAIL_VERTICES) * 24, runtime.localHeapViewU8()),
+    get trailCounts() { return view(trailCounts, TRAILS, runtime.localHeapViewI32()); },
     events(count) {
-      const data = view(events, EVENT_CAPACITY * 6, runtime.localHeapViewF64()), out = [];
+      const data = view(events, EVENTS * EVENT_SIZE, runtime.localHeapViewF64()), out = [];
       for (let i = 0; i < count; i++) {
-        const [cue, value, cause, x, y, z] = data.subarray(i * 6, i * 6 + 6);
-        out.push({ cue: CUES[cue], value, cause, position: [x, y, z] });
+        const [cue, value, cause, loudness, parts, x, y, z] = data.subarray(i * EVENT_SIZE, (i + 1) * EVENT_SIZE);
+        out.push({ cue: CUES[cue], value, cause, loudness, parts, position: [x, y, z] });
       }
       return out;
     },

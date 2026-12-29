@@ -24,6 +24,10 @@ from meshkit import Model
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Assets/BlackHorizon/Art/Aircraft/Kestrel"
 CLEAR = ("glass", "combiner")
+# Height of the centre of gravity above the ground with the wheels on it, metres.
+STANDS = 1.785
+# Faces that are not in the texture and take a clean spot of one that is.
+BROKEN = {"break": "dark", "spar": "metal"}
 GEAR_BONES = ("NoseStrut", "NoseOleo", "NoseWheel", "MainStrut", "MainOleo", "MainWheel")
 
 
@@ -41,6 +45,7 @@ def exterior(lofts, level):
     air.add_brakes(m, d)
     air.add_details(m, d)
     gear.add_gear(m, lofts, d, nose)
+    air.add_breaks(m, lofts, d)
     return m
 
 
@@ -53,7 +58,7 @@ def split(a, test):
 
 
 def solid(a):
-    return split(a, lambda m: m not in CLEAR and m not in ("burner", "flameholder"))
+    return split(a, lambda m: m not in CLEAR and m not in BROKEN and m not in ("burner", "flameholder"))
 
 
 def leading_bone(a):
@@ -116,6 +121,7 @@ def main():
 
     lofts = air.Lofts()
     say(f"gear stowed with {-gear.check_stowed() * 1000:.0f} mm to spare")
+    air.check_breaks(lofts)
     outside = exterior(lofts, 0).arrays()
     skin = solid(outside)
     inside = solid(merge(cockpit.interior(lofts, air.Detail(0)), cockpit.figure(air.Detail(0))))
@@ -172,7 +178,7 @@ def write_rig(path, bones):
     """The skeleton as data in simulation axes (x forward, y right, z down)."""
     data = {
         "bones": [{"name": b["name"], "parent": b["parent"], "pivot": xyz(b["pivot"]),
-                   "motions": [{"kind": q["kind"], "channel": q["channel"], "axis": xyz(q["axis"], 6), "gain": round(float(q["gain"]), 5),
+                   "part": b["part"], "motions": [{"kind": q["kind"], "channel": q["channel"], "axis": xyz(q["axis"], 6), "gain": round(float(q["gain"]), 5),
                                 "offset": round(float(q["offset"]), 5)} for q in b["motions"]]} for b in bones],
         "screens": [{"name": n, "center": xyz(c * rig.FRD), "right": xyz(r * rig.FRD, 6), "up": xyz(u * rig.FRD, 6), "size": s}
                     for n, (c, r, u, s) in cockpit.screen_frames().items()],
@@ -197,7 +203,7 @@ def swatches(a, corners):
     for name in set(a.materials):
         rows = np.nonzero(np.array(a.materials) == name)[0]
         out[name] = corners[rows[np.argmax(size[rows])]].mean(axis=0)
-    return out
+    return out | {name: out[of] for name, of in BROKEN.items() if of in out}
 
 
 def lower_corners(a, layout, spots):
@@ -278,7 +284,7 @@ def export_meshes(lofts, skin_layout, inside_layout, say):
         a = exterior(lofts, level).arrays() if level else base
         opaque = split(a, lambda m: m not in CLEAR)
         glass = split(a, lambda m: m == "glass")
-        corners = lower_corners(opaque, skin_layout, spots) if level else whole_corners(opaque, skin, skin_layout)
+        corners = lower_corners(opaque, skin_layout, spots) if level else whole_corners(opaque, skin, skin_layout, spots)
         add(f"Airframe_LOD{level}", opaque, unit_burner(opaque, corners), outer)
         if level < 2:
             add(f"Canopy_LOD{level}", glass, np.stack([glass.uvs[glass.faces][..., 0] * .3, glass.uvs[glass.faces][..., 1] * .3], axis=-1), lambda m: "KestrelGlass")
@@ -296,14 +302,16 @@ def export_meshes(lofts, skin_layout, inside_layout, say):
 
 
 def export_parked(lofts, skin_layout, out, glb, say):
-    """The aircraft on the apron: wheels down and a cover over the canopy, as static meshes with the airframe's material."""
+    """The aircraft on the apron: wheels down and a cover over the canopy, as static meshes with the airframe's material. Unlike the
+    one that flies it has its origin on the ground."""
     import build_environment as env
 
     env.fresh()
     skin = solid(exterior(lofts, 0).arrays())
     spots = swatches(skin, skin_layout.apply(skin.uvs, skin.islands, skin.faces))
     for level in (1, 2):
-        a = exterior(lofts, level).arrays()
+        a = split(exterior(lofts, level).arrays(), lambda m: m not in BROKEN)
+        a.points = a.points + [0, 0, STANDS]
         covered = np.isin(a.materials, [*CLEAR, "burner", "flameholder"])
         a.materials = ["dark" if c else m for c, m in zip(covered, a.materials)]
         a.islands = ["#cover" if c else n for c, n in zip(covered, a.islands)]
@@ -312,11 +320,12 @@ def export_parked(lofts, skin_layout, out, glb, say):
     env.export(out, "KestrelParked", glb)
 
 
-def whole_corners(a, skin, layout):
+def whole_corners(a, skin, layout, spots):
     """Corners for the full airframe. The burner is not in the atlas and gets its own coordinates afterwards."""
     out = np.zeros((len(a.faces), 4, 2))
-    rows = np.array([m not in ("burner", "flameholder") for m in a.materials])
-    out[rows] = layout.apply(skin.uvs, skin.islands, skin.faces)
+    out[np.array([m not in BROKEN and m not in ("burner", "flameholder") for m in a.materials])] = layout.apply(skin.uvs, skin.islands, skin.faces)
+    for name in BROKEN:
+        out[np.array(a.materials) == name] = spots[name]
     return out
 
 

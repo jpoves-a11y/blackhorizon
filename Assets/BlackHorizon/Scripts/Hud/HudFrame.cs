@@ -23,6 +23,14 @@ namespace BlackHorizon.Hud
         public Vec3d AimPoint => threshold + direction * aimDistance;
     }
 
+    /// <summary>A short message about something that has just happened.</summary>
+    public enum HudNotice
+    {
+        None,
+        Damaged,
+        Repaired,
+    }
+
     /// <summary>Everything the flight display shows in one frame.</summary>
     public struct HudFrame
     {
@@ -37,6 +45,9 @@ namespace BlackHorizon.Hud
         /// <summary>Corners of the glass in aircraft axes, counter-clockwise as the pilot sees them.</summary>
         public Vec3d[] combiner;
         public Warning warnings;
+        public HudNotice notice;
+        /// <summary>What the aircraft has lost, or nothing.</summary>
+        public AirframeDamage damage;
         public RunwayGuide runway;
         public bool showApproach;
         /// <summary>Where the arcade scheme is steering, while it overrides the player to clear the ground.</summary>

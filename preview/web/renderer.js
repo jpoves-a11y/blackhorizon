@@ -5,7 +5,9 @@ import { AT, CAMERA } from './game.js';
 
 const CUT = 0.02;             // Share of the depth range reserved for the cockpit, see shaders.js.
 const FIELD = 28;             // Height of the airfield plate.
-const TREE = { conifer: [15, 0.95], broadleaf: [10.5, 1.0] };
+const OWN_LAMPS = 6;
+const HULL = 1;               // Bit of AirframePart.Fuselage: a piece with it has the cockpit on board.
+const NEAR_SHADOW = [9.6, 0.02], WRECK_SHADOW = [36, 0.075];   // Half the side of the sharp shadow map; metres off the surface at which it is read.
 const BLACK = new Float32Array(4);
 const HERE = [0, 0, 0];
 
@@ -38,6 +40,7 @@ export class Renderer {
     this.chunks = new Map();
     this.tiles = new Map();
     this.wide = { valid: false };
+    this.pieces = [];
     this.maxSamples = gl.getParameter(gl.MAX_SAMPLES);
   }
 
@@ -96,7 +99,8 @@ export class Renderer {
   // --- Things that never change ---------------------------------------------------------------------------------------
 
   buildWorld() {
-    const gl = this.gl, { bridge } = this.game;
+    const gl = this.gl, { bridge } = this.game, [conifer, slim, broadleaf, wide] = bridge.TreeShapes();
+    this.trees = { conifer: [conifer, slim], broadleaf: [broadleaf, wide] };
     bridge.StandardIndices();
     const standard = new Uint16Array(this.game.chunkIndices(32 * 32 * 6 + 4 * 32 * 6));
     this.standardIndices = G.buffer(standard, gl.ELEMENT_ARRAY_BUFFER);
@@ -148,8 +152,8 @@ export class Renderer {
     this.puffs = { buffer: G.buffer(null) };
     this.puffs.vao = G.vertexArray([[0, this.corners, 2, gl.FLOAT, false, 8, 0], [5, this.puffs.buffer, 4, gl.FLOAT, false, 32, 0, 1], [6, this.puffs.buffer, 4, gl.FLOAT, false, 32, 16, 1]], this.quadIndices);
     this.trails = { buffer: G.buffer(null) };
-    this.trails.vao = G.vertexArray([[0, this.trails.buffer, 3, gl.FLOAT, false, 20, 0], [1, this.trails.buffer, 2, gl.FLOAT, false, 20, 12]]);
-    this.ownLamps = { data: new Float32Array(6 * 12), buffer: G.buffer(null) };
+    this.trails.vao = G.vertexArray([[0, this.trails.buffer, 3, gl.FLOAT, false, 24, 0], [1, this.trails.buffer, 3, gl.FLOAT, false, 24, 12]]);
+    this.ownLamps = { buffer: G.buffer(null) };
     this.ownLamps.vao = this.lampArray(this.ownLamps.buffer);
     const lines = () => {
       const vertices = G.buffer(null), indices = G.buffer(null, gl.ELEMENT_ARRAY_BUFFER);
@@ -211,8 +215,8 @@ export class Renderer {
     const buffer = G.buffer(this.game.bulkFloats((conifers + broadleaves) * 4));
     const make = (mesh, skip) => this.meshArray(this.meshes[mesh], [[5, buffer, 4, gl.FLOAT, false, 16, skip * 16, 1]]);
     const kinds = [];
-    if (conifers) kinds.push({ count: conifers, shape: TREE.conifer, lods: ['Conifer_LOD0', 'Conifer_LOD1'].map(m => ({ mesh: this.meshes[m], vao: make(m, 0) })) });
-    if (broadleaves) kinds.push({ count: broadleaves, shape: TREE.broadleaf, lods: ['Broadleaf_LOD0', 'Broadleaf_LOD1'].map(m => ({ mesh: this.meshes[m], vao: make(m, conifers) })) });
+    if (conifers) kinds.push({ count: conifers, shape: this.trees.conifer, lods: ['Conifer_LOD0', 'Conifer_LOD1'].map(m => ({ mesh: this.meshes[m], vao: make(m, 0) })) });
+    if (broadleaves) kinds.push({ count: broadleaves, shape: this.trees.broadleaf, lods: ['Broadleaf_LOD0', 'Broadleaf_LOD1'].map(m => ({ mesh: this.meshes[m], vao: make(m, conifers) })) });
     this.tiles.set(id, { east: x * 512, north: z * 512, low: s[AT.low], high: s[AT.high] + 22, kinds, buffers: [buffer], arrays: kinds.flatMap(k => k.lods.map(l => l.vao)) });
     return true;
   }
@@ -254,7 +258,7 @@ export class Renderer {
     this.frame++;
     this.now = time;
     const origin = this.origin = [s[AT.originEast], 0, s[AT.originNorth]];
-    const eye = vec(AT.eye), cockpit = s[AT.camera] === CAMERA.cockpit;
+    const eye = this.eye = vec(AT.eye), cockpit = s[AT.camera] === CAMERA.cockpit;
     const { width, height } = this.scene;
     const tanY = Math.tan(s[AT.fov] * Math.PI / 360), tanX = tanY * width / height;
     const ground = Math.max(0, eye[1] - Math.max(0, s[AT.altitude] / 3.28084 - s[AT.radarAltitude] / 3.28084));
@@ -262,11 +266,13 @@ export class Renderer {
     this.cockpit = cockpit;
     const camera = { eye, right: vec(AT.right), up: vec(AT.up), forward: vec(AT.forward), tanX, tanY, near, far, width, height };
     // One matrix for places in render space, which decides what is visible, and one for places relative to the eye, which draws.
-    const lens = G.perspective(tanX, tanY, near, far), seen = vec(AT.body);
+    const lens = G.perspective(tanX, tanY, near, far), seen = vec(AT.body), shift = v => v.map((x, i) => x + eye[i]);
     camera.matrix = G.multiply(lens, G.viewMatrix(eye, camera.right, camera.up, camera.forward));
     camera.fromEye = G.multiply(lens, G.viewMatrix(HERE, camera.right, camera.up, camera.forward));
-    camera.body = seen;
-    this.body = { at: seen.map((v, i) => v + eye[i]), axes: new Float32Array([...vec(AT.bodyRight), ...vec(AT.bodyUp), ...vec(AT.bodyForward)]), bones: new Float32Array(s.subarray(AT.bones, AT.bones + 384)) };
+    this.crashed = s[AT.phase] > 0;
+    // The aircraft, and what has come off it or is left of it. `seen` counts from the eye, `at` from the render origin.
+    this.body = { seen, at: shift(seen), axes: new Float32Array([...vec(AT.bodyRight), ...vec(AT.bodyUp), ...vec(AT.bodyForward)]), bones: this.game.bones, scorch: 0, parts: HULL, flown: true };
+    this.pieces = this.game.pieces.map(p => ({ ...p, at: shift(p.seen) }));
     this.exposure = s[AT.exposure];
 
     const wind = Math.hypot(s[AT.windEast], s[AT.windNorth]);
@@ -318,16 +324,7 @@ export class Renderer {
       this.trails.parts = Array.from(this.game.trailCounts);
     }
 
-    // The aircraft's own lamps, in world coordinates like the fixed ones.
-    const strobe = s[AT.strobe] * 26, d = this.ownLamps.data, landing = s[AT.gear] * Math.max(s[AT.lamps], 0.25) * 20;
-    const lamps = [['NavLeft', 0.16, [3.2, 0.12, 0.07]], ['NavRight', 0.16, [0.12, 2.8, 0.7]], ['NavTail', 0.12, [1.5, 1.4, 1.25]],
-      ['StrobeTop', 0.4, [strobe, strobe, strobe]], ['StrobeBelly', 0.4, [strobe, strobe, strobe]], ['LandingLight', 0.32, [landing, landing * 0.95, landing * 0.85]]];
-    const crashed = s[AT.phase] > 0;
-    lamps.forEach(([name, radius, color], i) => {
-      const p = this.toWorld(this.points[name]), forward = this.body.axes.subarray(6, 9);
-      d.set([p[0] + this.origin[0], p[1], p[2] + this.origin[2], radius, ...(crashed ? [0, 0, 0] : color), name === 'LandingLight' ? Math.atan2(forward[0], forward[2]) : -10, 0, 0, 1, 0], i * 12);
-    });
-    upload(this.ownLamps.buffer, d);
+    upload(this.ownLamps.buffer, s.subarray(AT.ownLamps, AT.ownLamps + OWN_LAMPS * 12));
   }
 
   /** A point of the aircraft (right, up, forward) in render space. */
@@ -347,23 +344,30 @@ export class Renderer {
     const lens = G.orthographic(half, half, -back, ahead), m = G.multiply(lens, G.viewMatrix(eye, right, up, forward));
     const bias = new Float32Array([0.5, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0.5, 0, 0.5, 0.5, 0.5, 1]);
     return { matrix: m, lookup: G.multiply(bias, m), uniforms: {
-      uViewProjection: G.multiply(lens, G.viewMatrix(HERE, right, up, forward)), _BH_Eye: [...eye, 0], uBodyAt: G.minus(this.body.at, eye),
+      uViewProjection: G.multiply(lens, G.viewMatrix(HERE, right, up, forward)), _BH_Eye: [...eye, 0],
     } };
   }
 
+  /** How a body lies for whoever looks from `eye`. The player's own eye gets the exact places: single precision is too coarse for a cockpit 15 km up. */
+  pose(body, eye) {
+    return { uAxes: body.axes, uBones: body.bones, uScorch: body.scorch, uBodyAt: eye === this.eye ? body.seen : G.minus(body.at, eye) };
+  }
+
   drawShadows(eye) {
-    const gl = this.gl, p = this.programs, at = this.body.at, crashed = this.game.state[AT.phase] > 0;
+    const gl = this.gl, p = this.programs, at = this.body.at, [half, lift] = this.crashed ? WRECK_SHADOW : NEAR_SHADOW;
     gl.colorMask(false, false, false, false);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.disable(gl.CULL_FACE);
     // Deep enough to reach the ground from any height at which the shadow is still worth seeing.
-    const near = this.lightView(at, 9.6, 30, 5000, 2048);
+    const near = this.lightView(at, half, 60, 5000, 2048);
     G.drawInto(this.shadowNear);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    if (!crashed) {
-      gl.polygonOffset(1.5, 2);
-      G.use(p.depthSkinned, {}, { ...near.uniforms, uAxes: this.body.axes, uBones: this.body.bones });
-      for (const m of ['Airframe_LOD0.Kestrel', 'Airframe_LOD1.KestrelBurner', 'Pilot']) this.drawMesh(this.meshes[m]);
+    gl.polygonOffset(1.5, 2);
+    G.use(p.depthSkinned, {}, near.uniforms);
+    for (const body of this.crashed ? this.pieces : [this.body]) {
+      if (Math.hypot(...G.minus(body.at, at)) > half + 12) continue;
+      G.set(p.depthSkinned, this.pose(body, near.uniforms._BH_Eye));
+      for (const m of body.flown ? ['Airframe_LOD0.Kestrel', 'Airframe_LOD1.KestrelBurner', 'Pilot'] : ['Airframe_LOD1.Kestrel']) this.drawMesh(this.meshes[m]);
     }
 
     // Shadows of buildings and trees stay valid while the camera is near where they were drawn.
@@ -387,7 +391,7 @@ export class Renderer {
     gl.enable(gl.CULL_FACE);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.colorMask(true, true, true, true);
-    this.shadowUniforms = { uShadowNearMatrix: near.lookup, uShadowWideMatrix: w.view.lookup, uShadowInfo: [1 / 2048, 1 / 2048, crashed ? 0 : 1, 1] };
+    this.shadowUniforms = { uShadowNearMatrix: near.lookup, uShadowWideMatrix: w.view.lookup, uShadowInfo: [1 / 2048, 1 / 2048, lift, 1] };
   }
 
   // --- The world seen by any camera ----------------------------------------------------------------------------------------------
@@ -396,8 +400,7 @@ export class Renderer {
     return {
       ...this.globals, ...this.shadowUniforms, _BH_Eye: [...c.eye, 0], uViewProjection: c.fromEye, uRight: c.right, uUp: c.up, uForward: c.forward,
       uLens: [c.tanX, c.tanY, c.near, c.far], uTarget: [c.width, c.height, 1 / c.width, 1 / c.height], uClipHeight: clip,
-      uAxes: this.body.axes, uBodyAt: c.body, uAt: this.origin, uBones: this.body.bones, uMirrorsField: 0, uBeam: BLACK, uBeamDir: BLACK,
-      uPixel: 2 * c.tanY / c.height,
+      ...this.pose(this.body, c.eye), uAt: this.origin, uMirrorsField: 0, uBeam: BLACK, uBeamDir: BLACK, uPixel: 2 * c.tanY / c.height,
     };
   }
 
@@ -431,8 +434,10 @@ export class Renderer {
   /** Ground, buildings, trees and aircraft. `mirror` leaves out what a rippled reflection would not show. */
   drawSolids(c, uniforms, mirror) {
     const gl = this.gl, p = this.programs, maps = this.library, planes = G.frustum(c.matrix), origin = this.origin;
-    const own = !this.cockpit || mirror, crashed = this.game.state[AT.phase] > 0;
-    if (own && !crashed) this.drawAirframe(uniforms, mirror ? 2 : this.airframeDetail(c));
+    const own = (!this.cockpit || mirror) && !this.crashed;
+    for (const body of own ? [this.body, ...this.pieces] : this.pieces) {
+      if (this.sees(planes, body)) this.drawAirframe({ ...uniforms, ...this.pose(body, c.eye) }, body, mirror ? 2 : this.detail(body, c));
+    }
 
     G.use(p.props, maps, uniforms);
     for (const b of this.props) this.drawInstances(b);
@@ -468,21 +473,28 @@ export class Renderer {
     }
   }
 
-  airframeDetail(c) {
-    const at = this.body.at, d = Math.hypot(c.eye[0] - at[0], c.eye[1] - at[1], c.eye[2] - at[2]) * c.tanY / 0.45;
+  sees(planes, body) {
+    const reach = 11, at = body.at;
+    return G.boxVisible(planes, at.map(v => v - reach), at.map(v => v + reach));
+  }
+
+  detail(body, c) {
+    const d = Math.hypot(...G.minus(c.eye, body.at)) * c.tanY / 0.45;
     return d < 45 ? 0 : d < 130 ? 1 : 2;
   }
 
-  drawAirframe(uniforms, lod) {
+  /** An aircraft or a piece of one; the bones of whatever is missing have shrunk to nothing. The seat of a wreck is empty. */
+  drawAirframe(uniforms, body, lod) {
     const s = this.game.state, maps = this.library, p = this.programs;
-    G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrel }, { ...uniforms, uGlowPower: 1.5, uInterior: 0 });
+    G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrel }, { ...uniforms, uGlowPower: body.flown ? 1.5 : 0, uInterior: 0 });
     this.drawMesh(this.meshes[`Airframe_LOD${lod}.Kestrel`]);
+    if (!(body.parts & HULL)) return;
     if (lod < 2) {
-      G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrelcockpit }, { ...uniforms, uGlowPower: 0.6 + 0.8 * s[AT.lamps], uInterior: 1 });
+      G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrelcockpit }, { ...uniforms, uGlowPower: body.flown ? 0.6 + 0.8 * s[AT.lamps] : 0, uInterior: 1 });
       this.drawMesh(this.meshes[lod === 0 ? 'Cockpit' : 'Cockpit_LOD1']);
-      this.drawMesh(this.meshes.Pilot);
+      if (body.flown) this.drawMesh(this.meshes.Pilot);
     }
-    G.use(p.burner, maps, { ...uniforms, uEngine: [s[AT.burner], s[AT.power], 0] });
+    G.use(p.burner, maps, { ...uniforms, uEngine: body.flown ? [s[AT.burner], s[AT.power], 0] : HERE });
     this.drawMesh(this.meshes[`Airframe_LOD${lod}.KestrelBurner`]);
   }
 
@@ -500,7 +512,7 @@ export class Renderer {
   drawLamps(uniforms) {
     const gl = this.gl, p = this.programs.lamps;
     G.use(p, this.library, uniforms);
-    for (const [vao, count] of [[this.lamps.vao, this.lamps.count], [this.ownLamps.vao, 6]]) {
+    for (const [vao, count] of [[this.lamps.vao, this.lamps.count], [this.ownLamps.vao, OWN_LAMPS]]) {
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0, count);
     }
@@ -522,7 +534,7 @@ export class Renderer {
     const reflect = raise => new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, raise, 0, 1]);
     const below = [eye[0], 2 * height - eye[1], eye[2]];
     const m = {
-      ...c, eye: below, right: flip(c.right), up: flip(c.up), forward: flip(c.forward), body: G.minus(this.body.at, below),
+      ...c, eye: below, right: flip(c.right), up: flip(c.up), forward: flip(c.forward),
       width: this.mirror.width, height: this.mirror.height, matrix: G.multiply(c.matrix, reflect(2 * height)), fromEye: G.multiply(c.fromEye, reflect(0)),
     };
     G.drawInto(this.mirror);
@@ -538,7 +550,7 @@ export class Renderer {
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
     this.drawLamps(uniforms);
-    if (s[AT.burner] > 0.01) this.drawPlume(uniforms, null);
+    if (!this.crashed && s[AT.burner] > 0.01) this.drawPlume(uniforms, null);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.frontFace(gl.CW);
@@ -561,9 +573,8 @@ export class Renderer {
       uniforms._BH_Sea = [s[AT.waves], s[AT.whiteCaps], this.mirrorsField ? 0 : this.mirrorShare, 0];
       uniforms.uMirrorsField = this.mirrorsField ? 1 : 0;
     }
-    const light = this.toWorld(this.points.LandingLight), f = this.body.axes.subarray(6, 9), u = this.body.axes.subarray(3, 6);
-    uniforms.uBeam = [...light, s[AT.gear] * s[AT.lamps] * (s[AT.phase] > 0 ? 0 : 1)];
-    uniforms.uBeamDir = [...G.unit([0, 1, 2].map(i => f[i] - 0.10 * u[i])), 0];
+    uniforms.uBeam = [...s.subarray(AT.beamFrom, AT.beamFrom + 3), s[AT.beam]];
+    uniforms.uBeamDir = [...s.subarray(AT.beamDirection, AT.beamDirection + 3), 0];
 
     this.drawSolids(c, uniforms, false);
     this.drawSky(uniforms, 0);
@@ -600,7 +611,7 @@ export class Renderer {
       }
     }
     // Smoke, vapour and flame read the depth themselves: they end softly at a surface instead of being cut by it.
-    const flying = s[AT.phase] === 0, depth = this.scene.depth;
+    const flying = !this.crashed, depth = this.scene.depth;
     G.drawInto(this.lit);
     if (this.puffs.count) {
       G.use(p.puffs, { ...maps, uDepth: depth }, uniforms);
@@ -610,16 +621,19 @@ export class Renderer {
     if (flying && s[AT.vapour] > 0.01) this.drawBox(p.vapour, uniforms, [0, 0, 0], [-4.4, 0.05, -4.2], [4.4, 1.5, 1.7], s[AT.vapour], depth);
     if (flying && s[AT.burner] > 0.01) this.drawPlume(uniforms, depth);
     G.drawInto(this.front);
-    if (flying && !this.cockpit) {
-      gl.enable(gl.CULL_FACE);
-      const lod = this.airframeDetail(c) === 0 ? 0 : 1;
-      G.use(p.glass, maps, { ...uniforms, uGlass: [1, 1, 0] });
+    // Fire bursts the glass of a wreck.
+    const glazed = this.pieces.filter(piece => (piece.parts & HULL) && piece.scorch < 0.5);
+    if (flying && !this.cockpit) glazed.push(this.body);
+    gl.enable(gl.CULL_FACE);
+    for (const body of glazed) {
+      const canopy = this.meshes[`Canopy_LOD${Math.min(this.detail(body, c), 1)}`];
+      G.use(p.glass, maps, { ...uniforms, ...this.pose(body, c.eye), uGlass: [1, 1, 0] });
       gl.cullFace(gl.FRONT);
-      this.drawMesh(this.meshes[`Canopy_LOD${lod}`]);
+      this.drawMesh(canopy);
       gl.cullFace(gl.BACK);
-      this.drawMesh(this.meshes[`Canopy_LOD${lod}`]);
-      gl.disable(gl.CULL_FACE);
+      this.drawMesh(canopy);
     }
+    gl.disable(gl.CULL_FACE);
     gl.blendFunc(gl.ONE, gl.ONE);
     this.drawLamps(uniforms);
     if (this.cockpit) this.drawCockpitGlass(c, uniforms);
@@ -660,7 +674,7 @@ export class Renderer {
     this.drawMesh(this.meshes.Cockpit);
     G.use(p.aircraftSkinned, { ...maps, ...this.maps.kestrel }, { ...inside, uGlowPower: 1.5, uInterior: 0 });
     this.drawMesh(this.meshes['Airframe_LOD0.Kestrel']);
-    this.drawScreens(inside.uViewProjection, c.body);
+    this.drawScreens(inside.uViewProjection, this.body.seen);
   }
 
   drawCockpitGlass(c, uniforms) {
@@ -724,7 +738,7 @@ export class Renderer {
       return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / d * 0.5 + 0.5, (m[1] * x + m[5] * y + m[9] * z + m[13]) / d * 0.5 + 0.5, d];
     };
     const nozzle = this.points.NozzleExit, a = project(nozzle), b = project([nozzle[0], nozzle[1], nozzle[2] - 14]);
-    const seen = !this.cockpit && s[AT.phase] === 0 && a[2] > 2 && b[2] > 2;
+    const seen = !this.cockpit && !this.crashed && a[2] > 2 && b[2] > 2;
     this.screenPass(p.composite, this.lit, { ...this.library, uScene: this.scene.color, uDepth: this.scene.depth, uVolume: v.color }, {
       ...uniforms, uVolumeSize: [v.width, v.height, 1 / v.width, 1 / v.height], uHeat: [a[0], a[1], b[0], b[1]],
       uHeatShape: [seen ? s[AT.heat] : 0, 0.5 * 0.9 / (a[2] * c.tanY), 0.5 * 2.2 / (b[2] * c.tanY), Math.min(a[2], b[2]) - 0.6],

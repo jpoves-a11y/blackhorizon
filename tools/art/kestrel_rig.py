@@ -11,7 +11,8 @@ import numpy as np
 import kestrel_cockpit as c
 import kestrel_gear as g
 import kestrel_shape as k
-from kestrel_airframe import AXIS_H, FLAP_HINGE, FLAP_SPAN, RUDDER_HINGE, SLAT_HINGE, SLAT_SPAN, STAB_PIVOT_X, WingFoil
+from kestrel_airframe import (AXIS_H, FIN_BREAK, FLAP_HINGE, FLAP_SPAN, NOSE_BREAK, RUDDER_HINGE, SLAT_HINGE, SLAT_SPAN, STAB_PIVOT_X, TIP_BREAK,
+                              WING_BREAK, WingFoil, fin_foil)
 
 FRD = np.array([1.0, 1.0, -1.0])
 
@@ -86,7 +87,28 @@ def bones(lofts):
         bone("MainDoor" + n, a, "Body", turn("gearDoors", (a - b) * FRD, 105 * side))
         hinge = lofts.trunk(np.array([3.70, 2.50]), np.full(2, 0.5))[0]
         bone("NoseDoor" + n, (3.70, g_nose_half() * side, hinge[0, 2] + 0.004), "Body", turn("gearDoors", (1, 0, 0), -96 * side))
+
+    # What only moves once it has come off, and the outer slats, which go with the wing tips.
+    for side, n in ((1, "R"), (-1, "L")):
+        w = WingFoil(side)
+        bone("Wing" + n, w.mid(0.45, WING_BREAK))
+        bone("WingTip" + n, w.mid(0.45, TIP_BREAK))
+        a, b = w.mid(SLAT_HINGE, SLAT_SPAN[0]), w.mid(SLAT_HINGE, SLAT_SPAN[1])
+        bone("SlatTip" + n, a, "Body", turn("leadingEdge", (b - a) * side * FRD, -1))
+    bone("Fin", fin_foil().mid(np.array(0.45), np.array(FIN_BREAK)))
+    bone("Nose", (NOSE_BREAK, 0, 0))
+    for b in out:
+        b["part"] = part_of(b["name"])
     return out
+
+
+def part_of(name):
+    """The part of the aircraft, as the flight data name it, that a bone goes with when it breaks. The rest is the fuselage."""
+    side = {"R": "Right", "L": "Left"}.get(name[-1], "")
+    stem = name[:-1] if side else name
+    return {"Wing": side + "Wing", "Flaperon": side + "Wing", "Slat": side + "Wing", "WingTip": side + "Tip", "SlatTip": side + "Tip",
+            "Stabilator": side + "Tail", "Fin": "Fin", "Rudder": "Fin", "Nose": "Nose", "NoseStrut": "NoseGear", "NoseOleo": "NoseGear",
+            "NoseWheel": "NoseGear", "MainStrut": side + "Gear", "MainOleo": side + "Gear", "MainWheel": side + "Gear"}.get(stem, "")
 
 
 def g_nose_half():

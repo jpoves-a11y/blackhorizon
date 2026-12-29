@@ -39,7 +39,11 @@ namespace BlackHorizon.Preview
     {
         private const int StateSize = 1024;
         private const int BonesAt = 512;
-        private const int EventStride = 6;
+        private const int OwnLampsAt = 128;
+        private const int EventStride = 8;
+        // A piece of an aircraft: id, parts, soot, place from the eye, three axes; then its bones like those of the aircraft.
+        private const int PieceHead = 16;
+        private const int PieceSize = PieceHead + 12 * AirframeRig.MostBones;
 
         private static readonly float[] State = GC.AllocateArray<float>(StateSize, pinned: true);
         private static readonly float[] Chunk = GC.AllocateArray<float>(TerrainMesher.VertexCount * 3, pinned: true);
@@ -47,7 +51,8 @@ namespace BlackHorizon.Preview
         private static readonly int[] Lists = GC.AllocateArray<int>(4096, pinned: true);
         private static readonly PuffInstance[] Puffs = GC.AllocateArray<PuffInstance>(PuffField.Capacity, pinned: true);
         private static readonly RibbonVertex[] Trails = GC.AllocateArray<RibbonVertex>(EffectsDirector.MaxTrailVertices, pinned: true);
-        private static readonly int[] TrailCounts = GC.AllocateArray<int>(4, pinned: true);
+        private static readonly int[] TrailCounts = GC.AllocateArray<int>(EffectsDirector.TrailCount, pinned: true);
+        private static readonly float[] Pieces = GC.AllocateArray<float>(DebrisField.Capacity * PieceSize, pinned: true);
         private static readonly double[] Events = GC.AllocateArray<double>(64 * EventStride, pinned: true);
         private static CanvasVertex[] _lineVertices = GC.AllocateArray<CanvasVertex>(16384, pinned: true);
         private static int[] _lineIndices = GC.AllocateArray<int>(32768, pinned: true);
@@ -70,6 +75,7 @@ namespace BlackHorizon.Preview
         private static GameSettings _settings;
         private static PilotLog _log;
         private static TextFile _texts;
+        private static TextTable _words;
         private static FlightSession _session;
         private static AirframeRig _rig;
         private static TreeTile _tile;
@@ -85,7 +91,7 @@ namespace BlackHorizon.Preview
         internal static int[] Addresses() => new[]
         {
             Address(State), Address(Chunk), Address(ChunkIndices), Address(Lists), Address(Puffs), Address(Trails), Address(TrailCounts),
-            Address(Events), Address(_lineVertices), Address(_lineIndices), Address(_bulk),
+            Address(Events), Address(_lineVertices), Address(_lineIndices), Address(_bulk), Address(Pieces),
         };
 
         [JSExport]
@@ -111,9 +117,11 @@ namespace BlackHorizon.Preview
                 Events[o] = (int)e.cue;
                 Events[o + 1] = e.value;
                 Events[o + 2] = (int)e.cause;
-                Events[o + 3] = p.y;
-                Events[o + 4] = -p.z;
-                Events[o + 5] = p.x;
+                Events[o + 3] = e.loudness;
+                Events[o + 4] = e.parts;
+                Events[o + 5] = p.y;
+                Events[o + 6] = -p.z;
+                Events[o + 7] = p.x;
             };
             Chunks.Removed += mesh => Release(ChunkIds, mesh);
             Trees.Removed += tile => Release(TileIds, tile);
@@ -146,7 +154,7 @@ namespace BlackHorizon.Preview
         {
             _settings.language = (LanguageChoice)choice;
             string language = TextTable.Choose(_settings.language, device);
-            _session.Texts = new TextTable(_texts, language);
+            _session.Texts = _words = new TextTable(_texts, language);
             return language;
         }
 
@@ -182,7 +190,7 @@ namespace BlackHorizon.Preview
         /// <summary>Applies the settings screen. The session keeps its reference to the control settings.</summary>
         [JSExport]
         internal static void ApplyControls(int scheme, bool invertPitch, bool leftHanded, double stickRadius, double sensitivity,
-            bool landingHelp, bool haptics)
+            bool landingHelp, bool groundGuard, bool haptics)
         {
             ControlSettings c = _settings.controls;
             c.scheme = (ControlScheme)scheme;
@@ -191,6 +199,7 @@ namespace BlackHorizon.Preview
             c.stickRadius = stickRadius;
             c.stickSensitivity = sensitivity;
             c.landingHelp = landingHelp;
+            c.groundGuard = groundGuard;
             c.haptics = haptics;
             _session.SettingsChanged();
         }
@@ -363,12 +372,8 @@ namespace BlackHorizon.Preview
                 State[i++] = (float)layer.cutoff;
             }                                                               // 106
 
-            _rig.Evaluate(s.Pose);
-            for (int b = 0; b < _rig.Bones.Length; b++)
-            {
-                WriteBone(BonesAt + b * 12, _rig.Bones[b]);
-            }
-
+            WriteBones(State, BonesAt, s.Pose, ~s.Aircraft.Damage.Missing);
+            WritePieces(s.Trails.Debris, camera.position);
             State[107] = s.Trails.Puffs.Write(Puffs, origin, camera.position);
             State[108] = s.Trails.WriteTrails(Trails, TrailCounts, origin, camera.position);
             State[112] = (float)s.Weather.CloudBase;
@@ -377,15 +382,51 @@ namespace BlackHorizon.Preview
             State[115] = (float)s.Weather.WhiteCaps;
             State[116] = (int)s.Warnings.Active;
             State[117] = s.Guide.Revision;
+            State[118] = s.Lost ? 1 : 0;
+            State[119] = s.Over ? 1 : 0;
+            State[120] = (float)s.Lamps.Beam;
+            i = 121;
+            Place(ref i, s.Lamps.BeamFrom - origin);
+            Axis(ref i, s.Lamps.BeamDirection);
+            MemoryMarshal.Cast<LampInstance, float>(s.Lamps.Lamps).CopyTo(State.AsSpan(OwnLampsAt));
+        }
+
+        // Every piece keeps its place for as long as it exists, so its bones are only written once.
+        private static void WritePieces(DebrisField debris, in Vec3d eye)
+        {
+            for (int k = 0; k < DebrisField.Capacity; k++)
+            {
+                ref readonly DebrisPiece piece = ref debris[k];
+                int at = k * PieceSize, last = (int)Pieces[at];
+                Pieces[at] = piece.id;
+                if (piece.id == 0)
+                {
+                    continue;
+                }
+
+                Pieces[at + 1] = piece.parts & 0xffff;
+                Pieces[at + 2] = (float)piece.scorch;
+                Turn(Pieces, at + 4, piece.position - eye);
+                Turn(Pieces, at + 7, piece.attitude.Rotate(new Vec3d(0, 1, 0)));
+                Turn(Pieces, at + 10, piece.attitude.Rotate(new Vec3d(0, 0, -1)));
+                Turn(Pieces, at + 13, piece.attitude.Rotate(new Vec3d(1, 0, 0)));
+                if (piece.id != last)
+                {
+                    WriteBones(Pieces, at + PieceHead, piece.pose, piece.parts);
+                }
+            }
         }
 
         private static void Place(ref int i, in Vec3d p) => Axis(ref i, p);
 
         private static void Axis(ref int i, in Vec3d v)
         {
-            FrameConversion.ToUnity(v, out State[i], out State[i + 1], out State[i + 2]);
+            Turn(State, i, v);
             i += 3;
         }
+
+        private static void Turn(float[] target, int at, in Vec3d v)
+            => FrameConversion.ToUnity(v, out target[at], out target[at + 1], out target[at + 2]);
 
         private static void Put(ref int i, in Tint c)
         {
@@ -394,23 +435,32 @@ namespace BlackHorizon.Preview
             State[i++] = (float)c.b;
         }
 
+        private static void WriteBones(float[] target, int at, in AirframePose pose, uint parts)
+        {
+            _rig.Evaluate(pose, parts);
+            for (int b = 0; b < _rig.Bones.Length; b++)
+            {
+                WriteBone(target, at + b * 12, _rig.Bones[b]);
+            }
+        }
+
         /// <summary>Three rows that take a point of the model at rest to the aircraft's axes: right, up, forward.</summary>
-        private static void WriteBone(int at, in RigTransform bone)
+        private static void WriteBone(float[] target, int at, in RigTransform bone)
         {
             Vec3d right = bone.rotation.Rotate(new Vec3d(0, bone.scale, 0)), up = bone.rotation.Rotate(new Vec3d(0, 0, -bone.scale)),
                 forward = bone.rotation.Rotate(new Vec3d(bone.scale, 0, 0)), p = bone.offset;
-            State[at] = (float)right.y;
-            State[at + 1] = (float)up.y;
-            State[at + 2] = (float)forward.y;
-            State[at + 3] = (float)p.y;
-            State[at + 4] = (float)-right.z;
-            State[at + 5] = (float)-up.z;
-            State[at + 6] = (float)-forward.z;
-            State[at + 7] = (float)-p.z;
-            State[at + 8] = (float)right.x;
-            State[at + 9] = (float)up.x;
-            State[at + 10] = (float)forward.x;
-            State[at + 11] = (float)p.x;
+            target[at] = (float)right.y;
+            target[at + 1] = (float)up.y;
+            target[at + 2] = (float)forward.y;
+            target[at + 3] = (float)p.y;
+            target[at + 4] = (float)-right.z;
+            target[at + 5] = (float)-up.z;
+            target[at + 6] = (float)-forward.z;
+            target[at + 7] = (float)-p.z;
+            target[at + 8] = (float)right.x;
+            target[at + 9] = (float)up.x;
+            target[at + 10] = (float)forward.x;
+            target[at + 11] = (float)p.x;
         }
 
         /// <summary>
@@ -621,8 +671,16 @@ namespace BlackHorizon.Preview
                 $"{{\"grade\":\"{r.grade}\",\"score\":{r.score},\"sink\":{r.sinkFpm:0},\"knots\":{r.speedKnots:0},\"centre\":{r.centrelineOffset:0.0},\"aim\":{r.longitudinalError:0},\"rollout\":{r.rollout:0},\"bounces\":{r.bounces},\"off\":{(r.offRunway ? "true" : "false")}}}");
         }
 
+        /// <summary>What to say about a lost aircraft: a line for the heading, the rest for the text.</summary>
         [JSExport]
-        internal static string CrashCause() => _session.CrashCause.ToString();
+        internal static string LossReport() => _session.Loss.Title(_words) + "\n" + _session.Loss.Text(_words);
+
+        /// <summary>Height in metres and spread of an average conifer and an average broadleaf.</summary>
+        [JSExport]
+        internal static double[] TreeShapes() => new[]
+        {
+            SceneryScatter.ConiferHeight, SceneryScatter.ConiferSpread, SceneryScatter.BroadleafHeight, SceneryScatter.BroadleafSpread,
+        };
 
         [JSExport]
         internal static void TuneQuality(int fps, double lowest, double highest) => Governor.Configure(fps, lowest, highest);

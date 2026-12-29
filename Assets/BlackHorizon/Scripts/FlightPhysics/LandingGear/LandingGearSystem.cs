@@ -17,6 +17,12 @@ namespace BlackHorizon.FlightPhysics
         /// <summary>0 rolling freely, 1 sliding: drives tyre smoke and squeal.</summary>
         public double skid;
         public SurfaceKind surface;
+        /// <summary>Torn off or folded.</summary>
+        public bool broken;
+        /// <summary>The wheel ploughs through water, which does not carry it.</summary>
+        public bool wet;
+        /// <summary>Closing speed when it touched in this step, 0 while it stays on the ground, m/s.</summary>
+        public double touchdownSpeed;
 
         internal bool anchored;
         internal Vec3d anchor;
@@ -42,6 +48,8 @@ namespace BlackHorizon.FlightPhysics
         private const double AnchorSpeed = 0.12;
         private const double AnchorStiffness = 25.0;
         private const double AnchorDamping = 1.6;
+        /// <summary>Drag of a wheel in water, newtons at 1 m/s.</summary>
+        private const double WaterDrag = 8;
 
         private readonly GearConfig _c;
         private readonly StrutState[] _struts;
@@ -50,6 +58,7 @@ namespace BlackHorizon.FlightPhysics
         /// <summary>0 up and locked, 1 down and locked.</summary>
         public double Position { get; private set; } = 1;
         public bool DownAndLocked => Position >= 1;
+        /// <summary>At least one leg is broken.</summary>
         public bool Collapsed { get; private set; }
 
         public LandingGearSystem(GearConfig config)
@@ -65,7 +74,21 @@ namespace BlackHorizon.FlightPhysics
             Array.Clear(_struts, 0, _struts.Length);
         }
 
-        public void Collapse() => Collapsed = true;
+        /// <summary>One leg no longer carries anything.</summary>
+        public void Break(int strut)
+        {
+            _struts[strut] = new StrutState { broken = true };
+            Collapsed = true;
+        }
+
+        public void Repair()
+        {
+            Collapsed = false;
+            for (int i = 0; i < _struts.Length; i++)
+            {
+                _struts[i].broken = false;
+            }
+        }
 
         public void StepExtension(bool commandedDown, bool weightOnWheels, double dt)
         {
@@ -79,7 +102,7 @@ namespace BlackHorizon.FlightPhysics
             double brakeRight, double dt)
         {
             GearForces total = default;
-            bool usable = ground != null && Position > 0.98 && !Collapsed;
+            bool usable = ground != null && Position > 0.98;
             double groundSpeed = Math.Sqrt(body.velocity.x * body.velocity.x + body.velocity.y * body.velocity.y);
             double steerLimit = SimMath.Lerp(_c.steeringMaxDeg, _c.steeringHighSpeedDeg, SimMath.SmoothStep(4, 40, groundSpeed));
 
@@ -91,10 +114,12 @@ namespace BlackHorizon.FlightPhysics
                 state.onGround = false;
                 state.load = 0;
                 state.skid = 0;
+                state.touchdownSpeed = 0;
+                state.wet = false;
                 double steerTarget = strut.steerable ? steering * steerLimit : 0;
                 state.steerDeg = SimMath.MoveTowards(state.steerDeg, steerTarget, 60 * dt);
 
-                if (usable)
+                if (usable && !state.broken)
                 {
                     double brake = strut.side < 0 ? brakeLeft : strut.side > 0 ? brakeRight : 0.5 * (brakeLeft + brakeRight);
                     Contact(body, ground, strut, ref state, brake * strut.brakeFactor, wasOnGround, dt, ref total);
@@ -138,6 +163,15 @@ namespace BlackHorizon.FlightPhysics
             double compression = depth / alignment;
             Vec3d arm = strut.contact - new Vec3d(0, 0, Math.Min(compression, strut.stroke));
             Vec3d velocity = body.velocity + body.attitude.Rotate(Vec3d.Cross(body.angularVelocity, arm));
+            if (surface.surface == SurfaceKind.Water)
+            {
+                state.wet = true;
+                Vec3d drag = body.attitude.InverseRotate(velocity * (-WaterDrag * velocity.Magnitude));
+                total.force += drag;
+                total.moment += Vec3d.Cross(arm, drag);
+                return;
+            }
+
             double closing = Vec3d.Dot(velocity, down);
             double rate = closing / alignment;
 
@@ -153,6 +187,7 @@ namespace BlackHorizon.FlightPhysics
             load = Math.Max(0, load);
             if (!wasOnGround)
             {
+                state.touchdownSpeed = closing;
                 total.touchdownSpeed = Math.Max(total.touchdownSpeed, closing);
             }
 

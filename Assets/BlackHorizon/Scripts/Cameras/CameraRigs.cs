@@ -19,6 +19,10 @@ namespace BlackHorizon.Cameras
         public bool calm;
         /// <summary>-1..1, how tight the aircraft turns. The view looks ahead round the corner.</summary>
         public double turning;
+        /// <summary>Out of control but still in the air: whoever watches comes closer than to a wreck on the ground.</summary>
+        public bool falling;
+        /// <summary>Metres per second, as it blows near the ground.</summary>
+        public Vec3d wind;
         public IGroundModel ground;
     }
 
@@ -234,14 +238,22 @@ namespace BlackHorizon.Cameras
         }
     }
 
-    /// <summary>Draws back from the place of a crash and circles it slowly.</summary>
+    /// <summary>Lets go of an aircraft that is lost, stays with what is left of it and circles it slowly.</summary>
     public sealed class WreckCamera : ICameraRig
     {
-        private const double Distance = 88;
-        private const double Height = 24;
+        private const double Distance = 62;
+        private const double Height = 19;
+        private const double FallingDistance = 38;
+        private const double FallingHeight = 9;
+        /// <summary>Radians per second around the wreck.</summary>
+        private const double Drift = 0.045;
+        /// <summary>The view stays within this angle of straight upwind, or the smoke would hide what there is to see.</summary>
+        private const double ClearOfSmoke = 1.05;
 
         private double _yaw;
         private double _time;
+        private double _ground;
+        private Vec3d _followed;
 
         /// <summary>Where the view was at the moment of the crash.</summary>
         public CameraPose From { get; set; }
@@ -258,17 +270,31 @@ namespace BlackHorizon.Cameras
             Vec3d back = From.position - s.position;
             _yaw = Math.Atan2(back.y, back.x);
             _time = 0;
+            _ground = s.falling ? 0 : 1;
+            _followed = s.position;
         }
 
         public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
         {
             _time += dt;
-            double yaw = _yaw + 0.045 * _time + look.yaw;
-            double up = SimMath.Clamp(Height - look.pitch * 60, 4, 85);
-            Vec3d goal = s.position + new Vec3d(Math.Cos(yaw) * Distance, Math.Sin(yaw) * Distance, -up);
+            _ground = SimMath.Damp(_ground, s.falling ? 0 : 1, 1.2, dt);
+            // What tumbles and bounces is followed smoothly, and never lost.
+            Vec3d expected = _followed + s.velocity * dt;
+            _followed = Vec3d.Lerp(expected, s.position, 1 - Math.Exp(-6 * dt));
+            _yaw += Drift * dt;
+            if (s.wind.Magnitude > 0.5)
+            {
+                double downwind = SimMath.WrapPi(_yaw - Math.Atan2(-s.wind.y, -s.wind.x));
+                double excess = downwind - SimMath.Clamp(downwind, -ClearOfSmoke, ClearOfSmoke);
+                _yaw -= excess * (1 - Math.Exp(-0.9 * _ground * dt));
+            }
+
+            double distance = SimMath.Lerp(FallingDistance, Distance, _ground), yaw = _yaw + look.yaw;
+            double up = SimMath.Clamp(SimMath.Lerp(FallingHeight, Height, _ground) - look.pitch * 60, 4, 85);
+            Vec3d goal = _followed + new Vec3d(Math.Cos(yaw) * distance, Math.Sin(yaw) * distance, -up);
             Vec3d position = Vec3d.Lerp(From.position, goal, 1 - Math.Exp(-1.5 * _time));
             position = ChaseCamera.AboveGround(position, s.ground, 2.5);
-            Quatd wanted = FlybyCamera.LookAlong(s.position + new Vec3d(0, 0, -7) - position);
+            Quatd wanted = FlybyCamera.LookAlong(_followed + new Vec3d(0, 0, -5 * _ground) - position);
             return new CameraPose
             {
                 position = position,

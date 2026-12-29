@@ -6,14 +6,18 @@ using UnityEngine.Rendering;
 namespace BlackHorizon.Game.Rendering
 {
     /// <summary>
-    /// Two shadow maps: a sharp one around the aircraft for every frame, and a wide one for buildings and trees that stays valid while
+    /// Two shadow maps: a sharp one around the aircraft or its wreck for every frame, and a wide one for buildings and trees that stays valid while
     /// the camera is near the place it was drawn for.
     /// </summary>
     internal sealed class ShadowMaps : IDisposable
     {
         /// <summary>Trees farther away than this from the centre of the wide map are left out, metres.</summary>
         public const float TreeReach = 800;
-        private const float NearHalf = 9.6f;
+        // Half the side of the sharp map in metres, and how far off the surface it is read: coarser texels need more.
+        private const float AircraftHalf = 9.6f;
+        private const float AircraftLift = 0.02f;
+        private const float WreckHalf = 36;
+        private const float WreckLift = 0.075f;
         private const float WideHalf = 560;
         private const float GroundHeight = 28;
 
@@ -26,6 +30,7 @@ namespace BlackHorizon.Game.Rendering
         /// <summary>From places relative to the middle of the map to clip space.</summary>
         public Matrix4x4 NearView { get; private set; }
         public Matrix4x4 WideView { get; private set; }
+        public float NearHalf { get; private set; }
         /// <summary>Middle of the wide map, in world coordinates. That of the near one is the aircraft.</summary>
         public Vector3 WideCentre { get; private set; }
         /// <summary>True until the wide map has been drawn for the place it has to cover now.</summary>
@@ -48,10 +53,11 @@ namespace BlackHorizon.Game.Rendering
             }
 
             // Deep enough to reach the ground from any height at which the shadow is still worth seeing.
-            Look(f.LightDirection, f.BodyAt, NearHalf, 30, 5000, size, out Matrix4x4 near, out Matrix4x4 nearLookup);
+            NearHalf = f.Flying ? AircraftHalf : WreckHalf;
+            Look(f.LightDirection, f.BodyAt, NearHalf, 60, 5000, size, out Matrix4x4 near, out Matrix4x4 nearLookup);
             NearView = near;
             Shader.SetGlobalMatrix(ShaderIds.ShadowNearMatrix, nearLookup);
-            Shader.SetGlobalVector(ShaderIds.ShadowInfo, new Vector4(1f / size, 1f / size, f.Flying ? 1 : 0, 1));
+            Shader.SetGlobalVector(ShaderIds.ShadowInfo, new Vector4(1f / size, 1f / size, f.Flying ? AircraftLift : WreckLift, 1));
 
             Vector3 eye = f.View.Eye - f.FromField;
             eye.y = 0;

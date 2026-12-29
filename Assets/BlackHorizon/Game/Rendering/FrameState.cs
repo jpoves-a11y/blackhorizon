@@ -27,18 +27,15 @@ namespace BlackHorizon.Game.Rendering
         public Vector3 FromField { get; private set; }
 
         public bool Cockpit { get; private set; }
-        /// <summary>False after a crash, when only smoke and wreckage are left.</summary>
+        /// <summary>False after a crash, when only smoke and pieces are left.</summary>
         public bool Flying { get; private set; }
         public AirframeEffects Effects => Session.Effects;
-        public float Gear { get; private set; }
         /// <summary>0 by day, 1 when lamps burn.</summary>
         public float Lamps { get; private set; }
         public Vector3 LightDirection { get; private set; }
 
+        /// <summary>The aircraft, or what is left of it, in render space.</summary>
         public Vector3 BodyAt { get; private set; }
-        public Vector3 BodyRight { get; private set; }
-        public Vector3 BodyUp { get; private set; }
-        public Vector3 BodyForward { get; private set; }
 
         public float WindSpeed { get; private set; }
         /// <summary>Unit vector the wind blows towards: east, north.</summary>
@@ -54,14 +51,10 @@ namespace BlackHorizon.Game.Rendering
             FromField = -Axes.ToUnity(Origin);
             Cockpit = session.Camera.Mode == CameraMode.Cockpit;
             Flying = session.Phase == SessionPhase.Flying;
-            Gear = (float)session.Aircraft.Telemetry.gear;
             Lamps = (float)session.Sky.State.lamps;
             LightDirection = Axes.ToUnity(session.Sky.State.lightDirection);
 
             BodyAt = Axes.ToUnity(session.Position - Origin);
-            BodyRight = Axes.Right(session.Attitude);
-            BodyUp = Axes.Up(session.Attitude);
-            BodyForward = Axes.Forward(session.Attitude);
 
             Vec3d wind = session.FieldWind;
             WindSpeed = (float)Math.Sqrt(wind.x * wind.x + wind.y * wind.y);
@@ -72,11 +65,6 @@ namespace BlackHorizon.Game.Rendering
             double clearance = Math.Max(0, -pose.position.z - Math.Max(0, terrain.Height(pose.position.x, pose.position.y)));
             View.Set(pose, Origin, (float)Math.Min(5, 1.1 + clearance * 0.05), width, height, aspect);
         }
-
-        /// <summary>A place on the aircraft (right, up, forward) in render space.</summary>
-        public Vector3 OnBody(Vector3 place) => BodyAt + BodyDirection(place);
-
-        public Vector3 BodyDirection(Vector3 v) => BodyRight * v.x + BodyUp * v.y + BodyForward * v.z;
 
         /// <summary>Values that are the same for every camera and every shader.</summary>
         public void SetShaderConstants()
@@ -98,9 +86,6 @@ namespace BlackHorizon.Game.Rendering
             Shader.SetGlobalVector(ShaderIds.Drift, new Vector4((float)Session.CloudDrift.y, (float)Session.CloudDrift.x, WindToward.x, WindToward.y));
             Shader.SetGlobalVector(ShaderIds.GradeShadows, Axes.Color(sky.gradeShadows, sky.exposure));
             Shader.SetGlobalVector(ShaderIds.GradeHighlights, Axes.Color(sky.gradeHighlights, sky.saturation));
-            Shader.SetGlobalVector(ShaderIds.BodyRight, BodyRight);
-            Shader.SetGlobalVector(ShaderIds.BodyUp, BodyUp);
-            Shader.SetGlobalVector(ShaderIds.BodyForward, BodyForward);
         }
 
         /// <summary>Haze, lamps and wetness. In the mirror no light shafts follow, so the haze has to glow by itself.</summary>

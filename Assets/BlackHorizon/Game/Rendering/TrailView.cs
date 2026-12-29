@@ -10,7 +10,7 @@ namespace BlackHorizon.Game.Rendering
     internal sealed class TrailView : IDisposable
     {
         private const int PuffSize = 32;
-        private const int KnotSize = 20;
+        private const int KnotSize = 24;
 
         private readonly MaterialPropertyBlock _properties = new MaterialPropertyBlock();
         private readonly PuffInstance[] _puffs = new PuffInstance[PuffField.Capacity];

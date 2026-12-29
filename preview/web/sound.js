@@ -4,7 +4,7 @@ const LOOPS = ['Roar', 'Whine', 'Burner', 'Wind', 'Tyres', 'Cabin'];
 const SHOTS = {
   click: 'Click', throttleGate: 'ThrottleGate', throttleGateThrough: 'ThrottleGateThrough', gearMoving: 'GearMoving', gearLocked: 'GearLocked',
   gearBlocked: 'GearBlocked', liftoff: 'Liftoff', touchdown: 'Touchdown', scrape: 'Scrape', overStress: 'OverStress', crash: 'Crash', landed: 'Landed',
-  guideStep: 'GuideStep', warning: 'Caution',
+  guideStep: 'GuideStep', warning: 'Caution', partLost: 'Tear', debris: 'Debris', repaired: 'Repaired',
 };
 const PULL_UP = 1, WATER = 2;   // Bits of Warning.PullUp and value of CrashCause.Water in the C# core.
 
@@ -94,12 +94,10 @@ export class Sound {
     }
   }
 
-  play(cue, value, cause) {
+  play({ cue, value, cause, loudness }) {
     if (cue === 'warning' && (value & PULL_UP)) return;
-    const name = cue === 'crash' && cause === WATER ? 'Splash' : SHOTS[cue];
-    // Contacts are louder the harder they are; values are metres per second.
-    const gain = cue === 'touchdown' ? Math.min(1, 0.35 + value * 0.2) : cue === 'scrape' ? Math.min(1, 0.3 + value * 0.1) : 1;
-    if (name) this.shot(name, gain);
+    const name = (cue === 'crash' || cue === 'debris') && cause === WATER ? 'Splash' : SHOTS[cue];
+    if (name) this.shot(name, loudness);
   }
 
   shot(name, gain = 1) {

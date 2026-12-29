@@ -111,15 +111,22 @@ namespace BlackHorizon.Tests
             var strengths = new AirframeEffects();
             var puffs = new PuffInstance[PuffField.Capacity];
             var trails = new RibbonVertex[EffectsDirector.MaxTrailVertices];
-            var counts = new int[3];
+            var counts = new int[EffectsDirector.TrailCount];
+            var ground = new FlatGround();
             var frame = new EffectsFrame { attitude = Quatd.Identity, velocity = new Vec3d(100, 0, 0), wetness = 1 };
             frame.telemetry.weightOnWheels = true;
             frame.telemetry.groundSpeedKnots = 120;
             director.Crash(Vec3d.Zero, new Vec3d(80, 0, 10), 0, false);
+            for (int i = 0; i < 6; i++)
+            {
+                director.Debris.Throw(TestData.LoadAircraft("kestrel"), 1u << i, default, new Vec3d(0, 0, -20), Quatd.Identity, new Vec3d(60, i, -5), director.Debris.Scatter(3),
+                    fire: 5, floats: 0);
+            }
+
             void Step()
             {
                 frame.position += frame.velocity * Frame;
-                director.Update(frame, strengths, Frame);
+                director.Update(frame, strengths, ground, Frame);
                 director.Puffs.Write(puffs, Vec3d.Zero, Vec3d.Zero);
                 director.WriteTrails(trails, counts, Vec3d.Zero, Vec3d.Zero);
             }
@@ -189,23 +196,35 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void A_crash_leaves_a_burning_wreck_on_land_and_none_at_sea()
+        public void A_wreck_burns_on_land_and_goes_down_at_sea()
         {
-            int Alive(bool water)
+            int Alive(bool water, out DebrisField debris)
             {
                 var director = new EffectsDirector();
-                director.Crash(new Vec3d(0, 0, -30), new Vec3d(90, 0, 20), 30, water);
+                var velocity = new Vec3d(90, 0, 20);
+                director.Crash(new Vec3d(0, 0, -32), velocity, 30, water);
+                int id = director.Debris.Throw(TestData.LoadAircraft("kestrel"), uint.MaxValue, default, new Vec3d(0, 0, -32), Quatd.Identity, velocity, Vec3d.Zero,
+                    water ? 0 : EffectsDirector.WreckBurns, floats: 2);
+                Assert.That(director.Debris.TryFind(id, out _), Is.True);
+                var ground = new FlatGround { Height = 30, Surface = water ? SurfaceKind.Water : SurfaceKind.Grass };
                 var frame = new EffectsFrame { attitude = Quatd.Identity, crashed = true };
-                for (int i = 0; i < 60 * 12; i++)
+                for (int i = 0; i < 60 * 20; i++)
                 {
-                    director.Update(frame, new AirframeEffects(), Frame);
+                    director.Update(frame, new AirframeEffects(), ground, Frame);
                 }
 
+                debris = director.Debris;
                 return director.Puffs.Write(new PuffInstance[PuffField.Capacity], Vec3d.Zero, Vec3d.Zero);
             }
 
-            Assert.That(Alive(water: false), Is.GreaterThan(20));
-            Assert.That(Alive(water: true), Is.Zero);
+            Assert.That(Alive(water: false, out DebrisField ashore), Is.GreaterThan(20));
+            DebrisPiece wreck = ashore[0];
+            Assert.That(wreck.velocity.Magnitude, Is.Zero, "at rest");
+            Assert.That(wreck.centre.z, Is.InRange(-32.5, -30), "on the ground and not in it");
+            Assert.That(wreck.centre.x, Is.InRange(40, 700), "it slid some way");
+            Assert.That(wreck.scorch, Is.EqualTo(1));
+            Assert.That(Alive(water: true, out DebrisField sunk), Is.Zero);
+            Assert.That(sunk[0].id, Is.Zero, "gone below");
         }
 
         /// <summary>A graphics chip whose frame time is a fixed part plus a part that grows with the pixels, behind a 60 Hz display.</summary>

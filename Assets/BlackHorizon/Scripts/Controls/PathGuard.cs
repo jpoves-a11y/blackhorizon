@@ -23,6 +23,8 @@ namespace BlackHorizon.Controls
         private const double FlareBegins = 2.7;
         private const double FlareEnds = 0.6;
         private const double RoundOut = 0.15;
+        /// <summary>Degrees by which the joystick pushed all the way steepens the touchdown while nothing guards against the ground.</summary>
+        private const double Slam = 6;
         /// <summary>Bend that has to be possible in time, in radians.</summary>
         private const double Bend = 0.25;
         private const double Reaction = 0.4;
@@ -69,18 +71,20 @@ namespace BlackHorizon.Controls
         /// <param name="turning">How fast the path turns now, radians per second. The ground is checked along that turn as well.</param>
         /// <param name="pull">How hard the path can be bent upwards, m/s^2.</param>
         /// <param name="landing">0 in flight to 1 on the way to the runway.</param>
+        /// <param name="guarded">False: nothing keeps the player from the ground but the way a landing is flown.</param>
+        /// <param name="push">0..1, how hard the player pushes down.</param>
         public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, in RunwayAhead runway, double turning,
-            double pull, double landing)
+            double pull, double landing, bool guarded, double push)
         {
             Vec3d v = state.velocity;
             double horizontal = Math.Sqrt(v.x * v.x + v.y * v.y), speed = Math.Max(v.Magnitude, 20);
             pull = Math.Max(3, 0.75 * pull);
             _bendSeconds = Bend * speed / pull;
             double below = Math.Max(0, state.Altitude - TerrainMargin - ground.Elevation(state.position.x, state.position.y));
-            double lowest = Math.Max(-Math.Asin(Math.Min(1, below / (speed * (LevelOff + _bendSeconds)))),
-                -Math.Acos(Math.Max(-1, 1 - DiveShare * below * pull / (speed * speed))));
+            double lowest = guarded ? Math.Max(-Math.Asin(Math.Min(1, below / (speed * (LevelOff + _bendSeconds)))),
+                -Math.Acos(Math.Max(-1, 1 - DiveShare * below * pull / (speed * speed)))) : -1.5;
             double obstacle = -1.5;
-            if (horizontal > 40)
+            if (horizontal > 40 && guarded)
             {
                 double track = Math.Atan2(v.y, v.x);
                 lowest = Math.Max(lowest, Math.Max(ClimbNeeded(state, ground, horizontal, track, 0, default),
@@ -93,9 +97,11 @@ namespace BlackHorizon.Controls
             }
 
             // Set up to land, the runway is where the player wants to go. Not the ground before it.
-            double approach = SimMath.Lerp(lowest, landing > 0 ? -ApproachDescent(state, t, runway) : 0, landing);
+            double descent = landing > 0 ? ApproachDescent(state, t, runway) : 0;
+            descent += guarded ? 0 : Slam * SimMath.Deg2Rad * SimMath.SmoothStep(0.55, 1, push);
+            double approach = SimMath.Lerp(lowest, -descent, landing);
             Lowest = Math.Min(Math.Max(approach, obstacle), 1.15);
-            ForTerrain = landing < 0.5 || obstacle > approach;
+            ForTerrain = guarded && (landing < 0.5 || obstacle > approach);
 
             // Climb no steeper than the speed allows, and not out of the atmosphere.
             double climb = SimMath.Lerp(SimMath.Lerp(3, 90, SimMath.SmoothStep(125, 240, t.calibratedKnots)), 16, landing);

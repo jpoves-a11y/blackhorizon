@@ -25,7 +25,7 @@ const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer leve
 let bridge, game, renderer, settings;
 let screenName = 'loading', back = null, plan = { start: 0, hour: 17, weather: 0, guided: false };
 let turned = false, unit = 1, size = { w: 0, h: 0 }, box = { left: 0, top: 0 };
-let last = 0, clock = 0, due = null, crashKnots = 0, lesson = 0;
+let last = 0, clock = 0, due = null, lesson = 0;
 const painters = [];
 const sound = new Sound();
 const input = new Input(command);
@@ -229,9 +229,9 @@ function landed() {
 }
 
 function lost() {
-  const key = { Terrain: 'lost.ground', Water: 'lost.water', StructuralFailure: 'lost.structure', GearCollapse: 'lost.gear' }[bridge.CrashCause()];
+  const [title, text] = bridge.LossReport().split('\n');
   save();
-  card({ name: 'lost', title: t('lost.title'), text: key ? t(key, Math.round(crashKnots)) : '', buttons: [['lost.again', again], ['pause.leave', menu]] });
+  card({ name: 'lost', title, text, buttons: [['lost.again', again], ['pause.leave', menu]] });
 }
 
 function record() {
@@ -299,7 +299,7 @@ function chooseScheme(scheme) {
 
 function apply() {
   const c = settings.controls;
-  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.landingHelp, c.haptics);
+  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.landingHelp, c.groundGuard, c.haptics);
   bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
   sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
   save();
@@ -361,7 +361,7 @@ function wire() {
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
   slider('effects', settings, 'effectsVolume');
-  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['landing', 'landingHelp']]) {
+  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['landing', 'landingHelp'], ['guard', 'groundGuard']]) {
     $(id).checked = settings.controls[key];
     $(id).onchange = e => { settings.controls[key] = e.target.checked; apply(); };
   }
@@ -392,17 +392,14 @@ function wire() {
 
 // --- Frames ----------------------------------------------------------------------------------------------------------------------
 
-const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180 };
+const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180, partLost: 90, repaired: 14 };
 
 function react(e) {
-  sound.play(e.cue, e.value, e.cause);
+  sound.play(e);
   if (settings.controls.haptics && BUZZ[e.cue]) navigator.vibrate?.(BUZZ[e.cue]);
   if (e.cue === 'pauseRequested') pause();
   else if (e.cue === 'landed') due = { at: clock + 1.1, run: landed };
-  else if (e.cue === 'crash') {
-    crashKnots = game.state[AT.knots];
-    due = { at: clock + 3.4, run: lost };
-  } else if (e.cue === 'guideStep' && e.value === GUIDE_DONE) {
+  else if (e.cue === 'guideStep' && e.value === GUIDE_DONE) {
     settings.firstFlightDone = true;
     apply();
   }
@@ -430,6 +427,11 @@ function tick(now) {
   const events = bridge.Frame(dt, ...(tilting ? input.gravity : [0, 0, 0]), flying ? keys.pitch * flip : 0, flying ? keys.roll : 0, flying ? keys.yaw : 0,
     flying ? keys.throttle : 0, flying && keys.brake);
   if (events) game.events(events).forEach(react);
+  if (game.state[AT.lost]) {
+    due = null;
+    // The core decides when there was time enough to see what happened.
+    if (game.state[AT.over] && screenName === 'flight') lost();
+  }
   if (due && clock >= due.at) {
     const { run } = due;
     due = null;

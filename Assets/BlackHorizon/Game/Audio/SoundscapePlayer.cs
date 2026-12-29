@@ -78,7 +78,8 @@ namespace BlackHorizon.Game.Audio
 
         public void Play(in SessionEvent e)
         {
-            // Harder contacts are louder; their value is a speed in metres per second.
+            AudioClip impact = e.cause == CrashCause.Water ? _sounds.splash : _sounds.debris;
+            float level = (float)e.loudness;
             switch (e.cue)
             {
                 case SessionCue.Click: Play(_sounds.click); break;
@@ -88,10 +89,13 @@ namespace BlackHorizon.Game.Audio
                 case SessionCue.GearLocked: Play(_sounds.gearLocked); break;
                 case SessionCue.GearBlocked: Play(_sounds.gearBlocked); break;
                 case SessionCue.Liftoff: Play(_sounds.liftoff); break;
-                case SessionCue.Touchdown: Play(_sounds.touchdown, Mathf.Min(1, 0.35f + 0.2f * (float)e.value)); break;
-                case SessionCue.Scrape: Play(_sounds.scrape, Mathf.Min(1, 0.3f + 0.1f * (float)e.value)); break;
+                case SessionCue.Touchdown: Play(_sounds.touchdown, level); break;
+                case SessionCue.Scrape: Play(_sounds.scrape, level); break;
                 case SessionCue.OverStress: Play(_sounds.overStress); break;
+                case SessionCue.PartLost: Play(_sounds.tear, level); break;
+                case SessionCue.Debris: Play(impact, level); break;
                 case SessionCue.Crash: Play(e.cause == CrashCause.Water ? _sounds.splash : _sounds.crash); break;
+                case SessionCue.Repaired: Play(_sounds.repaired); break;
                 case SessionCue.Landed: Play(_sounds.landed); break;
                 case SessionCue.GuideStep: Play(_sounds.guideStep); break;
                 // "Pull up" has its own call, which repeats as long as it is true.

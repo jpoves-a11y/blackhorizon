@@ -23,6 +23,8 @@ namespace BlackHorizon.Controls
         public FlightTelemetry telemetry;
         public IGroundModel ground;
         public RunwayAhead runway;
+        /// <summary>What the aircraft has lost, or nothing while it cannot lose anything.</summary>
+        public AirframeDamage damage;
         /// <summary>Gravity in the screen frame, or zero without a motion sensor.</summary>
         public Vec3d gravity;
         public HardwareInput hardware;
@@ -163,6 +165,12 @@ namespace BlackHorizon.Controls
 
                 _cruise.OnGround(input.throttle, _stopping);
             }
+            else if (t.onHull && _stopping && !leverHeld)
+            {
+                // It came down to land, but without its wheels. Nothing is left to do but to slide to a stop.
+                Touch.Throttle.Set(0);
+                input.throttle = 0;
+            }
             else
             {
                 bool brake = Touch.BrakeHeld || f.hardware.brake;
@@ -171,7 +179,7 @@ namespace BlackHorizon.Controls
                 _stopping = _cruise.Landing;
             }
 
-            Arcade.Update(f.state, t, f.ground, f.runway, Landing, demand, ref input, dt);
+            Arcade.Update(f, Landing, demand, _settings.groundGuard, ref input, dt);
         }
 
         private void Steer(in ControlFrame f, bool onGround, ref PilotInput input)

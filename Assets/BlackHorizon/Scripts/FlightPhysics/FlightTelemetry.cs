@@ -48,6 +48,8 @@ namespace BlackHorizon.FlightPhysics
         public double gear;
         public bool gearHandleDown;
         public bool weightOnWheels;
+        /// <summary>The airframe itself lies on the ground or in the water.</summary>
+        public bool onHull;
         public bool alphaLimiting;
 
         /// <summary>0..1 airframe shaking from separated flow, transonic shocks or the speed brake.</summary>
@@ -68,8 +70,11 @@ namespace BlackHorizon.FlightPhysics
         OverStress,
         FuelExhausted,
         Crash,
+        /// <summary>Something came off. <see cref="FlightEvent.parts"/> says what.</summary>
+        PartLost,
     }
 
+    /// <summary>What an aircraft or one of its parts was lost to. Names are used by the texts, so new ones go to the end.</summary>
     public enum CrashCause
     {
         None,
@@ -77,6 +82,15 @@ namespace BlackHorizon.FlightPhysics
         Water,
         GearCollapse,
         StructuralFailure,
+        Tree,
+        Building,
+        Mast,
+        Vehicle,
+        Aircraft,
+        /// <summary>Came to rest on the water, more or less in one piece.</summary>
+        Ditched,
+        /// <summary>Came to rest on its belly and will not fly again.</summary>
+        Stranded,
     }
 
     public struct FlightEvent
@@ -87,6 +101,9 @@ namespace BlackHorizon.FlightPhysics
         public double severity;
         /// <summary>Hull point involved, when there is one.</summary>
         public string part;
+        /// <summary>What came off: one bit per <see cref="AirframePart"/>.</summary>
+        public uint parts;
+        /// <summary>Where it happened. For a crash, where the aircraft was.</summary>
         public Vec3d position;
     }
 }

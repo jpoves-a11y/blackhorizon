@@ -21,6 +21,9 @@ MAIN_WELL_T = (0.52, 0.80)
 FLAP_HINGE, SLAT_HINGE = 0.78, 0.16
 FLAP_SPAN, SLAT_SPAN = (1.235, 3.30), (1.62, 4.50)
 RUDDER_HINGE, RUDDER_SPAN = 0.72, (0.14, 0.83)
+# Where the aircraft breaks: stations of the nose, the wing root and the wing tip, share of the height of the fin.
+NOSE_BREAK, WING_BREAK, TIP_BREAK, FIN_BREAK = 5.5, k.WING_ROOT, FLAP_SPAN[1], RUDDER_SPAN[0]
+FIN_ROOT, FIN_TIP, FIN_LEAN = 0.70, 3.30, math.tan(math.radians(47))
 STAB_PIVOT_X = -4.45
 AXIS_H = 0.15  # height of the engine axis
 
@@ -45,6 +48,20 @@ class Detail:
             n = max(1, int(round(abs(b - a) / spacing * self.f)))
             out.extend(np.linspace(a, b, n + 1)[1:])
         return np.array(out)
+
+
+def parted(stations, at, near, far):
+    """Stations of a surface that two parts share, and the bone of each. The one nearest to `at` is there twice, so that the
+    parts have no vertex in common and can come apart. No face changes, and with that no place in the texture."""
+    stations = np.asarray(stations, float)
+    i = int(np.argmin(np.abs(stations - at)))
+    return np.insert(stations, i, stations[i]), [near] * (i + 1) + [far] * (len(stations) - i)
+
+
+def bones_along(count, names, columns=True):
+    """Weights for a grid whose stations belong to one bone each. `count` is the number of points in the other direction."""
+    rows = [((name, 1.0),) for name in names]
+    return rows * count if columns else [row for row in rows for _ in range(count)]
 
 
 def cached_body():
@@ -197,7 +214,7 @@ class WingFoil(Foil):
 def body_stations(d, extra=()):
     nose = [k.NOSE, 7.95, 7.86, 7.72, 7.5, 7.2, 6.85, 6.45, 6.05, 5.72, 5.5]
     if d.level:
-        nose = [k.NOSE, 7.9, 7.6, 6.9, 6.2, 5.6] if d.level == 1 else [k.NOSE, 7.6, 6.4, 5.6]
+        nose = [k.NOSE, 7.9, 7.6, 6.9, 6.2, NOSE_BREAK] if d.level == 1 else [k.NOSE, 7.6, 6.4, NOSE_BREAK]
     canopy = k.CANOPY_WIDE + (k.CANOPY_FRONT - k.CANOPY_WIDE) * np.sin(np.linspace(math.pi / 2, 0, d.n(9, 4) + 1))
     rest = d.through([k.CANOPY_WIDE, k.CANOPY_REAR, 1.6, k.WING_APEX * 0, -2.35, k.SHELF_END], 0.36)[1:]
     tail = [k.SHELF_END - 1e-4, k.TAIL]
@@ -205,7 +222,7 @@ def body_stations(d, extra=()):
 
 
 def add_body(m, lofts, d):
-    x = body_stations(d)
+    x, parts = parted(body_stations(d), NOSE_BREAK, "Nose", "Body")
     s = k.Body.SILL_T
     t = np.concatenate([np.linspace(0, s, d.n(5) + 1), s + (1 - s) * np.linspace(0, 1, d.n(13, 4) + 1)[1:]])
     p, uv = lofts.upper(x, t)
@@ -217,7 +234,7 @@ def add_body(m, lofts, d):
     bp, buv = lofts.lower(belly_x, bt, belly=True)
     for side in (1, -1):
         n = side_kw(side)
-        top = m.add(Patch(on(p, side), uv, island=f"bodyTop{n}", facing=(0, 0, 1)))
+        top = m.add(Patch(on(p, side), uv, island=f"bodyTop{n}", facing=(0, 0, 1), weights=bones_along(len(t), parts, False)))
         i, j = np.meshgrid(np.arange(len(x) - 1), np.arange(len(t) - 1), indexing="ij")
         cockpit = (x[i] <= k.CANOPY_FRONT + 1e-6) & (x[i + 1] >= k.CANOPY_REAR - 1e-6) & (t[j + 1] <= s + 1e-9)
         top.keep[cockpit] = False
@@ -226,11 +243,11 @@ def add_body(m, lofts, d):
         well = ((lower_x[i] <= MAIN_WELL[0] + 1e-6) & (lower_x[i + 1] >= MAIN_WELL[1] - 1e-6)
                 & (lt[j] >= MAIN_WELL_T[0] - 1e-6) & (lt[j + 1] <= MAIN_WELL_T[1] + 1e-6))
         low.keep[well] = False
-        m.add(Patch(on(bp, side), buv, island=f"belly{n}", facing=(0, 0, -1)))
+        m.add(Patch(on(bp, side), buv, island=f"belly{n}", facing=(0, 0, -1), weights=bones_along(len(bt), parts[:len(belly_x) - 1] + ["Body"], False)))
         # The thin face between the upper and the lower edge.
         a, _ = lofts.upper(x, [1.0])
         b, _ = lofts.lower(x, [0.0])
-        m.add(Patch(np.stack([on(a[:, 0], side), on(b[:, 0], side)], axis=1), facing=(0, side, 0), density=0.5))
+        m.add(Patch(np.stack([on(a[:, 0], side), on(b[:, 0], side)], axis=1), facing=(0, side, 0), density=0.5, weights=bones_along(2, parts, False)))
 
 
 def add_intake(m, lofts, d):
@@ -344,6 +361,10 @@ def add_canopy(m, lofts, d):
     m.add(Patch(np.array(rows), island="bow", facing=lambda q: (q - mid) * [0, 1, 1]))
 
 
+def slat_stations(d, n):
+    return parted(d.lin(SLAT_SPAN[0] + .006, SLAT_SPAN[1] - .006, 9, 2), TIP_BREAK, "Slat" + n, "SlatTip" + n)
+
+
 def add_wing(m, d, side):
     n = side_kw(side)
     w = WingFoil(side)
@@ -356,46 +377,63 @@ def add_wing(m, d, side):
         return s_all[(s_all >= a - 1e-9) & (s_all <= b + 1e-9)]
     def y(a, b, count):
         return d.lin(a, b, count, 2)
+    wing, tip = "Wing" + n, "WingTip" + n
+    yy_slat, slats = slat_stations(d, n)
     blocks = [
-        ("Body", s(0, FLAP_HINGE), y(1.17, SLAT_SPAN[0], 2)),
-        ("Body", s(SLAT_HINGE, FLAP_HINGE), y(SLAT_SPAN[0], FLAP_SPAN[1], 5)),
-        ("Body", s(SLAT_HINGE, 1), y(FLAP_SPAN[1], SLAT_SPAN[1], 4)),
-        ("Body", s(0, 1), y(SLAT_SPAN[1], k.SEMI_SPAN, 1)),
-        ("Slat" + n, s(0, SLAT_HINGE - 0.002), y(SLAT_SPAN[0] + .006, SLAT_SPAN[1] - .006, 9)),
+        (wing, s(0, FLAP_HINGE), y(1.17, SLAT_SPAN[0], 2)),
+        (wing, s(SLAT_HINGE, FLAP_HINGE), y(SLAT_SPAN[0], TIP_BREAK, 5)),
+        (tip, s(SLAT_HINGE, 1), y(TIP_BREAK, SLAT_SPAN[1], 4)),
+        (tip, s(0, 1), y(SLAT_SPAN[1], k.SEMI_SPAN, 1)),
+        ("Slat", s(0, SLAT_HINGE - 0.002), yy_slat),
         ("Flaperon" + n, s(FLAP_HINGE, 1), y(FLAP_SPAN[0], FLAP_SPAN[1] - .008, 5)),
     ]
     for bone, ss, yy in blocks:
-        if bone.startswith("Slat"):
-            ss = np.append(ss, SLAT_HINGE - 0.001)
+        kw, ends = dict(bone=bone), (bone, bone)
+        if bone == "Slat":
+            ss, ends = np.append(ss, SLAT_HINGE - 0.001), slats
+            kw = dict(weights=bones_along(len(ss), slats))
         if bone.startswith("Flap"):
             ss = np.concatenate([[FLAP_HINGE + 0.0012], ss[1:]])
         for face, tag in ((1, "Up"), (-1, "Low")):
-            m.add(w.skin(ss, yy, face, island=f"wing{tag}{n}", bone=bone))
-        if bone != "Body":
-            for v, o in ((yy[0], -side), (yy[-1], side)):
-                m.add(w.rib(ss, v, (0, o, 0), bone=bone, material="dark"))
-    yy = y(SLAT_SPAN[0], SLAT_SPAN[1], 9)
-    m.add(w.hinge_arc(SLAT_HINGE, yy, 0.0, (1, 0, 0), material="hinge"))
-    m.add(w.hinge_arc(SLAT_HINGE - 0.001, yy, 0.003, (-1, 0, 0), bone="Slat" + n, material="dark"))
+            m.add(w.skin(ss, yy, face, island=f"wing{tag}{n}", **kw))
+        if bone not in (wing, tip):
+            for v, o, end in ((yy[0], -side, ends[0]), (yy[-1], side, ends[-1])):
+                m.add(w.rib(ss, v, (0, o, 0), bone=end, material="dark"))
+    yy, owners = parted(y(SLAT_SPAN[0], SLAT_SPAN[1], 9), TIP_BREAK, wing, tip)
+    m.add(w.hinge_arc(SLAT_HINGE, yy, 0.0, (1, 0, 0), 6, material="hinge", weights=bones_along(7, owners)))
+    m.add(w.hinge_arc(SLAT_HINGE - 0.001, yy, 0.003, (-1, 0, 0), 6, material="dark", weights=bones_along(7, slats)))
     yy = y(*FLAP_SPAN, 5)
-    m.add(w.hinge_arc(FLAP_HINGE, yy, 0.004, (-1, 0, 0), material="dark"))
+    m.add(w.hinge_arc(FLAP_HINGE, yy, 0.004, (-1, 0, 0), bone=wing, material="dark"))
     m.add(w.hinge_arc(FLAP_HINGE + 0.0012, yy, 0.0, (1, 0, 0), bone="Flaperon" + n, material="hinge"))
-    m.add(w.rib(s(0, SLAT_HINGE), SLAT_SPAN[0], (0, side, 0), material="dark"))
-    m.add(w.rib(s(0, SLAT_HINGE), SLAT_SPAN[1], (0, -side, 0), material="dark"))
-    m.add(w.rib(s(FLAP_HINGE, 1), FLAP_SPAN[1], (0, -side, 0), material="dark"))
-    m.add(w.rib(s(0, 1), k.SEMI_SPAN, (0, side, 0)))
+    m.add(w.rib(s(0, SLAT_HINGE), SLAT_SPAN[0], (0, side, 0), bone=wing, material="dark"))
+    m.add(w.rib(s(0, SLAT_HINGE), SLAT_SPAN[1], (0, -side, 0), bone=tip, material="dark"))
+    m.add(w.rib(s(FLAP_HINGE, 1), FLAP_SPAN[1], (0, -side, 0), bone=tip, material="dark"))
+    m.add(w.rib(s(0, 1), k.SEMI_SPAN, (0, side, 0), bone=tip))
     # Tip rail with an instrument pod. The pod is a training store: it records the flight and carries nothing.
     h = float(k.wing_plane(k.SEMI_SPAN))
     c = (k.SEMI_SPAN + 0.035) * side
     if d.level < 2:
-        m.add(*box((-1.52, c, h), (2.05, 0.075, 0.105), density=0.8))
-        m.add(lathe((-0.495, c, h), (1, 0, 0), [(0, 0.05), (0.16, 0.0)], 4, density=0.8))
+        m.add(*box((-1.52, c, h), (2.05, 0.075, 0.105), density=0.8, bone=tip))
+        m.add(lathe((-0.495, c, h), (1, 0, 0), [(0, 0.05), (0.16, 0.0)], 4, density=0.8, bone=tip))
     r = 0.062
     nose = [(0.0, 0.0), (0.03, 0.022), (0.10, 0.040), (0.22, 0.055), (0.38, r), (2.62, r), (2.75, 0.045), (2.76, 0.0)]
-    m.add(lathe((0.33, (k.SEMI_SPAN + 0.13) * side, h - 0.005), (-1, 0, 0), nose, d.n(14, 5), island=f"pod{n}", material="pod"))
+    m.add(lathe((0.33, (k.SEMI_SPAN + 0.13) * side, h - 0.005), (-1, 0, 0), nose, d.n(14, 5), island=f"pod{n}", material="pod", bone=tip))
     # Position light in the leading edge of the tip.
     m.add(lathe((-0.86, (k.SEMI_SPAN - 0.035) * side, h + 0.004), (1, 0, 0), [(-0.05, 0.02), (0.0, 0.022), (0.03, 0.014), (0.045, 0.0)], 8,
-                material="lightGreen" if side > 0 else "lightRed", density=0.6))
+                material="lightGreen" if side > 0 else "lightRed", density=0.6, bone=tip))
+
+
+def fin_foil():
+    return Foil((-1.79, 0, FIN_ROOT), (-1.79 - (FIN_TIP - FIN_ROOT) * FIN_LEAN, 0, FIN_TIP), (3.30, 1.10), (0.052, 0.040), (0, 1, 0))
+
+
+def dorsal_foil():
+    return Foil((-0.55, 0, 0.86), (-2.55, 0, 1.44), (2.6, 0.5), (0.030, 0.12), (0, 1, 0))
+
+
+def stab_foil(side):
+    drop = math.tan(math.radians(8))
+    return Foil((-3.48, 1.012 * side, 0.044), (-5.04, 2.85 * side, 0.044 - 1.838 * drop), (2.27, 0.82), (0.047, 0.036), (0, 0, 1))
 
 
 def add_tail(m, lofts, d):
@@ -403,8 +441,7 @@ def add_tail(m, lofts, d):
         np.array([0, .02, .12, .4, .75, 1.0]) if d.level == 1 else np.array([0, .1, .5, 1.0]))
     for side in (1, -1):
         n = side_kw(side)
-        drop = math.tan(math.radians(8))
-        stab = Foil((-3.48, 1.012 * side, 0.044), (-5.04, 2.85 * side, 0.044 - 1.838 * drop), (2.27, 0.82), (0.047, 0.036), (0, 0, 1))
+        stab = stab_foil(side)
         v = d.lin(0, 1, 6)
         for face, tag in ((1, "Up"), (-1, "Low")):
             m.add(stab.skin(ss, v, face, island=f"stab{tag}{n}", bone="Stabilator" + n))
@@ -422,29 +459,28 @@ def add_tail(m, lofts, d):
         m.add(fin.rib(ss, 1.0, out))
 
     # Fin, rudder and their fairings.
-    root_h, tip_h = 0.70, 3.30
-    lean = math.tan(math.radians(47))
-    fin = Foil((-1.79, 0, root_h), (-1.79 - (tip_h - root_h) * lean, 0, tip_h), (3.30, 1.10), (0.052, 0.040), (0, 1, 0))
+    fin = fin_foil()
     hinge = RUDDER_HINGE
     s_all = np.unique(np.concatenate([ss, [hinge]]))
     front, back = s_all[s_all <= hinge + 1e-9], s_all[s_all >= hinge - 1e-9]
     v0, v1 = RUDDER_SPAN
     for face, tag in ((1, "R"), (-1, "L")):
-        kw = dict(island=f"fin{tag}")
-        m.add(fin.skin(s_all, d.lin(0, v0, 2), face, **kw))
+        kw = dict(island=f"fin{tag}", bone="Fin")
+        # The foot stays with the body when the fin breaks off.
+        m.add(fin.skin(s_all, d.lin(0, v0, 2), face, island=f"fin{tag}"))
         m.add(fin.skin(front, d.lin(v0, v1, 6), face, **kw))
         m.add(fin.skin(s_all, d.lin(v1, 1, 2), face, **kw))
-        m.add(fin.skin(np.concatenate([[hinge + 0.002], back[1:]]), d.lin(v0 + .004, v1 - .004, 5), face, bone="Rudder", **kw))
-    m.add(fin.rib(s_all, 1.0, (0, 0, 1)))
+        m.add(fin.skin(np.concatenate([[hinge + 0.002], back[1:]]), d.lin(v0 + .004, v1 - .004, 5), face, island=f"fin{tag}", bone="Rudder"))
+    m.add(fin.rib(s_all, 1.0, (0, 0, 1), bone="Fin"))
     vv = d.lin(v0, v1, 5)
-    m.add(fin.hinge_arc(hinge, vv, 0.004, (-1, 0, 0), material="dark"))
+    m.add(fin.hinge_arc(hinge, vv, 0.004, (-1, 0, 0), bone="Fin", material="dark"))
     m.add(fin.hinge_arc(hinge + 0.002, vv, 0.0, (1, 0, 0), bone="Rudder", material="hinge"))
     m.add(fin.rib(back, v0, (0, 0, 1), material="dark"))
-    m.add(fin.rib(back, v1, (0, 0, -1), material="dark"))
+    m.add(fin.rib(back, v1, (0, 0, -1), bone="Fin", material="dark"))
     m.add(fin.rib(back, v0 + .004, (0, 0, -1), bone="Rudder", material="dark"))
     m.add(fin.rib(back, v1 - .004, (0, 0, 1), bone="Rudder", material="dark"))
     # Dorsal fillet in front of the fin.
-    dorsal = Foil((-0.55, 0, 0.86), (-2.55, 0, 1.44), (2.6, 0.5), (0.030, 0.12), (0, 1, 0))
+    dorsal = dorsal_foil()
     for face, tag in ((1, "R"), (-1, "L")):
         m.add(dorsal.skin(ss, d.lin(0, 1, 3), face, island=f"dorsal{tag}"))
     # Housing at the foot of the fin and the slim pod on its tip.
@@ -453,7 +489,7 @@ def add_tail(m, lofts, d):
     m.add(lathe((-3.05, 0, 0.93), (-1, 0, 0), house, sides, island="house"))
     m.add(lathe((-5.55, 0, 0.93), (-1, 0, 0), [(0, 0.045), (0.02, 0.04), (0.035, 0.0)], 8, material="lightWhite", density=0.6))
     pod = [(0, 0.0), (0.05, 0.018), (0.16, 0.032), (0.40, 0.041), (1.20, 0.041), (1.34, 0.028), (1.345, 0.0)]
-    m.add(lathe((-4.42, 0, 3.30), (-1, 0, 0), pod, d.n(12, 5), island="tippod", material="pod"))
+    m.add(lathe((-4.42, 0, FIN_TIP), (-1, 0, 0), pod, d.n(12, 5), island="tippod", material="pod", bone="Fin"))
 
 
 def nozzle_weights(x):
@@ -527,18 +563,119 @@ def add_details(m, d):
     if d.level == 2:
         return
     m.add(lathe((7.93, 0, -0.14), (1, 0, 0), [(0, 0.028), (0.10, 0.020), (0.12, 0.014), (0.62, 0.009), (0.67, 0.003), (0.675, 0.0)], 8,
-                material="metal", density=0.6))
+                material="metal", density=0.6, bone="Nose"))
     for side in (1, -1):
-        m.add(lathe((6.72, 0.30 * side, -0.16), (0.12, side, -0.05), [(0, 0.022), (0.05, 0.016), (0.11, 0.004), (0.112, 0)], 8, material="metal", density=0.6))
+        m.add(lathe((6.72, 0.30 * side, -0.16), (0.12, side, -0.05), [(0, 0.022), (0.05, 0.016), (0.11, 0.004), (0.112, 0)], 8, material="metal", density=0.6,
+                    bone="Nose"))
     for x, h, up, chord, tall in ((1.05, 1.24, 1, 0.26, 0.16), (-0.2, -0.955, -1, 0.24, 0.13), (5.75, -0.51, -1, 0.17, 0.09)):
         a = Foil((x, 0, h), (x - 0.10, 0, h + up * tall), (chord, chord * 0.6), (0.09, 0.08), (0, 1, 0))
-        s = np.array([0, .05, .3, .7, 1.0])
+        s, bone = np.array([0, .05, .3, .7, 1.0]), "Nose" if x > NOSE_BREAK else "Body"
         for face in (1, -1):
-            m.add(a.skin(s, np.array([0, 1.0]), face, material="dark", density=0.6))
-        m.add(a.rib(s, 1.0, (0, 0, up), material="dark"))
+            m.add(a.skin(s, np.array([0, 1.0]), face, material="dark", density=0.6, bone=bone))
+        m.add(a.rib(s, 1.0, (0, 0, up), material="dark", bone=bone))
     # Arrester hook.
     m.add(tube((-3.35, 0, -0.60), (-4.86, 0, -0.49), 0.032, 0.026, 8, material="metal", density=0.5))
     m.add(*box((-4.90, 0, -0.50), (0.10, 0.09, 0.07), material="metal", density=0.5))
     # Anti-collision lights.
     m.add(lathe((-0.35, 0, 1.108), (0, 0, 1), [(0, 0.045), (0.03, 0.04), (0.05, 0.02), (0.055, 0)], 10, material="lightBeacon", density=0.6))
     m.add(lathe((0.6, 0, -0.985), (0, 0, -1), [(0, 0.045), (0.03, 0.04), (0.05, 0.02), (0.055, 0)], 10, material="lightBeacon", density=0.6))
+
+
+def torn(m, d, edge, ahead, bone, seed):
+    """Scraps of skin that stick out of a break. `edge` is the closed outline of the section there and `ahead` the outline as far
+    beyond it as the longest scrap reaches. They stay inside the neighbouring part as long as the aircraft is whole."""
+    if d.level:
+        return
+    random = np.random.default_rng(seed)
+    along = arclength(edge)
+    steps = max(8, int(along[-1] / 0.1))
+    t = np.linspace(0, along[-1], steps + 1)
+    foot, far = (np.stack([np.interp(t, along, q[:, i]) for i in range(3)], axis=1) for q in (edge, ahead))
+    share = random.uniform(0, 1, steps + 1) ** 2
+    share[-1] = share[0]
+    _, high, wide = np.sort(np.ptp(edge, axis=0))
+    # A wing or a fin is bent towards its own middle plane, a fuselage towards its axis.
+    inwards = (foot[::-1] - foot) / 2 if high < 0.2 * wide else edge.mean(axis=0) - foot
+    room = np.maximum(np.linalg.norm(inwards, axis=1), 1e-6)
+    inwards /= room[:, None]
+    foot = foot + inwards * np.minimum(0.004, room * 0.3)[:, None]
+    length = np.linalg.norm(far - foot, axis=1) * share
+    tips = foot + (far - foot) * share[:, None] + inwards * np.minimum(random.uniform(0.05, 0.3, steps + 1) * length, room * 0.8)[:, None]
+    for flip in (False, True):
+        m.add(Patch(np.stack([foot, tips]), material="break", bone=bone, flip=flip))
+
+
+def add_breaks(m, lofts, d):
+    """Closes both sides of every place where the aircraft can break. They stay last: the texture is packed by the order of the others."""
+    rib = dict(material="break")
+    # Flaps, slats and the rudder have ribs of their own, and nothing may stand in the gaps where they move.
+    box_root = np.array([0, .01, .04, .1, .2, .35, .55, .70, FLAP_HINGE])
+    box_tip = np.array([SLAT_HINGE, .20, .28, .37, .49, .61, .73, FLAP_HINGE])
+
+    def outline(foil, s, v):
+        v = np.full_like(s, v)
+        return np.concatenate([foil.point(s, v, 1), foil.point(s[::-1], v, -1)])
+
+    for side in (1, -1):
+        n = side_kw(side)
+        w = WingFoil(side)
+        out, back = (0, side, 0), (0, -side, 0)
+        m.add(w.rib(np.append(box_root, [.9, 1]), WING_BREAK + 0.003, out, **rib), w.rib(box_root, 1.17, back, bone="Wing" + n, **rib))
+        m.add(w.rib(box_tip, TIP_BREAK, out, bone="Wing" + n, **rib), w.rib(box_tip, TIP_BREAK, back, bone="WingTip" + n, **rib))
+        yy, slats = slat_stations(d, n)
+        cut, front = yy[slats.index("SlatTip" + n)], np.array([0, .01, .03, .07, .11, SLAT_HINGE - 0.001])
+        m.add(w.rib(front, cut, out, bone="Slat" + n, **rib), w.rib(front, cut, back, bone="SlatTip" + n, **rib))
+        for y, s, reach, inner, outer, seed in ((WING_BREAK, box_root[1:-1], 0.20, "Body", "Wing" + n, 11),
+                                                (TIP_BREAK, box_tip[1:-1], 0.13, "Wing" + n, "WingTip" + n, 23)):
+            torn(m, d, outline(w, s, y), outline(w, s, y + reach), inner, seed + side)
+            torn(m, d, outline(w, s, y), outline(w, s, y - reach), outer, seed + 5 + side)
+            # Ends of the spars.
+            for i, share in enumerate((0.27, 0.47, 0.68) if d.level == 0 else ()):
+                tall = float(w.half(share, y)) * 1.5
+                for bone, way, grow in ((inner, side, 0.8), (outer, -side, 0.55)):
+                    long = reach * grow * (1.35 - 0.3 * i)
+                    m.add(*box(w.mid(share, y) + [0, way * long / 2, 0], (0.035, long, tall), material="spar", bone=bone))
+
+    def nose(x):
+        t = np.linspace(0, 1, d.n(16, 6) + 1)
+        return lofts.upper([x], t)[0][0], lofts.lower([x], t, belly=True)[0][0][::-1]
+
+    def round_nose(x):
+        top, low = nose(x)
+        return np.concatenate([top, low[::-1][1:], on(low, -1)[1:], on(top[::-1], -1)[1:]])
+
+    for side in (1, -1):
+        section = np.stack([on(q, side) for q in nose(NOSE_BREAK)])
+        m.add(Patch(section, facing=(1, 0, 0), **rib), Patch(section, facing=(-1, 0, 0), bone="Nose", **rib))
+    torn(m, d, round_nose(NOSE_BREAK), round_nose(NOSE_BREAK + 0.16), "Body", 41)
+    torn(m, d, round_nose(NOSE_BREAK), round_nose(NOSE_BREAK - 0.10), "Nose", 42)
+    fin = fin_foil()
+    m.add(dorsal_foil().rib(np.array([0, .02, .1, .3, .6, 1.0]), 1.0, (0, 0, 1), **rib))
+    s = np.array([0, .01, .05, .14, .3, .5, .68, RUDDER_HINGE])
+    m.add(fin.rib(s, FIN_BREAK, (0, 0, 1), **rib), fin.rib(s, FIN_BREAK, (0, 0, -1), bone="Fin", **rib))
+    torn(m, d, outline(fin, s[1:-1], FIN_BREAK), outline(fin, s[1:-1], FIN_BREAK + 0.06), "Body", 51)
+    torn(m, d, outline(fin, s[1:-1], FIN_BREAK), outline(fin, s[1:-1], FIN_BREAK - 0.04), "Fin", 52)
+
+
+def check_breaks(lofts):
+    """Fails when a scrap or a spar reaches through the skin of the whole aircraft. Returns the least room, in metres."""
+    m = Model()
+    add_breaks(m, lofts, Detail(0))
+    p = np.concatenate([q.p.reshape(-1, 3) for q in m.patches])
+    x, y, h = p[:, 0], np.abs(p[:, 1]), p[:, 2]
+    room = np.full(len(p), -np.inf)
+    wing = y > k.WING_ROOT
+    share = (k.leading_edge(y) - x) / k.chord(y)
+    up, low = k.wing_surface(share, y)
+    room[wing] = np.minimum(up - h, h - low)[wing]
+    for foil in (fin_foil(), dorsal_foil()):
+        v = (h - foil.root[2]) / (foil.tip[2] - foil.root[2])
+        ahead = foil.mid(np.zeros_like(v), v)[:, 0]
+        s = (ahead - x) / foil.chord(v)
+        on_it = (s > -1e-6) & (s < 1 + 1e-6) & (v > -1e-6) & (v < 1 + 1e-6) & ~wing
+        room[on_it] = np.maximum(room, foil.half(np.clip(s, 0, 1), np.clip(v, 0, 1)) - y)[on_it]
+    for i in np.nonzero(room < 0)[0]:
+        room[i] = max(room[i], -float(k.section_distance(x[i], y[i:i + 1], h[i:i + 1])[0]))
+    worst = int(np.argmin(room))
+    assert room[worst] > -0.002, f"a break sticks out by {-room[worst]:.3f} m at {p[worst].round(2)}"
+    return room[worst]

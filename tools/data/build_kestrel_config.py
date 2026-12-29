@@ -165,6 +165,30 @@ def vec(x, y, z):
     return {"x": x, "y": y, "z": z}
 
 
+def hull(name, part_name, position, tolerance):
+    """A point that should not touch the ground, the part it belongs to and the closing speed that only scratches it, m/s."""
+    return {"name": name, "part": part_name, "position": vec(*position), "toleranceSpeed": tolerance}
+
+
+def part(name, start, end, size, mass, break_speed, wear, toughness, on="", lift=0.0, arm=0.0, drag=0.0):
+    """A part that can break: its middle line and half its width and height, metres, then its strength and what goes with it."""
+    return {"part": name, "on": on, "from": vec(*start), "to": vec(*end), "halfWidth": size[0], "halfHeight": size[1], "massKg": mass,
+            "breakSpeed": break_speed, "wear": wear, "toughness": toughness, "lift": lift, "arm": arm, "tornDrag": drag}
+
+
+def both(parts):
+    """Adds the left side of everything on the right."""
+    out = []
+    for p in parts:
+        out.append(p)
+        if p["part"].startswith("Right"):
+            left = dict(p, part=p["part"].replace("Right", "Left"), on=p["on"].replace("Right", "Left"))
+            for end in ("from", "to"):
+                left[end] = vec(p[end]["x"], -p[end]["y"], p[end]["z"])
+            out.append(left)
+    return out
+
+
 # Inertia published for 20,500 lb. That is this aircraft with 798 kg of fuel on board (EST split).
 FUEL_KG, EMPTY_KG = 3100.0, 8500.0
 reference_share = (20500 * 0.45359237 - EMPTY_KG) / FUEL_KG
@@ -255,16 +279,36 @@ config = {
         "serviceCeilingFt": 50000.0, "approachAlphaDeg": 13.0,
     },
     "hullPoints": [
-        {"name": "radome", "position": vec(7.6, 0.0, 0.25), "toleranceSpeed": 1.5},
-        {"name": "intake", "position": vec(2.6, 0.0, 1.02), "toleranceSpeed": 2.5},
-        {"name": "nozzle", "position": vec(-5.9, 0.0, 0.30), "toleranceSpeed": 2.5},
-        {"name": "leftVentralFin", "position": vec(-4.6, -0.75, 0.60), "toleranceSpeed": 2.5},
-        {"name": "rightVentralFin", "position": vec(-4.6, 0.75, 0.60), "toleranceSpeed": 2.5},
-        {"name": "leftWingtip", "position": vec(-1.1, -4.75, -0.05), "toleranceSpeed": 1.5},
-        {"name": "rightWingtip", "position": vec(-1.1, 4.75, -0.05), "toleranceSpeed": 1.5},
-        {"name": "canopy", "position": vec(3.6, 0.0, -1.25), "toleranceSpeed": 0.5},
-        {"name": "finTip", "position": vec(-5.4, 0.0, -3.35), "toleranceSpeed": 0.5},
+        hull("radome", "Nose", (7.6, 0.0, 0.25), 1.5),
+        hull("intake", "Fuselage", (2.6, 0.0, 1.02), 2.5),
+        hull("bulkhead", "Fuselage", (5.3, 0.0, 0.55), 2.5),
+        hull("nozzle", "Fuselage", (-5.9, 0.0, 0.30), 2.5),
+        hull("leftVentralFin", "Fuselage", (-4.6, -0.75, 0.60), 2.5),
+        hull("rightVentralFin", "Fuselage", (-4.6, 0.75, 0.60), 2.5),
+        hull("leftWingtip", "LeftTip", (-1.1, -4.75, -0.05), 1.5),
+        hull("rightWingtip", "RightTip", (-1.1, 4.75, -0.05), 1.5),
+        hull("leftWing", "LeftWing", (-1.0, -3.25, 0.0), 2.0),
+        hull("rightWing", "RightWing", (-1.0, 3.25, 0.0), 2.0),
+        hull("leftStabilator", "LeftTail", (-5.5, -2.8, 0.20), 1.5),
+        hull("rightStabilator", "RightTail", (-5.5, 2.8, 0.20), 1.5),
+        hull("canopy", "Fuselage", (3.6, 0.0, -1.25), 0.5),
+        hull("finTip", "Fin", (-5.4, 0.0, -3.35), 0.5),
+        hull("spine", "Fuselage", (-3.6, 0.0, -0.95), 0.5),
     ],
+    # EST throughout: masses from the usual shares of a fighter of this size, strengths chosen so that a brush can be survived
+    # and a blow cannot. The lift shares follow the area of each panel, moved inwards for an elliptic load.
+    "parts": both([
+        part("Fuselage", (5.5, 0.0, 0.1), (-5.9, 0.0, 0.05), (0.75, 0.85), 4470.0, 13.0, 0.11, 26.0),
+        part("Nose", (8.0, 0.0, 0.25), (5.5, 0.0, 0.10), (0.35, 0.40), 350.0, 6.0, 0.20, 8.0, drag=0.030),
+        part("RightWing", (-0.4, 1.2, 0.0), (-1.05, 3.3, 0.0), (1.55, 0.15), 520.0, 9.0, 0.28, 14.0, lift=0.23, arm=2.3, drag=0.022),
+        part("RightTip", (-1.05, 3.3, 0.0), (-1.45, 4.7, -0.05), (0.85, 0.10), 150.0, 4.0, 0.60, 6.0, on="RightWing", lift=0.065, arm=3.95,
+             drag=0.005),
+        part("RightTail", (-4.6, 1.0, -0.04), (-5.45, 2.85, 0.21), (0.80, 0.08), 110.0, 5.0, 0.45, 6.0, drag=0.006, arm=1.0),
+        part("Fin", (-3.5, 0.0, -0.9), (-4.9, 0.0, -3.3), (0.95, 0.08), 190.0, 5.0, 0.60, 8.0, drag=0.004),
+        part("Engine", (-1.8, 0.0, -0.1), (-5.8, 0.0, -0.15), (0.50, 0.50), 1500.0, 13.0, 0.10, 9.0),
+        part("NoseGear", (3.5, 0.0, 0.8), (3.45, 0.0, 1.7), (0.25, 0.20), 90.0, 6.0, 0.60, 5.0),
+        part("RightGear", (-0.4, 0.75, 0.6), (-0.55, 1.18, 1.7), (0.30, 0.25), 170.0, 6.0, 0.60, 6.0),
+    ]),
 }
 
 

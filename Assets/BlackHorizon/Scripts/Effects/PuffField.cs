@@ -13,6 +13,8 @@ namespace BlackHorizon.Effects
         Spark,
         /// <summary>Water thrown up by something heavy.</summary>
         Splash,
+        /// <summary>Soil and scraps that fly out of a crash and fall back.</summary>
+        Clod,
     }
 
     /// <summary>One soft sprite as the GPU reads it: 32 bytes, position east-up-north from the render origin.</summary>
@@ -36,7 +38,7 @@ namespace BlackHorizon.Effects
     /// </summary>
     public sealed class PuffField
     {
-        public const int Capacity = 320;
+        public const int Capacity = 512;
 
         private struct Behaviour
         {
@@ -52,6 +54,7 @@ namespace BlackHorizon.Effects
             new Behaviour { life = 9.0, startSize = 5.0, endSize = 30.0, drag = 0.7, rise = 7.5, alpha = 0.72, shade = 0.10 },
             new Behaviour { life = 0.8, startSize = 0.10, endSize = 0.05, drag = 0.4, rise = -9.8, alpha = 1.00, shade = 1.00, heat = 3.0 },
             new Behaviour { life = 3.6, startSize = 1.6, endSize = 7.0, drag = 0.55, rise = -9.8, alpha = 0.55, shade = 0.95 },
+            new Behaviour { life = 2.8, startSize = 0.55, endSize = 0.45, drag = 0.25, rise = -9.8, alpha = 1.00, shade = 0.13 },
         };
 
         private struct Puff

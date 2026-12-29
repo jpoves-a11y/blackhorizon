@@ -22,6 +22,8 @@ namespace BlackHorizon.AircraftSystems
     {
         public string name;
         public string parent;
+        /// <summary>The <see cref="AirframePart"/> it goes with when the aircraft breaks. Empty: the fuselage.</summary>
+        public string part;
         public Vec3d pivot;
         public RigMotion[] motions;
     }
@@ -99,6 +101,9 @@ namespace BlackHorizon.AircraftSystems
     /// <summary>Turns an <see cref="AirframePose"/> into one transform per bone. Shared by every renderer.</summary>
     public sealed class AirframeRig
     {
+        /// <summary>The shaders have room for this many; see Shaders/Include/Placement.hlsl.</summary>
+        public const int MostBones = 40;
+
         private enum Kind
         {
             Turn,
@@ -118,6 +123,7 @@ namespace BlackHorizon.AircraftSystems
         private struct Joint
         {
             public int parent;
+            public uint part;
             public Vec3d pivot;
             public Motion[] motions;
         }
@@ -134,18 +140,31 @@ namespace BlackHorizon.AircraftSystems
         };
 
         private readonly Joint[] _joints;
+        private readonly RigTransform[] _posed;
         private readonly RigTransform[] _bones;
 
         public AirframeRig(RigDefinition definition)
         {
+            if (definition.bones.Length > MostBones)
+            {
+                throw new ArgumentException($"The rig has {definition.bones.Length} bones, and the shaders have room for {MostBones}.");
+            }
+
             Definition = definition;
             var index = new Dictionary<string, int>();
             _joints = new Joint[definition.bones.Length];
+            _posed = new RigTransform[_joints.Length];
             _bones = new RigTransform[_joints.Length];
             for (int i = 0; i < _joints.Length; i++)
             {
                 RigBone bone = definition.bones[i];
-                var joint = new Joint { parent = -1, pivot = bone.pivot, motions = new Motion[bone.motions.Length] };
+                var joint = new Joint
+                {
+                    parent = -1,
+                    part = string.IsNullOrEmpty(bone.part) ? 1 : AirframeDamage.Bit(AirframeDamage.Parse(bone.part)),
+                    pivot = bone.pivot,
+                    motions = new Motion[bone.motions.Length],
+                };
                 if (!string.IsNullOrEmpty(bone.parent) && !index.TryGetValue(bone.parent, out joint.parent))
                 {
                     throw new ArgumentException($"Bone '{bone.name}' comes before its parent '{bone.parent}'.");
@@ -171,7 +190,7 @@ namespace BlackHorizon.AircraftSystems
                 }
 
                 _joints[i] = joint;
-                _bones[i] = RigTransform.Identity;
+                _posed[i] = _bones[i] = RigTransform.Identity;
                 index.Add(bone.name, i);
             }
         }
@@ -182,7 +201,8 @@ namespace BlackHorizon.AircraftSystems
 
         public int IndexOf(string bone) => Array.FindIndex(Definition.bones, b => b.name == bone);
 
-        public void Evaluate(in AirframePose pose)
+        /// <param name="parts">One bit per <see cref="AirframePart"/> that is there. The bones of the others shrink to nothing.</param>
+        public void Evaluate(in AirframePose pose, uint parts = uint.MaxValue)
         {
             for (int i = 0; i < _joints.Length; i++)
             {
@@ -210,13 +230,15 @@ namespace BlackHorizon.AircraftSystems
                 Vec3d offset = joint.pivot + shift - rotation.Rotate(joint.pivot * scale);
                 if (joint.parent >= 0)
                 {
-                    ref RigTransform parent = ref _bones[joint.parent];
+                    ref RigTransform parent = ref _posed[joint.parent];
                     offset = parent.Apply(offset);
                     rotation = parent.rotation * rotation;
                     scale *= parent.scale;
                 }
 
-                _bones[i] = new RigTransform { rotation = rotation, offset = offset, scale = scale };
+                _posed[i] = new RigTransform { rotation = rotation, offset = offset, scale = scale };
+                // One and the same place for all of them, so that nothing is left even of a face that hangs on several.
+                _bones[i] = (parts & joint.part) != 0 ? _posed[i] : new RigTransform { rotation = Quatd.Identity };
             }
         }
 

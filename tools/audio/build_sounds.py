@@ -233,6 +233,39 @@ def crash(s=3.2):
     return outdoors(np.tanh(1.5 * (boom + blast + 0.45 * debris)), 2.4, 0.55)
 
 
+def tear(s=1.5):
+    """A wing or a fin comes off: a crack, sheet metal shrieking, rivets letting go one after another."""
+    t = time(s)
+    crack = noise(s, (1.0, band(70, 2600, 12, 6))) * decay(s, 0.035, 0.0008) * 1.7
+    thud = np.sin(TAU * np.cumsum(44 + 52 * np.exp(-t * 14)) / RATE) * decay(s, 0.10, 0.003) * 1.1
+    bend = 1 - 0.34 * np.minimum(1, t / 0.5) + 0.03 * noise(s, (1.0, band(4, 60)))
+    shriek = sum(g * np.sin(TAU * np.cumsum(f * bend) / RATE + 1.4 * noise(s, (1.0, band(40, 700)))) for f, g in [(460, .5), (1010, .42), (1730, .34), (2890, .2)])
+    shriek *= np.minimum(1, t / 0.03) * 0.5 ** (t / 0.17) * (0.55 + 0.45 * np.abs(noise(s, (1.0, band(9, 70)))))
+    a = crack + thud + 0.55 * shriek
+    for at in np.sort(rng.uniform(0.03, 0.75, 14)):
+        put(a, clack(rng.uniform(190, 520), 0.12), at, rng.uniform(0.25, 0.75) * (1 - at))
+    return outdoors(np.tanh(1.3 * a), 1.0, 0.22)
+
+
+def debris(s=0.7):
+    """A torn-off piece hits the ground."""
+    ring = sum(g * np.sin(TAU * f * time(s)) * decay(s, h, 0.001) for f, g, h in [(143, .9, .05), (388, .5, .06), (871, .32, .045), (1490, .2, .03)])
+    a = ring + noise(s, (1.0, band(110, 2400, 12, 6))) * decay(s, 0.03, 0.001) * 0.9
+    for at, gain in [(0.11, .35), (0.19, .22), (0.24, .14)]:
+        put(a, clack(240, 0.14), at, gain)
+    return outdoors(a, 0.5, 0.15)
+
+
+def repaired():
+    """Two turns of a ratchet and a rising chord: the ground crew is done."""
+    a = np.zeros(int(1.7 * RATE))
+    for at in [0, .045, .09, .135, .26, .305, .35, .395]:
+        put(a, clack(310, 0.09), at, 0.45)
+    for f, at, g in [(440.0, .52, .7), (659.26, .62, .7), (880.0, .72, .55)]:
+        put(a, bell(f, .95, .22), at, g)
+    return a
+
+
 def splash(s=3.0):
     t = time(s)
     slap = noise(s, (1.0, band(50, 620, 12, 6))) * decay(s, 0.09, 0.002) * 1.5
@@ -338,7 +371,7 @@ SHOTS = {
     "Click": (click, .45), "ThrottleGate": (throttle_gate, .5), "ThrottleGateThrough": (throttle_gate_through, .7), "GearMoving": (gear_moving, .55),
     "GearLocked": (gear_locked, .7), "GearBlocked": (gear_blocked, .4), "Liftoff": (liftoff, .55), "Touchdown": (touchdown, .9), "Scrape": (scrape, .8),
     "OverStress": (overstress, .6), "Crash": (crash, .97), "Splash": (splash, .9), "Landed": (landed, .42), "GuideStep": (guide_step, .36),
-    "Caution": (caution, .42), "PullUp": (pull_up, .6),
+    "Caution": (caution, .42), "PullUp": (pull_up, .6), "Tear": (tear, .92), "Debris": (debris, .7), "Repaired": (repaired, .4),
 }
 LOOP_LOUDNESS = 0.16
 

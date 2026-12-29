@@ -31,16 +31,13 @@ namespace BlackHorizon.Game.Boot
     internal sealed class GameFlow
     {
         private const float SecondsToLandingReport = 1.1f;
-        private const float SecondsToLossReport = 3.4f;
 
         private readonly FlightSession _session;
         private readonly Profile _profile;
         private readonly PictureQuality _picture;
         private readonly TextFile _texts;
         private bool _settingsFromPause;
-        private GameScreen _next;
-        private float _secondsToNext;
-
+        private float _secondsToReport;
         private FlightPlan _plan = new FlightPlan { start = StartPoint.Runway, hour = 17, weather = WeatherKind.Clear };
 
         public GameFlow(FlightSession session, Profile profile, PictureQuality picture, TextFile texts)
@@ -66,7 +63,6 @@ namespace BlackHorizon.Game.Boot
         public FlightSession Session => _session;
         public GameSettings Settings => _profile.Settings;
         public PilotLog Log => _profile.Log;
-        public double CrashKnots { get; private set; }
 
         // --- Menu --------------------------------------------------------------------------------------------------------------
 
@@ -81,7 +77,7 @@ namespace BlackHorizon.Game.Boot
         {
             Save();
             _settingsFromPause = false;
-            _secondsToNext = 0;
+            _secondsToReport = 0;
             _plan.start = StartPoint.Runway;
             ShowStart();
             Show(GameScreen.Menu);
@@ -147,7 +143,7 @@ namespace BlackHorizon.Game.Boot
 
         public void FlyAgain()
         {
-            _secondsToNext = 0;
+            _secondsToReport = 0;
             _session.Restart();
             Show(GameScreen.Flight);
         }
@@ -195,11 +191,7 @@ namespace BlackHorizon.Game.Boot
             switch (e.cue)
             {
                 case SessionCue.PauseRequested when Flying: Pause(); break;
-                case SessionCue.Landed: ShowSoon(GameScreen.Landed, SecondsToLandingReport); break;
-                case SessionCue.Crash:
-                    CrashKnots = _session.Aircraft.Telemetry.calibratedKnots;
-                    ShowSoon(GameScreen.Lost, SecondsToLossReport);
-                    break;
+                case SessionCue.Landed: _secondsToReport = SecondsToLandingReport; break;
                 case SessionCue.GuideStep when (GuideStep)(int)e.value == GuideStep.Finished:
                     Settings.firstFlightDone = true;
                     Save();
@@ -210,21 +202,30 @@ namespace BlackHorizon.Game.Boot
         /// <summary>Call once per frame.</summary>
         public void Update(float dt)
         {
-            if (_secondsToNext <= 0 || !Flying)
+            if (!Flying)
             {
                 return;
             }
 
-            _secondsToNext -= dt;
-            if (_secondsToNext <= 0)
+            if (_session.Lost)
             {
-                if (_next == GameScreen.Landed)
+                _secondsToReport = 0;
+                // The session knows when there was time enough to see what happened.
+                if (_session.Over)
+                {
+                    Save();
+                    Show(GameScreen.Lost);
+                }
+            }
+            else if (_secondsToReport > 0)
+            {
+                _secondsToReport -= dt;
+                if (_secondsToReport <= 0)
                 {
                     _session.SetPaused(true);
+                    Save();
+                    Show(GameScreen.Landed);
                 }
-
-                Save();
-                Show(_next);
             }
         }
 
@@ -277,7 +278,7 @@ namespace BlackHorizon.Game.Boot
                 ChooseScheme(ControlScheme.Gyroscope);
             }
 
-            _secondsToNext = 0;
+            _secondsToReport = 0;
             _plan.guided = guided;
             _session.Begin(_plan);
             _session.Camera.SetMode(CameraMode.Chase);
@@ -305,12 +306,6 @@ namespace BlackHorizon.Game.Boot
             }
 
             ScreenChanged?.Invoke();
-        }
-
-        private void ShowSoon(GameScreen screen, float seconds)
-        {
-            _next = screen;
-            _secondsToNext = seconds;
         }
 
         // Keeps the aircraft in the part of the picture that no menu covers.

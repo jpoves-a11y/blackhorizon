@@ -1,4 +1,4 @@
-// Metal, paint and cockpit of an aircraft. Pass 0 poses the 32 parts of the rig, pass 1 draws parked aircraft by the dozen.
+// Metal, paint and cockpit of an aircraft. Pass 0 poses the bones of the rig, pass 1 draws parked aircraft by the dozen.
 Shader "Hidden/BlackHorizon/Aircraft"
 {
     SubShader
@@ -23,7 +23,7 @@ Shader "Hidden/BlackHorizon/Aircraft"
         SAMPLER(sampler_BH_Mask);
         TEXTURE2D(_BH_Lit);         // lamps, screens and edge light
         SAMPLER(sampler_BH_Lit);
-        float4 _BH_Finish;          // x strength of the lit parts, y 1 inside the cockpit
+        float4 _BH_Finish;          // x strength of the lit parts, y 1 inside the cockpit, z soot 0..1
 
         struct Varyings
         {
@@ -48,6 +48,7 @@ Shader "Hidden/BlackHorizon/Aircraft"
             s.normal = BHBumpedNormal(normal, i.fromEye, i.uv, bump);
             s.emission = SAMPLE_TEXTURE2D(_BH_Lit, sampler_BH_Lit, i.uv).rgb * _BH_Finish.x
                 + s.albedo * BHFieldLight(position + float3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
+            s = BHScorched(s, _BH_Finish.z, i.uv);
             float3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * lerp(1.0, 0.25, _BH_Finish.y);
             float3 color = BHLit(s, view, BHSunlight(position, normal), mirrored);
             return float4(BHApplyHaze(color, position), 1.0);

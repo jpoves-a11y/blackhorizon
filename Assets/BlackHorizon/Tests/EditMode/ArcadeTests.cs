@@ -12,7 +12,10 @@ using NUnit.Framework;
 
 namespace BlackHorizon.Tests
 {
-    /// <summary>What the arcade scheme promises: a joystick, quick turns that cost nothing, and an aircraft nobody can lose.</summary>
+    /// <summary>
+    /// What the arcade scheme promises: a joystick, quick turns that cost nothing, a landing that needs no hands, and, with
+    /// the ground guard switched on, an aircraft nobody can lose.
+    /// </summary>
     public sealed class ArcadeTests
     {
         private const double Gate = 0.77;
@@ -23,9 +26,10 @@ namespace BlackHorizon.Tests
         private List<SessionEvent> _events;
 
         private (FlightSession session, SyntheticPilot pilot) Begin(StartPoint start, ControlScheme scheme = ControlScheme.Arcade,
-            WeatherKind weather = WeatherKind.Clear)
+            WeatherKind weather = WeatherKind.Clear, bool guard = false)
         {
-            var session = new FlightSession(TestData.LoadAircraft("kestrel"), new ControlSettings { scheme = scheme }, new PilotLog(), Terrain);
+            var controls = new ControlSettings { scheme = scheme, groundGuard = guard };
+            var session = new FlightSession(TestData.LoadAircraft("kestrel"), controls, new PilotLog(), Terrain);
             session.SetLayout(ScreenLayout.Phone);
             _events = new List<SessionEvent>();
             session.EventRaised += _events.Add;
@@ -194,10 +198,10 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void Pushing_down_for_ever_ends_low_over_the_ground([Values(StartPoint.OverTheIslands, StartPoint.FjordRun)] StartPoint start,
-            [Values(0.2, 1)] double lever)
+        public void With_the_guard_pushing_down_for_ever_ends_low_over_the_ground(
+            [Values(StartPoint.OverTheIslands, StartPoint.FjordRun)] StartPoint start, [Values(0.2, 1)] double lever)
         {
-            (FlightSession session, SyntheticPilot pilot) = Begin(start);
+            (FlightSession session, SyntheticPilot pilot) = Begin(start, guard: true);
             double lowest = double.MaxValue;
             pilot.FlyUntil(() => false, 60, () =>
             {
@@ -213,9 +217,9 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void It_refuses_to_fly_into_the_mountains()
+        public void With_the_guard_it_refuses_to_fly_into_the_mountains()
         {
-            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.FjordRun);
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.FjordRun, guard: true);
             double lowest = double.MaxValue;
             bool avoided = false;
             // Always towards a point at sea level in the middle of the massif.
@@ -234,9 +238,9 @@ namespace BlackHorizon.Tests
 
         // Wheels that were forgotten allow hardly any load, so every dive has to end earlier.
         [Test]
-        public void Forgotten_wheels_do_not_switch_off_the_protection()
+        public void Forgotten_wheels_do_not_switch_off_the_guard()
         {
-            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands, guard: true);
             pilot.Tap(WidgetId.Gear);
             bool lowered = pilot.FlyUntil(() => session.Controls.GearDown, 20, null);
             Assert.That(lowered, Is.True);
@@ -251,12 +255,12 @@ namespace BlackHorizon.Tests
             Assert.That(lowest, Is.InRange(25, 1500), "low, but not in the water");
         }
 
-        // Thumbs that do anything with every control, from every starting point: the aircraft is never lost.
+        // Thumbs that do anything with every control, from every starting point: with the guard the aircraft is never lost.
         [Test]
-        public void Careless_thumbs_cannot_lose_the_aircraft([Range(1, 16)] int seed)
+        public void With_the_guard_careless_thumbs_cannot_lose_the_aircraft([Range(1, 16)] int seed)
         {
             StartPoint start = seed % 4 == 0 ? StartPoint.Approach : seed % 2 == 0 ? StartPoint.FjordRun : StartPoint.OverTheIslands;
-            (FlightSession session, SyntheticPilot pilot) = Begin(start, weather: (WeatherKind)(seed % 3));
+            (FlightSession session, SyntheticPilot pilot) = Begin(start, weather: (WeatherKind)(seed % 3), guard: true);
             var random = new Random(seed);
             TouchControls glass = session.Controls.Touch;
             session.Controls.Settings.stickSensitivity = 0.4 + 1.2 * random.NextDouble();
@@ -341,16 +345,17 @@ namespace BlackHorizon.Tests
             Assert.That(Math.Abs(session.Position.x - runway.threshold.x), Is.LessThan(5), "it stops on the centreline");
         }
 
-        // Lowered from anywhere, after any manoeuvre: whenever the game says that it lands by itself, it does.
+        // Lowered from anywhere, after any manoeuvre: whenever the game says that it lands by itself, it does. The careless
+        // seconds before may end in a hill, unless the guard is on.
         [Test]
-        public void It_keeps_its_promise_to_land([Range(1, 5)] int seed)
+        public void It_keeps_its_promise_to_land([Range(1, 5)] int seed, [Values] bool guard)
         {
             var random = new Random(seed);
             double Any(double from, double to) => from + random.NextDouble() * (to - from);
             int promised = 0;
             for (int i = 0; i < 6; i++)
             {
-                (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.Approach, weather: (WeatherKind)(i % 3));
+                (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.Approach, weather: (WeatherKind)(i % 3), guard: guard);
                 double before = Any(2500, 12000);
                 Place(session, before, Any(-1, 1) * (100 + 0.3 * before), Any(150, 900), Any(-80, 80), Any(150, 500));
                 pilot.Tap(WidgetId.Gear);
@@ -358,21 +363,26 @@ namespace BlackHorizon.Tests
                 pilot.FlyUntil(() => false, Any(0, 8), () => pilot.Stick(pull, side));
                 pilot.LetGo();
                 pilot.FlyUntil(() => false, 1, null);
-                bool promise = session.Controls.LandsItself;
+                bool promise = session.Controls.LandsItself && !session.Lost;
                 bool landed = pilot.FlyUntil(() => Heard(SessionCue.Landed), promise ? 260 : 20, null);
-                Assert.That(session.Phase, Is.Not.EqualTo(SessionPhase.Crashed), $"{session.CrashCause} at {session.Position}");
-                Assert.That(landed || !promise, Is.True, $"case {i}: still flying at {session.Position}");
+                if (promise || guard)
+                {
+                    Assert.That(session.Lost, Is.False, $"case {i}: {session.CrashCause} at {session.Position}");
+                    Assert.That(landed || !promise, Is.True, $"case {i}: still flying at {session.Position}");
+                }
+
                 promised += promise ? 1 : 0;
             }
 
             TestContext.WriteLine($"{promised} of 6 landed");
+            Assert.That(promised, Is.GreaterThan(0), "otherwise this says nothing");
         }
 
         // Ready to land, but beside the way to the runway: the hills there are still hills.
         [Test]
-        public void With_the_wheels_out_it_still_climbs_over_hills()
+        public void With_the_wheels_out_the_guard_still_climbs_over_hills()
         {
-            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.Approach, weather: WeatherKind.AfterRain);
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.Approach, weather: WeatherKind.AfterRain, guard: true);
             session.Controls.Settings.landingHelp = false;
             Assert.That(session.Runway.name, Is.EqualTo("27"));
             Place(session, 6500, -1400, 90, 0, 200);

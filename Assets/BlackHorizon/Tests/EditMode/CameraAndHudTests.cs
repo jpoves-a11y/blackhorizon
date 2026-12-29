@@ -196,7 +196,7 @@ namespace BlackHorizon.Tests
             var warnings = new WarningSystem(config);
             for (double s = 0; s < seconds; s += 1 / 60.0)
             {
-                warnings.Update(state, t, ground, 1 / 60.0);
+                warnings.Update(state, t, ground, agile: false, 1 / 60.0);
             }
 
             return warnings;

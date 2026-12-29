@@ -1,10 +1,10 @@
 {
  "Airframe_LOD0.Kestrel": {
-  "vertices": 33212,
+  "vertices": 37597,
   "stride": 32,
   "vertexAt": 0,
-  "indices": 64722,
-  "indexAt": 1062784,
+  "indices": 72006,
+  "indexAt": 1203104,
   "low": [
    -4.764,
    -1.8,
@@ -19,9 +19,9 @@
  "Airframe_LOD0.KestrelBurner": {
   "vertices": 1597,
   "stride": 32,
-  "vertexAt": 1192228,
+  "vertexAt": 1347116,
   "indices": 3444,
-  "indexAt": 1243332,
+  "indexAt": 1398220,
   "low": [
    -0.52,
    -0.37,
@@ -34,11 +34,11 @@
   ]
  },
  "Airframe_LOD1.Kestrel": {
-  "vertices": 12790,
+  "vertices": 13191,
   "stride": 32,
-  "vertexAt": 1250220,
-  "indices": 21954,
-  "indexAt": 1659500,
+  "vertexAt": 1405108,
+  "indices": 22722,
+  "indexAt": 1827220,
   "low": [
    -4.764,
    -1.79,
@@ -53,9 +53,9 @@
  "Airframe_LOD1.KestrelBurner": {
   "vertices": 1002,
   "stride": 32,
-  "vertexAt": 1703408,
+  "vertexAt": 1872664,
   "indices": 1722,
-  "indexAt": 1735472,
+  "indexAt": 1904728,
   "low": [
    -0.52,
    -0.357,
@@ -68,11 +68,11 @@
   ]
  },
  "Airframe_LOD2.Kestrel": {
-  "vertices": 6236,
+  "vertices": 6608,
   "stride": 32,
-  "vertexAt": 1738916,
-  "indices": 10116,
-  "indexAt": 1938468,
+  "vertexAt": 1908172,
+  "indices": 10836,
+  "indexAt": 2119628,
   "low": [
    -4.764,
    -1.795,
@@ -87,9 +87,9 @@
  "Airframe_LOD2.KestrelBurner": {
   "vertices": 251,
   "stride": 32,
-  "vertexAt": 1958700,
+  "vertexAt": 2141300,
   "indices": 408,
-  "indexAt": 1966732,
+  "indexAt": 2149332,
   "low": [
    -0.52,
    -0.37,
@@ -104,9 +104,9 @@
  "Canopy_LOD0": {
   "vertices": 1225,
   "stride": 32,
-  "vertexAt": 1967548,
+  "vertexAt": 2150148,
   "indices": 2508,
-  "indexAt": 2006748,
+  "indexAt": 2189348,
   "low": [
    -0.47,
    0.43,
@@ -121,9 +121,9 @@
  "Canopy_LOD1": {
   "vertices": 385,
   "stride": 32,
-  "vertexAt": 2011764,
+  "vertexAt": 2194364,
   "indices": 660,
-  "indexAt": 2024084,
+  "indexAt": 2206684,
   "low": [
    -0.47,
    0.43,
@@ -138,9 +138,9 @@
  "Cockpit": {
   "vertices": 17448,
   "stride": 32,
-  "vertexAt": 2025404,
+  "vertexAt": 2208004,
   "indices": 26124,
-  "indexAt": 2583740,
+  "indexAt": 2766340,
   "low": [
    -0.473,
    0.09,
@@ -155,9 +155,9 @@
  "Cockpit_LOD1": {
   "vertices": 3582,
   "stride": 32,
-  "vertexAt": 2635988,
+  "vertexAt": 2818588,
   "indices": 6363,
-  "indexAt": 2750612,
+  "indexAt": 2933212,
   "low": [
    -0.472,
    0.09,
@@ -172,9 +172,9 @@
  "Combiner": {
   "vertices": 4,
   "stride": 32,
-  "vertexAt": 2763340,
+  "vertexAt": 2945940,
   "indices": 6,
-  "indexAt": 2763468,
+  "indexAt": 2946068,
   "low": [
    -0.172,
    1.015,
@@ -189,9 +189,9 @@
  "Pilot": {
   "vertices": 2411,
   "stride": 32,
-  "vertexAt": 2763480,
+  "vertexAt": 2946080,
   "indices": 3570,
-  "indexAt": 2840632,
+  "indexAt": 3023232,
   "low": [
    -0.202,
    0.44,
@@ -204,45 +204,45 @@
   ]
  },
  "KestrelParked_LOD0": {
-  "vertices": 14169,
+  "vertices": 14266,
   "stride": 28,
-  "vertexAt": 2847772,
-  "indices": 24336,
-  "indexAt": 3244504,
+  "vertexAt": 3030372,
+  "indices": 24324,
+  "indexAt": 3429820,
   "low": [
    -4.764,
-   -1.79,
+   -0.005,
    -6.0
   ],
   "high": [
    4.758,
-   3.336,
+   5.121,
    8.605
   ]
  },
  "KestrelParked_LOD1": {
-  "vertices": 6761,
+  "vertices": 6899,
   "stride": 28,
-  "vertexAt": 3293176,
-  "indices": 10956,
-  "indexAt": 3482484,
+  "vertexAt": 3478468,
+  "indices": 10944,
+  "indexAt": 3671640,
   "low": [
    -4.764,
-   -1.795,
+   -0.01,
    -6.0
   ],
   "high": [
    4.752,
-   3.339,
+   5.124,
    8.0
   ]
  },
  "Barn": {
   "vertices": 216,
   "stride": 36,
-  "vertexAt": 3504396,
+  "vertexAt": 3693528,
   "indices": 318,
-  "indexAt": 3512172,
+  "indexAt": 3701304,
   "low": [
    -9.5,
    0.0,
@@ -257,9 +257,9 @@
  "ControlTower": {
   "vertices": 1571,
   "stride": 36,
-  "vertexAt": 3512808,
+  "vertexAt": 3701940,
   "indices": 2190,
-  "indexAt": 3569364,
+  "indexAt": 3758496,
   "low": [
    -15.3,
    0.0,
@@ -274,9 +274,9 @@
  "FireStation": {
   "vertices": 212,
   "stride": 36,
-  "vertexAt": 3573744,
+  "vertexAt": 3762876,
   "indices": 342,
-  "indexAt": 3581376,
+  "indexAt": 3770508,
   "low": [
    -18.3,
    0.0,
@@ -291,9 +291,9 @@
  "FloodLight": {
   "vertices": 299,
   "stride": 36,
-  "vertexAt": 3582060,
+  "vertexAt": 3771192,
   "indices": 444,
-  "indexAt": 3592824,
+  "indexAt": 3781956,
   "low": [
    -2.2,
    0.0,
@@ -308,9 +308,9 @@
  "FuelTank": {
   "vertices": 1044,
   "stride": 36,
-  "vertexAt": 3593712,
+  "vertexAt": 3782844,
   "indices": 1422,
-  "indexAt": 3631296,
+  "indexAt": 3820428,
   "low": [
    -13.0,
    -0.06,
@@ -325,9 +325,9 @@
  "FuelTruck": {
   "vertices": 1336,
   "stride": 36,
-  "vertexAt": 3634140,
+  "vertexAt": 3823272,
   "indices": 2100,
-  "indexAt": 3682236,
+  "indexAt": 3871368,
   "low": [
    -1.447,
    0.0,
@@ -342,9 +342,9 @@
  "Hangar": {
   "vertices": 512,
   "stride": 36,
-  "vertexAt": 3686436,
+  "vertexAt": 3875568,
   "indices": 888,
-  "indexAt": 3704868,
+  "indexAt": 3894000,
   "low": [
    -31.0,
    0.0,
@@ -359,9 +359,9 @@
  "House": {
   "vertices": 208,
   "stride": 36,
-  "vertexAt": 3706644,
+  "vertexAt": 3895776,
   "indices": 324,
-  "indexAt": 3714132,
+  "indexAt": 3903264,
   "low": [
    -7.5,
    0.0,
@@ -376,9 +376,9 @@
  "Lighthouse": {
   "vertices": 2604,
   "stride": 36,
-  "vertexAt": 3714780,
+  "vertexAt": 3903912,
   "indices": 3624,
-  "indexAt": 3808524,
+  "indexAt": 3997656,
   "low": [
    -6.4,
    -3.0,
@@ -393,9 +393,9 @@
  "MaintenanceHangar": {
   "vertices": 560,
   "stride": 36,
-  "vertexAt": 3815772,
+  "vertexAt": 4004904,
   "indices": 978,
-  "indexAt": 3835932,
+  "indexAt": 4025064,
   "low": [
    -54.0,
    0.0,
@@ -410,9 +410,9 @@
  "RadarDome": {
   "vertices": 1259,
   "stride": 36,
-  "vertexAt": 3837888,
+  "vertexAt": 4027020,
   "indices": 1818,
-  "indexAt": 3883212,
+  "indexAt": 4072344,
   "low": [
    -7.067,
    0.0,
@@ -427,9 +427,9 @@
  "Shelter": {
   "vertices": 308,
   "stride": 36,
-  "vertexAt": 3886848,
+  "vertexAt": 4075980,
   "indices": 522,
-  "indexAt": 3897936,
+  "indexAt": 4087068,
   "low": [
    -20.0,
    0.0,
@@ -444,9 +444,9 @@
  "SquadronBuilding": {
   "vertices": 458,
   "stride": 36,
-  "vertexAt": 3898980,
+  "vertexAt": 4088112,
   "indices": 702,
-  "indexAt": 3915468,
+  "indexAt": 4104600,
   "low": [
    -24.3,
    0.0,
@@ -461,9 +461,9 @@
  "Windsock": {
   "vertices": 309,
   "stride": 36,
-  "vertexAt": 3916872,
+  "vertexAt": 4106004,
   "indices": 450,
-  "indexAt": 3927996,
+  "indexAt": 4117128,
   "low": [
    -0.8,
    0.0,
@@ -478,9 +478,9 @@
  "WindsockCloth": {
   "vertices": 562,
   "stride": 36,
-  "vertexAt": 3928896,
+  "vertexAt": 4118028,
   "indices": 720,
-  "indexAt": 3949128,
+  "indexAt": 4138260,
   "low": [
    -0.46,
    -0.46,
@@ -495,9 +495,9 @@
  "Broadleaf_LOD0": {
   "vertices": 301,
   "stride": 36,
-  "vertexAt": 3950568,
+  "vertexAt": 4139700,
   "indices": 450,
-  "indexAt": 3961404,
+  "indexAt": 4150536,
   "low": [
    -0.355,
    -0.04,
@@ -512,9 +512,9 @@
  "Broadleaf_LOD1": {
   "vertices": 56,
   "stride": 36,
-  "vertexAt": 3962304,
+  "vertexAt": 4151436,
   "indices": 78,
-  "indexAt": 3964320,
+  "indexAt": 4153452,
   "low": [
    -0.274,
    -0.04,
@@ -529,9 +529,9 @@
  "Conifer_LOD0": {
   "vertices": 248,
   "stride": 36,
-  "vertexAt": 3964476,
+  "vertexAt": 4153608,
   "indices": 300,
-  "indexAt": 3973404,
+  "indexAt": 4162536,
   "low": [
    -0.242,
    -0.04,
@@ -546,9 +546,9 @@
  "Conifer_LOD1": {
   "vertices": 39,
   "stride": 36,
-  "vertexAt": 3974004,
+  "vertexAt": 4163136,
   "indices": 48,
-  "indexAt": 3975408,
+  "indexAt": 4164540,
   "low": [
    -0.265,
    -0.04,

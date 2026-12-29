@@ -41,6 +41,22 @@ float3 BHSpecular(float3 normal, float3 view, float3 toLight, float roughness, f
     return (mirror + (1.0 - mirror) * f) * min(d * visibility, 400.0);
 }
 
+// Soot and burnt paint, from 0 as painted to 1 black. `on` is any place that stays the same on the surface.
+BHSurface BHScorched(BHSurface s, float burnt, float2 on)
+{
+    if (burnt > 0.0)
+    {
+        float patches = SAMPLE_TEXTURE2D_LOD(_BH_Noise, sampler_BH_Noise, on * 4.0, 1.0).b;
+        float black = smoothstep(0.0, 0.7, burnt * 1.7 - patches);
+        s.albedo = lerp(s.albedo, float3(0.017, 0.016, 0.015), black * 0.96);
+        s.metal *= 1.0 - black;
+        s.smoothness = lerp(s.smoothness, 0.10, black);
+        s.emission *= 1.0 - black;
+    }
+
+    return s;
+}
+
 // Physically based shading. `shadow` is the share of direct light that arrives; `mirrored` what the surface reflects.
 float3 BHLit(BHSurface s, float3 view, float shadow, float3 mirrored)
 {

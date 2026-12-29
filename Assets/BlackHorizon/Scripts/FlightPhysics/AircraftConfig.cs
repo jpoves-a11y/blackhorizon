@@ -25,6 +25,7 @@ namespace BlackHorizon.FlightPhysics
         public FlightControlConfig control = new FlightControlConfig();
         public LimitConfig limits = new LimitConfig();
         public ContactPointConfig[] hullPoints = Array.Empty<ContactPointConfig>();
+        public PartConfig[] parts = Array.Empty<PartConfig>();
 
         /// <summary>Returns null when the configuration is usable, otherwise the first problem found.</summary>
         public string Validate()
@@ -37,6 +38,29 @@ namespace BlackHorizon.FlightPhysics
             string engineProblem = engine.Validate();
             if (engineProblem != null) return engineProblem;
             if (gear.struts == null || gear.struts.Length < 3) return "gear needs at least three struts";
+            return ValidateParts();
+        }
+
+        private string ValidateParts()
+        {
+            if (parts == null || parts.Length == 0 || parts[0].part != nameof(AirframePart.Fuselage)) return "parts have to begin with the fuselage";
+            foreach (PartConfig p in parts)
+            {
+                if (!Enum.IsDefined(typeof(AirframePart), p.part ?? "")) return $"parts: unknown part '{p.part}'";
+                if (!string.IsNullOrEmpty(p.on) && Array.FindIndex(parts, q => q.part == p.on) < 0) return $"parts: '{p.part}' hangs on the missing part '{p.on}'";
+                if (p.breakSpeed <= 0 || p.toughness <= 0 || p.massKg <= 0) return $"parts: '{p.part}' needs strength and mass";
+            }
+
+            foreach (AirframePart needed in new[] { AirframePart.LeftWing, AirframePart.RightWing, AirframePart.NoseGear, AirframePart.LeftGear, AirframePart.RightGear })
+            {
+                if (Array.FindIndex(parts, q => q.part == needed.ToString()) < 0) return $"parts: '{needed}' is missing";
+            }
+
+            foreach (ContactPointConfig c in hullPoints)
+            {
+                if (Array.FindIndex(parts, q => q.part == c.part) < 0) return $"hullPoints: '{c.name}' belongs to no part";
+            }
+
             return null;
         }
     }
@@ -324,13 +348,42 @@ namespace BlackHorizon.FlightPhysics
         public double approachAlphaDeg = 13.0;
     }
 
-    /// <summary>A hard point on the airframe that must not touch the ground.</summary>
+    /// <summary>A place on the airframe that should not touch the ground.</summary>
     [Serializable]
     public sealed class ContactPointConfig
     {
         public string name;
+        /// <summary>The <see cref="AirframePart"/> that suffers.</summary>
+        public string part;
         public Vec3d position;
-        /// <summary>Contact here survives as a scrape below this closing speed, m/s; above it the aircraft is lost.</summary>
+        /// <summary>Contact here is only a scrape below this closing speed, m/s.</summary>
         public double toleranceSpeed;
+    }
+
+    /// <summary>A part that can be damaged or lost: where it is, how strong it is and what goes with it.</summary>
+    [Serializable]
+    public sealed class PartConfig
+    {
+        /// <summary>Name of an <see cref="AirframePart"/>.</summary>
+        public string part;
+        /// <summary>The part it hangs on and goes along with. Empty: the fuselage.</summary>
+        public string on;
+        /// <summary>Its middle line, body axes relative to the centre of gravity, and how far it reaches around that line, metres.</summary>
+        public Vec3d from;
+        public Vec3d to;
+        public double halfWidth;
+        public double halfHeight;
+        public double massKg;
+        /// <summary>Meeting firm ground at this closing speed breaks it, m/s.</summary>
+        public double breakSpeed;
+        /// <summary>Share of its strength that a second of sliding over grass at 70 m/s takes away.</summary>
+        public double wear;
+        /// <summary>Hits of a cannon that it survives.</summary>
+        public double toughness;
+        /// <summary>Share of the lift that goes with it, and how far from the middle that share acts, metres.</summary>
+        public double lift;
+        public double arm;
+        /// <summary>Drag of the torn end, as a drag coefficient of the wing area.</summary>
+        public double tornDrag;
     }
 }

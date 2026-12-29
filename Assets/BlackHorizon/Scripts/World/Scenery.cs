@@ -17,6 +17,20 @@ namespace BlackHorizon.World
         public float MaxHeight;
     }
 
+    /// <summary>One tree, the same for whoever draws it and whoever flies into it.</summary>
+    public struct Tree
+    {
+        public double North;
+        public double East;
+        /// <summary>Height of the ground it stands on, metres above the sea.</summary>
+        public double Ground;
+        public float Seed;
+        public bool Conifer;
+
+        /// <summary>Metres from the foot to the top. Include/Trees.hlsl grows it by the same rule.</summary>
+        public double Height => (Conifer ? SceneryScatter.ConiferHeight : SceneryScatter.BroadleafHeight) * (0.65 + 0.7 * (Seed * 7.13 % 1));
+    }
+
     /// <summary>
     /// Places vegetation from the same functions that shape the ground, so nothing has to be stored.
     /// The renderer derives size and rotation from each tree's seed.
@@ -25,6 +39,15 @@ namespace BlackHorizon.World
     {
         public const double TileSize = 512;
         private const int CellsPerSide = 36;
+        /// <summary>At most one tree grows in a square of this size, metres.</summary>
+        public const double CellSize = TileSize / CellsPerSide;
+        /// <summary>Height of an average tree in metres, and its width as a multiple of the model's.</summary>
+        public const double ConiferHeight = 15;
+        public const double ConiferSpread = 0.95;
+        public const double BroadleafHeight = 10.5;
+        public const double BroadleafSpread = 1.0;
+        /// <summary>Metres by which every tree is sunk, so that none floats on a slope.</summary>
+        private const double Rooted = 0.25;
         /// <summary>No tile has more trees than this.</summary>
         public const int MostTrees = CellsPerSide * CellsPerSide;
         private const uint Seed = 77231;
@@ -38,7 +61,7 @@ namespace BlackHorizon.World
 
         public TreeTile Build(int x, int z)
         {
-            double originEast = x * TileSize, originNorth = z * TileSize, cell = TileSize / CellsPerSide;
+            double originEast = x * TileSize, originNorth = z * TileSize;
             var tile = new TreeTile { X = x, Z = z, MinHeight = float.MaxValue, MaxHeight = float.MinValue };
             var conifers = new List<float>();
             var broadleaves = new List<float>();
@@ -46,37 +69,18 @@ namespace BlackHorizon.World
             {
                 for (int i = 0; i < CellsPerSide; i++)
                 {
-                    int cx = x * CellsPerSide + i, cz = z * CellsPerSide + j;
-                    double east = originEast + (i + 0.1 + 0.8 * Noise.Cell(cx, cz, Seed)) * cell;
-                    double north = originNorth + (j + 0.1 + 0.8 * Noise.Cell(cx, cz, Seed + 1)) * cell;
-                    if (CalderCoast.FieldDistance(north, east) < 60)
+                    if (!TryTree(x * CellsPerSide + i, z * CellsPerSide + j, out Tree tree))
                     {
                         continue;
                     }
 
-                    double height = _terrain.Height(north, east);
-                    if (height < 5)
-                    {
-                        continue;
-                    }
-
-                    double slopeN = (_terrain.Height(north + 8, east) - height) / 8, slopeE = (_terrain.Height(north, east + 8) - height) / 8;
-                    double slope = Math.Sqrt(slopeN * slopeN + slopeE * slopeE);
-                    // A few lone trees stand in the fields.
-                    double cover = Math.Max(_terrain.Forest(north, east, height, slope), height < 260 && slope < 0.5 ? 0.012 : 0);
-                    if (Noise.Cell(cx, cz, Seed + 2) > cover)
-                    {
-                        continue;
-                    }
-
-                    double upland = SimMath.SmoothStep(60, 340, height + 60 * (Noise.Cell(cx, cz, Seed + 3) - 0.5));
-                    List<float> list = Noise.Cell(cx, cz, Seed + 4) < 0.15 + 0.85 * upland ? conifers : broadleaves;
-                    list.Add((float)(east - originEast));
-                    list.Add((float)(height - 0.25));
-                    list.Add((float)(north - originNorth));
-                    list.Add((float)Noise.Cell(cx, cz, Seed + 5));
-                    tile.MinHeight = Math.Min(tile.MinHeight, (float)height);
-                    tile.MaxHeight = Math.Max(tile.MaxHeight, (float)height);
+                    List<float> list = tree.Conifer ? conifers : broadleaves;
+                    list.Add((float)(tree.East - originEast));
+                    list.Add((float)(tree.Ground - Rooted));
+                    list.Add((float)(tree.North - originNorth));
+                    list.Add(tree.Seed);
+                    tile.MinHeight = Math.Min(tile.MinHeight, (float)tree.Ground);
+                    tile.MaxHeight = Math.Max(tile.MaxHeight, (float)tree.Ground);
                 }
             }
 
@@ -85,6 +89,41 @@ namespace BlackHorizon.World
             tile.ConiferCount = conifers.Count / 4;
             tile.BroadleafCount = broadleaves.Count / 4;
             return tile;
+        }
+
+        /// <summary>The tree of one square of <see cref="CellSize"/>, counted eastwards and northwards, if there is one.</summary>
+        public bool TryTree(int cx, int cz, out Tree tree)
+        {
+            tree = default;
+            double east = (cx + 0.1 + 0.8 * Noise.Cell(cx, cz, Seed)) * CellSize;
+            double north = (cz + 0.1 + 0.8 * Noise.Cell(cx, cz, Seed + 1)) * CellSize;
+            if (CalderCoast.FieldDistance(north, east) < 60)
+            {
+                return false;
+            }
+
+            double height = _terrain.Height(north, east);
+            if (height < 5)
+            {
+                return false;
+            }
+
+            double slopeN = (_terrain.Height(north + 8, east) - height) / 8, slopeE = (_terrain.Height(north, east + 8) - height) / 8;
+            double slope = Math.Sqrt(slopeN * slopeN + slopeE * slopeE);
+            // A few lone trees stand in the fields.
+            double cover = Math.Max(_terrain.Forest(north, east, height, slope), height < 260 && slope < 0.5 ? 0.012 : 0);
+            if (Noise.Cell(cx, cz, Seed + 2) > cover)
+            {
+                return false;
+            }
+
+            double upland = SimMath.SmoothStep(60, 340, height + 60 * (Noise.Cell(cx, cz, Seed + 3) - 0.5));
+            tree.North = north;
+            tree.East = east;
+            tree.Ground = height;
+            tree.Seed = (float)Noise.Cell(cx, cz, Seed + 5);
+            tree.Conifer = Noise.Cell(cx, cz, Seed + 4) < 0.15 + 0.85 * upland;
+            return true;
         }
 
         /// <summary>Villages and farms: centre east, centre north, radius (m), houses, street direction (degrees).</summary>

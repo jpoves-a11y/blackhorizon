@@ -12,8 +12,6 @@ namespace BlackHorizon.FlightPhysics
         private const int MaxStepsPerFrame = 24;
         /// <summary>Above this height nothing can touch the ground, so contacts are not looked for.</summary>
         private const double ContactHeight = 30;
-        /// <summary>Seconds between reports of one continuous scrape.</summary>
-        private const double ScrapeInterval = 0.4;
         /// <summary>The strongest push the arcade scheme gets, m/s^2.</summary>
         private const double MostHelp = 95;
         /// <summary>Slower than this the path has no direction worth bending.</summary>
@@ -25,6 +23,25 @@ namespace BlackHorizon.FlightPhysics
         private const double HelpedAngles = 7;
         /// <summary>Metres above the ground where the nose has to be in line with the runway.</summary>
         private const double LinedUpHeight = 25;
+        /// <summary>The help lets go for this many seconds whenever the airframe touches something.</summary>
+        private const double TouchPause = 0.35;
+        /// <summary>The hardest a torn part can throw the rest about, m/s, and rad/s about the long axis and about the others.</summary>
+        private const double MostJolt = 9;
+        private const double MostRoll = 6;
+        private const double MostTwist = 1.5;
+        /// <summary>A tumbling wreck does not spin faster than this, rad/s.</summary>
+        private const double MostSpin = 6.5;
+        /// <summary>What a part that the air tears off does to the rest, as a multiple of its own momentum.</summary>
+        private const double TornInFlight = 0.3;
+        /// <summary>Strength that a wing full of holes still has.</summary>
+        private const double WeakestWing = 0.3;
+        /// <summary>The share of the help beyond physics that the wings feel.</summary>
+        private const double HelpedLoad = 0.75;
+        /// <summary>Afloat and slower than this, m/s, the flight is over.</summary>
+        private const double DitchedSpeed = 13;
+        private const double RestSeconds = 1.2;
+        /// <summary>Share of the sink rate that a leg takes with it when it folds.</summary>
+        private const double FoldingLeg = 0.2;
 
         private readonly AircraftConfig _config;
         private readonly IAeroModel _aero;
@@ -32,6 +49,9 @@ namespace BlackHorizon.FlightPhysics
         private readonly TurbofanEngine _engine;
         private readonly LandingGearSystem _gear;
         private readonly FlightControlComputer _computer;
+        private readonly AirframeDamage _damage;
+        private readonly HullContacts _contacts;
+        private readonly AirframePart[] _legs;
         private readonly Actuator _elevator;
         private readonly Actuator _aileron;
         private readonly Actuator _rudder;
@@ -46,7 +66,7 @@ namespace BlackHorizon.FlightPhysics
         private double _helpShare;
         private double _accumulator;
         private double _airborneSeconds;
-        private double _sinceScrape;
+        private double _restSeconds;
         private bool _wasOnGround;
         private bool _overStressed;
         private bool _fuelReported;
@@ -56,6 +76,9 @@ namespace BlackHorizon.FlightPhysics
         public TurbofanEngine Engine => _engine;
         public LandingGearSystem Gear => _gear;
         public FlightControlComputer Computer => _computer;
+        public AirframeDamage Damage => _damage;
+        /// <summary>What stands in the way besides the ground. Nothing: only the ground.</summary>
+        public IObstacles Obstacles { get; set; }
         public WindField Wind { get; set; }
         public IGroundModel Ground { get; set; }
         public double FuelKg { get; private set; }
@@ -82,6 +105,9 @@ namespace BlackHorizon.FlightPhysics
             _engine = new TurbofanEngine(config.engine);
             _gear = new LandingGearSystem(config.gear);
             _computer = new FlightControlComputer(config, _aero);
+            _damage = new AirframeDamage(config);
+            _contacts = new HullContacts(config, _damage, e => EventRaised?.Invoke(e));
+            _legs = Array.ConvertAll(config.gear.struts, s => s.side < 0 ? AirframePart.LeftGear : s.side > 0 ? AirframePart.RightGear : AirframePart.NoseGear);
             ActuatorConfig a = config.actuators;
             _elevator = new Actuator(-a.elevatorLimit, a.elevatorLimit, a.elevatorRate, a.bandwidth);
             _aileron = new Actuator(-a.aileronLimit, a.aileronLimit, a.aileronRate, a.bandwidth);
@@ -144,6 +170,28 @@ namespace BlackHorizon.FlightPhysics
             RefreshTelemetry(trim.throttle, gearDown);
         }
 
+        /// <summary>Everything whole again, in place.</summary>
+        public void Repair(double throttle)
+        {
+            _damage.Repair();
+            _gear.Repair();
+            _overStressed = false;
+            if (!_engine.Running)
+            {
+                _engine.Reset(throttle, running: true);
+            }
+        }
+
+        /// <summary>A blow that does not come from the ground or an obstacle.</summary>
+        /// <param name="loss">Share of the strength of that part.</param>
+        public void Hit(AirframePart part, double loss, CrashCause cause, in Vec3d at)
+        {
+            if (!Crashed)
+            {
+                _contacts.Strike(_state, part, loss, cause, 0, null, at, _state.velocity * -TornInFlight);
+            }
+        }
+
         private void FinishReset(bool onGround, double throttle, bool gearDown, double loadFactor)
         {
             _previous = _state;
@@ -160,7 +208,9 @@ namespace BlackHorizon.FlightPhysics
             _helpShare = 0;
             _accumulator = 0;
             _airborneSeconds = 0;
-            _sinceScrape = ScrapeInterval;
+            _restSeconds = 0;
+            _damage.Repair();
+            _contacts.Reset();
             _wasOnGround = onGround;
             _overStressed = false;
             _fuelReported = false;
@@ -231,10 +281,13 @@ namespace BlackHorizon.FlightPhysics
             ControlSensors sensors = Sensors(flow, air, gravity);
 
             _gear.StepExtension(input.gearDown, sensors.weightOnWheels, Dt);
-            double thrustMoment = _engine.Thrust * _config.engine.thrustLineOffset;
-            SurfacePositions command = _computer.Update(sensors, input, mass, _surfaces,
-                _config.engine.angularMomentum, thrustMoment, Dt);
-            MoveSurfaces(command, Dt);
+            double thrustMoment = _engine.Thrust * _damage.Thrust * _config.engine.thrustLineOffset;
+            if (_damage.Controllable)
+            {
+                SurfacePositions command = _computer.Update(sensors, input, mass, _surfaces,
+                    _config.engine.angularMomentum, thrustMoment, Dt);
+                MoveSurfaces(command, Dt);
+            }
 
             bool hasFuel = InfiniteFuel || FuelKg > 0;
             if (!hasFuel && !_fuelReported)
@@ -243,7 +296,7 @@ namespace BlackHorizon.FlightPhysics
                 Raise(FlightEventKind.FuelExhausted, 0, null);
             }
 
-            _engine.Step(input.throttle, altitude, flow.mach, hasFuel, Dt);
+            _engine.Step(input.throttle, altitude, flow.mach, hasFuel && _damage.Thrust > 0, Dt);
             if (!InfiniteFuel)
             {
                 FuelKg = Math.Max(0, FuelKg - _engine.FuelFlow * Dt);
@@ -251,8 +304,13 @@ namespace BlackHorizon.FlightPhysics
 
             // Forces and moments about the centre of gravity, body axes.
             _aero.Evaluate(flow, _surfaces, out AeroCoefficients c);
+            if (_damage.Any)
+            {
+                _damage.Disturb(ref c, flow, _surfaces, _aero);
+            }
+
             double qs = flow.dynamicPressure * _config.geometry.wingArea;
-            Vec3d force = new Vec3d(c.cx * qs + _engine.Thrust, c.cy * qs, c.cz * qs);
+            Vec3d force = new Vec3d(c.cx * qs + _engine.Thrust * _damage.Thrust, c.cy * qs, c.cz * qs);
             Vec3d moment = new Vec3d(
                 c.cl * qs * _config.geometry.wingSpan,
                 c.cm * qs * _config.geometry.meanChord + thrustMoment,
@@ -264,14 +322,25 @@ namespace BlackHorizon.FlightPhysics
             force += contact.force;
             moment += contact.moment;
 
-            if (nearGround && !HullContacts(ref force, ref moment))
+            _contacts.Begin();
+            if (nearGround)
             {
-                _specificForce = force / mass.mass;
+                _contacts.Ground(_state, mass, Ground, _gear.Collapsed, ref force, ref moment);
+            }
+
+            if (Obstacles != null && agl < Obstacles.Tallest + ContactHeight)
+            {
+                _contacts.Obstacles(_state, Obstacles, _gear.Position, ref force, ref moment);
+            }
+
+            _specificForce = force / mass.mass;
+            if (_damage.Destroyed)
+            {
+                Crash(_contacts.Cause, _contacts.Severity, _contacts.Point);
                 UpdateTelemetry(input, flow, wind, agl);
                 return;
             }
 
-            _specificForce = force / mass.mass;
             Vec3d acceleration = _state.attitude.Rotate(_specificForce);
             acceleration.z += SimMath.StandardGravity;
             Vec3d angular = mass.AngularAcceleration(_state.angularVelocity, moment, _config.engine.angularMomentum);
@@ -285,7 +354,10 @@ namespace BlackHorizon.FlightPhysics
             _state.attitude = _state.attitude.Integrate(_state.angularVelocity, Dt);
 
             HandleGroundTransitions(contact);
+            CheckLegs();
             CheckStructure();
+            Jolt(mass);
+            CheckRest();
             UpdateTelemetry(input, flow, wind, agl);
         }
 
@@ -294,7 +366,7 @@ namespace BlackHorizon.FlightPhysics
         {
             Vec3d v = _state.velocity;
             double speed = v.Magnitude;
-            if (!wanted.active || _wasOnGround || speed < SlowestHelped)
+            if (!wanted.active || _wasOnGround || speed < SlowestHelped || _contacts.SinceTouch < TouchPause || !_damage.Controllable)
             {
                 _helpShare = 0;
                 _push = Vec3d.Zero;
@@ -303,7 +375,7 @@ namespace BlackHorizon.FlightPhysics
 
             _helpShare = Math.Min(1, _helpShare + StepSize / HelpDelay);
             Vec3d missing = Vec3d.Cross(wanted.turning, v) + v * (wanted.acceleration / speed) - acceleration;
-            _push = missing * (_helpShare * Math.Min(1, MostHelp / Math.Max(1e-6, missing.Magnitude)));
+            _push = missing * (_helpShare * Math.Min(1, MostHelp * _damage.Authority / Math.Max(1e-6, missing.Magnitude)));
             acceleration += _push;
 
             // The nose turns with the path, keeps the angle of attack the flight control computer asks for and no sideslip. It
@@ -368,57 +440,8 @@ namespace BlackHorizon.FlightPhysics
             _surfaces.gear = _gear.Position;
         }
 
-        // Returns false when the contact destroyed the aircraft.
-        private bool HullContacts(ref Vec3d force, ref Vec3d moment)
-        {
-            _sinceScrape += StepSize;
-            foreach (ContactPointConfig point in _config.hullPoints)
-            {
-                Vec3d world = _state.position + _state.attitude.Rotate(point.position);
-                Ground.Sample(world.x, world.y, out GroundSample g);
-                double depth = g.elevation + world.z;
-                if (depth <= 0)
-                {
-                    continue;
-                }
-
-                Vec3d velocity = _state.velocity
-                    + _state.attitude.Rotate(Vec3d.Cross(_state.angularVelocity, point.position));
-                double closing = -Vec3d.Dot(velocity, g.normal);
-                double sliding = (velocity + g.normal * closing).Magnitude;
-                bool soft = g.surface != SurfaceKind.Water && g.surface != SurfaceKind.Rock;
-                if (closing > point.toleranceSpeed || !soft || (sliding > 25 && !SurfaceFriction.IsPaved(g.surface)))
-                {
-                    Crash(g.surface == SurfaceKind.Water ? CrashCause.Water
-                        : _gear.Collapsed ? CrashCause.GearCollapse : CrashCause.Terrain, closing, point.name);
-                    return false;
-                }
-
-                if (_sinceScrape >= ScrapeInterval)
-                {
-                    _sinceScrape = 0;
-                    Raise(FlightEventKind.HullScrape, Math.Max(closing, 0), point.name);
-                }
-
-                double load = Math.Max(0, 900000 * depth + 60000 * closing);
-                Vec3d slide = velocity + g.normal * closing;
-                Vec3d friction = slide * (-0.35 * load / Math.Max(slide.Magnitude, 0.5));
-                Vec3d body = _state.attitude.InverseRotate(g.normal * load + friction);
-                force += body;
-                moment += Vec3d.Cross(point.position, body);
-            }
-
-            return true;
-        }
-
         private void HandleGroundTransitions(in GearForces contact)
         {
-            if (contact.touchdownSpeed > _config.gear.ultimateSinkRate)
-            {
-                _gear.Collapse();
-                Raise(FlightEventKind.GearCollapse, contact.touchdownSpeed, null);
-            }
-
             if (contact.mainOnGround)
             {
                 if (!_wasOnGround && _airborneSeconds > 0.5)
@@ -439,23 +462,101 @@ namespace BlackHorizon.FlightPhysics
             }
         }
 
+        // Every leg takes its own blow: one that comes down too hard folds, and water tears off what is dragged through it.
+        private void CheckLegs()
+        {
+            GearConfig gear = _config.gear;
+            for (int i = 0; i < _legs.Length; i++)
+            {
+                StrutState strut = _gear.Struts[i];
+                if (strut.broken)
+                {
+                    continue;
+                }
+
+                double loss = strut.touchdownSpeed > gear.ultimateSinkRate ? 1
+                    : 0.8 * SimMath.Clamp01((strut.touchdownSpeed - gear.limitSinkRate) / (gear.ultimateSinkRate - gear.limitSinkRate));
+                if (strut.wet)
+                {
+                    loss += _state.velocity.SqrMagnitude / 2000 * StepSize;
+                }
+
+                Vec3d at = _state.position + _state.attitude.Rotate(gear.struts[i].contact);
+                _contacts.Strike(_state, _legs[i], loss, strut.wet ? CrashCause.Water : CrashCause.GearCollapse, strut.touchdownSpeed,
+                    null, at, _state.velocity * -TornInFlight);
+                if (!_damage.Has(_legs[i]))
+                {
+                    // Even a leg that folds has taken part of the blow.
+                    _state.velocity.z *= strut.touchdownSpeed > gear.limitSinkRate ? 1 - FoldingLeg : 1;
+                    _gear.Break(i);
+                    Raise(FlightEventKind.GearCollapse, strut.touchdownSpeed, null);
+                }
+            }
+        }
+
+        // A wing breaks when it carries too much, and one with holes carries less.
         private void CheckStructure()
         {
-            double nz = Math.Abs(_specificForce.z) / SimMath.StandardGravity;
-            double limit = _config.limits.structuralLoadFactor;
-            if (nz <= limit || _wasOnGround)
+            if (_wasOnGround || _contacts.SinceTouch < TouchPause || !_damage.Controllable)
             {
                 return;
             }
 
-            if (nz > limit * 1.5)
+            double lift = Math.Abs(_specificForce.z), felt = HelpedLoad * (_specificForce + _state.attitude.InverseRotate(_push)).Magnitude;
+            double load = Math.Max(lift, felt) / SimMath.StandardGravity;
+            double limit = _config.limits.structuralLoadFactor * SimMath.Lerp(WeakestWing, 1, _damage.WingStrength);
+            if (load <= limit)
             {
-                Crash(CrashCause.StructuralFailure, nz, null);
+                return;
             }
-            else if (!_overStressed)
+
+            if (!_overStressed)
             {
                 _overStressed = true;
-                Raise(FlightEventKind.OverStress, nz, null);
+                Raise(FlightEventKind.OverStress, load, null);
+            }
+
+            double left = _damage.Health(AirframePart.LeftWing), right = _damage.Health(AirframePart.RightWing);
+            AirframePart wing = left < right || (left == right && _state.angularVelocity.x > 0) ? AirframePart.LeftWing : AirframePart.RightWing;
+            Vec3d at = _state.position + _state.attitude.Rotate(_damage.Config(wing).from);
+            _contacts.Strike(_state, wing, load > limit * 1.5 ? 1 : 2 * (load / limit - 1) * StepSize, CrashCause.StructuralFailure, load,
+                null, at, _state.velocity * -TornInFlight);
+        }
+
+        // Whatever was torn off in this step pulled at the rest.
+        private void Jolt(in MassProperties mass)
+        {
+            if (_contacts.Impulse.SqrMagnitude > 0)
+            {
+                _state.velocity += Limited(_contacts.Impulse / mass.mass, MostJolt);
+                Vec3d twist = mass.AngularAcceleration(Vec3d.Zero, _contacts.AngularImpulse, 0);
+                double roll = SimMath.Clamp(twist.x, -MostRoll, MostRoll);
+                twist.x = 0;
+                _state.angularVelocity += Limited(twist, MostTwist) + new Vec3d(roll, 0, 0);
+            }
+
+            if (!_damage.Controllable)
+            {
+                _state.angularVelocity = Limited(_state.angularVelocity, MostSpin);
+            }
+        }
+
+        private static Vec3d Limited(in Vec3d v, double most) => v * Math.Min(1, most / Math.Max(1e-9, v.Magnitude));
+
+        // Without wheels, or on the water, the flight ends where the aircraft comes to rest.
+        private void CheckRest()
+        {
+            double speed = _state.velocity.Magnitude;
+            if (_contacts.InWater && speed < DitchedSpeed)
+            {
+                Crash(CrashCause.Ditched, speed, null);
+                return;
+            }
+
+            _restSeconds = _contacts.Resting && speed < 1 ? _restSeconds + StepSize : 0;
+            if (_restSeconds > RestSeconds)
+            {
+                Crash(CrashCause.Stranded, 0, null);
             }
         }
 
@@ -527,7 +628,7 @@ namespace BlackHorizon.FlightPhysics
             t.turbineTemperature = _engine.TurbineTemperature;
             t.afterburner = _engine.Afterburner;
             t.nozzle = _engine.Nozzle;
-            t.thrust = _engine.Thrust;
+            t.thrust = _engine.Thrust * _damage.Thrust;
             t.fuelFlowKgPerHour = _engine.FuelFlow * 3600;
             t.fuelKg = FuelKg;
             t.fuelFraction = _config.mass.fuelCapacityKg > 0 ? FuelKg / _config.mass.fuelCapacityKg : 0;
@@ -537,6 +638,7 @@ namespace BlackHorizon.FlightPhysics
             t.gear = _gear.Position;
             t.gearHandleDown = input.gearDown;
             t.weightOnWheels = _wasOnGround;
+            t.onHull = _contacts.Resting;
             t.alphaLimiting = _computer.AlphaLimiting && !_wasOnGround;
             t.windNed = wind;
 

@@ -13,7 +13,10 @@ namespace BlackHorizon.Effects
         public Vec3d wind;
         public FlightTelemetry telemetry;
         public double wetness;
+        /// <summary>The aircraft has come to an end: only its pieces are left.</summary>
         public bool crashed;
+        /// <summary>What it has lost so far, or nothing.</summary>
+        public AirframeDamage damage;
         /// <summary>Height of the ground under the aircraft, metres above the sea.</summary>
         public double groundHeight;
     }
@@ -23,29 +26,39 @@ namespace BlackHorizon.Effects
     /// </summary>
     public sealed class EffectsDirector
     {
-        private const double ColumnSeconds = 40;
+        /// <summary>Seconds that what is left of a fuselage burns, and a wing full of fuel.</summary>
+        public const double WreckBurns = 40;
+        public const double WingBurns = 14;
+        private const int VapourPoints = 90;
+        private const int ContrailPoints = 170;
+        private const int SmokePoints = 80;
+        /// <summary>Mass of a piece whose smoke is as thick as that of a whole aircraft, kilograms.</summary>
+        private const double Heavy = 4000;
 
         private readonly RibbonTrail[] _trails =
         {
-            new RibbonTrail(90, 5, 1.5, 0.10, 0.9),
-            new RibbonTrail(90, 5, 1.5, 0.10, 0.9),
-            new RibbonTrail(170, 30, 26, 1.4, 26),
+            new RibbonTrail(VapourPoints, 5, 1.5, 0.10, 0.9),
+            new RibbonTrail(VapourPoints, 5, 1.5, 0.10, 0.9),
+            new RibbonTrail(ContrailPoints, 30, 26, 1.4, 26),
+            new RibbonTrail(SmokePoints, 9, 3.2, 0.25, 4.5, 0.72),
+            new RibbonTrail(SmokePoints, 12, 5, 0.9, 9, 0.12),
         };
 
         private readonly Vec3d[] _trailSources = new Vec3d[3];
         private readonly Vec3d[] _tyres = new Vec3d[3];
+        private readonly double[] _pieceClocks = new double[DebrisField.Capacity];
         private double _tyreClock;
-        private double _columnClock;
-        private double _columnAge = ColumnSeconds;
-        private Vec3d _column;
 
         public PuffField Puffs { get; } = new PuffField();
-        /// <summary>Left wingtip, right wingtip, engine.</summary>
-        public const int TrailCount = 3;
-        public const int MaxTrailVertices = 2 * (90 + 90 + 170);
+        /// <summary>Everything that has come off an aircraft.</summary>
+        public DebrisField Debris { get; } = new DebrisField();
+        /// <summary>Left wingtip, right wingtip, contrail, what leaks where something broke off, a damaged engine.</summary>
+        public const int TrailCount = 5;
+        public const int MaxTrailVertices = 2 * (2 * VapourPoints + ContrailPoints + 2 * SmokePoints);
 
         public EffectsDirector()
         {
+            Debris.Hit += ComeDown;
             _trailSources[0] = new Vec3d(-1.9, -4.6, 0);
             _trailSources[1] = new Vec3d(-1.9, 4.6, 0);
             _trailSources[2] = new Vec3d(-7, 0, -0.1);
@@ -68,44 +81,143 @@ namespace BlackHorizon.Effects
         public void Clear()
         {
             Puffs.Clear();
+            Debris.Clear();
             foreach (RibbonTrail trail in _trails)
             {
                 trail.Clear();
             }
-
-            _columnAge = ColumnSeconds;
         }
 
-        public void Update(in EffectsFrame f, AirframeEffects strengths, double dt)
+        public void Update(in EffectsFrame f, AirframeEffects strengths, IGroundModel ground, double dt)
         {
             for (int i = 0; i < 3; i++)
             {
-                double strength = f.crashed ? 0 : i < 2 ? strengths.TipTrails : strengths.Contrail;
+                bool there = f.damage == null || i == 2 || f.damage.Has(i == 0 ? AirframePart.LeftTip : AirframePart.RightTip);
+                double strength = f.crashed || !there ? 0 : i < 2 ? strengths.TipTrails : strengths.Contrail;
                 _trails[i].Update(f.position + f.attitude.Rotate(_trailSources[i]), strength, f.wind, dt);
             }
+
+            Wounds(f, dt);
+            Debris.Update(ground, f.wind, dt);
+            Burn(dt);
 
             if (!f.crashed && f.telemetry.weightOnWheels)
             {
                 RollingWheels(f, strengths, dt);
             }
 
-            if (_columnAge < ColumnSeconds)
+            Puffs.Update(f.wind, dt);
+        }
+
+        private static readonly AirframePart[] Leaking =
+        {
+            AirframePart.LeftWing, AirframePart.RightWing, AirframePart.LeftTip, AirframePart.RightTip,
+        };
+
+        // Fuel and smoke stream out where something is missing or full of holes.
+        private void Wounds(in EffectsFrame f, double dt)
+        {
+            double leak = 0, smoke = 0;
+            Vec3d where = _trailSources[2];
+            if (f.damage != null && f.damage.Any && !f.crashed)
             {
-                _columnAge += dt;
-                _columnClock -= dt;
-                if (_columnClock <= 0)
+                foreach (AirframePart part in Leaking)
                 {
-                    _columnClock = 0.16 + 0.004 * _columnAge;
-                    Puffs.Emit(PuffKind.Smoke, _column + Puffs.Scatter(1.5), new Vec3d(0, 0, -5) + Puffs.Scatter(1.5),
-                        1 - 0.5 * _columnAge / ColumnSeconds);
-                    if (_columnAge < 14)
+                    double open = f.damage.Config(part) == null ? 0 : f.damage.Has(part) ? 0.6 * (1 - f.damage.Health(part)) : 1;
+                    if (open > leak)
                     {
-                        Puffs.Emit(PuffKind.Fire, _column + Puffs.Scatter(2), new Vec3d(0, 0, -2) + Puffs.Scatter(1), 0.45);
+                        leak = open;
+                        where = f.damage.Config(part).from;
                     }
+                }
+
+                smoke = f.damage.Config(AirframePart.Engine) == null ? 0 : 1 - f.damage.Health(AirframePart.Engine);
+            }
+
+            _trails[3].Update(f.position + f.attitude.Rotate(where), 0.5 * leak, f.wind, dt);
+            _trails[4].Update(f.position + f.attitude.Rotate(_trailSources[2]), 0.75 * SimMath.SmoothStep(0.05, 0.6, smoke), f.wind, dt);
+        }
+
+        // Burning pieces trail smoke while they fly and stand under a column of it when they lie still.
+        private void Burn(double dt)
+        {
+            for (int i = 0; i < DebrisField.Capacity; i++)
+            {
+                ref readonly DebrisPiece piece = ref Debris[i];
+                if (piece.id == 0 || piece.fire <= 0)
+                {
+                    _pieceClocks[i] = 0;
+                    continue;
+                }
+
+                _pieceClocks[i] -= dt;
+                if (_pieceClocks[i] > 0)
+                {
+                    continue;
+                }
+
+                bool main = (piece.parts & 1) != 0;
+                double speed = piece.velocity.Magnitude, left = SimMath.Clamp01(piece.fire / (main ? WreckBurns : WingBurns));
+                double size = (main ? 1 : 0.42) * (0.5 + 0.5 * left);
+                _pieceClocks[i] = SimMath.Lerp(0.32 - 0.16 * left, 0.075, SimMath.SmoothStep(8, 60, speed)) * (main ? 1 : 1.7);
+                Vec3d at = piece.centre + Puffs.Scatter(main ? 1.5 : 0.5);
+                Puffs.Emit(PuffKind.Smoke, at, piece.velocity * 0.15 + new Vec3d(0, 0, -5) + Puffs.Scatter(1.5), size);
+                if (left > 0.6 || speed > 20)
+                {
+                    Puffs.Emit(PuffKind.Fire, at, piece.velocity * 0.55 + new Vec3d(0, 0, -2) + Puffs.Scatter(1), 0.45 * size);
+                }
+            }
+        }
+
+        // A piece came down: dust or water, and sparks from the hard ones.
+        private void ComeDown(DebrisHit hit)
+        {
+            double weight = SimMath.Clamp(Math.Sqrt(hit.massKg / Heavy), 0.12, 1), blow = SimMath.Clamp01(hit.closing / 30);
+            Vec3d along = new Vec3d(hit.velocity.x, hit.velocity.y, 0) * 0.35;
+            if (hit.water)
+            {
+                int drops = 5 + (int)(16 * weight);
+                for (int i = 0; i < drops; i++)
+                {
+                    double height = (double)i / drops;
+                    Vec3d thrown = along * (1 - 0.5 * height) + Puffs.Scatter(3.5);
+                    thrown.z = -(3 + 15 * height * height * (0.4 + blow)) * (0.45 + 0.55 * weight);
+                    Puffs.Emit(PuffKind.Splash, hit.position, thrown, 0.35 + 0.6 * weight);
+                }
+
+                return;
+            }
+
+            int puffs = 1 + (int)(5 * weight * (0.4 + blow));
+            for (int i = 0; i < puffs; i++)
+            {
+                Vec3d thrown = along + Puffs.Scatter(3 + 5 * blow);
+                thrown.z = -Math.Abs(thrown.z) * 0.8 - 1;
+                Puffs.Emit(PuffKind.Dust, hit.position, thrown, 0.35 + 0.75 * weight);
+                Puffs.Emit(PuffKind.Clod, hit.position, thrown * 1.4 + new Vec3d(0, 0, -4 * blow) + Puffs.Scatter(4), 0.5 + 0.6 * weight);
+                Puffs.Emit(PuffKind.Spark, hit.position, hit.velocity * 0.5 + Puffs.Scatter(7) + new Vec3d(0, 0, -3), 1.2);
+            }
+        }
+
+        /// <summary>Something was torn off: sparks, scraps and, from a wing, burning fuel.</summary>
+        public void Tear(in Vec3d at, in Vec3d velocity, double massKg, bool fuel)
+        {
+            double size = SimMath.Clamp(Math.Sqrt(massKg / 700), 0.35, 1);
+            for (int i = 0; i < 8 + (int)(10 * size); i++)
+            {
+                Puffs.Emit(PuffKind.Spark, at, velocity * 0.6 + Puffs.Scatter(12) + new Vec3d(0, 0, -2), 1.5);
+                if (i % 3 == 0)
+                {
+                    Puffs.Emit(PuffKind.Clod, at, velocity * 0.7 + Puffs.Scatter(9), 0.4 + 0.4 * size);
                 }
             }
 
-            Puffs.Update(f.wind, dt);
+            Puffs.Emit(PuffKind.Dust, at, velocity * 0.4 + Puffs.Scatter(3), 0.6 * size);
+            for (int i = 0; fuel && i < 5; i++)
+            {
+                Puffs.Emit(PuffKind.Fire, at + Puffs.Scatter(0.8), velocity * 0.75 + Puffs.Scatter(6), 0.45);
+                Puffs.Emit(PuffKind.Smoke, at + Puffs.Scatter(1), velocity * 0.6 + Puffs.Scatter(5), 0.3);
+            }
         }
 
         private void RollingWheels(in EffectsFrame f, AirframeEffects strengths, double dt)
@@ -144,6 +256,7 @@ namespace BlackHorizon.Effects
             Puffs.Emit(PuffKind.Dust, at, velocity * 0.2, SimMath.Clamp(0.4 + strength * 0.1, 0.4, 1));
         }
 
+        /// <summary>The end of an aircraft at speed: a ball of fire, or a column of water.</summary>
         public void Crash(in Vec3d at, in Vec3d velocity, double groundHeight, bool water)
         {
             Vec3d along = velocity * 0.22;
@@ -153,7 +266,6 @@ namespace BlackHorizon.Effects
             if (water)
             {
                 Splash(centre, along);
-                _columnAge = ColumnSeconds;
                 return;
             }
 
@@ -168,14 +280,18 @@ namespace BlackHorizon.Effects
                 }
             }
 
-            for (int i = 0; i < 24; i++)
+            for (int i = 0; i < 36; i++)
             {
                 Puffs.Emit(PuffKind.Spark, centre, along + Puffs.Scatter(34) + new Vec3d(0, 0, -12), 2.2);
+                Puffs.Emit(PuffKind.Clod, centre + Puffs.Scatter(2), along + Puffs.Scatter(20) + new Vec3d(0, 0, -16), 0.7 + 1.2 * (i % 5) / 4);
             }
 
-            _column = centre;
-            _columnAge = 0;
-            _columnClock = 0.4;
+            for (int i = 0; i < 10; i++)
+            {
+                Vec3d skirt = along * 0.8 + Puffs.Scatter(15);
+                skirt.z = -1 - 0.2 * Math.Abs(skirt.z);
+                Puffs.Emit(PuffKind.Dust, centre, skirt, 1.7);
+            }
         }
 
         // A column of water in the middle, a low ring around it and mist that stays longest.

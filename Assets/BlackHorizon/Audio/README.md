@@ -7,7 +7,7 @@ recordings of an engine and must be replaced before release. `docs/ASSET_REQUIRE
 | Files | Use |
 |---|---|
 | `Roar`, `Whine`, `Burner`, `Wind`, `Tyres`, `Cabin` | Seamless five-second loops. `FlightSoundscape` sets the gain, pitch and low-pass filter of each one every frame |
-| `Click`, `ThrottleGate`, `ThrottleGateThrough`, `GearMoving`, `GearLocked`, `GearBlocked`, `Liftoff`, `Touchdown`, `Scrape`, `OverStress`, `Crash`, `Splash`, `Landed`, `GuideStep`, `Caution`, `PullUp` | One-shots, one per `SessionCue` |
+| `Click`, `ThrottleGate`, `ThrottleGateThrough`, `GearMoving`, `GearLocked`, `GearBlocked`, `Liftoff`, `Touchdown`, `Scrape`, `OverStress`, `Crash`, `Splash`, `Tear`, `Debris`, `Repaired`, `Landed`, `GuideStep`, `Caution`, `PullUp` | One-shots, one per `SessionCue` |
 | `Theme` | Menu music, 53 seconds, loops |
 
 Rebuild with `python3 tools/audio/build_sounds.py` (needs numpy and ffmpeg), or name single files: `… build_sounds.py Roar Whine`.

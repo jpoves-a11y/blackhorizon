@@ -51,14 +51,14 @@ namespace BlackHorizon.Game.Rendering
             _depthMaterial = new Material(shaders.depth) { hideFlags = HideFlags.HideAndDontSave };
             _lineMaterial = new Material(shaders.lines) { hideFlags = HideFlags.HideAndDontSave };
             _terrain = new TerrainView(terrain, shaders.terrain);
-            _trees = new TreeView(terrain, shaders.trees, _depthMaterial, 
-                new TreeView.Kind { Near = content.conifers[0], Far = content.conifers[1], Height = 15, Spread = 0.95f },
-                new TreeView.Kind { Near = content.broadleaves[0], Far = content.broadleaves[1], Height = 10.5f, Spread = 1 });
+            _trees = new TreeView(terrain, shaders.trees, _depthMaterial,
+                new TreeView.Kind { Near = content.conifers[0], Far = content.conifers[1], Height = (float)SceneryScatter.ConiferHeight, Spread = (float)SceneryScatter.ConiferSpread },
+                new TreeView.Kind { Near = content.broadleaves[0], Far = content.broadleaves[1], Height = (float)SceneryScatter.BroadleafHeight, Spread = (float)SceneryScatter.BroadleafSpread });
             _aircraft = new AirframeView(aircraft, rig, shaders.aircraft, shaders.burner, shaders.glass, shaders.volumes, _lineMaterial, _depthMaterial);
             _scenery = new SceneryView(terrain, content.props, content.windsockCloth, aircraft.parked[0], aircraft.parked[1],
                 shaders.props, shaders.airfield, _aircraft.Outside, _depthMaterial);
             _sea = new SeaView(shaders.sky, shaders.ocean);
-            _lamps = new LampView(terrain, rig.Definition, shaders.lamps);
+            _lamps = new LampView(terrain, shaders.lamps);
             _trails = new TrailView(shaders.trails);
             _passes = new FramePasses(this, shaders.frame);
 
@@ -127,7 +127,6 @@ namespace BlackHorizon.Game.Rendering
         internal void Bind(RasterCommandBuffer cmd, View view)
         {
             view.Bind(cmd);
-            cmd.SetGlobalVector(ShaderIds.BodyAt, view.FromEye(Frame.Session.Position));
             cmd.SetGlobalVector(ShaderIds.Air, Frame.Air(view == _mirror));
         }
 
@@ -135,13 +134,10 @@ namespace BlackHorizon.Game.Rendering
 
         internal void DrawAircraftShadow(RasterCommandBuffer cmd)
         {
-            if (Frame.Flying)
-            {
-                BindLight(cmd, _shadows.NearView, Frame.BodyAt);
-                cmd.SetGlobalDepthBias(2, 1.5f);
-                _aircraft.DrawDepth(cmd);
-                cmd.SetGlobalDepthBias(0, 0);
-            }
+            BindLight(cmd, _shadows.NearView, Frame.BodyAt);
+            cmd.SetGlobalDepthBias(2, 1.5f);
+            _aircraft.DrawDepth(cmd, Frame, Frame.BodyAt, _shadows.NearHalf);
+            cmd.SetGlobalDepthBias(0, 0);
         }
 
         internal void DrawWideShadow(RasterCommandBuffer cmd)
@@ -164,7 +160,7 @@ namespace BlackHorizon.Game.Rendering
             _lamps.Draw(cmd, Frame, true);
             if (Frame.Flying)
             {
-                _aircraft.DrawExhaust(cmd, Frame, true);
+                _aircraft.DrawExhaust(cmd, Frame, _mirror);
             }
 
             cmd.SetInvertCulling(false);
@@ -198,18 +194,15 @@ namespace BlackHorizon.Game.Rendering
             if (f.Flying)
             {
                 _aircraft.DrawVapour(cmd, f);
-                _aircraft.DrawExhaust(cmd, f, false);
-                if (!f.Cockpit)
-                {
-                    _aircraft.DrawCanopyFromOutside(cmd, f);
-                }
+                _aircraft.DrawExhaust(cmd, f, f.View);
             }
 
+            _aircraft.DrawCanopiesFromOutside(cmd, f);
             _lamps.Draw(cmd, f, false);
             if (f.Cockpit && f.Flying)
             {
                 f.View.BindCockpit(cmd);
-                _aircraft.DrawGlassFromInside(cmd);
+                _aircraft.DrawGlassFromInside(cmd, f);
             }
         }
 
@@ -229,7 +222,7 @@ namespace BlackHorizon.Game.Rendering
         internal void DescribeHeat(out Vector4 axis, out Vector4 shape)
         {
             View view = Frame.View;
-            Vector3 nozzle = view.Project(Frame.OnBody(_aircraft.Nozzle)), end = view.Project(Frame.OnBody(_aircraft.Nozzle + 14 * Vector3.back));
+            Vector3 nozzle = view.Project(_aircraft.Exhaust(0)), end = view.Project(_aircraft.Exhaust(14));
             bool visible = Frame.Flying && !Frame.Cockpit && nozzle.z > 2 && end.z > 2;
             axis = new Vector4(nozzle.x, nozzle.y, end.x, end.y);
             shape = !visible ? Vector4.zero : new Vector4((float)Frame.Effects.HeatHaze, 0.45f / (nozzle.z * view.TanY), 1.1f / (end.z * view.TanY), Mathf.Min(nozzle.z, end.z) - 0.6f);
@@ -258,20 +251,14 @@ namespace BlackHorizon.Game.Rendering
         {
             cmd.SetGlobalMatrix(ShaderIds.ViewProjection, view);
             cmd.SetGlobalVector(ShaderIds.Eye, centre);
-            cmd.SetGlobalVector(ShaderIds.BodyAt, Frame.BodyAt - centre);
         }
 
         private void DrawSolids(RasterCommandBuffer cmd, View view, Vector4 beam, Vector4 beamDirection)
         {
             FrameState f = Frame;
-            bool mirror = view != f.View;
-            if (f.Flying && (mirror || !f.Cockpit))
-            {
-                _aircraft.DrawFromOutside(cmd, f, view);
-            }
-
+            _aircraft.DrawFromOutside(cmd, f, view);
             _scenery.DrawBuildings(cmd, f, view);
-            if (!mirror)
+            if (view == f.View)
             {
                 _trees.Draw(cmd, f, view);
             }

@@ -262,48 +262,290 @@
   "hullPoints": [
     {
       "name": "radome",
+      "part": "Nose",
       "position": {"x": 7.6, "y": 0.0, "z": 0.25},
       "toleranceSpeed": 1.5
     },
     {
       "name": "intake",
+      "part": "Fuselage",
       "position": {"x": 2.6, "y": 0.0, "z": 1.02},
       "toleranceSpeed": 2.5
     },
     {
+      "name": "bulkhead",
+      "part": "Fuselage",
+      "position": {"x": 5.3, "y": 0.0, "z": 0.55},
+      "toleranceSpeed": 2.5
+    },
+    {
       "name": "nozzle",
+      "part": "Fuselage",
       "position": {"x": -5.9, "y": 0.0, "z": 0.3},
       "toleranceSpeed": 2.5
     },
     {
       "name": "leftVentralFin",
+      "part": "Fuselage",
       "position": {"x": -4.6, "y": -0.75, "z": 0.6},
       "toleranceSpeed": 2.5
     },
     {
       "name": "rightVentralFin",
+      "part": "Fuselage",
       "position": {"x": -4.6, "y": 0.75, "z": 0.6},
       "toleranceSpeed": 2.5
     },
     {
       "name": "leftWingtip",
+      "part": "LeftTip",
       "position": {"x": -1.1, "y": -4.75, "z": -0.05},
       "toleranceSpeed": 1.5
     },
     {
       "name": "rightWingtip",
+      "part": "RightTip",
       "position": {"x": -1.1, "y": 4.75, "z": -0.05},
       "toleranceSpeed": 1.5
     },
     {
+      "name": "leftWing",
+      "part": "LeftWing",
+      "position": {"x": -1.0, "y": -3.25, "z": 0.0},
+      "toleranceSpeed": 2.0
+    },
+    {
+      "name": "rightWing",
+      "part": "RightWing",
+      "position": {"x": -1.0, "y": 3.25, "z": 0.0},
+      "toleranceSpeed": 2.0
+    },
+    {
+      "name": "leftStabilator",
+      "part": "LeftTail",
+      "position": {"x": -5.5, "y": -2.8, "z": 0.2},
+      "toleranceSpeed": 1.5
+    },
+    {
+      "name": "rightStabilator",
+      "part": "RightTail",
+      "position": {"x": -5.5, "y": 2.8, "z": 0.2},
+      "toleranceSpeed": 1.5
+    },
+    {
       "name": "canopy",
+      "part": "Fuselage",
       "position": {"x": 3.6, "y": 0.0, "z": -1.25},
       "toleranceSpeed": 0.5
     },
     {
       "name": "finTip",
+      "part": "Fin",
       "position": {"x": -5.4, "y": 0.0, "z": -3.35},
       "toleranceSpeed": 0.5
+    },
+    {
+      "name": "spine",
+      "part": "Fuselage",
+      "position": {"x": -3.6, "y": 0.0, "z": -0.95},
+      "toleranceSpeed": 0.5
+    }
+  ],
+  "parts": [
+    {
+      "part": "Fuselage",
+      "on": "",
+      "from": {"x": 5.5, "y": 0.0, "z": 0.1},
+      "to": {"x": -5.9, "y": 0.0, "z": 0.05},
+      "halfWidth": 0.75,
+      "halfHeight": 0.85,
+      "massKg": 4470.0,
+      "breakSpeed": 13.0,
+      "wear": 0.11,
+      "toughness": 26.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.0
+    },
+    {
+      "part": "Nose",
+      "on": "",
+      "from": {"x": 8.0, "y": 0.0, "z": 0.25},
+      "to": {"x": 5.5, "y": 0.0, "z": 0.1},
+      "halfWidth": 0.35,
+      "halfHeight": 0.4,
+      "massKg": 350.0,
+      "breakSpeed": 6.0,
+      "wear": 0.2,
+      "toughness": 8.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.03
+    },
+    {
+      "part": "RightWing",
+      "on": "",
+      "from": {"x": -0.4, "y": 1.2, "z": 0.0},
+      "to": {"x": -1.05, "y": 3.3, "z": 0.0},
+      "halfWidth": 1.55,
+      "halfHeight": 0.15,
+      "massKg": 520.0,
+      "breakSpeed": 9.0,
+      "wear": 0.28,
+      "toughness": 14.0,
+      "lift": 0.23,
+      "arm": 2.3,
+      "tornDrag": 0.022
+    },
+    {
+      "part": "LeftWing",
+      "on": "",
+      "from": {"x": -0.4, "y": -1.2, "z": 0.0},
+      "to": {"x": -1.05, "y": -3.3, "z": 0.0},
+      "halfWidth": 1.55,
+      "halfHeight": 0.15,
+      "massKg": 520.0,
+      "breakSpeed": 9.0,
+      "wear": 0.28,
+      "toughness": 14.0,
+      "lift": 0.23,
+      "arm": 2.3,
+      "tornDrag": 0.022
+    },
+    {
+      "part": "RightTip",
+      "on": "RightWing",
+      "from": {"x": -1.05, "y": 3.3, "z": 0.0},
+      "to": {"x": -1.45, "y": 4.7, "z": -0.05},
+      "halfWidth": 0.85,
+      "halfHeight": 0.1,
+      "massKg": 150.0,
+      "breakSpeed": 4.0,
+      "wear": 0.6,
+      "toughness": 6.0,
+      "lift": 0.065,
+      "arm": 3.95,
+      "tornDrag": 0.005
+    },
+    {
+      "part": "LeftTip",
+      "on": "LeftWing",
+      "from": {"x": -1.05, "y": -3.3, "z": 0.0},
+      "to": {"x": -1.45, "y": -4.7, "z": -0.05},
+      "halfWidth": 0.85,
+      "halfHeight": 0.1,
+      "massKg": 150.0,
+      "breakSpeed": 4.0,
+      "wear": 0.6,
+      "toughness": 6.0,
+      "lift": 0.065,
+      "arm": 3.95,
+      "tornDrag": 0.005
+    },
+    {
+      "part": "RightTail",
+      "on": "",
+      "from": {"x": -4.6, "y": 1.0, "z": -0.04},
+      "to": {"x": -5.45, "y": 2.85, "z": 0.21},
+      "halfWidth": 0.8,
+      "halfHeight": 0.08,
+      "massKg": 110.0,
+      "breakSpeed": 5.0,
+      "wear": 0.45,
+      "toughness": 6.0,
+      "lift": 0.0,
+      "arm": 1.0,
+      "tornDrag": 0.006
+    },
+    {
+      "part": "LeftTail",
+      "on": "",
+      "from": {"x": -4.6, "y": -1.0, "z": -0.04},
+      "to": {"x": -5.45, "y": -2.85, "z": 0.21},
+      "halfWidth": 0.8,
+      "halfHeight": 0.08,
+      "massKg": 110.0,
+      "breakSpeed": 5.0,
+      "wear": 0.45,
+      "toughness": 6.0,
+      "lift": 0.0,
+      "arm": 1.0,
+      "tornDrag": 0.006
+    },
+    {
+      "part": "Fin",
+      "on": "",
+      "from": {"x": -3.5, "y": 0.0, "z": -0.9},
+      "to": {"x": -4.9, "y": 0.0, "z": -3.3},
+      "halfWidth": 0.95,
+      "halfHeight": 0.08,
+      "massKg": 190.0,
+      "breakSpeed": 5.0,
+      "wear": 0.6,
+      "toughness": 8.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.004
+    },
+    {
+      "part": "Engine",
+      "on": "",
+      "from": {"x": -1.8, "y": 0.0, "z": -0.1},
+      "to": {"x": -5.8, "y": 0.0, "z": -0.15},
+      "halfWidth": 0.5,
+      "halfHeight": 0.5,
+      "massKg": 1500.0,
+      "breakSpeed": 13.0,
+      "wear": 0.1,
+      "toughness": 9.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.0
+    },
+    {
+      "part": "NoseGear",
+      "on": "",
+      "from": {"x": 3.5, "y": 0.0, "z": 0.8},
+      "to": {"x": 3.45, "y": 0.0, "z": 1.7},
+      "halfWidth": 0.25,
+      "halfHeight": 0.2,
+      "massKg": 90.0,
+      "breakSpeed": 6.0,
+      "wear": 0.6,
+      "toughness": 5.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.0
+    },
+    {
+      "part": "RightGear",
+      "on": "",
+      "from": {"x": -0.4, "y": 0.75, "z": 0.6},
+      "to": {"x": -0.55, "y": 1.18, "z": 1.7},
+      "halfWidth": 0.3,
+      "halfHeight": 0.25,
+      "massKg": 170.0,
+      "breakSpeed": 6.0,
+      "wear": 0.6,
+      "toughness": 6.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.0
+    },
+    {
+      "part": "LeftGear",
+      "on": "",
+      "from": {"x": -0.4, "y": -0.75, "z": 0.6},
+      "to": {"x": -0.55, "y": -1.18, "z": 1.7},
+      "halfWidth": 0.3,
+      "halfHeight": 0.25,
+      "massKg": 170.0,
+      "breakSpeed": 6.0,
+      "wear": 0.6,
+      "toughness": 6.0,
+      "lift": 0.0,
+      "arm": 0.0,
+      "tornDrag": 0.0
     }
   ]
 }

@@ -9,6 +9,7 @@ namespace BlackHorizon.Hud
 
         public readonly string Fuel, Gear, Brakes, SpeedBrake, AutoPower;
         public readonly string PullUp, Stall, EngineOut, GearUp, SinkRate, Overspeed, GearSpeed, OverG, FuelLow, Bingo;
+        public readonly string Damaged, Repaired;
         public readonly string GearButton, BrakeButton, WheelButton, SpeedBrakeButton;
         public readonly string Flow, Nozzle, Temperature, Flaps, SpeedBrakeShort, Home, North, East, South, West;
 
@@ -29,6 +30,8 @@ namespace BlackHorizon.Hud
             OverG = texts["hud.overG"];
             FuelLow = texts["hud.fuelLow"];
             Bingo = texts["hud.bingo"];
+            Damaged = texts["hud.damaged"];
+            Repaired = texts["hud.repaired"];
             GearButton = texts["button.gear"];
             BrakeButton = texts["button.brake"];
             WheelButton = texts["button.wheelBrake"];

@@ -202,6 +202,7 @@ namespace BlackHorizon.Game.UI
             _ = new SwitchRow(switches, _texts, "settings.invertPitch", () => c.invertPitch, on => Change(() => c.invertPitch = on));
             _ = new SwitchRow(switches, _texts, "settings.leftHanded", () => c.leftHanded, on => Change(() => c.leftHanded = on));
             _ = new SwitchRow(switches, _texts, "settings.landingHelp", () => c.landingHelp, on => Change(() => c.landingHelp = on));
+            _ = new SwitchRow(switches, _texts, "settings.groundGuard", () => c.groundGuard, on => Change(() => c.groundGuard = on));
             _ = new SwitchRow(switches, _texts, "settings.haptics", () => c.haptics, on => Change(() => c.haptics = on));
 
             AddSlider("master", 0.05f, () => (float)s.masterVolume, v => s.masterVolume = v, Share);
@@ -272,10 +273,8 @@ namespace BlackHorizon.Game.UI
 
         private void ShowLoss()
         {
-            CrashCause cause = _flow.Session.CrashCause;
-            string key = cause == CrashCause.Water ? "lost.water" : cause == CrashCause.StructuralFailure ? "lost.structure"
-                : cause == CrashCause.GearCollapse ? "lost.gear" : "lost.ground";
-            ShowCard(_texts["lost.title"], _texts.Table.Format(key, _texts.Number(_flow.CrashKnots)), Array.Empty<(string, string)>(),
+            LossReport loss = _flow.Session.Loss;
+            ShowCard(loss.Title(_texts.Table), loss.Text(_texts.Table), Array.Empty<(string, string)>(),
                 ("lost.again", _flow.FlyAgain), ("pause.leave", _flow.OpenMenu));
         }
 

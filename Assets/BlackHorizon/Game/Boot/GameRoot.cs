@@ -169,7 +169,8 @@ namespace BlackHorizon.Game.Boot
                 case SessionCue.GearLocked: Device.Tap(TapWeight.Medium, 0.6f); break;
                 case SessionCue.Touchdown: Device.Tap(TapWeight.Heavy, Mathf.Clamp01(0.3f + 0.2f * (float)e.value)); break;
                 case SessionCue.Scrape: Device.Tap(TapWeight.Heavy, 0.8f); break;
-                case SessionCue.Crash: Device.Tap(TapWeight.Heavy, 1); break;
+                case SessionCue.PartLost: case SessionCue.Crash: Device.Tap(TapWeight.Heavy, 1); break;
+                case SessionCue.Repaired: Device.Tap(TapWeight.Medium, 0.6f); break;
             }
         }
     }

@@ -66,16 +66,15 @@ vec4 toClip(vec3 position) { return seenToClip(position - _BH_Eye.xyz); }
 const SHADOWS = `
 uniform sampler2DShadow uShadowNear, uShadowWide;
 uniform mat4 uShadowNearMatrix, uShadowWideMatrix;
-uniform vec4 uShadowInfo; // texel sizes (near, wide), 1 when each is drawn
+uniform vec4 uShadowInfo; // texel sizes (near, wide); metres off the surface at which the near map is read, 0 without one; 1 with a wide map
 float soft(sampler2DShadow map, vec3 p, float texel) {
   float sum = 0.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) sum += texture(map, vec3(p.xy + vec2(float(x), float(y)) * texel * 1.1, p.z));
   return sum / 9.0;
 }
 float castShadow(vec3 position, vec3 normal) {
-  vec3 lifted = position + normal * 0.02;
-  vec3 a = (uShadowNearMatrix * vec4(lifted, 1.0)).xyz;
-  if (uShadowInfo.z > 0.5 && all(greaterThan(a, vec3(0.01, 0.01, 0.0))) && all(lessThan(a, vec3(0.99, 0.99, 1.0)))) return soft(uShadowNear, a, uShadowInfo.x);
+  vec3 a = (uShadowNearMatrix * vec4(position + normal * uShadowInfo.z, 1.0)).xyz;
+  if (uShadowInfo.z > 0.0 && all(greaterThan(a, vec3(0.01, 0.01, 0.0))) && all(lessThan(a, vec3(0.99, 0.99, 1.0)))) return soft(uShadowNear, a, uShadowInfo.x);
   vec3 b = (uShadowWideMatrix * vec4(position + normal * 0.35, 1.0)).xyz;
   if (uShadowInfo.w > 0.5 && all(greaterThan(b, vec3(0.0))) && all(lessThan(b, vec3(1.0)))) {
     float fade = smoothstep(0.42, 0.5, max(abs(b.x - 0.5), abs(b.y - 0.5)));
@@ -97,7 +96,7 @@ layout(location = 2) in vec2 aUv;
 #ifdef SKINNED
 layout(location = 3) in vec2 aBones;
 layout(location = 7) in float aShare;
-uniform vec4 uBones[96];
+uniform vec4 uBones[120];
 #else
 layout(location = 5) in vec4 iPlace;
 layout(location = 6) in vec4 iTurn;
@@ -334,7 +333,7 @@ void main() { place(vFromEye, vNormal); vUv = aUv; gl_Position = seenToClip(vFro
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
 in vec3 vFromEye, vNormal; in vec2 vUv;
 uniform sampler2D uBase, uBump, uMask, uGlow;
-uniform float uGlowPower, uInterior;
+uniform float uGlowPower, uInterior, uScorch;
 void main() {
   vec3 position = vFromEye + _BH_Eye.xyz;
   if (position.y < uClipHeight) discard;
@@ -348,6 +347,7 @@ void main() {
   s.smoothness = mask.b;
   s.normal = BHBumpedNormal(normal, vFromEye, vUv, bump);
   s.emission = texture(uGlow, vUv).rgb * uGlowPower + s.albedo * BHFieldLight(position + vec3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
+  s = BHScorched(s, uScorch, vUv);
   float shadow = sunlight(position, normal);
   vec3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * mix(1.0, 0.25, uInterior);
   vec3 color = BHLit(s, view, shadow, mirrored);
@@ -449,12 +449,12 @@ void main() {
     use: ['Effects'],
     vertex: `${CAMERA}
 layout(location = 0) in vec3 aPosition;
-layout(location = 1) in vec2 aLook;
-out vec2 vLook; out vec3 vPosition;
+layout(location = 1) in vec3 aLook;  // -1..1 across, opacity, 0 black smoke to 1 vapour
+out vec3 vLook; out vec3 vPosition;
 void main() { vPosition = aPosition; vLook = aLook; gl_Position = toClip(vPosition); }`,
     fragment: `${OUTPUT}
-in vec2 vLook; in vec3 vPosition;
-void main() { vec4 c = BHRibbon(vLook.x, vLook.y, vPosition, BHCloudShadow(vPosition)); oColor = vec4(c.rgb * c.a, c.a); }`,
+in vec3 vLook; in vec3 vPosition;
+void main() { vec4 c = BHRibbon(vLook.x, vLook.y, vLook.z, vPosition, BHCloudShadow(vPosition)); oColor = vec4(c.rgb * c.a, c.a); }`,
   },
 
   lamps: {

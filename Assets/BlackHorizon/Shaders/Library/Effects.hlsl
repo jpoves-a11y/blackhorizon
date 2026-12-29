@@ -81,14 +81,14 @@ float4 BHPuff(float2 corner, float spin, float heat, float alpha, float shade, f
     return float4(BHApplyHaze(color, position), saturate(density));
 }
 
-// Condensation ribbons behind wingtips and engines.
-float4 BHRibbon(float side, float alpha, float3 position, float shadow)
+// Ribbons behind wingtips and engines: vapour where `shade` is 1, black smoke where it is 0.
+float4 BHRibbon(float side, float alpha, float shade, float3 position, float shadow)
 {
     float3 toEye = normalize(_BH_Eye.xyz - position);
     float forward = BHPhase(-dot(toEye, _BH_LightDir.xyz), 0.55);
     float3 color = _BH_LightColor.rgb * (shadow * (0.34 + 0.13 * min(forward, 6.0))) + _BH_AmbientSky.rgb * 1.1;
     float soft = BHSquare(1.0 - side * side);
-    return float4(BHApplyHaze(color, position), saturate(alpha * soft * 0.75));
+    return float4(BHApplyHaze(color * shade, position), saturate(alpha * soft * 0.75));
 }
 
 // --- Afterburner --------------------------------------------------------------------------------------------------

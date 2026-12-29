@@ -49,7 +49,8 @@ namespace BlackHorizon.AircraftSystems
         }
 
         /// <param name="ground">Nothing while something else keeps the aircraft clear of the ground.</param>
-        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, double dt)
+        /// <param name="agile">It is flown in the arcade scheme, which pulls out of a dive in half the distance.</param>
+        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, bool agile, double dt)
         {
             _airborneSeconds = t.weightOnWheels ? 0 : _airborneSeconds + dt;
             bool flying = _airborneSeconds > 2.5;
@@ -59,7 +60,7 @@ namespace BlackHorizon.AircraftSystems
             double alphaDeg = t.alpha * SimMath.Rad2Deg;
             double alphaLimit = SimMath.Lerp(_config.control.alphaLimitDeg, _config.control.alphaLimitGearDownDeg, t.gear);
 
-            Set(Warning.PullUp, flying && ground != null && ImpactAhead(state, t, ground), 0.12, 0.5, dt);
+            Set(Warning.PullUp, flying && ground != null && ImpactAhead(state, t, ground, agile), 0.12, 0.5, dt);
             Set(Warning.Stall, flying && alphaDeg > alphaLimit - (Is(Warning.Stall) ? 2.5 : 1.0), 0.1, 0.4, dt);
             Set(Warning.EngineOut, !t.engineRunning, 0, 0, dt);
             // Low, slow and descending without wheels is a landing about to go wrong.
@@ -78,26 +79,27 @@ namespace BlackHorizon.AircraftSystems
 
         public bool Is(Warning w) => (Active & w) != 0;
 
-        // Flies the escape manoeuvre ahead of time: if the pilot pulls one second from now, does the
-        // path still clear the ground?
-        private static bool ImpactAhead(in RigidState state, in FlightTelemetry t, IGroundModel ground)
+        // Flies the escape manoeuvre ahead of time: if the pilot pulls a moment from now, does the path still clear the
+        // ground? In the arcade scheme that moment is longer, because nobody there watches out for it.
+        private static bool ImpactAhead(in RigidState state, in FlightTelemetry t, IGroundModel ground, bool agile)
         {
             if (t.gearHandleDown && t.calibratedKnots < 210)
             {
                 return false;
             }
 
-            const double Reaction = 1.0, Step = 0.3, Clearance = 12;
+            const double Step = 0.3, AgileTurn = 20 * SimMath.Deg2Rad;
+            double reaction = agile ? 1.6 : 1.0, clearance = agile ? 8 : 12;
             Vec3d v = state.velocity;
             double speed = Math.Max(v.Magnitude, 40);
             double gamma = Math.Asin(SimMath.Clamp(-v.z / speed, -1, 1));
             double load = SimMath.Clamp(5.5 * SimMath.SmoothStep(120, 380, t.calibratedKnots), 1.4, 5.5);
-            double turnRate = (load - 1) * SimMath.StandardGravity / speed;
+            double turnRate = agile ? AgileTurn : (load - 1) * SimMath.StandardGravity / speed;
             double north = state.position.x, east = state.position.y, altitude = state.Altitude;
             double cosTrack = Math.Cos(t.track), sinTrack = Math.Sin(t.track);
             for (double time = Step; time < 7; time += Step)
             {
-                if (time > Reaction)
+                if (time > reaction)
                 {
                     gamma = Math.Min(gamma + turnRate * Step, 0.7);
                 }
@@ -106,7 +108,7 @@ namespace BlackHorizon.AircraftSystems
                 north += forward * cosTrack;
                 east += forward * sinTrack;
                 altitude += speed * Math.Sin(gamma) * Step;
-                if (altitude - ground.Elevation(north, east) < Clearance)
+                if (altitude - ground.Elevation(north, east) < clearance)
                 {
                     return true;
                 }

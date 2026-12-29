@@ -194,8 +194,9 @@ A later version should replace `Roar` by three layers (idle, middle, full), each
 ### Single sounds
 
 `Click` · `ThrottleGate` and `ThrottleGateThrough` (metal detent) · `GearMoving` (2.6 s) · `GearLocked` · `GearBlocked` · `Liftoff` (struts extend) ·
-`Touchdown` (tyre chirp and thump) · `Scrape` · `OverStress` (airframe groans) · `Crash` · `Splash` · `Caution` · `PullUp` (repeats every 1.25 s) ·
-`Landed` and `GuideStep` (musical)
+`Touchdown` (tyre chirp and thump) · `Scrape` · `OverStress` (airframe groans) · `Tear` (a wing or a fin breaks off) · `Debris` (a piece of it
+hits the ground) · `Crash` · `Splash` · `Repaired` (ground crew at work) · `Caution` · `PullUp` (repeats every 1.25 s) · `Landed` and `GuideStep`
+(musical)
 
 ### Not in the game yet
 

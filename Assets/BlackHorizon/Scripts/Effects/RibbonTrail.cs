@@ -3,18 +3,21 @@ using BlackHorizon.FlightPhysics;
 
 namespace BlackHorizon.Effects
 {
-    /// <summary>One corner of a ribbon: position east-up-north from the render origin, side -1 or 1, opacity.</summary>
+    /// <summary>One corner of a ribbon as the GPU reads it: 24 bytes, position east-up-north from the render origin.</summary>
     public struct RibbonVertex
     {
         public float x;
         public float y;
         public float z;
+        /// <summary>-1 or 1.</summary>
         public float side;
         public float alpha;
+        /// <summary>0 black smoke, 1 white vapour.</summary>
+        public float shade;
     }
 
     /// <summary>
-    /// A band of vapour left behind in the air, for example by a wingtip. Points stay where they were made and
+    /// A band of vapour or smoke left behind in the air, for example by a wingtip. Points stay where they were made and
     /// drift with the wind while they spread and fade. Drawn as one triangle strip that faces the camera.
     /// </summary>
     public sealed class RibbonTrail
@@ -31,19 +34,21 @@ namespace BlackHorizon.Effects
         private readonly double _life;
         private readonly double _startWidth;
         private readonly double _endWidth;
+        private readonly float _shade;
         private int _head;
         private int _count;
         private bool _live;
 
         public int MaxVertices => _points.Length * 2;
 
-        public RibbonTrail(int points, double spacing, double life, double startWidth, double endWidth)
+        public RibbonTrail(int points, double spacing, double life, double startWidth, double endWidth, double shade = 1)
         {
             _points = new Point[points];
             _spacing = spacing;
             _life = life;
             _startWidth = startWidth;
             _endWidth = endWidth;
+            _shade = (float)shade;
         }
 
         public void Clear()
@@ -126,20 +131,21 @@ namespace BlackHorizon.Effects
                 double half = 0.5 * SimMath.Lerp(_startWidth, _endWidth, Math.Sqrt(t));
                 across = length > 1e-6 ? across * (half / length) : new Vec3d(0, half, 0);
                 float alpha = (float)(p.strength * (1 - t) * (1 - t));
-                Put(ref target[v++], p.position - across - origin, -1, alpha);
-                Put(ref target[v++], p.position + across - origin, 1, alpha);
+                Put(ref target[v++], p.position - across - origin, -1, alpha, _shade);
+                Put(ref target[v++], p.position + across - origin, 1, alpha, _shade);
             }
 
             return v - start;
         }
 
-        private static void Put(ref RibbonVertex v, in Vec3d p, float side, float alpha)
+        private static void Put(ref RibbonVertex v, in Vec3d p, float side, float alpha, float shade)
         {
             v.x = (float)p.y;
             v.y = (float)-p.z;
             v.z = (float)p.x;
             v.side = side;
             v.alpha = alpha;
+            v.shade = shade;
         }
     }
 }

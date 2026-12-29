@@ -58,6 +58,8 @@ namespace BlackHorizon.Controls
         /// lines up with the runway, lands and brakes while the joystick is let go.
         /// </summary>
         public bool landingHelp = true;
+        /// <summary>The arcade scheme keeps the aircraft clear of the ground, whatever the joystick says.</summary>
+        public bool groundGuard;
         public bool haptics = true;
 
         public List<WidgetPlacement> placements = new List<WidgetPlacement>();

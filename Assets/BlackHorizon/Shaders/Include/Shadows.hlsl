@@ -9,7 +9,7 @@ TEXTURE2D_SHADOW(_BH_ShadowWide);
 SAMPLER_CMP(sampler_LinearClampCompare);
 float4x4 _BH_ShadowNearMatrix;
 float4x4 _BH_ShadowWideMatrix;
-float4 _BH_ShadowInfo;      // size of a texel (near, wide), 1 when each map is in use
+float4 _BH_ShadowInfo;      // size of a texel (near, wide); metres off the surface at which the near map is read, 0 without one; 1 with a wide map
 
 #define BH_SOFT_SHADOW(map, p, texel) \
     float sum = 0.0; \
@@ -25,9 +25,9 @@ float BHSoftWide(float3 p) { BH_SOFT_SHADOW(_BH_ShadowWide, p, _BH_ShadowInfo.y)
 float BHCastShadow(float3 position, float3 normal)
 {
     float light = 1.0;
-    float3 a = mul(_BH_ShadowNearMatrix, float4(position + normal * 0.02, 1.0)).xyz;
+    float3 a = mul(_BH_ShadowNearMatrix, float4(position + normal * _BH_ShadowInfo.z, 1.0)).xyz;
     float3 b = mul(_BH_ShadowWideMatrix, float4(position + normal * 0.35, 1.0)).xyz;
-    bool near = _BH_ShadowInfo.z > 0.5 && all(a > float3(0.01, 0.01, 0.0)) && all(a < float3(0.99, 0.99, 1.0));
+    bool near = _BH_ShadowInfo.z > 0.0 && all(a > float3(0.01, 0.01, 0.0)) && all(a < float3(0.99, 0.99, 1.0));
     bool wide = _BH_ShadowInfo.w > 0.5 && all(b > float3(0.0, 0.0, 0.0)) && all(b < float3(1.0, 1.0, 1.0));
     UNITY_BRANCH
     if (near)

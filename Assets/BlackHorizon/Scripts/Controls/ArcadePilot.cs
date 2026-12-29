@@ -75,6 +75,12 @@ namespace BlackHorizon.Controls
         private const double LoopKnots = 185;
         /// <summary>What the wings pull beyond level flight, in g. The help beyond physics does the rest.</summary>
         private const double MostLoad = 4.6;
+        /// <summary>Wings and tail are kept off the ground below this height, metres: always with the guard, a little without.</summary>
+        private const double GuardedRoom = 45;
+        private const double TipRoom = 2.2;
+        /// <summary>How far a wounded aircraft sinks below the path it is asked for, and how it wanders about it, radians.</summary>
+        private const double Sag = 3 * SimMath.Deg2Rad;
+        private const double Wandering = 5 * SimMath.Deg2Rad;
 
         private readonly ControlConfigView _limits;
         private readonly PathGuard _guard = new PathGuard();
@@ -87,6 +93,7 @@ namespace BlackHorizon.Controls
         private bool _climbingOut;
         private double _pulled;
         private bool _looping;
+        private double _time;
 
         /// <summary>Unit vector the flight path is being steered towards, north-east-down.</summary>
         public Vec3d Target { get; private set; } = new Vec3d(1, 0, 0);
@@ -123,12 +130,15 @@ namespace BlackHorizon.Controls
         }
 
         /// <param name="landing">Knows the way to the runway. It flies while the player does not.</param>
-        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, in RunwayAhead runway,
-            LandingHelp landing, in ArcadeDemand demand, ref PilotInput input, double dt)
+        /// <param name="guarded">Keeps the aircraft clear of the ground, whatever the joystick says.</param>
+        public void Update(in ControlFrame f, LandingHelp landing, in ArcadeDemand demand, bool guarded, ref PilotInput input, double dt)
         {
+            RigidState state = f.state;
+            FlightTelemetry t = f.telemetry;
+            IGroundModel ground = f.ground;
             if (t.weightOnWheels)
             {
-                Roll(state, t, runway, demand, ref input);
+                Roll(state, t, f.runway, demand, ref input);
                 _wasOnGround = true;
                 return;
             }
@@ -150,13 +160,24 @@ namespace BlackHorizon.Controls
             }
 
             double speed = Math.Max(40, state.velocity.Magnitude), height = t.radarAltitudeFt * SimMath.FeetToMetres;
-            double quick = SimMath.SmoothStep(40, 105, speed), room = SimMath.SmoothStep(3, 45, height);
+            double quick = SimMath.SmoothStep(40, 105, speed), room = SimMath.SmoothStep(3, GuardedRoom, height);
+            room = guarded ? room : SimMath.Lerp(SimMath.SmoothStep(0.5, TipRoom, height), room, landing.Share);
             double pull = Math.Min(PullRate * quick, MostBend / speed), push = Math.Min(PushRate * quick, MostBend / speed);
+
+            // An aircraft that has lost something answers less, leans to that side by itself and does not fly quite straight.
+            _time += dt;
+            AirframeDamage damage = f.damage;
+            double able = damage?.Authority ?? 1, drift = 0, sag = 0;
+            if (damage != null && damage.Any)
+            {
+                drift = damage.Pull + damage.Wander * 0.5 * Math.Sin(1.9 * _time);
+                sag = Sag * (1 - able) + damage.Wander * Wandering * Math.Sin(2.7 * _time + 1);
+            }
 
             // Sideways: the joystick sets the turn, and the wings lean over as a turn like that wants to look.
             double tightest = Math.Min(TurnRate * quick * demand.agility, MostBend / speed) * SimMath.Lerp(0.25, 1, room);
             double most = Math.Min(SimMath.Lerp(MostBank, LandingBank, landing.Share), Math.Atan(speed * tightest / G));
-            _thumb = SimMath.Damp(_thumb, demand.turn, demand.turn == 0 ? 14 : 9, dt);
+            _thumb = SimMath.Damp(_thumb, SimMath.Clamp(demand.turn * able + drift, -1, 1), demand.turn == 0 ? 14 : 9, dt);
             double leaning = BankAcrossPath(state, t), bank, turn;
             if (landing.Active)
             {
@@ -175,8 +196,9 @@ namespace BlackHorizon.Controls
 
             // Up and down: the joystick sets how steep.
             double level = landing.Descending ? landing.Slope : ClimbOut(demand, t);
-            double gamma = level + demand.climb * SimMath.Lerp(demand.climb > 0 ? Steepest : SteepestDive, LandingPitch, landing.Share);
-            _guard.Update(state, t, ground, runway, _turning, pull * speed, landing.Share);
+            double gamma = level - (landing.Active ? 0 : sag)
+                + demand.climb * (demand.climb > 0 ? able : 1) * SimMath.Lerp(demand.climb > 0 ? Steepest : SteepestDive, LandingPitch, landing.Share);
+            _guard.Update(state, t, ground, f.runway, _turning, pull * speed, landing.Share, guarded || landing.Active, Math.Max(0, -demand.climb));
             AvoidingTerrain = _guard.ForTerrain && _guard.Lowest > gamma + 0.02;
             gamma = SimMath.Clamp(gamma, _guard.Lowest, _guard.Highest);
             Target = Direction(_course, gamma);

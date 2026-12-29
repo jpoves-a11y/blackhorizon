@@ -1,4 +1,4 @@
-// Smoke, spray, dust and fire (pass 0) and condensation ribbons (pass 1) of Effects/EffectsDirector.cs.
+// Smoke, spray, dust and fire (pass 0) and ribbons of vapour or smoke (pass 1) of Effects/EffectsDirector.cs.
 Shader "Hidden/BlackHorizon/Trails"
 {
     SubShader
@@ -73,7 +73,7 @@ Shader "Hidden/BlackHorizon/Trails"
             struct Knot
             {
                 float3 position;
-                float2 look;        // -1..1 across, opacity
+                float3 look;        // -1..1 across, opacity, 0 black smoke to 1 vapour
             };
 
             StructuredBuffer<Knot> _BH_Knots;
@@ -82,7 +82,7 @@ Shader "Hidden/BlackHorizon/Trails"
             struct Varyings
             {
                 float4 positionCS : SV_Position;
-                float2 look : TEXCOORD0;
+                float3 look : TEXCOORD0;
                 float3 position : TEXCOORD1;
             };
 
@@ -100,7 +100,7 @@ Shader "Hidden/BlackHorizon/Trails"
             float4 Fragment(Varyings i) : SV_Target
             {
                 BHHideBehindScene(i.positionCS);
-                float4 c = BHRibbon(i.look.x, i.look.y, i.position, BHCloudShadow(i.position));
+                float4 c = BHRibbon(i.look.x, i.look.y, i.look.z, i.position, BHCloudShadow(i.position));
                 return float4(c.rgb * c.a, c.a);
             }
             ENDHLSL

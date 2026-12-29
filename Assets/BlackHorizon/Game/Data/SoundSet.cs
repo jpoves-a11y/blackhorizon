@@ -25,6 +25,9 @@ namespace BlackHorizon.Game.Data
         public AudioClip overStress;
         public AudioClip crash;
         public AudioClip splash;
+        public AudioClip tear;
+        public AudioClip debris;
+        public AudioClip repaired;
         public AudioClip landed;
         public AudioClip guideStep;
         public AudioClip caution;
