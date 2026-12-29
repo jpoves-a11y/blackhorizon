@@ -48,6 +48,13 @@
                 </ui:VisualElement>
                 <ui:Slider name="sensitivity" low-value="0.4" high-value="1.6" class="slide" />
                 <ui:VisualElement name="switches" />
+                <ui:Label text="@settings.display" class="legend" />
+                <ui:VisualElement name="details" class="choices tall" />
+                <ui:VisualElement class="caption">
+                    <ui:Label text="@settings.transparency" class="legend" />
+                    <ui:Label name="transparency-value" class="value" />
+                </ui:VisualElement>
+                <ui:Slider name="transparency" low-value="0" high-value="0.7" class="slide" />
                 <ui:VisualElement class="caption">
                     <ui:Label text="@settings.volume" class="legend" />
                     <ui:Label name="master-value" class="value" />

@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 namespace BlackHorizon.Game.Rendering
 {
-    /// <summary>All lamps: runway, taxiways, beacons, villages, and the aircraft's own.</summary>
+    /// <summary>All lamps: runway, taxiways, beacons, villages, the aircraft's own, and whatever shines in the fight.</summary>
     internal sealed class LampView : IDisposable
     {
         private const int LampSize = 48;
@@ -16,6 +16,8 @@ namespace BlackHorizon.Game.Rendering
         private readonly Material _material;
         private readonly GraphicsBuffer _fixed;
         private readonly GraphicsBuffer _own;
+        private readonly GraphicsBuffer _fight;
+        private int _fightCount;
 
         public LampView(CalderCoast terrain, Shader shader)
         {
@@ -24,9 +26,19 @@ namespace BlackHorizon.Game.Rendering
             _fixed = new GraphicsBuffer(GraphicsBuffer.Target.Structured, lamps.Length, LampSize);
             _fixed.SetData(lamps);
             _own = new GraphicsBuffer(GraphicsBuffer.Target.Structured, AircraftLamps.Count, LampSize);
+            _fight = new GraphicsBuffer(GraphicsBuffer.Target.Structured, CombatLights.Most, LampSize);
         }
 
-        public void Update(FrameState f) => _own.SetData(f.Session.Lamps.Lamps);
+        public void Update(FrameState f)
+        {
+            _own.SetData(f.Session.Lamps.Lamps);
+            CombatLights fight = f.Session.Combat?.Lights;
+            _fightCount = fight?.Count ?? 0;
+            if (_fightCount > 0)
+            {
+                _fight.SetData(fight.Lamps, 0, 0, _fightCount);
+            }
+        }
 
         /// <summary>Position and strength of the landing light's beam.</summary>
         public Vector4 Beam(FrameState f)
@@ -41,13 +53,17 @@ namespace BlackHorizon.Game.Rendering
         public void Draw(RasterCommandBuffer cmd, FrameState f, bool inMirror)
         {
             _properties.SetVector(ShaderIds.At, f.FromField);
-            Add(_fixed);
-            Add(_own);
+            Add(_fixed, _fixed.count);
+            Add(_own, _own.count);
+            if (_fightCount > 0)
+            {
+                Add(_fight, _fightCount);
+            }
 
-            void Add(GraphicsBuffer lamps)
+            void Add(GraphicsBuffer lamps, int count)
             {
                 _properties.SetBuffer(ShaderIds.Lamps, lamps);
-                cmd.DrawProcedural(Matrix4x4.identity, _material, inMirror ? LampPass.InMirror : LampPass.Lamps, MeshTopology.Triangles, Corners, lamps.count, _properties);
+                cmd.DrawProcedural(Matrix4x4.identity, _material, inMirror ? LampPass.InMirror : LampPass.Lamps, MeshTopology.Triangles, Corners, count, _properties);
             }
         }
 
@@ -55,6 +71,7 @@ namespace BlackHorizon.Game.Rendering
         {
             _fixed.Dispose();
             _own.Dispose();
+            _fight.Dispose();
             CoreUtils.Destroy(_material);
         }
     }

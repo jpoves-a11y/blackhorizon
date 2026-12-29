@@ -1,9 +1,11 @@
 <!-- JsonUtility fills the classes of these assemblies by name, which the compiler for the phone cannot see. Keep them whole. -->
 <linker>
   <assembly fullname="BlackHorizon.FlightPhysics" preserve="all"/>
+  <assembly fullname="BlackHorizon.Combat" preserve="all"/>
   <assembly fullname="BlackHorizon.Localisation" preserve="all"/>
   <assembly fullname="BlackHorizon.Controls" preserve="all"/>
   <assembly fullname="BlackHorizon.AircraftSystems" preserve="all"/>
+  <assembly fullname="BlackHorizon.Hud" preserve="all"/>
   <assembly fullname="BlackHorizon.World" preserve="all"/>
   <assembly fullname="BlackHorizon.Saving" preserve="all"/>
   <assembly fullname="BlackHorizon.Gameplay" preserve="all"/>

@@ -15,8 +15,10 @@ namespace BlackHorizon.Game.Rendering
     internal sealed class SceneryView : IDisposable
     {
         /// <summary>Layout of BHPlace in Shaders/Include/Placement.hlsl.</summary>
-        private struct Place
+        internal struct Place
         {
+            public const int Size = 32;
+
             public Vector4 Position;
             public Vector4 Turn;
         }
@@ -29,7 +31,6 @@ namespace BlackHorizon.Game.Rendering
             public int Count;
         }
 
-        private const int PlaceSize = 32;
         private const float ParkedDetailRange = 420;
         // Height of a windsock's pole; the cloth is a model of its own, so that it can move.
         private const float PoleHeight = 7.6f;
@@ -85,11 +86,14 @@ namespace BlackHorizon.Game.Rendering
                 }
             }
 
-            _places = new GraphicsBuffer(GraphicsBuffer.Target.Structured, places.Count, PlaceSize);
+            _places = new GraphicsBuffer(GraphicsBuffer.Target.Structured, places.Count, Place.Size);
             _places.SetData(places);
             _clothPlaces = windsocks.ToArray();
-            _cloths = new GraphicsBuffer(GraphicsBuffer.Target.Structured, _clothPlaces.Length, PlaceSize);
+            _cloths = new GraphicsBuffer(GraphicsBuffer.Target.Structured, _clothPlaces.Length, Place.Size);
         }
+
+        /// <summary>The material of everything built.</summary>
+        public Material Walls => _walls;
 
         /// <summary>Turns the windsocks. The cloth hangs down in still air and stands out from about 15 knots.</summary>
         public void Update(FrameState f)

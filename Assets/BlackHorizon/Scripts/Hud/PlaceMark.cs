@@ -71,18 +71,17 @@ namespace BlackHorizon.Hud
             x = cx + dx / m;
             y = Math.Max(cy + dy / m, Lowest(f) + 8);
             double side = ux > 0.3 ? -1 : ux < -0.3 ? 1 : 0;
-            if (name != null || distance)
+            // The arrow and its words move together, out from under the thumbs.
+            bool said = name != null || distance;
+            double half = said ? 0.5 * ArrowWidth + 2 : 11, high = said ? 14 : 11, middleY = said ? y : y - uy * 9;
+            double middle = x + (said ? side * 0.5 * ArrowWidth : -ux * 9), moved = f.free.Aside(middle, middleY, half, high);
+            if (f.free.Clear(moved, middleY, half, high))
             {
-                // The arrow and its words move together.
-                double middle = x + side * 0.5 * ArrowWidth, moved = f.free.Aside(middle, y, 0.5 * ArrowWidth + 2, 14);
-                if (f.free.Clear(moved, y, 0.5 * ArrowWidth + 2, 14))
-                {
-                    x += moved - middle;
-                }
-                else
-                {
-                    y = f.free.thumbs + 24;
-                }
+                x += moved - middle;
+            }
+            else
+            {
+                y = f.free.thumbs + 24;
             }
 
             Arrow(canvas, x, y, ux, uy);

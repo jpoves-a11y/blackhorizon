@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Gameplay;
@@ -17,39 +16,6 @@ namespace BlackHorizon.Tests
         private static readonly SceneryScatter Scatter = new SceneryScatter(Terrain);
         private static readonly WorldObstacles World = new WorldObstacles(Terrain, Scatter);
         private static readonly double Field = AirfieldLayout.Elevation;
-
-        [Serializable]
-        public sealed class Corner
-        {
-            public double x;
-            public double y;
-            public double z;
-        }
-
-        [Serializable]
-        public sealed class Model
-        {
-            public string name;
-            public Corner low;
-            public Corner high;
-        }
-
-        [Serializable]
-        public sealed class ModelList
-        {
-            public Model[] models;
-        }
-
-        private static Model Bounds(string name)
-        {
-            string json = File.ReadAllText(Path.Combine(TestData.Root, "Assets/BlackHorizon/Game/Editor/ModelBounds.json"));
-#if UNITY_5_3_OR_NEWER
-            ModelList list = UnityEngine.JsonUtility.FromJson<ModelList>(json);
-#else
-            ModelList list = System.Text.Json.JsonSerializer.Deserialize<ModelList>(json, new System.Text.Json.JsonSerializerOptions { IncludeFields = true });
-#endif
-            return list.models.First(m => m.name == name);
-        }
 
         private static bool Solid(double north, double east, double up, out ObstacleKind kind)
         {
@@ -73,7 +39,7 @@ namespace BlackHorizon.Tests
         [Test]
         public void Every_building_is_as_solid_as_it_looks([Values] PropKind kind)
         {
-            Model model = Bounds(kind == PropKind.ParkedAircraft ? "KestrelParked_LOD0" : kind.ToString());
+            TestData.Model model = TestData.Bounds(kind == PropKind.ParkedAircraft ? "KestrelParked_LOD0" : kind.ToString());
             // Parked aircraft stand on their wheels; their model has its origin at the centre of gravity.
             double lift = kind == PropKind.ParkedAircraft ? -model.low.y : 0;
             PropPlacement p = AirfieldLayout.Props.Concat(Scatter.BuildSettlements()).First(q => q.Kind == kind);

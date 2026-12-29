@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using BlackHorizon.AircraftSystems;
 using BlackHorizon.Combat;
 using BlackHorizon.FlightPhysics;
@@ -7,8 +8,32 @@ using BlackHorizon.Localisation;
 
 namespace BlackHorizon.Tests
 {
-    internal static class TestData
+    /// <summary>The data files of the game, read straight from the project.</summary>
+    public static class TestData
     {
+        [Serializable]
+        public sealed class Corner
+        {
+            public double x;
+            public double y;
+            public double z;
+        }
+
+        /// <summary>A box around a model: to the right, up and forward, metres.</summary>
+        [Serializable]
+        public sealed class Model
+        {
+            public string name;
+            public Corner low;
+            public Corner high;
+        }
+
+        [Serializable]
+        public sealed class ModelList
+        {
+            public Model[] models;
+        }
+
         private static string _root;
 
         /// <summary>Repository root, found by walking up from wherever the runner started.</summary>
@@ -36,19 +61,22 @@ namespace BlackHorizon.Tests
             }
         }
 
-        public static AircraftConfig LoadAircraft(string id) => Load<AircraftConfig>("Aircraft/" + id + ".json");
+        public static AircraftConfig LoadAircraft(string id) => Load<AircraftConfig>("Data/Aircraft/" + id + ".json");
 
-        public static RigDefinition LoadRig(string id) => Load<RigDefinition>("Aircraft/" + id + "_rig.json");
+        public static RigDefinition LoadRig(string id) => Load<RigDefinition>("Data/Aircraft/" + id + "_rig.json");
 
-        public static WeaponsConfig LoadWeapons() => Load<WeaponsConfig>("Combat/weapons.json");
+        public static WeaponsConfig LoadWeapons() => Load<WeaponsConfig>("Data/Combat/weapons.json");
 
-        public static TextFile LoadTexts() => Load<TextFile>("Text/texts.json");
+        public static TextFile LoadTexts() => Load<TextFile>("Data/Text/texts.json");
 
         public static TextTable Texts(string language) => new TextTable(LoadTexts(), language);
 
+        /// <summary>How big a model is. The list comes from the scripts that build the models.</summary>
+        public static Model Bounds(string name) => Load<ModelList>("Game/Editor/ModelBounds.json").models.First(m => m.name == name);
+
         private static T Load<T>(string file)
         {
-            string json = File.ReadAllText(Path.Combine(Root, "Assets/BlackHorizon/Data", file));
+            string json = File.ReadAllText(Path.Combine(Root, "Assets/BlackHorizon", file));
 #if UNITY_5_3_OR_NEWER
             return UnityEngine.JsonUtility.FromJson<T>(json);
 #else

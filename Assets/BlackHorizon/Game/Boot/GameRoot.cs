@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using BlackHorizon.AircraftSystems;
+using BlackHorizon.Combat;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Game.Audio;
 using BlackHorizon.Game.Controls;
@@ -50,7 +51,11 @@ namespace BlackHorizon.Game.Boot
             var aircraft = JsonUtility.FromJson<AircraftConfig>(content.fighter.flightModel.text);
             var rig = new AirframeRig(JsonUtility.FromJson<RigDefinition>(content.fighter.rig.text));
             var terrain = new CalderCoast();
-            _session = new FlightSession(aircraft, profile.Settings.controls, profile.Log, terrain) { Model = rig.Definition };
+            _session = new FlightSession(aircraft, profile.Settings.controls, profile.Log, terrain, JsonUtility.FromJson<WeaponsConfig>(content.weapons.text))
+            {
+                Model = rig.Definition, Display = profile.Settings.display,
+            };
+            _session.SettingsChanged();
             // Collected here and handled after the flight has finished its step.
             _session.EventRaised += _events.Add;
             _picture = new PictureQuality(profile.Settings);
@@ -170,7 +175,13 @@ namespace BlackHorizon.Game.Boot
                 case SessionCue.Touchdown: Device.Tap(TapWeight.Heavy, Mathf.Clamp01(0.3f + 0.2f * (float)e.value)); break;
                 case SessionCue.Scrape: Device.Tap(TapWeight.Heavy, 0.8f); break;
                 case SessionCue.PartLost: case SessionCue.Crash: Device.Tap(TapWeight.Heavy, 1); break;
-                case SessionCue.Repaired: Device.Tap(TapWeight.Medium, 0.6f); break;
+                case SessionCue.Repaired: case SessionCue.Rearmed: Device.Tap(TapWeight.Medium, 0.6f); break;
+                case SessionCue.CannonShot: Device.Tap(TapWeight.Light, 0.45f); break;
+                case SessionCue.MissileAway: Device.Tap(TapWeight.Heavy, 0.7f); break;
+                case SessionCue.BombAway: case SessionCue.FlaresAway: Device.Tap(TapWeight.Medium, 0.7f); break;
+                case SessionCue.LockedOn: Device.Tap(TapWeight.Light, 0.8f); break;
+                case SessionCue.TargetDestroyed: Device.Tap(TapWeight.Heavy, 0.8f); break;
+                case SessionCue.AircraftHit: Device.Tap(TapWeight.Heavy, 1); break;
             }
         }
     }

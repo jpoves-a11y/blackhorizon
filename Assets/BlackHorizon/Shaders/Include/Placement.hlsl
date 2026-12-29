@@ -12,12 +12,17 @@ uint BHInstance(uint instance) { return instance + uint(_BH_At.w + 0.5); }
 struct BHPlace
 {
     float4 position;        // xyz metres from the airfield, w scale
-    float4 turn;            // sine and cosine of the heading, droop of a windsock
+    float4 turn;            // sine and cosine of the heading, how far the front hangs down: a windsock in still air, a bomb on its way
 };
 
 StructuredBuffer<BHPlace> _BH_Places;
 
 float3 BHTurn(float3 v, float2 turn) { return float3(v.x * turn.y + v.z * turn.x, v.y, v.z * turn.y - v.x * turn.x); }
+float3 BHHang(float3 v, float droop)
+{
+    float s = sin(droop), c = cos(droop);
+    return float3(v.x, v.y * c - v.z * s, v.z * c + v.y * s);
+}
 
 // --- An aircraft, or a piece of one: a rig of at most 40 bones ---------------------------------------------------------
 

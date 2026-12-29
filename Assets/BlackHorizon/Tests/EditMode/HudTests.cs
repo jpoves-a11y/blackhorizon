@@ -143,9 +143,9 @@ namespace BlackHorizon.Tests
             Assert.That(Weight(), Is.GreaterThan(1.3 * idle));
         }
 
-        // Names, distances and arrows of the fight, wherever the target is: never on a button, never on the readings.
+        // Names, distances and arrows of the fight, wherever the target is and also when it aims at the player: never on a button.
         [Test]
-        public void Marks_of_targets_never_lie_under_a_thumb([Values] bool leftHanded, [Values(0, 2, 4, 5)] int screen, [Values] bool cockpit)
+        public void Marks_of_targets_never_lie_under_a_thumb([Values] bool leftHanded, [Values(0, 2, 4, 5)] int screen, [Values] bool cockpit, [Values] bool hostile)
         {
             ScreenLayout layout = Screens[screen];
             TouchControls touch = Glass(layout, ControlScheme.Arcade, leftHanded);
@@ -155,6 +155,7 @@ namespace BlackHorizon.Tests
             frame.velocity = new Vec3d(180, 0, 30);
             var display = new CombatDisplay { Words = new HudWords(TestData.Texts("es")) };
             var canvas = new VectorCanvas(16384);
+            int warned = 0;
             for (double bearing = -175; bearing < 180; bearing += 5)
             {
                 foreach (double distance in new[] { 1500.0, 2600, 6000 })
@@ -162,14 +163,18 @@ namespace BlackHorizon.Tests
                     double b = bearing * SimMath.Deg2Rad;
                     var place = new TargetSite(TargetKind.Launcher, distance * Math.Sin(b), distance * Math.Cos(b), 0);
                     var battle = new Battle(TestData.LoadWeapons(), new[] { place }, new FlatGround());
-                    battle.Update(new PlayerState
+                    for (int i = 0; i < (hostile ? 20 : 1); i++)
                     {
-                        position = frame.position, velocity = frame.velocity, attitude = frame.attitude, height = 900, flying = true, peaceful = true,
-                    }, 1 / 60.0);
+                        battle.Update(new PlayerState
+                        {
+                            position = frame.position, velocity = frame.velocity, attitude = frame.attitude, height = 900, flying = true, peaceful = !hostile,
+                        }, 1 / 60.0);
+                    }
+
+                    warned += battle.Danger.warning > 0 ? 1 : 0;
                     canvas.Clear();
                     display.Draw(canvas, frame, new CombatFrame { battle = battle, flying = true, seek = true });
-                    // The small wedge that floats over a target may be anywhere, it is part of the picture.
-                    foreach (CanvasVertex v in Vertices(canvas).Where(v => v.half < 100))
+                    foreach (CanvasVertex v in Vertices(canvas))
                     {
                         Assert.That(touch.Widgets.Where(w => w.Id != WidgetId.Throttle && Under(w, v.x, v.y, -4)), Is.Empty, $"{bearing} degrees, {distance} m: {v.x:0} {v.y:0}");
                         Assert.That(v.x, Is.InRange(-1f, (float)layout.width + 1), $"{bearing} degrees, {distance} m");
@@ -177,6 +182,8 @@ namespace BlackHorizon.Tests
                     }
                 }
             }
+
+            Assert.That(warned, hostile ? Is.GreaterThan(72) : Is.EqualTo(0), "times that it aimed at the player");
         }
 
         [Test]

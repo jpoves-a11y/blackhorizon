@@ -423,7 +423,7 @@ namespace BlackHorizon.Tests
             Assert.That(Burning(session), Is.All.True, "all of them burn on a whole aircraft with its wheels out");
             Assert.That(session.Lamps.Beam, Is.EqualTo(1).Within(0.01), "and it is night");
             AirframePart[] carriers = session.Lamps.Lamps.Select(lamp => Carrier(session, lamp)).ToArray();
-            Assert.That(carriers, Does.Contain(AirframePart.LeftTip).And.Contain(AirframePart.RightTip).And.Contain(AirframePart.NoseGear));
+            Assert.That(carriers, Has.Member(AirframePart.LeftTip).And.Member(AirframePart.RightTip).And.Member(AirframePart.NoseGear));
 
             Tear(session, part);
             bool[] lit = Burning(session);

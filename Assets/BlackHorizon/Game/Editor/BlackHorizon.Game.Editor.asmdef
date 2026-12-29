@@ -5,6 +5,7 @@
         "BlackHorizon.Game",
         "BlackHorizon.AircraftSystems",
         "BlackHorizon.Audio",
+        "BlackHorizon.Gameplay",
         "BlackHorizon.Localisation",
         "BlackHorizon.World",
         "Unity.RenderPipelines.Core.Runtime",

@@ -5,6 +5,7 @@ using BlackHorizon.FlightPhysics;
 using BlackHorizon.Game.Boot;
 using BlackHorizon.Game.Controls;
 using BlackHorizon.Gameplay;
+using BlackHorizon.Hud;
 using BlackHorizon.Localisation;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -205,6 +206,11 @@ namespace BlackHorizon.Game.UI
             _ = new SwitchRow(switches, _texts, "settings.groundGuard", () => c.groundGuard, on => Change(() => c.groundGuard = on));
             _ = new SwitchRow(switches, _texts, "settings.haptics", () => c.haptics, on => Change(() => c.haptics = on));
 
+            DisplaySettings d = s.display;
+            Add(new ChoiceRow<HudDetail>(_root.Q("details"), _texts, () => d.detail, v => Change(() => d.detail = v), true,
+                (HudDetail.Simple, "@display.simple"), (HudDetail.Full, "@display.full")));
+            AddSlider("transparency", 0.05f, () => (float)d.transparency, v => Change(() => d.transparency = v), Share);
+
             AddSlider("master", 0.05f, () => (float)s.masterVolume, v => s.masterVolume = v, Share);
             AddSlider("engine", 0.05f, () => (float)s.engineVolume, v => s.engineVolume = v, Share);
             AddSlider("effects", 0.05f, () => (float)s.effectsVolume, v => s.effectsVolume = v, Share);
@@ -233,6 +239,7 @@ namespace BlackHorizon.Game.UI
             PilotLog log = _flow.Log;
             int minutes = (int)(log.flightSeconds / 60);
             string none = _texts["record.none"];
+            bool everyday = _flow.Settings.display.Everyday;
             Fill(_root.Q("figures"), new[]
             {
                 ("record.time", minutes < 60 ? _texts.Table.Format("record.minutes", minutes) : _texts.Table.Format("record.hours", minutes / 60, minutes % 60)),
@@ -240,10 +247,12 @@ namespace BlackHorizon.Game.UI
                 ("record.landings", _texts.Number(log.landings)),
                 ("record.superb", _texts.Number(log.superbLandings)),
                 ("record.best", log.landings > 0 ? _texts.Table.Format("landing.points", log.bestScore) : none),
-                ("record.softest", log.softestSinkFpm > 0 ? _texts.Number(log.softestSinkFpm) + " ft/min" : none),
+                ("record.softest", log.softestSinkFpm > 0 ? Figures.Sinking(_texts.Table, log.softestSinkFpm, everyday) : none),
                 ("record.speed", "Mach " + _texts.Number(log.topMach, 2)),
-                ("record.altitude", _texts.Number(log.topAltitudeFt) + " ft"),
+                ("record.altitude", Figures.Height(_texts.Table, log.topAltitudeFt, everyday)),
                 ("record.load", _texts.Number(log.topLoadFactor, 1) + " g"),
+                ("record.targets", _texts.Number(log.targetsDestroyed)),
+                ("record.beaten", _texts.Number(log.missilesBeaten)),
                 ("record.lost", _texts.Number(log.aircraftLost)),
             });
         }
@@ -260,10 +269,11 @@ namespace BlackHorizon.Game.UI
             string advice = r.offRunway ? "Off" : r.sinkFpm > 480 ? "Sink" : r.centrelineOffset > 6 ? "Centre"
                 : Math.Abs(r.longitudinalError) > 260 ? r.longitudinalError > 0 ? "Long" : "Short" : r.bounces > 0 ? "Bounce" : "None";
             TextTable t = _texts.Table;
+            bool everyday = _flow.Settings.display.Everyday;
             ShowCard(t["landing." + r.grade.ToString().ToLowerInvariant()], t["landing.advice" + advice], new[]
                 {
                     ("landing.score", t.Format("landing.points", r.score)),
-                    ("landing.touchdown", t.Format("landing.touchdownValue", _texts.Number(r.sinkFpm), _texts.Number(r.speedKnots))),
+                    ("landing.touchdown", t.Format("landing.touchdownValue", Figures.Sinking(t, r.sinkFpm, everyday), Figures.Speed(t, r.speedKnots, everyday))),
                     ("landing.centre", t.Format("landing.metres", _texts.Number(r.centrelineOffset, 1))),
                     (r.longitudinalError >= 0 ? "landing.beyond" : "landing.before", t.Format("landing.metres", _texts.Number(Math.Abs(r.longitudinalError)))),
                     ("landing.rollout", t.Format("landing.metres", _texts.Number(r.rollout))),
@@ -274,7 +284,7 @@ namespace BlackHorizon.Game.UI
         private void ShowLoss()
         {
             LossReport loss = _flow.Session.Loss;
-            ShowCard(loss.Title(_texts.Table), loss.Text(_texts.Table), Array.Empty<(string, string)>(),
+            ShowCard(loss.Title(_texts.Table), loss.Text(_texts.Table, _flow.Settings.display.Everyday), Array.Empty<(string, string)>(),
                 ("lost.again", _flow.FlyAgain), ("pause.leave", _flow.OpenMenu));
         }
 

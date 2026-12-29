@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using BlackHorizon.Combat;
 using BlackHorizon.FlightPhysics;
+using BlackHorizon.Gameplay;
 using BlackHorizon.World;
 using NUnit.Framework;
 
@@ -24,6 +25,23 @@ namespace BlackHorizon.Tests
             WeaponsConfig config = TestData.LoadWeapons();
             config.targets = config.targets.Where(t => t.kind != kind.ToString()).ToArray();
             Assert.That(config.Validate(), Does.Contain(kind.ToString()));
+        }
+
+        [Test]
+        public void Every_target_is_as_big_as_it_looks([Values] TargetKind kind)
+        {
+            TargetConfig config = TestData.LoadWeapons().Target(kind);
+            TestData.Model whole = TestData.Bounds(kind.ToString()), wreck = TestData.Bounds(kind + "Wreck");
+            Assert.That(whole.high.z - whole.low.z, Is.EqualTo(config.length).Within(1), "length");
+            Assert.That(whole.high.x - whole.low.x, Is.EqualTo(config.width).Within(1), "width");
+            Assert.That(whole.high.y, Is.EqualTo(config.height).Within(0.5), "height");
+            Assert.That(wreck.high.y, Is.LessThan(whole.high.y), "less is left of it");
+        }
+
+        [Test]
+        public void Every_model_of_the_fight_exists([Values] CombatModel model)
+        {
+            Assert.That(TestData.Bounds(model.ToString()).high.y, Is.GreaterThan(0));
         }
 
         [Test]

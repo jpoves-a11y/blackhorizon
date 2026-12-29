@@ -32,6 +32,17 @@ namespace BlackHorizon.Game.Data
         public AudioClip guideStep;
         public AudioClip caution;
         public AudioClip pullUp;
+        public AudioClip cannon;
+        public AudioClip missileLaunch;
+        public AudioClip bombRelease;
+        public AudioClip flares;
+        public AudioClip lockOn;
+        public AudioClip explosion;
+        public AudioClip targetDestroyed;
+        public AudioClip targeted;
+        public AudioClip missileComing;
+        public AudioClip dodged;
+        public AudioClip aircraftHit;
 
         [Header("Music")]
         public AudioClip theme;

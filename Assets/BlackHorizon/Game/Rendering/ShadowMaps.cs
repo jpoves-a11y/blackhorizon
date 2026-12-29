@@ -26,6 +26,7 @@ namespace BlackHorizon.Game.Rendering
         private Vector3 _place;
         private Vector3 _light;
         private int _trees = -1;
+        private int _targets = -1;
 
         /// <summary>From places relative to the middle of the map to clip space.</summary>
         public Matrix4x4 NearView { get; private set; }
@@ -37,7 +38,8 @@ namespace BlackHorizon.Game.Rendering
         public bool WideStale { get; private set; }
         public RTHandle Wide => _wide;
 
-        public void Update(FrameState f, int trees)
+        /// <param name="trees">Number of the trees, and a number that changes with the targets: both throw wide shadows.</param>
+        public void Update(FrameState f, int trees, int targets)
         {
             int size = f.Level.ShadowSize;
             if (_wide == null || _wide.rt.width != size)
@@ -61,11 +63,12 @@ namespace BlackHorizon.Game.Rendering
 
             Vector3 eye = f.View.Eye - f.FromField;
             eye.y = 0;
-            WideStale |= _origin != f.FromField || _trees != trees || (eye - _place).sqrMagnitude > 70 * 70 || Vector3.Dot(_light, f.LightDirection) < 0.99998f;
+            WideStale |= _origin != f.FromField || _trees != trees || _targets != targets || (eye - _place).sqrMagnitude > 70 * 70 || Vector3.Dot(_light, f.LightDirection) < 0.99998f;
             if (WideStale)
             {
                 _origin = f.FromField;
                 _trees = trees;
+                _targets = targets;
                 _place = eye;
                 _light = f.LightDirection;
                 WideCentre = new Vector3(eye.x, GroundHeight, eye.z);

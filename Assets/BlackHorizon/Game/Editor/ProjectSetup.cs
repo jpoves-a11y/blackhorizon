@@ -5,6 +5,7 @@ using System.Reflection;
 using BlackHorizon.Audio;
 using BlackHorizon.Game.Boot;
 using BlackHorizon.Game.Data;
+using BlackHorizon.Gameplay;
 using BlackHorizon.World;
 using UnityEditor;
 using UnityEditor.Build;
@@ -124,6 +125,7 @@ namespace BlackHorizon.Game.Editor
         {
             const string buildings = Surroundings + "Buildings/AirbaseKit.fbx", trees = Surroundings + "Vegetation/Trees.fbx";
             Fill(ref content.texts, "Data/Text/texts.json");
+            Fill(ref content.weapons, "Data/Combat/weapons.json");
             content.fighter = content.fighter == null ? kestrel : content.fighter;
             content.shaders ??= new ShaderSet();
             FillByName<Shader>(content.shaders, "Shaders/{0}.shader");
@@ -145,6 +147,7 @@ namespace BlackHorizon.Game.Editor
             Fill(ref content.wallDetail, Surroundings + "Buildings/Buildings_Detail.png");
             FillMeshes(ref content.conifers, trees, "Conifer_LOD0", "Conifer_LOD1");
             FillMeshes(ref content.broadleaves, trees, "Broadleaf_LOD0", "Broadleaf_LOD1");
+            FillMeshes(ref content.combat, "Art/Combat/CombatKit.fbx", Enum.GetNames(typeof(CombatModel)));
 
             content.sounds ??= new SoundSet();
             string[] layers = Enum.GetNames(typeof(SoundLayer));

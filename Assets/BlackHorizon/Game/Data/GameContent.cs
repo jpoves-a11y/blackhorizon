@@ -34,6 +34,8 @@ namespace BlackHorizon.Game.Data
         [Tooltip("Every text of the game in English and Spanish.")]
         public TextAsset texts;
         public AircraftDefinition fighter;
+        [Tooltip("Every number of the fight. Scripts/Combat/WeaponsConfig.cs says what each one means.")]
+        public TextAsset weapons;
         public ShaderSet shaders;
 
         [Header("Region: Calder Coast")]
@@ -59,6 +61,8 @@ namespace BlackHorizon.Game.Data
         public Mesh[] conifers;
         [Tooltip("Near and far.")]
         public Mesh[] broadleaves;
+        [Tooltip("Targets, their wrecks, missiles and bombs, in the order of Gameplay/CombatModel. They wear the same walls as the buildings.")]
+        public Mesh[] combat;
 
         [Header("Sound")]
         public SoundSet sounds;

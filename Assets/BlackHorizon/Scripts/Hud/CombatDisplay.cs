@@ -102,12 +102,18 @@ namespace BlackHorizon.Hud
                     continue;
                 }
 
-                Wedge(canvas, x, y + 7);
+                Wedge(canvas, f, x, y + 7);
             }
         }
 
-        /// <summary>The sign for a target, with its tip at the place.</summary>
-        private static void Wedge(VectorCanvas canvas, double x, double y) => canvas.FillTriangle(x - 4.5, y + 7, x, y, x + 4.5, y + 7);
+        /// <summary>The sign for a target, with its tip at the place. Under a button it would be nothing but a stain.</summary>
+        private static void Wedge(VectorCanvas canvas, in HudFrame f, double x, double y)
+        {
+            if (x > 5 && x < f.layout.width - 5 && y < f.layout.height - 7 && f.free.Clear(x, y + 3.5, 5, 4))
+            {
+                canvas.FillTriangle(x - 4.5, y + 7, x, y, x + 4.5, y + 7);
+            }
+        }
 
         private void DrawTarget(VectorCanvas canvas, in HudFrame f, in CombatFrame c, bool danger)
         {
@@ -139,7 +145,7 @@ namespace BlackHorizon.Hud
                 if (f.view.ProjectPoint(t.Top, out double wx, out double wy) && wy > PlaceMark.Lowest(f))
                 {
                     canvas.Color = color;
-                    Wedge(canvas, wx, wy + 7);
+                    Wedge(canvas, f, wx, wy + 7);
                 }
 
                 if (!danger && aim.MarkOn != aim.Target)
@@ -285,7 +291,7 @@ namespace BlackHorizon.Hud
             int side = f.free.side;
             TextAlign align = side > 0 ? TextAlign.Left : TextAlign.Right;
             canvas.Color = Glass(HudPalette.Caution);
-            Wedge(canvas, x + side * 6, y + 2);
+            Wedge(canvas, f, x + side * 6, y + 2);
             canvas.Width = 1.5;
             canvas.Color = Glass(HudPalette.Overlay);
             Quantity.Whole(canvas, battle.Targets.Standing, Words.Targets, x + side * 17, y, 12, 7, align);

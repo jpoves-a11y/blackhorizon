@@ -95,9 +95,21 @@ namespace BlackHorizon.Game.Audio
                 case SessionCue.PartLost: Play(_sounds.tear, level); break;
                 case SessionCue.Debris: Play(impact, level); break;
                 case SessionCue.Crash: Play(e.cause == CrashCause.Water ? _sounds.splash : _sounds.crash); break;
-                case SessionCue.Repaired: Play(_sounds.repaired); break;
+                case SessionCue.Repaired: case SessionCue.Rearmed: Play(_sounds.repaired); break;
                 case SessionCue.Landed: Play(_sounds.landed); break;
                 case SessionCue.GuideStep: Play(_sounds.guideStep); break;
+                case SessionCue.CannonShot: Play(_sounds.cannon, level); break;
+                case SessionCue.MissileAway: Play(_sounds.missileLaunch, level); break;
+                case SessionCue.BombAway: Play(_sounds.bombRelease, level); break;
+                case SessionCue.FlaresAway: Play(_sounds.flares, level); break;
+                case SessionCue.LockedOn: Play(_sounds.lockOn, level); break;
+                case SessionCue.WeaponRefused: Play(_sounds.gearBlocked, level); break;
+                case SessionCue.Explosion: Play(_sounds.explosion, level); break;
+                case SessionCue.TargetDestroyed: Play(_sounds.targetDestroyed, level); break;
+                case SessionCue.Targeted: Play(_sounds.targeted, level); break;
+                case SessionCue.MissileComing: Play(_sounds.missileComing, level); break;
+                case SessionCue.Dodged: Play(_sounds.dodged, level); break;
+                case SessionCue.AircraftHit: Play(_sounds.aircraftHit, level); break;
                 // "Pull up" has its own call, which repeats as long as it is true.
                 case SessionCue.Warning when ((Warning)(int)e.value & Warning.PullUp) == 0: Play(_sounds.caution); break;
             }

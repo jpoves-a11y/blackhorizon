@@ -27,6 +27,7 @@ namespace BlackHorizon.Game.Rendering
         private readonly TerrainView _terrain;
         private readonly TreeView _trees;
         private readonly SceneryView _scenery;
+        private readonly CombatView _fight;
         private readonly SeaView _sea;
         private readonly AirframeView _aircraft;
         private readonly LampView _lamps;
@@ -57,6 +58,7 @@ namespace BlackHorizon.Game.Rendering
             _aircraft = new AirframeView(aircraft, rig, shaders.aircraft, shaders.burner, shaders.glass, shaders.volumes, _lineMaterial, _depthMaterial);
             _scenery = new SceneryView(terrain, content.props, content.windsockCloth, aircraft.parked[0], aircraft.parked[1],
                 shaders.props, shaders.airfield, _aircraft.Outside, _depthMaterial);
+            _fight = new CombatView(content.combat, _scenery.Walls, _depthMaterial);
             _sea = new SeaView(shaders.sky, shaders.ocean);
             _lamps = new LampView(terrain, shaders.lamps);
             _trails = new TrailView(shaders.trails);
@@ -100,6 +102,7 @@ namespace BlackHorizon.Game.Rendering
             _terrain.Update(viewer, level.TerrainDetail, loading ? 64 : 3);
             _trees.Update(viewer, level.TreeRange, loading ? 16 : 1);
             _scenery.Update(f);
+            _fight.Update(f);
             _aircraft.Update(f);
             _lamps.Update(f);
             _trails.Update(f);
@@ -108,7 +111,7 @@ namespace BlackHorizon.Game.Rendering
 
             f.SetShaderConstants();
             SetTone(f, dt);
-            _shadows.Update(f, _trees.Count);
+            _shadows.Update(f, _trees.Count, _fight.Revision);
             PlaceMirror(f);
         }
 
@@ -145,6 +148,7 @@ namespace BlackHorizon.Game.Rendering
             BindLight(cmd, _shadows.WideView, _shadows.WideCentre + Frame.FromField);
             cmd.SetGlobalDepthBias(3, 2);
             _scenery.DrawDepth(cmd, Frame);
+            _fight.DrawDepth(cmd, Frame);
             _trees.DrawDepth(cmd, Frame, _shadows.WideCentre, ShadowMaps.TreeReach);
             cmd.SetGlobalDepthBias(0, 0);
             _shadows.WideDrawn();
@@ -235,7 +239,7 @@ namespace BlackHorizon.Game.Rendering
                 Active = null;
             }
 
-            foreach (IDisposable part in new IDisposable[] { _terrain, _trees, _scenery, _sea, _aircraft, _lamps, _trails, _overlay, _shadows, _passes })
+            foreach (IDisposable part in new IDisposable[] { _terrain, _trees, _fight, _scenery, _sea, _aircraft, _lamps, _trails, _overlay, _shadows, _passes })
             {
                 part.Dispose();
             }
@@ -258,6 +262,7 @@ namespace BlackHorizon.Game.Rendering
             FrameState f = Frame;
             _aircraft.DrawFromOutside(cmd, f, view);
             _scenery.DrawBuildings(cmd, f, view);
+            _fight.Draw(cmd, f);
             if (view == f.View)
             {
                 _trees.Draw(cmd, f, view);

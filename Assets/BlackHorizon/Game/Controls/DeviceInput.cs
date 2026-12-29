@@ -16,6 +16,9 @@ namespace BlackHorizon.Game.Controls
         View,
         Pause,
         Recentre,
+        Missile,
+        Bomb,
+        Flares,
     }
 
     /// <summary>
@@ -207,6 +210,9 @@ namespace BlackHorizon.Game.Controls
             Report(k.cKey.wasPressedThisFrame, KeyCommand.View);
             Report(k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame, KeyCommand.Pause);
             Report(k.rKey.wasPressedThisFrame, KeyCommand.Recentre);
+            Report(k.vKey.wasPressedThisFrame, KeyCommand.Missile);
+            Report(k.xKey.wasPressedThisFrame, KeyCommand.Bomb);
+            Report(k.tKey.wasPressedThisFrame, KeyCommand.Flares);
 
             // Keys move the stick gradually, so that a tap is a small correction.
             _keys.x = Approach(_keys.x, Axis(k.wKey.isPressed || k.upArrowKey.isPressed, k.sKey.isPressed || k.downArrowKey.isPressed), dt);
@@ -219,6 +225,7 @@ namespace BlackHorizon.Game.Controls
                 yaw = _keys.z,
                 throttleRate = Axis(k.zKey.isPressed, k.shiftKey.isPressed),
                 brake = k.spaceKey.isPressed || k.bKey.isPressed,
+                cannon = k.fKey.isPressed,
             };
         }
 
@@ -233,6 +240,9 @@ namespace BlackHorizon.Game.Controls
             Report(pad.buttonSouth.wasPressedThisFrame, KeyCommand.Gear);
             Report(pad.buttonNorth.wasPressedThisFrame, KeyCommand.View);
             Report(pad.startButton.wasPressedThisFrame, KeyCommand.Pause);
+            Report(pad.rightStickButton.wasPressedThisFrame, KeyCommand.Missile);
+            Report(pad.dpad.down.wasPressedThisFrame, KeyCommand.Bomb);
+            Report(pad.leftStickButton.wasPressedThisFrame, KeyCommand.Flares);
             Vector2 stick = pad.leftStick.ReadValue();
             if (stick != Vector2.zero)
             {
@@ -243,6 +253,7 @@ namespace BlackHorizon.Game.Controls
             h.yaw = h.yaw != 0 ? h.yaw : pad.rightShoulder.ReadValue() - pad.leftShoulder.ReadValue();
             h.throttleRate = h.throttleRate != 0 ? h.throttleRate : pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
             h.brake |= pad.buttonEast.isPressed;
+            h.cannon |= pad.buttonWest.isPressed;
         }
 
         private void Report(bool pressed, KeyCommand command)
