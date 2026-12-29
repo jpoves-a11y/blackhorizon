@@ -10,8 +10,8 @@ namespace BlackHorizon.Controls
         Gyroscope,
         /// <summary>A joystick that moves the aircraft's own stick.</summary>
         VirtualStick,
-        /// <summary>A joystick or a finger in the view says where to go; the aircraft flies there and levels itself.</summary>
-        TouchAssisted,
+        /// <summary>A joystick says how tight to turn and how steep to climb. Quick, level by itself, with help beyond physics.</summary>
+        Arcade,
         /// <summary>Joystick, rudder and no steering help.</summary>
         Advanced,
     }
@@ -33,20 +33,18 @@ namespace BlackHorizon.Controls
     {
         public const double StandardStickRadius = 60;
 
-        public ControlScheme scheme = ControlScheme.TouchAssisted;
+        public ControlScheme scheme = ControlScheme.Arcade;
         public bool leftHanded;
         /// <summary>False: pull back (down on the screen) to climb, as in an aircraft.</summary>
         public bool invertPitch;
 
+        /// <summary>In the arcade scheme, how quick the aircraft turns. Elsewhere, how much a movement of the thumb does.</summary>
         public double stickSensitivity = 1.0;
         public double stickCurve = 0.4;
         public double stickDeadZone = 0.06;
         /// <summary>Points of thumb travel for full deflection.</summary>
         public double stickRadius = StandardStickRadius;
-        /// <summary>
-        /// True: the joystick appears wherever the thumb lands. False: it stays in place, as it always does in the assisted
-        /// scheme, where the rest of the screen is for pointing.
-        /// </summary>
+        /// <summary>True: the joystick comes to wherever the thumb lands and follows it. False: it stays in place.</summary>
         public bool floatingStick = true;
 
         public double gyroPitchRangeDeg = 20;
@@ -55,8 +53,11 @@ namespace BlackHorizon.Controls
         public double gyroCurve = 0.35;
 
         public double buttonScale = 1.0;
-        /// <summary>Holds the approach speed by itself while the gear is down. Touching the throttle cancels it.</summary>
-        public bool automaticApproachPower = true;
+        /// <summary>
+        /// Holds the approach speed by itself while the gear is down; touching the throttle cancels it. The arcade scheme also
+        /// lines up with the runway, lands and brakes while the joystick is let go.
+        /// </summary>
+        public bool landingHelp = true;
         public bool haptics = true;
 
         public List<WidgetPlacement> placements = new List<WidgetPlacement>();
@@ -66,7 +67,7 @@ namespace BlackHorizon.Controls
         {
             if (!Enum.IsDefined(typeof(ControlScheme), scheme))
             {
-                scheme = ControlScheme.TouchAssisted;
+                scheme = ControlScheme.Arcade;
             }
 
             stickSensitivity = Within(stickSensitivity, 0.4, 1.6, 1.0);

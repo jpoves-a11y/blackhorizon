@@ -624,7 +624,7 @@ namespace BlackHorizon.Hud
             canvas.Color = _color;
         }
 
-        // The point the assisted scheme is flying to.
+        // Where the arcade scheme takes the aircraft to keep it clear of the ground.
         private void DrawTarget(VectorCanvas canvas, in HudFrame f)
         {
             if (!f.showTarget || !f.view.ProjectDirection(f.target, out double x, out double y))

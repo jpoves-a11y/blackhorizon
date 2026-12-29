@@ -105,6 +105,10 @@ PilotInput ─► FlightControlComputer ─► Actuators ─► aerodynamics ┐
 - **The flight control computer** turns the stick into a load factor and a roll rate, inverts the aerodynamic model to find the
   control deflections that produce them, and keeps the aircraft inside its limits. Without it, a relaxed-stability fighter
   could not be flown with a thumb.
+- **Help beyond physics** is one field of `PilotInput`, `PathHelp`. It asks for a turn and an acceleration of the flight path. The
+  simulation works out what the real forces give and adds what is missing, and the nose follows the path. Only the arcade
+  scheme fills it in; in the other schemes nothing is added, and a test watches over that. Everything downstream still sees
+  one consistent aircraft: load, angle of attack, engine, sound, vapour.
 - **Rendering between steps:** the picture shows an interpolated pose, so 30, 60 and 120 frames per second look equally smooth
   and fly identically.
 - **Cost:** about 1.8 µs per step on the development computer, without allocating memory. One aircraft needs less than half
@@ -239,23 +243,33 @@ for light and haze, and positions relative to the render origin. This is planned
 fingers ─► TouchControls ─┐
 tilt ────► GyroSteering ──┼─► PilotControls ─► PilotInput ─► aircraft
 keys, controller ─────────┘        ▲
-                       FlightAssist, ApproachPower
+        ArcadePilot, CruiseControl, LandingHelp, PathGuard
+                      ApproachPower
 ```
 
 - `TouchControls` lays out the widgets inside the safe area, follows every finger separately, and shows only what does something
-  at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone. In the assisted scheme the joystick
-  stays in one place and the rest of the view is for pointing.
+  at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone. The joystick comes to a thumb that
+  lands on its side of the screen; every other finger looks around.
 - A finger's number is a name and not an amount. Unity counts from zero; browsers on the iPhone use huge and negative numbers. The core
   accepts any of them, and the preview (`web/fingers.js`) also translates them and lets go of fingers the browser forgot.
 - `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
   steering starts.
-- `FlightAssist` is the pilot behind the assisted scheme. It turns joystick and finger into a wanted path, flies the same aircraft there
-  through the same stick, flares, and holds the centreline. Without a touch it holds the path the aircraft has.
-- `PathGuard` tells it the lowest and the highest path angle that are safe now: from the ground ahead, the speed, and the load the
-  aircraft can still pull, which is little with the gear down. Slow with the gear down means landing, and only higher ground counts.
-- A finger in the view means a direction in a level picture (`CameraView.LevelRay`), and the chase camera does not lean while a finger
-  points. Otherwise the picture would turn under the finger and wind every turn tighter.
-- `ApproachPower` holds the approach speed while the gear is down. Touching the throttle cancels it. It is off in Advanced.
+- `ArcadePilot` is the pilot behind the arcade scheme. `ArcadeDemand` reads the joystick as "how tight" and "how steep" and ignores the
+  lesser direction unless it is meant. The pilot turns that into a rate of turn and a path angle, flies them with the same stick a
+  player has, and requests the rest as `PathHelp`. On the wheels it keeps the aircraft between the edges of the runway.
+- `CruiseControl` gives the throttle its meaning in the arcade scheme: a speed. It also looks after the speed on the way in to land and
+  slows down before the wheels come out.
+- `PathGuard` tells the pilot the lowest and the highest path angle that are safe now: from the ground ahead, the speed, and the load the
+  aircraft can still pull, which is little with the gear down. On the way to the runway (`RunwayAhead.Clearance`) it asks for less height
+  the nearer the runway is; beside it, a hill is still a hill.
+- `LandingHelp` lines the aircraft up and leads it down the glide path while the player leaves the joystick alone. Before it offers that,
+  it flies the turn onto the centreline in its head. The lesson says "it lands by itself" only while the offer stands, and a test holds
+  it to that from random places.
+- **On the wheels** the pedals set a sideways acceleration and not an angle (`FlightControlComputer.SidewaysOnWheels`), because the
+  aircraft stands on a narrow gear and falls over when steered hard at speed. In Advanced they turn the nosewheel directly, so there it
+  can happen.
+- `ApproachPower` holds the approach speed in the other schemes while the gear is down. Touching the throttle cancels it. It is off in
+  Advanced.
 - Any scheme can be chosen in flight from the pause screen. Keyboard and controller work at any time without a setting.
 
 ## 9. Interface
@@ -334,15 +348,15 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 316 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 368 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
 
 The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless
-fingers loose on the assisted one, compare the flight model with a published check case, verify that the model's wheels, control
-surfaces and displays agree with the simulation, and interrupt a save half-way.
+thumbs loose on the arcade one, hold its landing help to its promises, compare the flight model with a published check case, verify
+that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a save half-way.
 
 ## 15. Decisions
 
@@ -350,6 +364,8 @@ surfaces and displays agree with the simulation, and interrupt a save half-way.
 | --- | --- | --- |
 | Own rigid body | Unity physics (PhysX) | Double precision, fixed 240 Hz, deterministic, testable without Unity |
 | Tables from wind tunnel data | Lift and drag formulas | Stall, adverse yaw and control weakness come for free and feel coherent |
+| Arcade handling as an extra push on the flight path | A second, simpler flight model; or tuning the real one until it turns quickly | One aircraft for both. The simulation schemes keep the published data, and switching in flight has no seam |
+| The joystick is the only thing that steers in the arcade scheme | Pointing at the picture | Tried and taken out: players look for a joystick, and the picture is then free for looking around |
 | Ground as a function | Height map tiles | No storage, no seams, physics and picture always agree. Regions with hand-made shapes will combine both |
 | Own frame inside URP | Standard URP path with post-processing | One light model for everything, fewer passes, shared with the preview |
 | Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |

@@ -14,13 +14,14 @@ Related: [NARRATIVE_BIBLE.md](NARRATIVE_BIBLE.md) · [AIRCRAFT_SPECIFICATIONS.md
 You are a pilot, not a mission selector. You have a base, an aircraft with your marks on it, people who remember how you
 flew yesterday, and a sea that both sides are about to fight over. You can walk to the jet and leave.
 
-The game should feel serious in the air and quick in the hand. A stall is a stall, a late flare is a hard landing, and a
-beginner with a thumb on the glass can still take off within a minute.
+The game should be quick in the hand from the first second. The arcade scheme, which everyone starts with, flies where the
+joystick points and never stalls, and a beginner takes off within a minute. One tap in the settings makes a simulation of the
+same aircraft: there a stall is a stall, and a late flare is a hard landing.
 
 ### Pillars
 
-1. **The aeroplane is real enough to respect.** One physical model, no scripted behaviour. Assistance changes how you
-   talk to the aircraft and never what the aircraft can do.
+1. **Easy to fly, real underneath.** One physical model for everything that flies. The arcade scheme adds help that no real
+   aircraft has, openly and in one place. The simulation schemes get none of it.
 2. **People before objectives.** Your squadron has names and memories. The hardest choices set them against the mission.
 3. **The world does not wait.** Weather, patrols, supply and control of territory move while you do something else.
 4. **Built for a phone.** Readable at arm's length, playable with two thumbs, useful in five minutes, fair to the battery.
@@ -30,7 +31,7 @@ beginner with a thumb on the glass can still take off within a minute.
 | Reference | What we take | What we do differently |
 | --- | --- | --- |
 | Study simulators | A consistent flight model, real consequences | No procedures beyond what a touchscreen does well |
-| Arcade air combat games | Drama, readable goals, strong music | Limited weapons, energy matters, no invisible help |
+| Arcade air combat games | Handling, drama, readable goals, strong music | Limited weapons; whoever wants more switches the help off |
 | Online vehicle combat games | Depth of aircraft handling | Single-player, no grind, nothing for sale |
 | Independent flight dramas | Voices on the radio that you care about | A region you can leave the story to explore |
 
@@ -41,9 +42,9 @@ The identity that is ours: information is the enemy's weapon. Displays can lie, 
 | Minute | Player does | Player learns |
 | --- | --- | --- |
 | 0 | Opens the game. The aircraft is on the runway in the evening sun, engine running. One prompt: push the throttle | There is no menu between them and flying |
-| 1 | Takes off with touch assistance | Throttle, pitch, gear |
+| 1 | Pushes the throttle up; the aircraft takes off | Throttle, gear |
 | 3 | Flies along the coast to a lighthouse, low | Roll, camera, speed |
-| 6 | Lands with guidance, or crashes and restarts on final approach in two seconds | Approach, flare, brakes |
+| 6 | Turns to the runway, taps the gear, lets go and is brought down | How a landing looks. Doing it by hand comes later |
 | 9 | Chooses name, callsign, control scheme and helmet | Who they are |
 | 12 | Walks through the squadron building | Where missions, people and aircraft are |
 | 18 | Mission 1 | Formation, radio, the inciting event |
@@ -85,6 +86,15 @@ engineering or training tool.
 
 ### What the player should feel
 
+In the arcade scheme:
+
+- The aircraft answers at once and settles by itself. A quarter turn takes three and a half seconds and costs neither height nor
+  speed. Half a second after letting go it flies straight and level.
+- Nothing bad happens to a player who looks elsewhere: no stall, no ground, no mountain.
+- It still looks and sounds like a fighter: wings that lean over, vapour, burner, load.
+
+In the simulation schemes:
+
 - Speed is a resource. A hard turn spends it and only the engine or the ground gives it back.
 - The aircraft speaks before it bites: buffet and sound arrive at two-thirds of the limit, the horn at the limit.
 - Landing is a skill with a grade. Good ones are remembered in the debrief.
@@ -94,9 +104,9 @@ engineering or training tool.
 
 | Level | Pitch and roll | Speed | Limits |
 | --- | --- | --- | --- |
-| **Guided** | A joystick or a finger says where to go; the aircraft flies there and levels itself when released | Automatic if the player wants | Will not stall. Climbs over terrain and ends every dive in time by itself, unless the aircraft is slow with the gear down: then it is landing |
-| **Standard** | Direct stick, turn compensation, runway steering help | Manual | Angle of attack and g limited by the flight control system |
-| **Pilot** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
+| **Arcade** | The joystick says how tight to turn and how steep to climb; its middle is straight and level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and turns and climbs do not slow the aircraft down | Cannot stall. Stays clear of the ground and the mountains by itself, with the wheels out too. Lands and stops by itself if the player wants |
+| **Simulation** | Direct stick, turn compensation, runway steering help | Manual; the landing speed is kept automatically if the player wants | Angle of attack and g limited by the flight control system |
+| **Advanced** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
 
 Assistance never changes rewards. It is shown in the logbook as information, not as a penalty.
 
@@ -107,22 +117,30 @@ Four schemes. All share the throttle, buttons and camera gestures, and can be sw
 | Scheme | Steering | For |
 | --- | --- | --- |
 | **A. Gyroscope** | Tilt the phone. The neutral position is captured when the scheme starts and can be recentred with one tap. Adjustable range, curve and dead zone | Playing on the move, immersion |
-| **B. Joystick** | Direct control. The joystick comes to where the thumb lands and moves the aircraft's own stick. Adjustable size, sensitivity, side and inversion | Air combat |
-| **C. Assisted** | Joystick and finger together, see below. The scheme every player starts with | First-time players, sightseeing, one hand |
+| **B. Simulation** | The joystick moves the aircraft's own stick, and only physics decides | Players who want to master an aircraft |
+| **C. Arcade** | The joystick and nothing else, see below. The scheme every player starts with | Everyone who wants to fly at once; air combat, sightseeing, one hand |
 | **D. Advanced** | Joystick, rudder slider, separate brakes, manual gear, flap and trim controls | Simulation players and game controllers |
 
-The assisted scheme understands two languages at once:
+In the arcade scheme the joystick is the only thing that steers:
 
-| Gesture | Result |
+| Joystick | Result |
 | --- | --- |
-| Joystick sideways | A level turn, as tight as the thumb is far from the middle |
-| Joystick down or up | Climb or dive; the angle stays when the thumb lets go. All the way down with enough speed is a loop |
-| Finger held in the view | The aircraft flies towards the finger. A ring shows that the touch is felt, a second one where the path is going |
-| Tap in the view | The aircraft turns to that place and carries on in that direction |
-| Nothing | Wings level, course and climb as they are |
+| Sideways | A level turn, as tight as the thumb is far from the middle, up to 30° per second |
+| Down or up | A climb of up to 60° or a descent of up to 45°, as steep as the thumb is far from the middle |
+| All the way down for three seconds | A loop |
+| Nearly sideways, nearly straight down | Counts as exactly that. A thumb is never exact |
+| Let go | Straight and level |
 
-The joystick is always visible, in one place, because a new player looks for it. During the first flight, the control that the current
-instruction talks about is framed.
+- **Speed:** the throttle stands for a speed, which is shown above it. The aircraft keeps it in turns and climbs.
+- **Landing gear** at any speed: the aircraft slows down first and then lowers it.
+- **Landing:** with the wheels called for on the way to the runway and the joystick let go, the aircraft lands and stops by itself. A touch
+  of the joystick takes over, full throttle goes around, and a setting switches this help off.
+
+The joystick is always visible, because a new player looks for it, and it comes to a thumb that lands beside it. Its size, sensitivity,
+side and direction can be changed. During the first flight, the control that the current instruction talks about is framed.
+
+Pointing at a place in the picture to fly there was tried and taken out after the first player's report: a joystick is quicker to
+understand, and the picture is then free for looking around.
 
 Shared controls:
 
@@ -130,7 +148,7 @@ Shared controls:
 - **Tap targets:** at least 44 points; the critical ones 56.
 - **Buttons:** gear, speed brake, wheel brakes, camera, map, pause, weapon, countermeasures. Contextual: only what is
   usable is lit.
-- **Camera:** drag on empty sky to look around, two-finger tap to look back, pinch to zoom.
+- **Camera:** drag anywhere beside the controls to look around, two-finger tap to look back, pinch to zoom.
 - **Layout editor:** every control can be moved, resized and mirrored for left-handed use.
 - **External controllers** work without setup.
 

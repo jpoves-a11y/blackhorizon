@@ -19,7 +19,7 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidente y reinicio, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 316 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidente y reinicio, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 368 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Armas, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
@@ -66,14 +66,19 @@ cambia en la parte superior del menú principal o en **Ajustes**.
 
 | Pilotaje | Cómo funciona |
 | --- | --- |
-| **Asistido** (por defecto) | **Joystick** abajo a la izquierda: a los lados viras, hacia abajo subes, hacia arriba bajas y, con velocidad, abajo del todo haces un rizo. **O tu dedo** en cualquier punto de la vista: mantenlo hacia donde quieras volar, o toca un sitio y el avión irá hasta él. Al soltar, las alas se nivelan |
-| **Inclinación** | Mueve el teléfono como una palanca de mando. El botón de arriba a la izquierda toma la posición actual como neutra |
-| **Joystick** | Control directo: tú ladeas y tiras. El joystick aparece donde pongas el pulgar |
-| **Avanzado** | Joystick y pedales, frenos separados, sin ayudas |
+| **Arcade** (por defecto) | Solo el joystick, abajo a la izquierda. A los lados vira, rápido y sin perder altura ni velocidad; hacia abajo sube y hacia arriba baja; tres segundos abajo del todo y hace un rizo. Al soltarlo, el avión vuela recto y nivelado. Él mismo evita el suelo y las montañas |
+| **Simulación** | El joystick mueve la palanca del avión y solo decide la física: tú ladeas y tiras |
+| **Avanzado** | Lo mismo con pedales y frenos separados, y sin ninguna ayuda |
+| **Inclinación** | Simulación con el teléfono como palanca de mando. El botón de arriba a la izquierda toma la posición actual como neutra |
 
-La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En **Ajustes** están el tamaño, la
-sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares.
-La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
+El joystick aparece donde pongas el pulgar. Un dedo en el resto de la imagen solo sirve para mirar alrededor.
+
+La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En Arcade fija la velocidad, que se lee
+encima, y el avión la mantiene. **Para aterrizar**, pon la pista delante, toca **TREN** y suelta el joystick: el avión frena, aterriza y se
+detiene solo. Si prefieres aterrizar tú, desactiva **Ayuda al aterrizar**.
+
+En **Ajustes** están el tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada
+uno a donde lo quieran tus pulgares. La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 
 | | Teclado | Mando |
 | --- | --- | --- |

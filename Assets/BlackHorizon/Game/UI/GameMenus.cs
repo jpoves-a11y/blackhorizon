@@ -192,8 +192,8 @@ namespace BlackHorizon.Game.UI
             Add(new ChoiceRow<LanguageChoice>(_root.Q("languages"), _texts, () => s.language, ChooseLanguage, false,
                 (LanguageChoice.Automatic, "@settings.automatic"), (LanguageChoice.English, "English"), (LanguageChoice.Spanish, "Español")));
             Add(new ChoiceRow<ControlScheme>(_root.Q("schemes"), _texts, () => c.scheme, _flow.ChooseScheme, true,
-                (ControlScheme.Gyroscope, "@scheme.tilt"), (ControlScheme.VirtualStick, "@scheme.stick"),
-                (ControlScheme.TouchAssisted, "@scheme.assisted"), (ControlScheme.Advanced, "@scheme.advanced")));
+                (ControlScheme.Arcade, "@scheme.arcade"), (ControlScheme.VirtualStick, "@scheme.stick"),
+                (ControlScheme.Advanced, "@scheme.advanced"), (ControlScheme.Gyroscope, "@scheme.tilt")));
             const double Whole = ControlSettings.StandardStickRadius;
             AddSlider("stick-size", 0.05f, () => (float)(c.stickRadius / Whole), v => Change(() => c.stickRadius = v * Whole), Share);
             AddSlider("sensitivity", 0.1f, () => (float)c.stickSensitivity, v => Change(() => c.stickSensitivity = v), Share);
@@ -201,7 +201,7 @@ namespace BlackHorizon.Game.UI
             VisualElement switches = _root.Q("switches");
             _ = new SwitchRow(switches, _texts, "settings.invertPitch", () => c.invertPitch, on => Change(() => c.invertPitch = on));
             _ = new SwitchRow(switches, _texts, "settings.leftHanded", () => c.leftHanded, on => Change(() => c.leftHanded = on));
-            _ = new SwitchRow(switches, _texts, "settings.approachPower", () => c.automaticApproachPower, on => Change(() => c.automaticApproachPower = on));
+            _ = new SwitchRow(switches, _texts, "settings.landingHelp", () => c.landingHelp, on => Change(() => c.landingHelp = on));
             _ = new SwitchRow(switches, _texts, "settings.haptics", () => c.haptics, on => Change(() => c.haptics = on));
 
             AddSlider("master", 0.05f, () => (float)s.masterVolume, v => s.masterVolume = v, Share);

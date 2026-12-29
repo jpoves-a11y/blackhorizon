@@ -14,6 +14,17 @@ namespace BlackHorizon.FlightPhysics
         private const double ContactHeight = 30;
         /// <summary>Seconds between reports of one continuous scrape.</summary>
         private const double ScrapeInterval = 0.4;
+        /// <summary>The strongest push the arcade scheme gets, m/s^2.</summary>
+        private const double MostHelp = 95;
+        /// <summary>Slower than this the path has no direction worth bending.</summary>
+        private const double SlowestHelped = 35;
+        /// <summary>The help builds up over this many seconds after lift-off.</summary>
+        private const double HelpDelay = 0.4;
+        /// <summary>How closely the nose follows a helped flight path, 1/s: the rates, and the angles to the airflow.</summary>
+        private const double HelpedRates = 20;
+        private const double HelpedAngles = 7;
+        /// <summary>Metres above the ground where the nose has to be in line with the runway.</summary>
+        private const double LinedUpHeight = 25;
 
         private readonly AircraftConfig _config;
         private readonly IAeroModel _aero;
@@ -31,6 +42,8 @@ namespace BlackHorizon.FlightPhysics
         private SurfacePositions _surfaces;
         private FlightTelemetry _telemetry;
         private Vec3d _specificForce;
+        private Vec3d _push;
+        private double _helpShare;
         private double _accumulator;
         private double _airborneSeconds;
         private double _sinceScrape;
@@ -50,6 +63,8 @@ namespace BlackHorizon.FlightPhysics
         public bool Crashed { get; private set; }
         public RigidState State => _state;
         public ref readonly FlightTelemetry Telemetry => ref _telemetry;
+        /// <summary>The push beyond physics in the last step, m/s^2 in world axes. Zero outside the arcade scheme.</summary>
+        public Vec3d Push => _push;
 
         public event Action<FlightEvent> EventRaised;
 
@@ -141,6 +156,8 @@ namespace BlackHorizon.FlightPhysics
             _gear.Reset(gearDown);
             _computer.Reset(onGround, loadFactor);
             _specificForce = new Vec3d(0, 0, -SimMath.StandardGravity * loadFactor);
+            _push = Vec3d.Zero;
+            _helpShare = 0;
             _accumulator = 0;
             _airborneSeconds = 0;
             _sinceScrape = ScrapeInterval;
@@ -241,9 +258,9 @@ namespace BlackHorizon.FlightPhysics
                 c.cm * qs * _config.geometry.meanChord + thrustMoment,
                 c.cn * qs * _config.geometry.wingSpan);
 
-            double steering = _computer.GroundYaw(sensors, input);
             bool nearGround = agl < ContactHeight;
-            GearForces contact = _gear.Step(_state, nearGround ? Ground : null, steering, input.brakeLeft, input.brakeRight, Dt);
+            GearForces contact = _gear.Step(_state, nearGround ? Ground : null, _computer.GroundYaw, input.brakeLeft,
+                input.brakeRight, Dt);
             force += contact.force;
             moment += contact.moment;
 
@@ -258,6 +275,7 @@ namespace BlackHorizon.FlightPhysics
             Vec3d acceleration = _state.attitude.Rotate(_specificForce);
             acceleration.z += SimMath.StandardGravity;
             Vec3d angular = mass.AngularAcceleration(_state.angularVelocity, moment, _config.engine.angularMomentum);
+            Help(input.help, flow, wind, agl, ref acceleration, ref angular);
 
             // Semi-implicit Euler: velocity first, then position with the new velocity. It keeps the
             // oleo struts stable where explicit Euler would add energy.
@@ -269,6 +287,36 @@ namespace BlackHorizon.FlightPhysics
             HandleGroundTransitions(contact);
             CheckStructure();
             UpdateTelemetry(input, flow, wind, agl);
+        }
+
+        // Adds what is missing between what air, engine and gravity do and what the arcade scheme asks for.
+        private void Help(in PathHelp wanted, in AeroState flow, in Vec3d wind, double agl, ref Vec3d acceleration, ref Vec3d angular)
+        {
+            Vec3d v = _state.velocity;
+            double speed = v.Magnitude;
+            if (!wanted.active || _wasOnGround || speed < SlowestHelped)
+            {
+                _helpShare = 0;
+                _push = Vec3d.Zero;
+                return;
+            }
+
+            _helpShare = Math.Min(1, _helpShare + StepSize / HelpDelay);
+            Vec3d missing = Vec3d.Cross(wanted.turning, v) + v * (wanted.acceleration / speed) - acceleration;
+            _push = missing * (_helpShare * Math.Min(1, MostHelp / Math.Max(1e-6, missing.Magnitude)));
+            acceleration += _push;
+
+            // The nose turns with the path, keeps the angle of attack the flight control computer asks for and no sideslip. It
+            // does not chase gusts, and just before a landing it points along the runway instead of into the wind.
+            double landing = _gear.Position * (1 - SimMath.SmoothStep(LinedUpHeight, 4 * LinedUpHeight, agl));
+            Vec3d air = _state.attitude.InverseRotate(v - wind * (1 - landing));
+            double sa = Math.Sin(flow.alpha), ca = Math.Cos(flow.alpha);
+            double straighten = HelpedAngles * Math.Atan2(air.y, Math.Max(SlowestHelped, air.x));
+            Vec3d rates = _state.attitude.InverseRotate(wanted.turning) + new Vec3d(
+                ca * wanted.rolling - sa * straighten,
+                HelpedAngles * (_computer.AlphaCommand - flow.alpha),
+                sa * wanted.rolling + ca * straighten);
+            angular = Vec3d.Lerp(angular, (rates - _state.angularVelocity) * HelpedRates, _helpShare);
         }
 
         private AeroState FlowState(in Vec3d airVelocity, in AtmosphereSample air, double agl)
@@ -295,7 +343,7 @@ namespace BlackHorizon.FlightPhysics
             double horizontal = Math.Sqrt(v.x * v.x + v.y * v.y);
             ControlSensors s;
             s.aero = flow;
-            s.acceleration = _specificForce + gravity;
+            s.acceleration = _specificForce + gravity + _state.attitude.InverseRotate(_push);
             s.roll = roll;
             s.pitch = pitch;
             s.gamma = horizontal + Math.Abs(v.z) > 1 ? Math.Atan2(-v.z, horizontal) : 0;

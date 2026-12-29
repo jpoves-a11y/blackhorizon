@@ -15,8 +15,10 @@ namespace BlackHorizon.Cameras
         /// <summary>0..1 vibration of the airframe.</summary>
         public double shake;
         public Vec3d pilotEye;
-        /// <summary>A finger points at the view, which then has to keep still: no leaning into the turn.</summary>
-        public bool steady;
+        /// <summary>The view leans only a little in turns, so that quick ones stay easy to follow.</summary>
+        public bool calm;
+        /// <summary>-1..1, how tight the aircraft turns. The view looks ahead round the corner.</summary>
+        public double turning;
         public IGroundModel ground;
     }
 
@@ -41,18 +43,25 @@ namespace BlackHorizon.Cameras
     /// </summary>
     public sealed class ChaseCamera : ICameraRig
     {
+        /// <summary>Share of the bank the view follows in the arcade scheme.</summary>
+        private const double CalmLean = 0.28;
+        /// <summary>How far the view looks into the tightest turn, radians.</summary>
+        private const double RoundTheCorner = 0.17;
+
         private Quatd _attitude;
         private double _distance;
         private double _fov;
         private double _time;
-        private double _steady;
+        private double _calm;
+        private double _turning;
 
         public double Distance { get; set; } = 15.5;
         public double Height { get; set; } = 3.1;
 
         public void Reset(in CameraSubject s)
         {
-            _steady = 0;
+            _calm = s.calm ? 1 : 0;
+            _turning = 0;
             _attitude = TargetAttitude(s);
             _distance = Distance;
             _fov = 50;
@@ -62,15 +71,17 @@ namespace BlackHorizon.Cameras
         {
             _time += dt;
             double speed = s.velocity.Magnitude;
-            _steady = SimMath.Damp(_steady, s.steady ? 1 : 0, 4, dt);
+            _calm = SimMath.Damp(_calm, s.calm ? 1 : 0, 4, dt);
+            _turning = SimMath.Damp(_turning, s.turning, 5, dt);
             _attitude = Quatd.Slerp(_attitude, TargetAttitude(s), 1 - Math.Exp(-7.5 * dt));
             _distance = SimMath.Damp(_distance, Distance + 2.2 * SimMath.Clamp(s.axialG, -1, 1.2), 2.2, dt);
             _fov = SimMath.Damp(_fov, 49 + 9 * SimMath.SmoothStep(120, 420, speed), 1.5, dt);
 
             Quatd view = _attitude;
-            if (look.Active)
+            double aside = look.yaw + RoundTheCorner * _turning;
+            if (look.Active || aside != 0)
             {
-                view = (_attitude * Quatd.FromAxisAngle(new Vec3d(0, 0, 1), look.yaw)
+                view = (_attitude * Quatd.FromAxisAngle(new Vec3d(0, 0, 1), aside)
                     * Quatd.FromAxisAngle(new Vec3d(0, 1, 0), look.pitch)).Normalized;
             }
 
@@ -96,8 +107,9 @@ namespace BlackHorizon.Cameras
             // Follow half of a shallow bank and all of a steep one. Near the vertical, bank has no meaning,
             // so the correction fades out instead of spinning the view.
             double magnitude = Math.Abs(roll);
-            double follow = SimMath.Lerp(SimMath.Lerp(0.5, 1.0, SimMath.SmoothStep(60 * SimMath.Deg2Rad, 150 * SimMath.Deg2Rad, magnitude)),
-                SimMath.SmoothStep(95 * SimMath.Deg2Rad, 160 * SimMath.Deg2Rad, magnitude), _steady);
+            double follow = SimMath.Lerp(
+                SimMath.Lerp(0.5, 1.0, SimMath.SmoothStep(60 * SimMath.Deg2Rad, 150 * SimMath.Deg2Rad, magnitude)),
+                SimMath.Lerp(CalmLean, 1.0, SimMath.SmoothStep(95 * SimMath.Deg2Rad, 160 * SimMath.Deg2Rad, magnitude)), _calm);
             double vertical = SimMath.SmoothStep(55 * SimMath.Deg2Rad, 80 * SimMath.Deg2Rad, Math.Abs(pitch));
             double correction = roll * (follow - 1) * (1 - vertical);
             return (toPath * s.attitude * Quatd.FromAxisAngle(new Vec3d(1, 0, 0), correction)).Normalized;

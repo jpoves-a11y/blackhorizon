@@ -25,7 +25,13 @@ namespace BlackHorizon.FlightPhysics
         /// </summary>
         public double turnCompensation;
 
-        /// <summary>Keeps the nose straight on the runway while the pedals are centred.</summary>
+        /// <summary>
+        /// Keeps the nose straight on the runway while the pedals are centred, and lets them turn it only as fast as the
+        /// wheels can take at that speed.
+        /// </summary>
         public bool runwayAssist;
+
+        /// <summary>Help beyond physics. Only the arcade scheme asks for it.</summary>
+        public PathHelp help;
     }
 }

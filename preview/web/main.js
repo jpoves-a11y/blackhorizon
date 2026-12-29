@@ -13,10 +13,10 @@ import { useTexts, speak, t, number, language } from './texts.js';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('view');
 const SAVE = 'black-horizon-preview';
-const TILT = 0;                 // ControlScheme.Gyroscope
+const TILT = 0, ARCADE = 2;     // ControlScheme.Gyroscope and Arcade
 const JOYSTICK = 60;            // ControlSettings.StandardStickRadius
 const GUIDE_DONE = 12;          // GuideStep.Finished
-const SCHEMES = ['tilt', 'stick', 'assisted', 'advanced'];
+const SCHEMES = ['tilt', 'stick', 'arcade', 'advanced'], EASIEST_FIRST = [2, 1, 3, 0];
 const STARTS = ['runway', 'approach', 'islands', 'fjord'];
 const WEATHERS = ['clear', 'breezy', 'afterRain'];
 const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
@@ -25,7 +25,7 @@ const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer leve
 let bridge, game, renderer, settings;
 let screenName = 'loading', back = null, plan = { start: 0, hour: 17, weather: 0, guided: false };
 let turned = false, unit = 1, size = { w: 0, h: 0 }, box = { left: 0, top: 0 };
-let last = 0, clock = 0, due = null, crashKnots = 0, lesson = '';
+let last = 0, clock = 0, due = null, crashKnots = 0, lesson = 0;
 const painters = [];
 const sound = new Sound();
 const input = new Input(command);
@@ -299,7 +299,7 @@ function chooseScheme(scheme) {
 
 function apply() {
   const c = settings.controls;
-  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.automaticApproachPower, c.haptics);
+  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.landingHelp, c.haptics);
   bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
   sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
   save();
@@ -341,13 +341,14 @@ function wire() {
   $('hourtext').textContent = hourText(plan.hour);
   $('hour').oninput = e => { plan.hour = +e.target.value; conditions(); };
 
-  choices('schemes', listed('scheme', SCHEMES, true), () => settings.controls.scheme, async scheme => {
+  const schemes = listed('scheme', SCHEMES, true);
+  choices('schemes', () => EASIEST_FIRST.map(i => schemes()[i]), () => settings.controls.scheme, async scheme => {
     $('tiltnote').hidden = true;
     const before = settings.controls.scheme;
     chooseScheme(scheme);
     if (scheme === TILT && !await input.startTilt()) {
       $('tiltnote').hidden = false;
-      chooseScheme(before === TILT ? 1 : before);
+      chooseScheme(before === TILT ? ARCADE : before);
     }
   });
   const slider = (id, owner, key, whole = 1) => {
@@ -360,7 +361,7 @@ function wire() {
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
   slider('effects', settings, 'effectsVolume');
-  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['approach', 'automaticApproachPower']]) {
+  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['landing', 'landingHelp']]) {
     $(id).checked = settings.controls[key];
     $(id).onchange = e => { settings.controls[key] = e.target.checked; apply(); };
   }
@@ -438,10 +439,10 @@ function tick(now) {
   renderer.draw(clock);
 
   const state = game.state;
-  const key = screenName === 'flight' && state[AT.step] ? `${state[AT.step]} ${settings.controls.scheme} ${language}` : '';
-  if (key !== lesson) {
-    lesson = key;
-    const text = key ? bridge.GuideMessage() : '';
+  const message = screenName === 'flight' && state[AT.step] ? state[AT.message] : 0;
+  if (message !== lesson) {
+    lesson = message;
+    const text = message ? bridge.GuideMessage() : '';
     if (text) $('guide').textContent = text;
     $('guide').classList.toggle('show', !!text);
   }

@@ -102,11 +102,12 @@ namespace BlackHorizon.Tests
         public void The_lesson_changes_language_in_flight([Values] ControlScheme scheme)
         {
             var guide = new FlightGuide { Texts = TestData.Texts("en") };
-            guide.Start(StartPoint.Runway, scheme);
+            var controls = new PilotControls(new ControlSettings { scheme = scheme }, TestData.LoadAircraft("kestrel"));
+            guide.Start(StartPoint.Runway, controls);
             Assert.That(guide.Message, Is.EqualTo("Slide the throttle up"));
             guide.Texts = TestData.Texts("es");
             Assert.That(guide.Message, Is.EqualTo("Sube la palanca de potencia"));
-            guide.Start(StartPoint.OverTheIslands, scheme);
+            guide.Start(StartPoint.OverTheIslands, controls);
             Assert.That(guide.WaypointName, Is.EqualTo("FARO"));
             guide.Texts = TestData.Texts("en");
             Assert.That(guide.WaypointName, Is.EqualTo("LIGHTHOUSE"));

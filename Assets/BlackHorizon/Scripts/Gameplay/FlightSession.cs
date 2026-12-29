@@ -79,6 +79,10 @@ namespace BlackHorizon.Gameplay
     {
         private const double ApproachStartDistance = 7600;
         private const double HudFade = 6;
+        /// <summary>The arcade scheme leaves this share of the fuel in the tanks, whatever happens.</summary>
+        private const double ArcadeReserve = 0.25;
+        /// <summary>Runway that has to lie ahead for a touchdown to make sense, metres.</summary>
+        private const double RunwayToStop = 900;
 
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
@@ -203,8 +207,8 @@ namespace BlackHorizon.Gameplay
             Controls.Touch.CancelAll();
             Controls.Touch.SetLayout(_layout);
             Controls.Gyro.Recentre();
-            Controls.Assist.Hold(Aircraft.State, Aircraft.Telemetry.weightOnWheels);
-            Guide.Refresh(Controls.Settings.scheme);
+            Controls.Arcade.Hold(Aircraft.State, Aircraft.Telemetry.weightOnWheels);
+            Guide.Refresh(Controls);
         }
 
         public void Begin(in FlightPlan plan)
@@ -240,7 +244,7 @@ namespace BlackHorizon.Gameplay
                     break;
             }
 
-            Controls.Reset(Aircraft.State, onGround, gearDown, Aircraft.Telemetry.throttle);
+            Controls.Reset(Aircraft.State, Aircraft.Telemetry, gearDown);
             Warnings.Reset();
             Effects.Reset();
             Trails.Clear();
@@ -263,7 +267,7 @@ namespace BlackHorizon.Gameplay
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             if (plan.guided)
             {
-                Guide.Start(plan.start, Controls.Settings.scheme);
+                Guide.Start(plan.start, Controls);
             }
             else
             {
@@ -360,12 +364,19 @@ namespace BlackHorizon.Gameplay
                 state = state,
                 telemetry = before,
                 ground = Ground,
+                runway = Ahead(_runways.Active),
                 gravity = input.gravity,
-                aimDirection = Aim(out Vec3d place),
-                aimPlace = place,
                 hardware = input.hardware,
             };
+            bool wheels = Controls.GearDown;
             PilotInput pilot = Controls.Update(frame, dt);
+            if (Controls.GearDown != wheels)
+            {
+                Raise(SessionCue.GearMoving, Controls.GearDown ? 1 : 0);
+            }
+
+            // Whoever wants to fly without a care does not have to count kilograms either.
+            Aircraft.InfiniteFuel = Controls.ArcadeActive && before.fuelFraction < ArcadeReserve;
             Aircraft.Advance(dt, pilot);
 
             Aircraft.GetInterpolatedPose(out Vec3d position, out Quatd attitude);
@@ -379,7 +390,7 @@ namespace BlackHorizon.Gameplay
 
             FlightTelemetry t = Aircraft.Telemetry;
             _runways.Follow(position, t.track);
-            Warnings.Update(Aircraft.State, t, Ground, dt);
+            Warnings.Update(Aircraft.State, t, Controls.ArcadeActive ? null : Ground, dt);
             Warning raised = Warnings.Active & ~_lastWarnings;
             _lastWarnings = Warnings.Active;
             if (raised != Warning.None)
@@ -387,7 +398,7 @@ namespace BlackHorizon.Gameplay
                 Raise(SessionCue.Warning, (int)raised);
             }
 
-            Guide.Update(t, position, _runways.Active, Controls.Settings.scheme, dt);
+            Guide.Update(t, position, _runways.Active, Controls, dt);
             Log.Record(t, dt);
             if (_judge.Update(t, position, dt, out LandingReport report))
             {
@@ -404,23 +415,15 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // A finger picks a place in the world. While it stays down it steers from the middle of the view, so that holding
-        // it near the edge keeps the aircraft turning as the camera follows. The lean of the view is left out of that:
-        // beside the middle has to mean a level turn, or every turn would wind down into the ground.
-        private Vec3d Aim(out Vec3d place)
+        private static RunwayAhead Ahead(in RunwayGuide r) => new RunwayAhead
         {
-            TouchControls touch = Controls.Touch;
-            if (!touch.AimHeld)
-            {
-                return place = View.Pose.Forward;
-            }
-
-            // Seen from beside the flight path there is no place ahead to touch: the finger steers from the path itself.
-            bool aboard = Camera.Mode != CameraMode.Flyby;
-            Vec3d direction = View.LevelRay(aboard ? View.Pose.Forward : Aircraft.State.velocity, touch.AimX, touch.AimY);
-            place = aboard ? View.Ray(touch.AimX, touch.AimY) : direction;
-            return direction;
-        }
+            valid = r.valid,
+            aim = r.AimPoint,
+            direction = r.direction,
+            slope = r.glidePathDeg * SimMath.Deg2Rad,
+            before = r.aimDistance,
+            behind = r.length - r.aimDistance - RunwayToStop,
+        };
 
         private CameraSubject Subject()
         {
@@ -436,7 +439,8 @@ namespace BlackHorizon.Gameplay
                 shake = SimMath.Clamp01(t.buffet + (t.weightOnWheels ? 0.25 * SimMath.SmoothStep(20, 160, t.groundSpeedKnots) : 0)
                     + 0.12 * t.afterburner),
                 pilotEye = Aircraft.Config.geometry.pilotEye,
-                steady = Controls.Pointing && Phase == SessionPhase.Flying,
+                calm = Controls.ArcadeActive,
+                turning = Controls.ArcadeActive ? Controls.Arcade.Turning : 0,
                 ground = Ground,
             };
         }
@@ -495,14 +499,23 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        /// <summary>Raises or lowers the wheels. Refused on the ground and at speeds that would tear the doors off.</summary>
+        /// <summary>
+        /// Raises or lowers the wheels. Refused on the ground and at speeds that would tear the doors off, except in the
+        /// arcade scheme, which slows down first.
+        /// </summary>
         public void ToggleGear()
         {
             FlightTelemetry t = Aircraft.Telemetry;
             bool tooFast = !Controls.GearDown && t.calibratedKnots > Aircraft.Config.gear.maxExtendSpeedKnots;
-            if (Phase != SessionPhase.Flying || t.weightOnWheels || tooFast)
+            if (Phase != SessionPhase.Flying || t.weightOnWheels || tooFast && !Controls.ArcadeActive)
             {
                 Raise(SessionCue.GearBlocked);
+                return;
+            }
+
+            if (tooFast || Controls.GearWaiting)
+            {
+                Controls.GearWaiting = !Controls.GearWaiting;
                 return;
             }
 
@@ -574,20 +587,23 @@ namespace BlackHorizon.Gameplay
                 warnings = Warnings.Active,
                 runway = _runways.Active,
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,
-                showTarget = Controls.AssistActive && !t.weightOnWheels
-                    && (Controls.Pointing || Controls.Assist.Travelling || Controls.Assist.AvoidingTerrain),
-                target = Controls.Assist.Target,
+                showTarget = Controls.ArcadeActive && Controls.Arcade.AvoidingTerrain && !t.weightOnWheels,
+                target = Controls.Arcade.Target,
                 showWaypoint = Guide.HasWaypoint,
                 waypoint = Guide.Waypoint,
                 waypointName = Guide.WaypointName,
                 wheelBrakes = Controls.Last.brakeLeft + Controls.Last.brakeRight > 0.1,
-                approachPower = Controls.ApproachPower.Active,
-                avoidingTerrain = Controls.Assist.AvoidingTerrain,
+                approachPower = Controls.AutomaticPower,
+                avoidingTerrain = Controls.Arcade.AvoidingTerrain,
                 time = _time,
                 opacity = _hudOpacity,
             };
             _display.Draw(canvas, frame);
-            _controlsView.Draw(canvas, Controls.Touch, t.enginePower, t.afterburner > 0.01, Guide.Control, _time, _hudOpacity);
+            var throttle = new ThrottleReading
+            {
+                enginePower = t.enginePower, burning = t.afterburner > 0.01, wantedKnots = Controls.CruiseKnots, knots = t.calibratedKnots,
+            };
+            _controlsView.Draw(canvas, Controls.Touch, throttle, Guide.Control, _time, _hudOpacity);
         }
 
         public enum CockpitScreen

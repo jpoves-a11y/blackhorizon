@@ -4,20 +4,29 @@ using BlackHorizon.FlightPhysics;
 
 namespace BlackHorizon.Hud
 {
+    /// <summary>What answers the throttle: the engine, or the speed where the throttle stands for a speed.</summary>
+    public struct ThrottleReading
+    {
+        /// <summary>0..50 up to military power, 100 with full afterburner.</summary>
+        public double enginePower;
+        public bool burning;
+        /// <summary>Zero where the throttle stands for power.</summary>
+        public double wantedKnots;
+        public double knots;
+    }
+
     /// <summary>Draws the on-screen controls with the same thin lines as the flight display.</summary>
     public sealed class TouchControlsView
     {
         private const double Idle = 0.50;
         private const double IdleStick = 0.80;
         private const double Held = 1.0;
-        /// <summary>Wide enough to be seen around a fingertip.</summary>
-        private const double FingerRing = 36;
 
         public HudWords Words { get; set; } = HudWords.None;
 
         /// <param name="attention">The control the lesson is talking about; it gets a pulsing frame.</param>
-        public void Draw(VectorCanvas canvas, TouchControls controls, double enginePower, bool afterburner, WidgetId attention,
-            double time, double opacity)
+        public void Draw(VectorCanvas canvas, TouchControls controls, in ThrottleReading reading, WidgetId attention, double time,
+            double opacity)
         {
             canvas.ClearClip();
             // Indexed on purpose: enumerating an interface allocates.
@@ -34,7 +43,7 @@ namespace BlackHorizon.Hud
                 switch (w.Id)
                 {
                     case WidgetId.Stick: Stick(canvas, w, a); break;
-                    case WidgetId.Throttle: Throttle(canvas, w, controls.Throttle, enginePower, afterburner, opacity); break;
+                    case WidgetId.Throttle: Throttle(canvas, w, controls.Throttle, reading, opacity); break;
                     case WidgetId.Rudder: Rudder(canvas, w, a); break;
                     default: Button(canvas, w, a, opacity); break;
                 }
@@ -43,13 +52,6 @@ namespace BlackHorizon.Hud
                 {
                     Attention(canvas, w, controls.Throttle, time, opacity);
                 }
-            }
-
-            if (controls.AimHeld)
-            {
-                canvas.Color = VectorCanvas.WithAlpha(HudPalette.Accent, 0.9 * opacity);
-                canvas.Width = 2;
-                canvas.Circle(controls.AimX, controls.AimY, FingerRing);
             }
         }
 
@@ -102,7 +104,7 @@ namespace BlackHorizon.Hud
             c.Circle(kx, ky, knob);
         }
 
-        private static void Throttle(VectorCanvas c, ControlWidget w, ThrottleLever lever, double power, bool afterburner, double opacity)
+        private static void Throttle(VectorCanvas c, ControlWidget w, ThrottleLever lever, in ThrottleReading reading, double opacity)
         {
             double a = opacity * (w.Pressed ? 1.0 : 0.72);
             double x = w.X, half = w.Height * 0.43, bottom = w.Y - half, travel = 2 * half;
@@ -110,10 +112,12 @@ namespace BlackHorizon.Hud
             c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, opacity);
             c.FillRect(x - slot, bottom, 2 * slot, travel);
 
-            // Engine response behind the lever: it lags, and seeing that teaches patience.
-            double engine = power <= 50 ? power / 50 * lever.Gate : lever.Gate + (power - 50) / 50 * (1 - lever.Gate);
-            c.Color = VectorCanvas.WithAlpha(afterburner ? HudPalette.Caution : HudPalette.Accent, a * 0.55);
-            c.FillRect(x - slot, bottom, 2 * slot, travel * SimMath.Clamp01(engine));
+            // What answers the lever comes up behind it: it lags, and seeing that teaches patience.
+            double power = reading.enginePower;
+            double answer = reading.wantedKnots > 0 ? CruiseControl.Lever(reading.knots, lever.Gate)
+                : power <= 50 ? power / 50 * lever.Gate : lever.Gate + (power - 50) / 50 * (1 - lever.Gate);
+            c.Color = VectorCanvas.WithAlpha(reading.burning ? HudPalette.Caution : HudPalette.Accent, a * 0.55);
+            c.FillRect(x - slot, bottom, 2 * slot, travel * SimMath.Clamp01(answer));
 
             c.Color = Ink(a * 0.7);
             c.Width = 1.2;
@@ -148,7 +152,8 @@ namespace BlackHorizon.Hud
             else
             {
                 c.Color = Ink(a);
-                c.Number((int)Math.Round(lever.Value / lever.Gate * 100), x, ty, 11, TextAlign.Centre);
+                c.Number((int)Math.Round(reading.wantedKnots > 0 ? reading.wantedKnots : lever.Value / lever.Gate * 100), x, ty, 11,
+                    TextAlign.Centre);
             }
         }
 

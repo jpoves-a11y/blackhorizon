@@ -144,7 +144,7 @@ namespace BlackHorizon.Tests
         [Test]
         public void Buttons_raise_commands_once_per_press()
         {
-            TouchControls touch = Create(ControlScheme.TouchAssisted);
+            TouchControls touch = Create(ControlScheme.Arcade);
             int gear = 0;
             touch.CommandRaised += c => gear += c == ControlCommand.ToggleGear ? 1 : 0;
             ControlWidget button = touch.Find(WidgetId.Gear);
@@ -152,66 +152,74 @@ namespace BlackHorizon.Tests
             touch.TouchMove(5, button.X + 12, button.Y);
             touch.TouchUp(5);
             Assert.That(gear, Is.EqualTo(1));
-            Assert.That(touch.AimHeld, Is.False, "a button press must not steer");
+            Assert.That(touch.StickHeld || touch.LookHeld, Is.False, "a button press neither steers nor turns the view");
         }
 
         [Test]
-        public void Touching_the_sky_aims_and_a_second_finger_looks_around()
+        public void Only_the_joystick_steers_and_the_rest_of_the_screen_looks_around([Values] bool leftHanded)
         {
-            TouchControls touch = Create(ControlScheme.TouchAssisted);
-            touch.TouchDown(1, 400, 250);
-            touch.TouchDown(2, 300, 250);
-            touch.TouchMove(1, 430, 260);
-            touch.TouchMove(2, 320, 240);
-            Assert.That(touch.AimHeld, Is.True);
-            Assert.That((touch.AimX, touch.AimY), Is.EqualTo((430.0, 260.0)));
+            TouchControls touch = Create(ControlScheme.Arcade, s => s.leftHanded = leftHanded);
+            double Side(double x) => leftHanded ? ScreenLayout.Phone.width - x : x;
+            touch.TouchDown(1, Side(480), 250);
+            touch.TouchMove(1, Side(480) + 30, 240);
+            Assert.That(touch.StickHeld, Is.False);
+            Assert.That((touch.ThumbRight, touch.ThumbPull), Is.EqualTo((0.0, 0.0)));
             touch.ConsumeLook(out double dx, out double dy);
-            Assert.That((dx, dy), Is.EqualTo((20.0, -10.0)));
+            Assert.That((dx, dy), Is.EqualTo((30.0, -10.0)));
             touch.ConsumeLook(out dx, out _);
             Assert.That(dx, Is.Zero, "consumed only once");
+
+            touch.TouchDown(2, Side(200), 140);
+            touch.TouchMove(2, Side(200) + 30, 140);
+            Assert.That(touch.ThumbRight, Is.EqualTo(0.5).Within(1e-9));
+            touch.ConsumeLook(out dx, out _);
+            Assert.That(dx, Is.Zero, "the joystick does not turn the view");
             touch.CancelAll();
-            Assert.That(touch.AimHeld || touch.LookHeld, Is.False, "an incoming call lets go of everything");
+            Assert.That(touch.StickHeld || touch.LookHeld, Is.False, "an incoming call lets go of everything");
         }
 
         [Test]
-        public void The_assisted_scheme_shows_a_joystick_beside_pointing([Values] bool leftHanded)
+        public void The_joystick_comes_to_the_thumb_and_follows_it([Values] bool leftHanded)
         {
-            TouchControls touch = Create(ControlScheme.TouchAssisted, s => s.leftHanded = leftHanded);
+            TouchControls touch = Create(ControlScheme.Arcade, s => s.leftHanded = leftHanded);
             ControlWidget stick = touch.Find(WidgetId.Stick);
             double x = stick.X, y = stick.Y;
             Assert.That(stick.Visible, Is.True);
             Assert.That(x, leftHanded ? Is.GreaterThan(600) : Is.LessThan(250), "under the thumb that does not hold the throttle");
 
-            touch.TouchDown(1, x + 12, y - 9);
-            Assert.That((touch.StickRoll, touch.StickPitch), Is.EqualTo((0.0, 0.0)), "a thumb beside the middle does not jolt the aircraft");
-            touch.TouchMove(1, x + 12 + 40, y - 9);
-            Assert.That(touch.StickRoll, Is.GreaterThan(0.4));
-            Assert.That(touch.StickPitch, Is.Zero);
-            touch.TouchDown(2, 430, 300);
-            Assert.That(touch.AimHeld, Is.False, "with a thumb on the joystick the other hand looks around");
-            Assert.That(touch.LookHeld, Is.True);
-            touch.TouchUp(2);
+            double thumb = x + (leftHanded ? -90 : 90);
+            touch.TouchDown(1, thumb, y + 40);
+            Assert.That((stick.X, stick.Y), Is.EqualTo((thumb, y + 40)), "it comes to wherever the thumb lands");
+            Assert.That((touch.ThumbRight, touch.ThumbPull), Is.EqualTo((0.0, 0.0)), "without a jolt");
+            touch.TouchMove(1, thumb + 100, y + 40);
+            Assert.That(touch.ThumbRight, Is.EqualTo(1).Within(1e-9));
+            Assert.That(stick.X, Is.EqualTo(thumb + 40).Within(1e-9), "a thumb that slides past the rim takes it along");
+            touch.TouchMove(1, thumb + 70, y + 40);
+            Assert.That(touch.ThumbRight, Is.EqualTo(0.5).Within(1e-9), "so that the way back counts from the first point");
+            touch.TouchMove(1, thumb + 40, y + 10);
+            Assert.That((touch.ThumbRight, touch.ThumbPull), Is.EqualTo((0.0, 0.5)), "thumb down climbs");
             touch.TouchUp(1);
             Assert.That((stick.X, stick.Y), Is.EqualTo((x, y)), "it goes back to its place");
-
-            touch.TouchDown(1, x - 55, y);
-            Assert.That(touch.StickRoll, Is.LessThan(-0.3), "a touch on the rim means: go there");
-            touch.TouchUp(1);
-            touch.TouchDown(1, x + (leftHanded ? -130 : 130), y + 60);
-            Assert.That(touch.StickHeld, Is.False, "the rest of the screen is for pointing");
-            Assert.That(touch.AimHeld, Is.True);
+            Assert.That((touch.ThumbRight, touch.ThumbPull), Is.EqualTo((0.0, 0.0)));
         }
 
         [Test]
-        public void A_tap_shorter_than_a_frame_is_not_lost()
+        public void A_joystick_that_stays_in_place_only_meets_the_thumb()
         {
-            TouchControls touch = Create(ControlScheme.TouchAssisted);
-            touch.TouchDown(1, 500, 260);
+            TouchControls touch = Create(ControlScheme.Arcade, s => s.floatingStick = false);
+            ControlWidget stick = touch.Find(WidgetId.Stick);
+            double x = stick.X, y = stick.Y;
+            touch.TouchDown(1, x + 12, y - 9);
+            Assert.That((touch.ThumbRight, touch.ThumbPull), Is.EqualTo((0.0, 0.0)), "a thumb beside the middle does not jolt the aircraft");
             touch.TouchUp(1);
-            Assert.That(touch.AimHeld, Is.True);
-            Assert.That((touch.AimX, touch.AimY), Is.EqualTo((500.0, 260.0)));
-            touch.AimRead();
-            Assert.That(touch.AimHeld, Is.False);
+            touch.TouchDown(1, x - 55, y);
+            Assert.That(touch.ThumbRight, Is.LessThan(-0.5), "a touch on the rim means: go there");
+            touch.TouchMove(1, x - 90, y);
+            Assert.That(stick.X, Is.EqualTo(x).Within(21.01), "it is not dragged along");
+            touch.TouchUp(1);
+            touch.TouchDown(1, x + 130, y + 60);
+            Assert.That(touch.StickHeld, Is.False);
+            Assert.That(touch.LookHeld, Is.True, "beside it is the view");
         }
 
         // Browsers on the iPhone number fingers with huge values that also come out negative. Unity counts from zero.
@@ -221,12 +229,10 @@ namespace BlackHorizon.Tests
         {
             TouchControls touch = Create(scheme);
             touch.TouchDown(finger, 430, 300);
-            Assert.That(touch.AimHeld, Is.EqualTo(scheme == ControlScheme.TouchAssisted), "pointing at the sky");
-            Assert.That(touch.LookHeld, Is.EqualTo(scheme != ControlScheme.TouchAssisted), "looking around");
+            Assert.That(touch.LookHeld, Is.True);
             touch.TouchMove(finger, 440, 290);
             touch.TouchUp(finger);
-            touch.AimRead();
-            Assert.That(touch.AimHeld || touch.LookHeld, Is.False);
+            Assert.That(touch.LookHeld, Is.False);
 
             ControlWidget throttle = touch.Find(WidgetId.Throttle), stick = touch.Find(WidgetId.Stick);
             touch.TouchDown(finger, throttle.X, throttle.Y);
@@ -349,7 +355,7 @@ namespace BlackHorizon.Tests
                 scheme = (ControlScheme)42, stickRadius = double.NaN, buttonScale = 900, gyroRollRangeDeg = 0, placements = null,
             };
             settings.Sanitise();
-            Assert.That(settings.scheme, Is.EqualTo(ControlScheme.TouchAssisted));
+            Assert.That(settings.scheme, Is.EqualTo(ControlScheme.Arcade));
             Assert.That(settings.stickRadius, Is.EqualTo(60));
             Assert.That(settings.buttonScale, Is.EqualTo(1.5));
             Assert.That(settings.gyroRollRangeDeg, Is.EqualTo(10));

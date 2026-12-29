@@ -48,6 +48,7 @@ namespace BlackHorizon.AircraftSystems
             Array.Clear(_held, 0, _held.Length);
         }
 
+        /// <param name="ground">Nothing while something else keeps the aircraft clear of the ground.</param>
         public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, double dt)
         {
             _airborneSeconds = t.weightOnWheels ? 0 : _airborneSeconds + dt;
@@ -58,7 +59,7 @@ namespace BlackHorizon.AircraftSystems
             double alphaDeg = t.alpha * SimMath.Rad2Deg;
             double alphaLimit = SimMath.Lerp(_config.control.alphaLimitDeg, _config.control.alphaLimitGearDownDeg, t.gear);
 
-            Set(Warning.PullUp, flying && ImpactAhead(state, t, ground), 0.12, 0.5, dt);
+            Set(Warning.PullUp, flying && ground != null && ImpactAhead(state, t, ground), 0.12, 0.5, dt);
             Set(Warning.Stall, flying && alphaDeg > alphaLimit - (Is(Warning.Stall) ? 2.5 : 1.0), 0.1, 0.4, dt);
             Set(Warning.EngineOut, !t.engineRunning, 0, 0, dt);
             // Low, slow and descending without wheels is a landing about to go wrong.

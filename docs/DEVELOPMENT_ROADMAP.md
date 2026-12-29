@@ -122,10 +122,10 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | Risk | Signal | Response |
 | --- | --- | --- |
 | Heat on older phones | Thermal state "serious" within 15 minutes | Governor lowers resolution first, then effects, then frame rate |
-| Touch controls tire the player | Sessions under four minutes in tests | Guided scheme as default, bigger targets, gyroscope option |
+| Touch controls tire the player | Sessions under four minutes in tests | Arcade scheme as default, bigger targets, gyroscope option |
 | Storage | Install over 2 GB | On-demand download of regions, always playable offline once installed |
 | Art inconsistency | Assets from different sources look different | One material standard, one lighting set-up, review scene |
-| Flight model too demanding | Beginners crash on every landing | Guided landing aids; never a different aircraft |
+| Flight model too demanding | Beginners crash on every landing | Arcade scheme with landing help as default; the simulation stays one tap away |
 | Licences | Asset without a clear licence | Not merged. Each asset has a row in the asset document |
 
 ## Log
@@ -138,3 +138,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-28 | Unity project: rendering, input, menus, sound, saves, quality control, first-open set-up, iPhone build. Compiled against Unity 6.3; not opened in the Editor yet |
 | 2026-12-28 | Milestone 1 report written. Open: first run in the Editor and on phones, measurements, corrections from both |
 | 2026-12-29 | First report from a phone: steering by touch did nothing, because the iPhone's browsers number fingers differently. Corrected. The default scheme now has a joystick beside pointing; terrain protection also covers a forgotten gear |
+| 2026-12-29 | Second report: handling should be more like an arcade game, steered with the joystick only, easier to turn and to fly. New default scheme "Arcade": quick, level turns, a throttle that sets the speed, terrain protection everywhere, landing help. Pointing is gone. The three other schemes stay pure simulation. Found on the way and corrected in all of them: hard steering on the runway tipped the aircraft over |

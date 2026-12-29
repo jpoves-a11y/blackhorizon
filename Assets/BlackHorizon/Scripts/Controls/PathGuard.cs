@@ -4,25 +4,37 @@ using BlackHorizon.FlightPhysics;
 namespace BlackHorizon.Controls
 {
     /// <summary>
-    /// What the assisted pilot refuses to do: fly into the ground ahead, climb until the speed is gone, or drop the
-    /// aircraft onto the runway. Everything is expressed as the lowest and the highest path angle that is safe now.
+    /// What the arcade pilot refuses to do: fly into the ground ahead, climb until the speed is gone, touch down short of the
+    /// runway or drop the aircraft onto it. Everything is expressed as the lowest and the highest path angle that is safe now.
     /// </summary>
     public sealed class PathGuard
     {
         private const double TerrainMargin = 35;
-        private const double LowerGroundToo = double.NegativeInfinity;
-        /// <summary>With the aircraft set up to land, only ground this far above it is in the way.</summary>
-        private const double ObstacleHeight = 10;
-        private const double ObstacleMargin = 20;
+        /// <summary>Close to the runway the way an approach is flown looks after the ground, and not the look ahead.</summary>
+        private const double LeastMargin = 2;
         /// <summary>Flare height at a normal approach speed; it grows with speed.</summary>
         private const double FlareHeight = 9;
         private const double FlareSpeed = 70;
+        /// <summary>
+        /// Path angles on the way down to a runway, in degrees: at the steepest, where the flare begins, at the touchdown, and
+        /// how much shallower it gets with every metre towards the flare.
+        /// </summary>
+        private const double SteepestApproach = 13;
+        private const double FlareBegins = 2.7;
+        private const double FlareEnds = 0.6;
+        private const double RoundOut = 0.15;
         /// <summary>Bend that has to be possible in time, in radians.</summary>
-        private const double Bend = 0.2;
-        private const double Reaction = 0.5;
-        private const double LevelOff = 6.2;
-        /// <summary>Share of the load to spare that the end of a dive may take.</summary>
+        private const double Bend = 0.25;
+        private const double Reaction = 0.4;
+        /// <summary>A descent takes at least this many seconds to the lowest height.</summary>
+        private const double LevelOff = 4.5;
+        /// <summary>Share of the height below that the end of a dive may take.</summary>
         private const double DiveShare = 0.6;
+        /// <summary>Metres above the sea where every climb ends, and the seconds it takes to level off there.</summary>
+        private const double Ceiling = 13700;
+        private const double Topping = 4;
+        /// <summary>The ground is checked along the present turn for this far round, in radians, and straight on from there.</summary>
+        private const double AlongTurn = 2.4;
         /// <summary>Seconds ahead at which the ground is checked: dense nearby, far enough for a mountain wall.</summary>
         private static readonly double[] LookAhead = { 0.5, 1, 1.5, 2, 2.6, 3.3, 4.1, 5, 6.2, 7.6, 9.2, 11, 13.5 };
 
@@ -41,16 +53,28 @@ namespace BlackHorizon.Controls
         public static double Landing(in FlightTelemetry t, bool gearDown)
             => gearDown ? 1 - SimMath.SmoothStep(215, 255, t.calibratedKnots) : 0;
 
-        /// <param name="turn">How far the path is about to turn, in radians. The ground is checked there as well.</param>
-        /// <param name="spare">Load beyond level flight that the aircraft can pull now, in g.</param>
-        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, double turn, double spare,
-            in PilotInput input)
+        /// <summary>Height above the highest ground within reach, metres.</summary>
+        public static double HeightAround(in RigidState state, IGroundModel ground, double reach)
         {
-            double landing = Landing(t, input.gearDown);
+            double highest = double.MinValue;
+            for (int i = 0; i < 9; i++)
+            {
+                double north = state.position.x + (i / 3 - 1) * reach, east = state.position.y + (i % 3 - 1) * reach;
+                highest = Math.Max(highest, ground.Elevation(north, east));
+            }
+
+            return state.Altitude - TerrainMargin - highest;
+        }
+
+        /// <param name="turning">How fast the path turns now, radians per second. The ground is checked along that turn as well.</param>
+        /// <param name="pull">How hard the path can be bent upwards, m/s^2.</param>
+        /// <param name="landing">0 in flight to 1 on the way to the runway.</param>
+        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, in RunwayAhead runway, double turning,
+            double pull, double landing)
+        {
             Vec3d v = state.velocity;
             double horizontal = Math.Sqrt(v.x * v.x + v.y * v.y), speed = Math.Max(v.Magnitude, 20);
-            double pull = SimMath.StandardGravity * Math.Max(0.3, spare);
-            // Under a second when clean and fast, several with the wheels out: they allow hardly any load.
+            pull = Math.Max(3, 0.75 * pull);
             _bendSeconds = Bend * speed / pull;
             double below = Math.Max(0, state.Altitude - TerrainMargin - ground.Elevation(state.position.x, state.position.y));
             double lowest = Math.Max(-Math.Asin(Math.Min(1, below / (speed * (LevelOff + _bendSeconds)))),
@@ -58,52 +82,71 @@ namespace BlackHorizon.Controls
             double obstacle = -1.5;
             if (horizontal > 40)
             {
-                // A turn takes time: look no further round than the aircraft can get.
                 double track = Math.Atan2(v.y, v.x);
-                turn = SimMath.Clamp(turn, -0.7, 0.7);
-                lowest = Math.Max(lowest, Math.Max(ClimbNeeded(state, ground, horizontal, track, 0, TerrainMargin, LowerGroundToo),
-                    ClimbNeeded(state, ground, horizontal, track, turn, TerrainMargin, LowerGroundToo)));
+                lowest = Math.Max(lowest, Math.Max(ClimbNeeded(state, ground, horizontal, track, 0, default),
+                    ClimbNeeded(state, ground, horizontal, track, turning, default)));
                 if (landing > 0)
                 {
-                    obstacle = Math.Max(ClimbNeeded(state, ground, horizontal, track, 0, ObstacleMargin, ObstacleHeight),
-                        ClimbNeeded(state, ground, horizontal, track, turn, ObstacleMargin, ObstacleHeight));
+                    obstacle = Math.Max(ClimbNeeded(state, ground, horizontal, track, 0, runway),
+                        ClimbNeeded(state, ground, horizontal, track, turning, runway));
                 }
             }
 
-            // Set up to land, the ground is where the player wants to go, unless it stands higher than the aircraft.
-            double approach = SimMath.Lerp(lowest, -ApproachDescent(t, input.throttle), landing);
+            // Set up to land, the runway is where the player wants to go. Not the ground before it.
+            double approach = SimMath.Lerp(lowest, landing > 0 ? -ApproachDescent(state, t, runway) : 0, landing);
             Lowest = Math.Min(Math.Max(approach, obstacle), 1.15);
             ForTerrain = landing < 0.5 || obstacle > approach;
 
-            // Climb no steeper than the speed can pay for.
-            double climb = SimMath.Lerp(2, 90, SimMath.SmoothStep(130, 340, t.calibratedKnots));
-            Highest = Math.Max(SimMath.Lerp(climb, 16, landing) * SimMath.Deg2Rad, Lowest);
+            // Climb no steeper than the speed allows, and not out of the atmosphere.
+            double climb = SimMath.Lerp(SimMath.Lerp(3, 90, SimMath.SmoothStep(125, 240, t.calibratedKnots)), 16, landing);
+            double top = Math.Asin(SimMath.Clamp((Ceiling - state.Altitude) / (Topping * speed), -0.2, 1));
+            Highest = Math.Max(Math.Min(climb * SimMath.Deg2Rad, top), Lowest);
         }
 
         // Rounds out the last metres so that heading for the runway ends in a landing and not in a hole.
-        private static double ApproachDescent(in FlightTelemetry t, double throttle)
+        private static double ApproachDescent(in RigidState state, in FlightTelemetry t, in RunwayAhead runway)
         {
             double height = t.radarAltitudeFt * SimMath.FeetToMetres;
             double start = FlareHeight * Math.Max(1, t.groundSpeedKnots * SimMath.KnotsToMs / FlareSpeed);
-            bool flare = throttle < 0.6 && height < start;
-            return (flare ? SimMath.Lerp(0.6, 2.7, SimMath.Clamp01(height / start)) : 8) * SimMath.Deg2Rad;
+            double steepest = (height < start ? SimMath.Lerp(FlareEnds, FlareBegins, SimMath.Clamp01(height / start))
+                : Math.Min(SteepestApproach, FlareBegins + RoundOut * (height - start))) * SimMath.Deg2Rad;
+            runway.Locate(state.position, out double along, out _);
+            double before = along - runway.before + 60;
+            return before > 1 ? Math.Min(steepest, Math.Atan(height / before)) : steepest;
         }
 
-        // Steepest climb angle that any point ahead asks for, out of those that stand high enough to count. The path cannot
-        // bend at once, so the distance covered during the pull does not count. Ground lower than the aircraft counts only
-        // as far ahead as levelling off takes.
-        private double ClimbNeeded(in RigidState state, IGroundModel ground, double speed, double track, double turn,
-            double margin, double high)
+        /// <summary>Metres over the ground that coming down to a runway takes at least from this height, flare included.</summary>
+        /// <param name="steepest">Radians, for the part before the rounding out.</param>
+        public static double WayDown(double height, double steepest)
         {
-            double steepest = -1.5;
+            double begins = steepest * SimMath.Rad2Deg, bending = Math.Max(0, (begins - FlareBegins) / RoundOut);
+            double inFlare = SimMath.Clamp(height, 0, FlareHeight), rounding = SimMath.Clamp(height - FlareHeight, 0, bending);
+            double flare = (FlareBegins - FlareEnds) / FlareHeight;
+            return (Math.Log(1 + flare * inFlare / FlareEnds) / flare + Math.Log(1 + RoundOut * rounding / FlareBegins) / RoundOut)
+                * SimMath.Rad2Deg + Math.Max(0, height - FlareHeight - bending) / Math.Tan(steepest);
+        }
+
+        // Steepest climb angle that any point ahead asks for. The path cannot bend at once, so the distance covered during the
+        // pull does not count. Ground lower than the aircraft counts only as far ahead as levelling off takes. On the way to
+        // a runway the ground may come closer.
+        private double ClimbNeeded(in RigidState state, IGroundModel ground, double speed, double track, double turning,
+            in RunwayAhead runway)
+        {
+            double steepest = -1.5, north = Math.Cos(track), east = Math.Sin(track);
             foreach (double seconds in LookAhead)
             {
-                double heading = track + turn * Math.Min(1, seconds / 5);
-                double distance = speed * seconds;
-                double height = ground.Elevation(state.position.x + Math.Cos(heading) * distance,
-                    state.position.y + Math.Sin(heading) * distance);
-                double rise = height + margin - state.Altitude;
-                if (rise < 0 && seconds > LevelOff + _bendSeconds || height - state.Altitude < high)
+                double distance = speed * seconds, forward = distance, aside = 0;
+                if (Math.Abs(turning) > 1e-3)
+                {
+                    double bent = Math.Min(seconds, AlongTurn / Math.Abs(turning)), angle = turning * bent, radius = speed / turning;
+                    double on = speed * (seconds - bent);
+                    forward = radius * Math.Sin(angle) + on * Math.Cos(angle);
+                    aside = radius * (1 - Math.Cos(angle)) + on * Math.Sin(angle);
+                }
+
+                double x = state.position.x + north * forward - east * aside, y = state.position.y + east * forward + north * aside;
+                double margin = TerrainMargin * runway.Clearance(x, y), rise = ground.Elevation(x, y) + margin - state.Altitude;
+                if (rise < 0 && seconds > LevelOff + _bendSeconds || margin < LeastMargin)
                 {
                     continue;
                 }

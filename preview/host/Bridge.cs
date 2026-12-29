@@ -182,7 +182,7 @@ namespace BlackHorizon.Preview
         /// <summary>Applies the settings screen. The session keeps its reference to the control settings.</summary>
         [JSExport]
         internal static void ApplyControls(int scheme, bool invertPitch, bool leftHanded, double stickRadius, double sensitivity,
-            bool approachPower, bool haptics)
+            bool landingHelp, bool haptics)
         {
             ControlSettings c = _settings.controls;
             c.scheme = (ControlScheme)scheme;
@@ -190,7 +190,7 @@ namespace BlackHorizon.Preview
             c.leftHanded = leftHanded;
             c.stickRadius = stickRadius;
             c.stickSensitivity = sensitivity;
-            c.automaticApproachPower = approachPower;
+            c.landingHelp = landingHelp;
             c.haptics = haptics;
             _session.SettingsChanged();
         }
@@ -376,6 +376,7 @@ namespace BlackHorizon.Preview
             State[114] = (float)s.Weather.Waves;
             State[115] = (float)s.Weather.WhiteCaps;
             State[116] = (int)s.Warnings.Active;
+            State[117] = s.Guide.Revision;
         }
 
         private static void Place(ref int i, in Vec3d p) => Axis(ref i, p);

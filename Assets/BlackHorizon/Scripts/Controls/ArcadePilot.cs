@@ -1,0 +1,330 @@
+using System;
+using BlackHorizon.FlightPhysics;
+
+namespace BlackHorizon.Controls
+{
+    /// <summary>What the player asks of the arcade scheme in one frame.</summary>
+    public struct ArcadeDemand
+    {
+        /// <summary>-1..1, positive to the right. How far out says how tight.</summary>
+        public double turn;
+        /// <summary>-1..1, positive climbs. How far out says how steep.</summary>
+        public double climb;
+        /// <summary>The player's setting for how quick the aircraft turns, 1 is normal.</summary>
+        public double agility;
+        /// <summary>Change of speed along the path, m/s^2.</summary>
+        public double acceleration;
+
+        public bool Steering => turn != 0 || climb != 0;
+
+        /// <summary>
+        /// Reads a joystick. Half of the art is what it leaves out: a thumb never moves exactly sideways, so the lesser
+        /// direction only counts when it is meant, and the rim is all the way in every direction.
+        /// </summary>
+        /// <param name="landing">0 in flight to 1 on the way to the runway, where small corrections in both directions count.</param>
+        public static ArcadeDemand From(double right, double pull, ControlSettings settings, double landing)
+        {
+            double wedge = 0.25 * (1 - landing);
+            double travel = Math.Min(1, Math.Sqrt(right * right + pull * pull));
+            double longer = Math.Max(Math.Abs(right), Math.Abs(pull));
+            double x = longer > 1e-6 ? right * travel / longer : 0, y = longer > 1e-6 ? pull * travel / longer : 0;
+            // The answer is a rate and not a twitch, so half of the usual softness around the middle is enough.
+            double zone = settings.stickDeadZone, curve = 0.5 * settings.stickCurve;
+            return new ArcadeDemand
+            {
+                turn = SimMath.Expo(SimMath.DeadZone(x, zone + wedge * Math.Abs(y)), curve),
+                climb = SimMath.Expo(SimMath.DeadZone(y, zone + wedge * Math.Abs(x)), curve),
+                agility = settings.stickSensitivity,
+            };
+        }
+    }
+
+    /// <summary>
+    /// The pilot behind the arcade scheme. The joystick says how tight to turn and how steep to climb; its middle means
+    /// straight and level. This class flies the aircraft there with the same controls a pilot has, and asks the simulation
+    /// for the <see cref="PathHelp"/> that wings and engine cannot give, so that a turn is quick at any speed and costs
+    /// neither height nor speed.
+    /// </summary>
+    public sealed class ArcadePilot
+    {
+        private const double G = SimMath.StandardGravity;
+        /// <summary>Full joystick turns the flight path this fast.</summary>
+        private const double TurnRate = 30 * SimMath.Deg2Rad;
+        private const double PullRate = 26 * SimMath.Deg2Rad;
+        private const double PushRate = 22 * SimMath.Deg2Rad;
+        /// <summary>Nothing bends the path harder than this, m/s^2, so the fastest flight still turns wider.</summary>
+        private const double MostBend = 12 * G;
+        private const double MostBank = 78 * SimMath.Deg2Rad;
+        private const double Steepest = 60 * SimMath.Deg2Rad;
+        private const double SteepestDive = 45 * SimMath.Deg2Rad;
+        /// <summary>Set up to land, the joystick works in a small range around the approach.</summary>
+        private const double LandingBank = 40 * SimMath.Deg2Rad;
+        private const double LandingPitch = 9 * SimMath.Deg2Rad;
+        /// <summary>How fast the wings lean over, radians per second, and how briskly they settle.</summary>
+        private const double RollRate = 240 * SimMath.Deg2Rad;
+        private const double Rolling = 7;
+        /// <summary>Share of the turn that does not wait for the wings to lean over.</summary>
+        private const double AtOnce = 0.3;
+
+        private const double RotationPitch = 10 * SimMath.Deg2Rad;
+        private const double ClimbOutGamma = 9 * SimMath.Deg2Rad;
+        private const double ClimbOutHeightFt = 1500;
+        /// <summary>Held all the way back for this long, the joystick takes the aircraft over the top.</summary>
+        private const double LoopAfter = 3;
+        private const double LoopEntry = 50 * SimMath.Deg2Rad;
+        private const double LoopKnots = 185;
+        /// <summary>What the wings pull beyond level flight, in g. The help beyond physics does the rest.</summary>
+        private const double MostLoad = 4.6;
+
+        private readonly ControlConfigView _limits;
+        private readonly PathGuard _guard = new PathGuard();
+        private double _thumb;
+        private double _turning;
+        private double _rising;
+        private double _course;
+        private bool _wasOnGround;
+        private bool _takingOff;
+        private bool _climbingOut;
+        private double _pulled;
+        private bool _looping;
+
+        /// <summary>Unit vector the flight path is being steered towards, north-east-down.</summary>
+        public Vec3d Target { get; private set; } = new Vec3d(1, 0, 0);
+        /// <summary>True while terrain ahead is overriding the player.</summary>
+        public bool AvoidingTerrain { get; private set; }
+        /// <summary>-1..1, how tight the aircraft turns now, for a view that looks where it is going.</summary>
+        public double Turning => _thumb;
+
+        public ArcadePilot(AircraftConfig config)
+        {
+            _limits = new ControlConfigView(config.control, config.mass.emptyKg);
+        }
+
+        public void Reset(in RigidState state, bool onGround)
+        {
+            _wasOnGround = _takingOff = onGround;
+            _climbingOut = _looping = false;
+            Hold(state, onGround);
+        }
+
+        /// <summary>Starts afresh from the way the aircraft is going now.</summary>
+        public void Hold(in RigidState state, bool onGround)
+        {
+            _thumb = _turning = _rising = _pulled = 0;
+            AvoidingTerrain = _looping = false;
+            Vec3d v = state.velocity;
+            if (onGround || Math.Abs(v.x) + Math.Abs(v.y) < 5)
+            {
+                state.attitude.ToEuler(out _, out _, out _course);
+                return;
+            }
+
+            _course = Math.Atan2(v.y, v.x);
+        }
+
+        /// <param name="landing">Knows the way to the runway. It flies while the player does not.</param>
+        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, in RunwayAhead runway,
+            LandingHelp landing, in ArcadeDemand demand, ref PilotInput input, double dt)
+        {
+            if (t.weightOnWheels)
+            {
+                Roll(state, t, runway, demand, ref input);
+                _wasOnGround = true;
+                return;
+            }
+
+            if (_wasOnGround)
+            {
+                Hold(state, onGround: false);
+                _climbingOut = _takingOff || input.throttle > 0.5;
+                _wasOnGround = _takingOff = false;
+            }
+
+            input.turnCompensation = 0;
+            input.runwayAssist = false;
+            input.yaw = 0;
+            if (Math.Abs(t.gamma) < 1.47)
+            {
+                // Straight up or down the course means nothing; the last one stays.
+                _course = t.track;
+            }
+
+            double speed = Math.Max(40, state.velocity.Magnitude), height = t.radarAltitudeFt * SimMath.FeetToMetres;
+            double quick = SimMath.SmoothStep(40, 105, speed), room = SimMath.SmoothStep(3, 45, height);
+            double pull = Math.Min(PullRate * quick, MostBend / speed), push = Math.Min(PushRate * quick, MostBend / speed);
+
+            // Sideways: the joystick sets the turn, and the wings lean over as a turn like that wants to look.
+            double tightest = Math.Min(TurnRate * quick * demand.agility, MostBend / speed) * SimMath.Lerp(0.25, 1, room);
+            double most = Math.Min(SimMath.Lerp(MostBank, LandingBank, landing.Share), Math.Atan(speed * tightest / G));
+            _thumb = SimMath.Damp(_thumb, demand.turn, demand.turn == 0 ? 14 : 9, dt);
+            double leaning = BankAcrossPath(state, t), bank, turn;
+            if (landing.Active)
+            {
+                turn = landing.Turn(t.track, tightest);
+                bank = Math.Atan(speed * turn / G);
+            }
+            else
+            {
+                bank = Math.Sign(_thumb) * Math.Pow(Math.Abs(_thumb), 0.8) * most;
+                double leant = Math.Abs(bank) > 0.01 ? SimMath.Clamp01(leaning / bank) : 0;
+                turn = _thumb * tightest * SimMath.Lerp(AtOnce, 1, leant);
+            }
+
+            bank = SimMath.Clamp(bank, -SimMath.Lerp(0.14, 1.5, room), SimMath.Lerp(0.14, 1.5, room));
+            _turning = SimMath.Damp(_turning, turn, 14, dt);
+
+            // Up and down: the joystick sets how steep.
+            double level = landing.Descending ? landing.Slope : ClimbOut(demand, t);
+            double gamma = level + demand.climb * SimMath.Lerp(demand.climb > 0 ? Steepest : SteepestDive, LandingPitch, landing.Share);
+            _guard.Update(state, t, ground, runway, _turning, pull * speed, landing.Share);
+            AvoidingTerrain = _guard.ForTerrain && _guard.Lowest > gamma + 0.02;
+            gamma = SimMath.Clamp(gamma, _guard.Lowest, _guard.Highest);
+            Target = Direction(_course, gamma);
+
+            _pulled = demand.climb > 0.9 && Math.Abs(demand.turn) < 0.3 ? _pulled + dt : 0;
+            if (Loops(demand, state, t, ground, leaning, speed / pull, input.gearDown))
+            {
+                Loop(demand, state, t, speed, pull, ref input);
+                return;
+            }
+
+            _rising = SimMath.Damp(_rising, SimMath.Clamp(3 * (gamma - t.gamma), -push, pull), 9, dt);
+            var right = new Vec3d(-Math.Sin(_course), Math.Cos(_course), 0);
+
+            // The wings carry the aircraft at the bank they have, and as much of the manoeuvre as they can.
+            double lift = Math.Cos(t.gamma) + speed * _rising / G, lean = Math.Cos(leaning);
+            double load = lift * (lean > 0 ? lean / Math.Max(lean * lean, 0.04) : Math.Max(lean, -0.6));
+            Fly(new Vec3d(0, 0, _turning) + right * _rising, load, Rolling * SimMath.WrapPi(bank - leaning), demand, t, ref input);
+        }
+
+        private void Fly(in Vec3d turning, double load, double rolling, in ArcadeDemand demand, in FlightTelemetry t, ref PilotInput input)
+        {
+            rolling = SimMath.Clamp(rolling, -RollRate, RollRate);
+            input.pitch = _limits.StickForLoad(SimMath.Clamp(load, -0.3, 1 + SpareLoad(t)), t.gear);
+            input.roll = rolling / _limits.RollRate;
+            input.help = new PathHelp
+            {
+                active = true,
+                turning = turning,
+                rolling = rolling,
+                acceleration = demand.acceleration,
+            };
+        }
+
+        // After lift-off the aircraft climbs away by itself, until it is clear of everything or the player takes over.
+        private double ClimbOut(in ArcadeDemand demand, in FlightTelemetry t)
+        {
+            double remaining = ClimbOutHeightFt - t.radarAltitudeFt;
+            _climbingOut &= demand.climb == 0 && remaining > 20;
+            return _climbingOut ? SimMath.Clamp(remaining * 0.0006, 0, 1) * ClimbOutGamma : 0;
+        }
+
+        private static Vec3d Direction(double track, double gamma) => new Vec3d(
+            Math.Cos(gamma) * Math.Cos(track), Math.Cos(gamma) * Math.Sin(track), -Math.Sin(gamma));
+
+        /// <summary>Load beyond level flight that the wings are asked for at this speed, in g.</summary>
+        private double SpareLoad(in FlightTelemetry t) => Math.Min(_limits.MostLoad(t.gear) - 1,
+            MostLoad * SimMath.SmoothStep(110, 380, t.calibratedKnots));
+
+        // Angle between the wings' lift and the vertical plane of the flight path, positive leaning right.
+        private static double BankAcrossPath(in RigidState state, in FlightTelemetry t)
+        {
+            Vec3d path = Direction(t.track, t.gamma);
+            var right = new Vec3d(-Math.Sin(t.track), Math.Cos(t.track), 0);
+            Vec3d lift = state.attitude.Rotate(new Vec3d(0, 0, -1));
+            return Math.Atan2(Vec3d.Dot(lift, right), Vec3d.Dot(lift, Vec3d.Cross(right, path)));
+        }
+
+        // The joystick held all the way back goes on over the top, once it is clear that a climb is not what is wanted.
+        private bool Loops(in ArcadeDemand demand, in RigidState state, in FlightTelemetry t, IGroundModel ground, double leaning,
+            double radius, bool gearDown)
+        {
+            bool upright = Math.Abs(leaning) < 0.5 * Math.PI;
+            if (!_looping)
+            {
+                _looping = _pulled > LoopAfter && !gearDown && upright && t.gamma > LoopEntry && t.calibratedKnots > LoopKnots;
+                return _looping;
+            }
+
+            bool complete = upright && t.gamma > -1.05 && t.gamma < 0.7;
+            // On its back the rest of the loop costs this much height.
+            double needed = radius * (1 + Math.Cos(t.gamma));
+            bool tooLow = !upright && t.gamma < 0.5 && PathGuard.HeightAround(state, ground, radius) < 1.15 * needed;
+            _looping = demand.climb > 0.5 && !gearDown && !complete && !tooLow;
+            return _looping;
+        }
+
+        // Round in the plane the wings are in.
+        private void Loop(in ArcadeDemand demand, in RigidState state, in FlightTelemetry t, double speed, double pull,
+            ref PilotInput input)
+        {
+            Vec3d path = state.velocity / speed, wing = state.attitude.Rotate(new Vec3d(0, 1, 0));
+            double upwards = -state.attitude.Rotate(new Vec3d(0, 0, -1)).z;
+            _rising = pull;
+            _turning = _thumb = 0;
+            Fly((wing - path * Vec3d.Dot(wing, path)).Normalized * pull, speed * pull / G + upwards, demand.turn, demand, t, ref input);
+        }
+
+        // On the wheels: steer, lift off when fast enough, lower the nose after landing.
+        private void Roll(in RigidState state, in FlightTelemetry t, in RunwayAhead runway, in ArcadeDemand demand, ref PilotInput input)
+        {
+            input.runwayAssist = true;
+            input.turnCompensation = 0;
+            input.roll = 0;
+            input.pitch = 0;
+            input.yaw = demand.turn;
+            // During a take-off and after a landing the joystick chooses the place between the edges of the runway. Only an
+            // aircraft that taxies can be steered off it.
+            double speed = t.groundSpeedKnots * SimMath.KnotsToMs;
+            double held = demand.turn == 0 || input.throttle > 0.5 ? 1 : SimMath.SmoothStep(12, 22, speed);
+            double? straight = runway.Along(state.position, t.heading, demand.turn);
+            if (straight.HasValue)
+            {
+                double rate = SimMath.WrapPi(straight.Value - t.heading);
+                double pedal = SimMath.Clamp(rate * speed / FlightControlComputer.SidewaysOnWheels, -1, 1);
+                input.yaw = SimMath.Lerp(demand.turn, pedal, held);
+            }
+
+            // Whoever started slowly takes off, sooner with more power. After a landing only more power lifts it off again.
+            _takingOff |= speed < 30;
+            double rotate = 138 * Math.Sqrt((_limits.EmptyMass + t.fuelKg) / 10360) + (input.throttle > 0.5 ? 0 : 8);
+            double lift = SimMath.Clamp((RotationPitch - t.pitch) * 6, 0, 0.8);
+            if ((_takingOff || input.throttle > 0.5) && t.calibratedKnots > rotate)
+            {
+                input.pitch = lift;
+            }
+            else if (demand.climb > 0)
+            {
+                input.pitch = Math.Min(demand.climb, lift);
+            }
+
+            Hold(state, onGround: true);
+            Target = Direction(_course, 0);
+        }
+
+        /// <summary>Converts a load factor into the stick position the flight control computer expects.</summary>
+        private readonly struct ControlConfigView
+        {
+            private readonly FlightControlConfig _c;
+            public readonly double EmptyMass;
+
+            public ControlConfigView(FlightControlConfig c, double emptyMass)
+            {
+                _c = c;
+                EmptyMass = emptyMass;
+            }
+
+            public double RollRate => _c.maxRollRateDeg * SimMath.Deg2Rad;
+
+            public double MostLoad(double gear) => SimMath.Lerp(_c.maxLoadFactor, _c.maxLoadFactorGearDown, gear);
+
+            public double StickForLoad(double load, double gear)
+            {
+                double max = MostLoad(gear);
+                double min = SimMath.Lerp(_c.minLoadFactor, _c.minLoadFactorGearDown, gear);
+                double stick = load >= 1 ? (load - 1) / (max - 1) : (load - 1) / (1 - min);
+                return SimMath.Clamp(stick, -1, 1);
+            }
+        }
+    }
+}

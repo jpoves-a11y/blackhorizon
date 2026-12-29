@@ -37,11 +37,14 @@ namespace BlackHorizon.Gameplay
         private double _turned;
         private double _lastTrack;
         private ControlScheme _scheme;
+        private bool _landsItself;
         private string _runway;
         private TextTable _texts = TextTable.None;
 
         public GuideStep Step { get; private set; } = GuideStep.Idle;
         public string Message { get; private set; } = "";
+        /// <summary>Goes up whenever the message was written anew, for screens that only want to hear about changes.</summary>
+        public int Revision { get; private set; }
         public bool HasWaypoint { get; private set; }
         public Vec3d Waypoint { get; private set; }
         public string WaypointName { get; private set; } = "";
@@ -55,14 +58,15 @@ namespace BlackHorizon.Gameplay
             {
                 _texts = value;
                 _runway = null;
-                Refresh(_scheme);
+                Write();
             }
         }
 
         public event Action<GuideStep> StepReached;
 
-        public void Start(StartPoint start, ControlScheme scheme)
+        public void Start(StartPoint start, PilotControls controls)
         {
+            Follow(controls);
             _turned = 0;
             GuideStep first;
             switch (start)
@@ -72,7 +76,7 @@ namespace BlackHorizon.Gameplay
                 default: first = GuideStep.Lighthouse; break;
             }
 
-            Enter(first, scheme);
+            Enter(first);
         }
 
         public void Stop()
@@ -83,11 +87,16 @@ namespace BlackHorizon.Gameplay
             Control = WidgetId.None;
         }
 
-        public void Update(in FlightTelemetry t, in Vec3d position, in RunwayGuide runway, ControlScheme scheme, double dt)
+        public void Update(in FlightTelemetry t, in Vec3d position, in RunwayGuide runway, PilotControls controls, double dt)
         {
             if (Step == GuideStep.Idle || Step == GuideStep.Finished)
             {
                 return;
+            }
+
+            if (_scheme != controls.Settings.scheme || _landsItself != controls.LandsItself)
+            {
+                Refresh(controls);
             }
 
             _shown += dt;
@@ -103,56 +112,69 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
-            Control = ControlFor(Step, scheme, t);
+            Control = ControlFor(Step, t);
             if (_shown < MinimumShow)
             {
                 return;
             }
 
-            GuideStep next = Next(t, position, runway);
+            GuideStep next = Next(t, position, runway, controls.GearDown || controls.GearWaiting);
             if (next != Step)
             {
-                Enter(next, scheme);
-                Control = ControlFor(next, scheme, t);
+                Enter(next);
+                Control = ControlFor(next, t);
                 StepReached?.Invoke(next);
             }
         }
 
-        private static WidgetId ControlFor(GuideStep step, ControlScheme scheme, in FlightTelemetry t)
+        private WidgetId ControlFor(GuideStep step, in FlightTelemetry t)
         {
-            bool advanced = scheme == ControlScheme.Advanced;
+            bool advanced = _scheme == ControlScheme.Advanced;
             switch (step)
             {
                 case GuideStep.PushThrottle: return WidgetId.Throttle;
                 case GuideStep.Rotate:
-                    return scheme == ControlScheme.VirtualStick || advanced ? WidgetId.Stick : WidgetId.None;
-                case GuideStep.Steer: return scheme == ControlScheme.Gyroscope ? WidgetId.None : WidgetId.Stick;
+                    return _scheme == ControlScheme.VirtualStick || advanced ? WidgetId.Stick : WidgetId.None;
+                case GuideStep.Steer: return _scheme == ControlScheme.Gyroscope ? WidgetId.None : WidgetId.Stick;
                 case GuideStep.RaiseGear:
                 case GuideStep.LowerGear: return WidgetId.Gear;
                 case GuideStep.SlowDown:
                     return t.throttle > 0.3 ? WidgetId.Throttle : advanced ? WidgetId.SpeedBrake : WidgetId.Brake;
+                case GuideStep.Brake when _landsItself: return WidgetId.None;
                 case GuideStep.Brake:
                     return t.throttle > 0.1 ? WidgetId.Throttle : advanced ? WidgetId.WheelBrake : WidgetId.Brake;
                 default: return WidgetId.None;
             }
         }
 
-        /// <summary>Rewrites the current message after the player changed the control scheme.</summary>
-        public void Refresh(ControlScheme scheme)
+        /// <summary>Rewrites the current message after the player changed the way the aircraft is flown.</summary>
+        public void Refresh(PilotControls controls)
         {
-            _scheme = scheme;
-            Message = Text(Step, scheme);
+            Follow(controls);
+            Write();
+        }
+
+        private void Follow(PilotControls controls)
+        {
+            _scheme = controls.Settings.scheme;
+            _landsItself = controls.LandsItself;
+        }
+
+        private void Write()
+        {
+            Message = Text(Step);
+            Revision++;
             if (Step == GuideStep.Lighthouse)
             {
                 WaypointName = _texts["hud.lighthouse"];
             }
         }
 
-        private void Enter(GuideStep step, ControlScheme scheme)
+        private void Enter(GuideStep step)
         {
             Step = step;
             _runway = null;
-            Refresh(scheme);
+            Write();
             _shown = 0;
             _turned = 0;
             HasWaypoint = step == GuideStep.Lighthouse || step == GuideStep.ReturnToBase;
@@ -162,13 +184,13 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        private GuideStep Next(in FlightTelemetry t, in Vec3d position, in RunwayGuide runway)
+        private GuideStep Next(in FlightTelemetry t, in Vec3d position, in RunwayGuide runway, bool wheels)
         {
             bool flying = !t.weightOnWheels;
             switch (Step)
             {
                 case GuideStep.PushThrottle:
-                    return t.throttle > 0.7 ? GuideStep.Accelerate : Step;
+                    return flying ? GuideStep.RaiseGear : t.throttle > 0.7 ? GuideStep.Accelerate : Step;
                 case GuideStep.Accelerate:
                     return flying ? GuideStep.RaiseGear : t.calibratedKnots > 135 ? GuideStep.Rotate : Step;
                 case GuideStep.Rotate:
@@ -180,13 +202,15 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Lighthouse:
                     return Horizontal(Waypoint - position) < 900 ? GuideStep.ReturnToBase : Step;
                 case GuideStep.ReturnToBase:
-                    return OnFinal(position, t, runway) ? GuideStep.SlowDown : Step;
+                    // The arcade scheme slows down by itself when the wheels are called for.
+                    return !OnFinal(position, t, runway) ? Step
+                        : _scheme == ControlScheme.Arcade ? GuideStep.LowerGear : GuideStep.SlowDown;
                 case GuideStep.SlowDown:
                     return t.calibratedKnots < 285 ? GuideStep.LowerGear : Step;
                 case GuideStep.LowerGear:
-                    return t.gearHandleDown ? GuideStep.FinalApproach : Step;
+                    return wheels ? GuideStep.FinalApproach : Step;
                 case GuideStep.FinalApproach:
-                    return t.weightOnWheels ? GuideStep.Brake : Step;
+                    return !flying ? GuideStep.Brake : Missed(position, runway) ? GuideStep.ReturnToBase : Step;
                 case GuideStep.Brake:
                     return t.groundSpeedKnots < 25 ? GuideStep.Finished : Step;
                 default:
@@ -203,11 +227,21 @@ namespace BlackHorizon.Gameplay
             return along > 1500 && along < 12500 && across < 600 + along * 0.18 && heading > 0.75;
         }
 
+        // Flown past the runway or far away from it. The way back begins where the approach begins.
+        private static bool Missed(in Vec3d position, in RunwayGuide runway)
+        {
+            Vec3d to = runway.threshold - position;
+            double along = Vec3d.Dot(to, runway.direction);
+            double across = Math.Abs(to.x * runway.direction.y - to.y * runway.direction.x);
+            return along < -runway.length || along > 15000 || across > 5000;
+        }
+
         private static double Horizontal(in Vec3d v) => Math.Sqrt(v.x * v.x + v.y * v.y);
 
-        private string Text(GuideStep step, ControlScheme scheme)
+        private string Text(GuideStep step)
         {
-            string how = scheme == ControlScheme.TouchAssisted ? ".assisted" : scheme == ControlScheme.Gyroscope ? ".tilt" : ".stick";
+            bool arcade = _scheme == ControlScheme.Arcade;
+            string how = arcade ? ".arcade" : _scheme == ControlScheme.Gyroscope ? ".tilt" : ".stick";
             switch (step)
             {
                 case GuideStep.PushThrottle: return _texts["guide.pushThrottle"];
@@ -218,9 +252,10 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Lighthouse: return _texts["guide.lighthouse"];
                 case GuideStep.ReturnToBase: return _texts["guide.return"];
                 case GuideStep.SlowDown: return _texts["guide.slowDown"];
-                case GuideStep.LowerGear: return _texts["guide.lowerGear"];
-                case GuideStep.FinalApproach: return _texts[scheme == ControlScheme.TouchAssisted ? "guide.final.assisted" : "guide.final.stick"];
-                case GuideStep.Brake: return _texts["guide.brake"];
+                case GuideStep.LowerGear: return _texts[arcade ? "guide.lowerGear.arcade" : "guide.lowerGear"];
+                case GuideStep.FinalApproach:
+                    return _texts[_landsItself ? "guide.final.itself" : arcade ? "guide.final.arcade" : "guide.final.stick"];
+                case GuideStep.Brake: return _texts[_landsItself ? "guide.brake.itself" : "guide.brake"];
                 default: return "";
             }
         }

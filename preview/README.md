@@ -33,7 +33,7 @@ python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 
 ## Controls
 
-Touch: throttle on the right, joystick on the left; a finger in the view also steers. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause. Any standard gamepad also works.
+Touch: joystick on the left, throttle on the right; a finger in the rest of the view looks around. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause. Any standard gamepad also works.
 
 Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and the permission it asks for.
 

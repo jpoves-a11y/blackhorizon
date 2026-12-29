@@ -51,8 +51,6 @@ namespace BlackHorizon.Controls
         private int _lookTouch = NoFinger;
         private double _lookX;
         private double _lookY;
-        private int _aimTouch = NoFinger;
-        private bool _aimUnread;
         private ControlWidget _dragged;
         private int _dragTouch = NoFinger;
         private double _dragX;
@@ -67,20 +65,15 @@ namespace BlackHorizon.Controls
         /// <summary>-1..1 after dead zone and curve. Positive pitch pulls.</summary>
         public double StickPitch { get; private set; }
         public double StickRoll { get; private set; }
+        /// <summary>Where the thumb holds the joystick, untreated: right and pull, together at most 1.</summary>
+        public double ThumbRight => _stick.ValueX;
+        public double ThumbPull => -_stick.ValueY * (_settings.invertPitch ? -1 : 1);
         public double RudderPedal { get; private set; }
         public bool StickHeld => _stick.Pressed;
         public bool BrakeHeld => _brake.Pressed;
         public bool SpeedBrakeOn { get; private set; }
         public bool WheelBrakeHeld => _wheelBrake.Pressed;
         public bool ThrottleHeld => _throttle.Pressed;
-
-        /// <summary>
-        /// A finger points at a place in the view, for the assisted scheme. A tap that comes and goes between two frames
-        /// counts until <see cref="AimRead"/>.
-        /// </summary>
-        public bool AimHeld => _aimTouch != NoFinger || _aimUnread;
-        public double AimX { get; private set; }
-        public double AimY { get; private set; }
 
         public bool LookHeld => _lookTouch != NoFinger;
 
@@ -237,16 +230,7 @@ namespace BlackHorizon.Controls
                 return;
             }
 
-            // With a thumb on the joystick, the other hand is free to look around.
-            if (_settings.scheme == ControlScheme.TouchAssisted && _aimTouch == NoFinger && !_stick.Held)
-            {
-                _aimTouch = id;
-                _aimUnread = true;
-                AimX = x;
-                AimY = y;
-                return;
-            }
-
+            // The rest of the screen never steers. It looks around.
             if (_lookTouch == NoFinger)
             {
                 _lookTouch = id;
@@ -263,12 +247,7 @@ namespace BlackHorizon.Controls
                 return;
             }
 
-            if (id == _aimTouch)
-            {
-                AimX = x;
-                AimY = y;
-            }
-            else if (id == _lookTouch)
+            if (id == _lookTouch)
             {
                 _lookDeltaX += x - _lookX;
                 _lookDeltaY += y - _lookY;
@@ -301,11 +280,6 @@ namespace BlackHorizon.Controls
                 _dragged = null;
             }
 
-            if (id == _aimTouch)
-            {
-                _aimTouch = NoFinger;
-            }
-
             if (id == _lookTouch)
             {
                 _lookTouch = NoFinger;
@@ -323,8 +297,7 @@ namespace BlackHorizon.Controls
         /// <summary>Drops every finger. Needed when a call, a notification or the pause screen interrupts.</summary>
         public void CancelAll()
         {
-            _aimTouch = _lookTouch = _dragTouch = NoFinger;
-            _aimUnread = false;
+            _lookTouch = _dragTouch = NoFinger;
             _dragged = null;
             _lookDeltaX = _lookDeltaY = 0;
             foreach (ControlWidget w in _widgets)
@@ -335,9 +308,6 @@ namespace BlackHorizon.Controls
                 }
             }
         }
-
-        /// <summary>The place pointed at has been taken into account for this frame.</summary>
-        public void AimRead() => _aimUnread = false;
 
         /// <summary>Finger travel over empty sky since the last call, in points.</summary>
         public void ConsumeLook(out double dx, out double dy)
@@ -389,9 +359,6 @@ namespace BlackHorizon.Controls
             return best;
         }
 
-        // In the assisted scheme the joystick stays put, because the rest of the screen is for pointing.
-        private bool StickFloats => _settings.floatingStick && _settings.scheme != ControlScheme.TouchAssisted;
-
         private bool InStickZone(double x, double y)
         {
             if (_stick.DistanceTo(x, y) < StickSlop)
@@ -399,7 +366,7 @@ namespace BlackHorizon.Controls
                 return true;
             }
 
-            if (!StickFloats)
+            if (!_settings.floatingStick)
             {
                 return false;
             }
@@ -458,11 +425,13 @@ namespace BlackHorizon.Controls
         {
             double dx = x - _stickHomeX, dy = y - _stickHomeY, distance = Math.Sqrt(dx * dx + dy * dy);
             double r = 0.5 * _stick.Width;
-            double give = StickFloats ? distance : Math.Min(distance, StickGive * r);
+            double give = _settings.floatingStick ? distance : Math.Min(distance, StickGive * r);
             double part = distance > 0 ? give / distance : 0;
-            _stick.X = SimMath.Clamp(_stickHomeX + dx * part, r * 0.8, _layout.width - r * 0.8);
-            _stick.Y = SimMath.Clamp(_stickHomeY + dy * part, r * 0.8, _layout.height - r * 0.8);
+            _stick.X = OnScreen(_stickHomeX + dx * part, r, _layout.width);
+            _stick.Y = OnScreen(_stickHomeY + dy * part, r, _layout.height);
         }
+
+        private static double OnScreen(double v, double radius, double extent) => SimMath.Clamp(v, radius * 0.8, extent - radius * 0.8);
 
         private void MoveStick(double x, double y)
         {
@@ -472,6 +441,14 @@ namespace BlackHorizon.Controls
             double m = Math.Sqrt(dx * dx + dy * dy);
             if (m > 1)
             {
+                if (_settings.floatingStick)
+                {
+                    // A thumb that slides on past the rim takes the joystick along. The way back then counts from the first
+                    // point, instead of doing nothing until the rim is reached again.
+                    _stick.X = OnScreen(_stick.X + (m - 1) / m * dx * r, r, _layout.width);
+                    _stick.Y = OnScreen(_stick.Y + (m - 1) / m * dy * r, r, _layout.height);
+                }
+
                 dx /= m;
                 dy /= m;
             }

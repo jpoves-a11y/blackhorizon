@@ -19,7 +19,8 @@ namespace BlackHorizon.Gameplay
     [Serializable]
     public sealed class GameSettings
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2: the arcade scheme took the place of the assisted one.</summary>
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         public LanguageChoice language = LanguageChoice.Automatic;
@@ -35,8 +36,16 @@ namespace BlackHorizon.Gameplay
 
         public void Sanitise()
         {
-            version = CurrentVersion;
             controls ??= new ControlSettings();
+            if (version < 2)
+            {
+                // Whatever was chosen among the old schemes, the new one deserves to be tried first.
+                var fresh = new ControlSettings();
+                controls.scheme = fresh.scheme;
+                controls.stickSensitivity = fresh.stickSensitivity;
+            }
+
+            version = CurrentVersion;
             controls.Sanitise();
             if (!Enum.IsDefined(typeof(LanguageChoice), language))
             {

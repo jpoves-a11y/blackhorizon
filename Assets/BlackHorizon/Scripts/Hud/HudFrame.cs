@@ -39,7 +39,7 @@ namespace BlackHorizon.Hud
         public Warning warnings;
         public RunwayGuide runway;
         public bool showApproach;
-        /// <summary>Where the assisted scheme is steering, if it is active.</summary>
+        /// <summary>Where the arcade scheme is steering, while it overrides the player to clear the ground.</summary>
         public bool showTarget;
         public Vec3d target;
         /// <summary>A place to fly to, marked even when it is outside the picture.</summary>

@@ -22,12 +22,9 @@ namespace BlackHorizon.Controls
         public RigidState state;
         public FlightTelemetry telemetry;
         public IGroundModel ground;
+        public RunwayAhead runway;
         /// <summary>Gravity in the screen frame, or zero without a motion sensor.</summary>
         public Vec3d gravity;
-        /// <summary>Where a finger that rests on the view leads the aircraft. Only read while there is one.</summary>
-        public Vec3d aimDirection;
-        /// <summary>The place in the world exactly under that finger.</summary>
-        public Vec3d aimPlace;
         public HardwareInput hardware;
     }
 
@@ -37,50 +34,67 @@ namespace BlackHorizon.Controls
     public sealed class PilotControls
     {
         private readonly ControlSettings _settings;
-        private bool _wasHardware;
-        private bool _wasAssisted;
-        private Vec3d _place;
-        private double _placeX;
-        private double _placeY;
+        private readonly CruiseControl _cruise;
+        private readonly double _wheelsKnots;
+        private bool _wasArcade;
+        private bool _onGround;
+        private bool _stopping;
 
         public ControlSettings Settings => _settings;
         public TouchControls Touch { get; }
         public GyroSteering Gyro { get; } = new GyroSteering();
-        public FlightAssist Assist { get; }
+        public ArcadePilot Arcade { get; }
         public ApproachPower ApproachPower { get; }
+        public LandingHelp Landing { get; } = new LandingHelp();
         public bool GearDown { get; set; } = true;
+        /// <summary>The arcade scheme slows down first when the wheels are called for too fast, and then lets them out.</summary>
+        public bool GearWaiting { get; set; }
         /// <summary>What was sent to the aircraft last frame. The cockpit stick and throttle follow it.</summary>
         public PilotInput Last { get; private set; }
-        public bool AssistActive => _wasAssisted;
-        /// <summary>The assisted scheme is following a finger.</summary>
-        public bool Pointing { get; private set; }
+        public bool ArcadeActive => _settings.scheme == ControlScheme.Arcade;
+        /// <summary>The landing speed is looked after, until the player takes hold of the throttle.</summary>
+        public bool AutomaticPower => ApproachPower.Active || ArcadeActive && _cruise.Landing;
+        /// <summary>Left alone from here, the aircraft lands and comes to a stop by itself.</summary>
+        public bool LandsItself => ArcadeActive && (_onGround ? _stopping : Landing.Descending);
+        /// <summary>The speed the throttle stands for in the arcade scheme, calibrated knots. Zero where it stands for power.</summary>
+        public double CruiseKnots => ArcadeActive ? _cruise.Wanted : 0;
 
         public PilotControls(ControlSettings settings, AircraftConfig aircraft)
         {
             settings.Sanitise();
             _settings = settings;
             Touch = new TouchControls(settings, aircraft.engine.militaryDetent);
-            Assist = new FlightAssist(aircraft);
+            Arcade = new ArcadePilot(aircraft);
             ApproachPower = new ApproachPower(aircraft);
+            _cruise = new CruiseControl(aircraft);
+            _wheelsKnots = aircraft.gear.maxExtendSpeedKnots - 5;
         }
 
-        public void Reset(in RigidState state, bool onGround, bool gearDown, double throttle)
+        /// <param name="t">The flight as it begins; the throttle starts where it keeps that speed.</param>
+        public void Reset(in RigidState state, in FlightTelemetry t, bool gearDown)
         {
             Touch.CancelAll();
-            Touch.Throttle.Set(throttle);
+            Touch.SetContext(t.weightOnWheels, gearDown);
+            // In the arcade scheme the throttle stands for a speed in the air, everywhere else for power.
+            Touch.Throttle.Set(!ArcadeActive || t.weightOnWheels ? t.throttle
+                : gearDown ? 0 : CruiseControl.Lever(t.calibratedKnots, Touch.Throttle.Gate));
             GearDown = gearDown;
+            GearWaiting = _stopping = false;
             Gyro.Recentre();
-            Assist.Reset(state, onGround);
+            Arcade.Reset(state, t.weightOnWheels);
+            Landing.Reset();
             ApproachPower.Reset();
-            _wasHardware = _wasAssisted = Pointing = false;
-            Last = new PilotInput { throttle = throttle, gearDown = gearDown };
+            _cruise.Reset(t.throttle);
+            _wasArcade = ArcadeActive;
+            _onGround = t.weightOnWheels;
+            Last = new PilotInput { throttle = t.throttle, gearDown = gearDown };
         }
 
         public PilotInput Update(in ControlFrame f, double dt)
         {
             FlightTelemetry t = f.telemetry;
-            bool onGround = t.weightOnWheels;
-            Touch.SetContext(onGround, GearDown);
+            bool onGround = _onGround = t.weightOnWheels;
+            Touch.SetContext(onGround, GearDown || GearWaiting);
             Gyro.Update(f.gravity, _settings, dt);
 
             if (f.hardware.throttleRate != 0)
@@ -90,7 +104,7 @@ namespace BlackHorizon.Controls
 
             bool leverHeld = Touch.ThrottleHeld || f.hardware.throttleRate != 0;
             ApproachPower.Update(Touch.Throttle, t,
-                _settings.automaticApproachPower && _settings.scheme != ControlScheme.Advanced, leverHeld, dt);
+                _settings.landingHelp && !ArcadeActive && _settings.scheme != ControlScheme.Advanced, leverHeld, dt);
 
             var input = new PilotInput
             {
@@ -100,42 +114,64 @@ namespace BlackHorizon.Controls
                 runwayAssist = true,
             };
 
-            bool assisted = _settings.scheme == ControlScheme.TouchAssisted && !f.hardware.Steering;
-            // A thumb on the joystick has the last word over a finger in the view.
-            bool pointing = assisted && Touch.AimHeld && !Touch.StickHeld;
-            if (!Pointing || Math.Abs(Touch.AimX - _placeX) + Math.Abs(Touch.AimY - _placeY) > 4)
+            if (ArcadeActive)
             {
-                // The view moves on under a finger that rests. What it touched stays where it was.
-                _place = f.aimPlace;
-                _placeX = Touch.AimX;
-                _placeY = Touch.AimY;
-            }
-
-            Pointing = pointing;
-            Touch.AimRead();
-            if (assisted)
-            {
-                if (_wasHardware)
-                {
-                    Assist.Hold(f.state, onGround);
-                }
-
-                var demand = new AssistDemand
-                {
-                    turn = Touch.StickRoll, pull = Touch.StickPitch, pointing = Pointing, direction = f.aimDirection, place = _place,
-                };
-                Assist.Update(f.state, t, f.ground, demand, ref input, dt);
+                FlyArcade(f, leverHeld, ref input, dt);
             }
             else
             {
                 Steer(f, onGround, ref input);
             }
 
-            _wasHardware = f.hardware.Steering;
-            _wasAssisted = assisted;
+            _wasArcade = ArcadeActive;
             Brakes(f, onGround, ref input);
             Last = input;
             return input;
+        }
+
+        private void FlyArcade(in ControlFrame f, bool leverHeld, ref PilotInput input, double dt)
+        {
+            FlightTelemetry t = f.telemetry;
+            if (!_wasArcade)
+            {
+                Arcade.Hold(f.state, t.weightOnWheels);
+                Landing.Reset();
+                _cruise.Reset(t.throttle);
+            }
+
+            if (GearWaiting && t.calibratedKnots < _wheelsKnots)
+            {
+                GearWaiting = false;
+                GearDown = input.gearDown = true;
+            }
+
+            // Whichever joystick the player holds, on the glass or in the hand, says the same thing.
+            ArcadeDemand demand = f.hardware.Steering
+                ? ArcadeDemand.From(SimMath.Clamp(f.hardware.roll + f.hardware.yaw, -1, 1), f.hardware.pitch, _settings, Landing.Share)
+                : ArcadeDemand.From(Touch.ThumbRight, Touch.ThumbPull, _settings, Landing.Share);
+            bool wheels = GearDown || GearWaiting;
+            Landing.Update(f.state, t, f.runway, wheels, _settings.landingHelp && !_cruise.ClimbingAway, demand.Steering, dt);
+            if (t.weightOnWheels)
+            {
+                // Whoever was brought down to the runway is also brought to a stop, unless they reach for the throttle.
+                _stopping &= !leverHeld;
+                if (_stopping)
+                {
+                    Touch.Throttle.Set(0);
+                    input.throttle = 0;
+                }
+
+                _cruise.OnGround(input.throttle, _stopping);
+            }
+            else
+            {
+                bool brake = Touch.BrakeHeld || f.hardware.brake;
+                demand.acceleration = _cruise.Update(t, Touch.Throttle, leverHeld, wheels,
+                    _settings.landingHelp ? Landing.ToGo : null, brake, dt, out input.throttle);
+                _stopping = _cruise.Landing;
+            }
+
+            Arcade.Update(f.state, t, f.ground, f.runway, Landing, demand, ref input, dt);
         }
 
         private void Steer(in ControlFrame f, bool onGround, ref PilotInput input)
@@ -173,9 +209,9 @@ namespace BlackHorizon.Controls
 
         private void Brakes(in ControlFrame f, bool onGround, ref PilotInput input)
         {
-            bool combined = Touch.BrakeHeld || f.hardware.brake;
+            bool combined = Touch.BrakeHeld || f.hardware.brake || ArcadeActive && _stopping && onGround;
             bool wheels = Touch.WheelBrakeHeld || combined && onGround;
-            input.speedBrake = combined || Touch.SpeedBrakeOn ? 1 : ApproachPower.SpeedBrake;
+            input.speedBrake = combined || Touch.SpeedBrakeOn ? 1 : ArcadeActive ? _cruise.SpeedBrake : ApproachPower.SpeedBrake;
             if (!wheels)
             {
                 return;

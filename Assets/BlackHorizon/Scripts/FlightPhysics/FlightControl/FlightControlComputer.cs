@@ -36,6 +36,15 @@ namespace BlackHorizon.FlightPhysics
     {
         /// <summary>Dynamic pressure at which the configured bandwidths apply in full, Pa.</summary>
         private const double FullResponsePressure = 12000;
+        /// <summary>
+        /// Sideways acceleration on the wheels with a pedal all the way in, m/s^2. The aircraft stands on a narrow gear and
+        /// falls over at three times as much.
+        /// </summary>
+        public const double SidewaysOnWheels = 2.2;
+        /// <summary>Metres per second below which the pedals turn the nosewheel directly.</summary>
+        private const double Taxiing = 4;
+        /// <summary>The pedals never run further ahead of the nose than this, in radians.</summary>
+        private const double MostLead = 0.1;
 
         private readonly FlightControlConfig _c;
         private readonly ActuatorConfig _act;
@@ -53,6 +62,8 @@ namespace BlackHorizon.FlightPhysics
         public bool AlphaLimiting { get; private set; }
         /// <summary>1 while the ground law is in charge, 0 in flight.</summary>
         public double GroundBlend => _groundBlend;
+        /// <summary>Yaw demand on the ground, -1 to 1, shared by the rudder and nosewheel steering.</summary>
+        public double GroundYaw { get; private set; }
 
         public FlightControlComputer(AircraftConfig config, IAeroModel aero)
         {
@@ -68,6 +79,7 @@ namespace BlackHorizon.FlightPhysics
             _groundBlend = onGround ? 1 : 0;
             _runwayHeadingHeld = false;
             _leadingEdgeLag = 0;
+            GroundYaw = 0;
         }
 
         public SurfacePositions Update(in ControlSensors s, in PilotInput input, in MassProperties mass,
@@ -78,6 +90,7 @@ namespace BlackHorizon.FlightPhysics
                 : SimMath.MoveTowards(_groundBlend, 0, dt * 1.5);
 
             SurfacePositions air = AirLaw(s, input, mass, current, engineMomentum, thrustMoment, dt);
+            GroundYaw = Steer(s, input, dt);
             SurfacePositions ground = GroundLaw(s, input);
 
             // With almost no airflow the inversion divides by nearly zero, so fade to direct control.
@@ -256,15 +269,14 @@ namespace BlackHorizon.FlightPhysics
             double overshoot = Math.Max(0, pitchDeg - (_c.tailStrikePitchDeg - 1.5));
             r.elevator = -_act.elevatorLimit * pull + 0.55 * s.aero.q * SimMath.Rad2Deg + 4 * overshoot;
             r.aileron = -_act.aileronLimit * SimMath.Clamp(input.roll, -1, 1) * 0.6 + 0.3 * s.aero.p * SimMath.Rad2Deg;
-            r.rudder = -_act.rudderLimit * GroundYaw(s, input);
+            r.rudder = -_act.rudderLimit * GroundYaw;
             return r;
         }
 
-        /// <summary>Yaw demand on the ground, shared by the rudder and nosewheel steering.</summary>
-        public double GroundYaw(in ControlSensors s, in PilotInput input)
+        private double Steer(in ControlSensors s, in PilotInput input, double dt)
         {
             double pedal = SimMath.Clamp(input.yaw, -1, 1);
-            if (!input.runwayAssist || !s.weightOnWheels || s.groundSpeed < 8 || Math.Abs(pedal) > 0.04)
+            if (!input.runwayAssist || !s.weightOnWheels || s.groundSpeed < Taxiing)
             {
                 _runwayHeadingHeld = false;
                 double damping = SimMath.SmoothStep(15, 40, s.groundSpeed) * 1.2 * s.aero.r;
@@ -277,15 +289,16 @@ namespace BlackHorizon.FlightPhysics
                 _runwayHeading = s.heading;
             }
 
-            double error = SimMath.WrapPi(_runwayHeading - s.heading);
-            return SimMath.Clamp(6.0 * error - 2.5 * s.aero.r, -1, 1);
-        }
+            // The pedals turn the heading that is kept, as fast as the wheels can take it.
+            double rate = pedal * SidewaysOnWheels / s.groundSpeed;
+            double error = SimMath.WrapPi(_runwayHeading - s.heading), next = error + rate * dt;
+            if (Math.Abs(next) < Math.Max(MostLead, Math.Abs(error)))
+            {
+                error = next;
+            }
 
-        /// <summary>Lets the runway assist follow a known centreline instead of the heading at capture.</summary>
-        public void HoldRunwayHeading(double headingRadians)
-        {
-            _runwayHeading = headingRadians;
-            _runwayHeadingHeld = true;
+            _runwayHeading = s.heading + error;
+            return SimMath.Clamp(6.0 * error - 2.5 * (s.aero.r - rate), -1, 1);
         }
 
         private double MaxRollRate(in ControlSensors s)

@@ -57,20 +57,5 @@ namespace BlackHorizon.Cameras
             var c = new Vec3d(_focal, x - 0.5 * Width, 0.5 * Height - y);
             return Pose.attitude.Rotate(c).Normalized;
         }
-
-        /// <summary>
-        /// Where a point of the screen lies from <paramref name="ahead"/> when the view does not lean: sideways on the
-        /// screen is along the horizon. Never goes over the top.
-        /// </summary>
-        public Vec3d LevelRay(in Vec3d ahead, double x, double y)
-        {
-            const double Steepest = 1.13;
-            double across = Math.Atan2(x - 0.5 * Width, _focal);
-            double track = Math.Atan2(ahead.y, ahead.x) + across;
-            double gamma = Math.Atan2(-ahead.z, Math.Sqrt(ahead.x * ahead.x + ahead.y * ahead.y))
-                + Math.Atan2((y - 0.5 * Height) * Math.Cos(across), _focal);
-            gamma = SimMath.Clamp(gamma, -Steepest, Steepest);
-            return new Vec3d(Math.Cos(gamma) * Math.Cos(track), Math.Cos(gamma) * Math.Sin(track), -Math.Sin(gamma));
-        }
     }
 }
