@@ -145,20 +145,21 @@ namespace BlackHorizon.Tests
 
         private const int Fights = 30;
         private const double Long = 120;
-        private static readonly Dictionary<(Difficulty, Style), Tally> Tallies = new Dictionary<(Difficulty, Style), Tally>();
+        private static readonly Dictionary<(Difficulty, Style, bool), Tally> Tallies = new Dictionary<(Difficulty, Style, bool), Tally>();
 
-        private static Tally Fight(Difficulty difficulty, Style style)
+        private static Tally Fight(Difficulty difficulty, Style style, bool mountains = false)
         {
-            if (Tallies.TryGetValue((difficulty, style), out Tally tally))
+            if (Tallies.TryGetValue((difficulty, style, mountains), out Tally tally))
             {
                 return tally;
             }
 
-            tally = Tallies[(difficulty, style)] = new Tally();
+            tally = Tallies[(difficulty, style, mountains)] = new Tally();
             for (ulong seed = 1; seed <= Fights; seed++)
             {
                 var random = new DeterministicRandom(seed * 77 + 5);
-                var position = new Vec3d(random.Range(-9000, 7000), random.Range(-20000, 6000), 0);
+                Vec3d position = mountains ? new Vec3d(random.Range(6000, 18000), random.Range(4000, 20000), 0)
+                    : new Vec3d(random.Range(-9000, 7000), random.Range(-20000, 6000), 0);
                 position.z = -Islands.Elevation(position.x, position.y) - random.Range(200, 1600);
                 var battle = new Battle(TestData.LoadWeapons(), new TargetSite[0], Islands) { Difficulty = difficulty };
                 battle.Reset(seed);
@@ -307,6 +308,18 @@ namespace BlackHorizon.Tests
             Assert.That(t.mostInTheAir, Is.InRange(1, TestData.LoadWeapons().Level(difficulty).most));
             Assert.That(t.mostAttackers, Is.EqualTo(1), "they take turns");
             Assert.That(t.mostMissiles, Is.LessThanOrEqualTo(1));
+        }
+
+        // Around the fjord the mountains are up to 1,800 metres high, and the slopes are steep.
+        [Test]
+        public void Whole_fights_in_the_mountains_stay_in_order([Values] Style style)
+        {
+            Tally t = Fight(Difficulty.Normal, style, mountains: true);
+            TestContext.WriteLine(t);
+            Assert.That(t.finite, Is.True);
+            Assert.That(t.lowest, Is.GreaterThan(40), "metres above the ground");
+            Assert.That(t.pushed, Is.LessThanOrEqualTo(2), "they find their own way over the peaks");
+            Assert.That(t.rammed, Is.LessThanOrEqualTo(1));
         }
 
         [Test]

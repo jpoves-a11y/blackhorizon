@@ -61,7 +61,7 @@ namespace BlackHorizon.Game.Data
         public Mesh[] conifers;
         [Tooltip("Near and far.")]
         public Mesh[] broadleaves;
-        [Tooltip("Targets, their wrecks, missiles and bombs, in the order of Gameplay/CombatModel. They wear the same walls as the buildings.")]
+        [Tooltip("Targets, fighters, their wrecks, missiles and bombs, in the order of Gameplay/CombatModel. They wear the same walls as the buildings.")]
         public Mesh[] combat;
 
         [Header("Sound")]
