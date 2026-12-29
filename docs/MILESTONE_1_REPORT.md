@@ -1,6 +1,6 @@
 # Milestone 1 report: playable flight prototype
 
-28 December 2026
+28 December 2026, updated 29 December
 
 ## Summary
 
@@ -10,6 +10,10 @@ landing, in English and Spanish. It can be flown today in the browser preview.
 **The iPhone version has not been run.** The Unity project compiles, but it was written on a computer without a Unity licence and without a
 phone. Nobody has opened it in the Unity Editor or installed it on an iPhone yet. Until that has happened, milestone 1 is not finished.
 
+**The first player on a phone reported that steering by touch did nothing** in the preview. The iPhone's browsers number fingers with huge
+and often negative numbers, and the game took a negative number for "no finger"; with such numbers the fault appears here as well. It is
+corrected, and the default scheme now also has the joystick the player asked for. Both still have to be confirmed on that phone.
+
 ## 1. Completed features
 
 | Area | What works |
@@ -17,8 +21,8 @@ phone. Nobody has opened it in the Unity Editor or installed it on an iPhone yet
 | **Flight** | Six degrees of freedom at 240 steps per second: lift, drag, thrust, mass and balance that follow the fuel, stall, high-speed effects, ground effect, wind, gusts. Fly-by-wire control system with limits |
 | **Aircraft** | AF-7 Kestrel with moving control surfaces, gear, wheels, speed brake, nozzle, canopy, stick and throttle; engine with afterburner; fuel |
 | **Ground** | Sprung gear, tyres, brakes, steering, wet runway, collapse and crash, restart |
-| **Steering** | Tilt, virtual stick, touch assisted, advanced; keyboard and game controller. Can be changed in flight. Every control can be moved |
-| **Assistance** | Assisted steering keeps clear of terrain and flares by itself; automatic approach speed |
+| **Steering** | Assisted with joystick and finger together, tilt, direct joystick, advanced; keyboard and game controller. Can be changed in flight. Every control can be moved, the joystick also resized |
+| **Assistance** | Assisted steering levels the wings, keeps clear of terrain, ends dives in time and flares by itself; automatic approach speed |
 | **Views** | Chase, cockpit, fly-by; looking around |
 | **Displays** | Flight display with navigation and landing symbols and warnings; three working cockpit displays |
 | **World** | Calder Point with runway lights and approach lights, coast, islands, fjord, sea, forests, fields, villages, lighthouse; free choice of the time of day; three kinds of weather |
@@ -37,7 +41,7 @@ Not part of this milestone: weapons, damage by components, other aircraft, other
 | Project opens and builds from the menu | **Open** | First run in Unity 6000.3.31f1 and Xcode |
 | Flight model inside its ranges, check case reproduced | **Met** | |
 | Rigged, textured fighter with moving parts | Met in the preview | Look at it in Unity |
-| Four steering schemes, throttle, gear, brakes | Met in tests and preview | Real thumbs, real tilt sensor |
+| Four steering schemes, throttle, gear, brakes | Met in tests and preview, with touches numbered like an iPhone's | Real thumbs, real tilt sensor |
 | Take-off and landing with every scheme, crash, restart | Met in tests and preview | Try on a phone |
 | Chase and cockpit views | Met in the preview | Look at them in Unity |
 | Flight display respects safe areas | Met in tests and preview | Look at it on phones with and without a notch |
@@ -47,11 +51,13 @@ Not part of this milestone: weapons, damage by components, other aircraft, other
 
 ## 3. Tests performed
 
-All on Linux, 28 December 2026.
+All on Linux, 28 and 29 December 2026.
 
 | Test | Result |
 | --- | --- |
-| Automated tests without Unity | **264 of 264 pass** |
+| Automated tests without Unity | **316 of 316 pass** |
+| Careless play in the assisted scheme: 2,000 flights of two minutes with random joystick, pointing, taps, gear, throttle and views | No aircraft lost, lowest pass 64 ft above the ground |
+| Preview with touches numbered like an iPhone's, on three screen sizes, upright and sideways: joystick, pointing, tap, two fingers, forgotten and cancelled fingers; also with the browser's own touches and with a mouse | Every one steers as intended |
 | Compiling all C# against the assemblies of Unity 6000.3.31f1 and its packages, for the Editor on two systems and for the iPhone | No errors |
 | Compiling all 62 shader stages with Microsoft's HLSL compiler for Metal, Direct3D 11 and Vulkan | No errors. This is the first step of Unity's own path to Metal; the second one runs only inside Unity |
 | Drawing with a stand-in for Unity's graphics interface: the game's real renderer and shaders on a software graphics driver, over 30 situations, four quality levels | Correct pictures, no errors. Not a test of Unity itself |
@@ -70,12 +76,14 @@ The tests operate the game through simulated fingers and tilt, not through short
 | Steering | Touchdown | Grade |
 | --- | --- | --- |
 | Tilt | 453 ft/min at 138 kt | Good, 88 |
-| Virtual stick | 539 ft/min | Good, 80 |
-| Touch assisted | 205 ft/min | Good, 81 |
+| Joystick, direct | 539 ft/min | Good, 80 |
+| Assisted, with the finger | 210 ft/min | Good, 81 |
+| Assisted, with the joystick | 224 ft/min | Superb, 100 |
 | Advanced | 488 ft/min | Good, 85 |
-| Guided first flight, all 11 steps in 166 s | 229 ft/min | Superb, 100 |
+| Guided first flight with the finger, all 11 steps in 183 s | 140 ft/min | Good, 80 |
+| Guided first flight with the joystick, all 11 steps in 166 s | 268 ft/min | Good, 77 |
 
-Flown at a mountain with the finger on the rock, assisted steering cleared it by 173 ft.
+Flown at a mountain with the finger on the rock, assisted steering cleared it by 181 ft.
 
 ### Aircraft performance
 
@@ -102,14 +110,14 @@ The published check case for the NASA data is reproduced to rounding, except rol
 
 | Folder | Files | Content |
 | --- | --- | --- |
-| `Assets/BlackHorizon/Scripts` | 84 | The game without Unity: 73 C# files, 11,600 lines, in 11 assemblies |
+| `Assets/BlackHorizon/Scripts` | 85 | The game without Unity: 74 C# files, 12,000 lines, in 11 assemblies |
 | `Assets/BlackHorizon/Game` | 49 | Unity side: 41 C# files, 4,900 lines; menus in UXML and USS |
 | `Assets/BlackHorizon/Shaders` | 32 | 15 shaders of the renderer and the library shared with the preview, 2,600 lines |
-| `Assets/BlackHorizon/Tests` | 19 | 2,900 lines |
+| `Assets/BlackHorizon/Tests` | 19 | 3,200 lines |
 | `Assets/BlackHorizon/Data` | 3 | Flight model, rig, texts |
 | `Assets/BlackHorizon/Art`, `Audio` | 56 | Models, textures, fonts, 23 sounds |
 | `Assets/BlackHorizon/Settings`, `ProjectSettings`, `Packages` | 15 | Pipeline, input, player and quality settings |
-| `preview` | 19 | Browser preview |
+| `preview` | 20 | Browser preview |
 | `tools` | 31 | Generators and test programmes: 5,200 lines of Python, 800 of C# |
 | `docs` | 7 and 3 pictures | This report and the six project documents |
 
@@ -149,7 +157,7 @@ resolution leaves its highest step. The profiler shows every pass under its own 
 
 ## 8. Next development tasks
 
-1. Open the project in Unity 6000.3.31f1, correct what appears, run the 270 tests there, commit the files Unity creates.
+1. Open the project in Unity 6000.3.31f1, correct what appears, run the 322 tests there, commit the files Unity creates.
 2. Install it on an iPhone 11 and an iPhone 13 Pro or newer. Measure frame rate, memory over 20 minutes and heat; correct the table of devices.
 3. Check tilt, thumb reach, legibility and vibration with real hands, first with people who have never flown a simulator.
 4. Record on a device which shaders a flight uses and prepare them while loading.

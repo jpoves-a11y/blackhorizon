@@ -31,6 +31,16 @@ namespace BlackHorizon.Tests
 
         private bool Heard(SessionCue cue) => _events.Any(e => e.cue == cue);
 
+        /// <summary>The four schemes, and the assisted one a second time with its joystick instead of a finger in the view.</summary>
+        private static readonly object[] WaysToSteer =
+        {
+            new object[] { ControlScheme.Gyroscope, false },
+            new object[] { ControlScheme.VirtualStick, false },
+            new object[] { ControlScheme.TouchAssisted, false },
+            new object[] { ControlScheme.TouchAssisted, true },
+            new object[] { ControlScheme.Advanced, false },
+        };
+
         [Test]
         public void Changing_the_conditions_leaves_the_aircraft_alone()
         {
@@ -46,12 +56,12 @@ namespace BlackHorizon.Tests
             Assert.That(session.Plan.start, Is.EqualTo(StartPoint.OverTheIslands));
         }
 
-        [Test]
-        public void Take_off_and_climb_with_every_scheme([Values] ControlScheme scheme)
+        [TestCaseSource(nameof(WaysToSteer))]
+        public void Take_off_and_climb_with_every_scheme(ControlScheme scheme, bool joystick)
         {
             FlightSession session = Create(scheme);
             session.Begin(new FlightPlan { start = StartPoint.Runway, hour = 9, guided = true });
-            var pilot = new SyntheticPilot(session);
+            var pilot = new SyntheticPilot(session) { Joystick = joystick };
             double offCentre = 0;
             bool airborne = pilot.FlyUntil(() => pilot.See.radarAltitudeFt > 80, 40, () =>
             {
@@ -77,19 +87,19 @@ namespace BlackHorizon.Tests
             Assert.That(session.Guide.Step, Is.GreaterThanOrEqualTo(GuideStep.Steer));
         }
 
-        [Test]
-        public void Approach_landing_and_stop_with_every_scheme([Values] ControlScheme scheme)
+        [TestCaseSource(nameof(WaysToSteer))]
+        public void Approach_landing_and_stop_with_every_scheme(ControlScheme scheme, bool joystick)
         {
             FlightSession session = Create(scheme);
             session.Begin(new FlightPlan { start = StartPoint.Approach, hour = 9, guided = true });
-            var pilot = new SyntheticPilot(session);
+            var pilot = new SyntheticPilot(session) { Joystick = joystick };
             RunwayGuide runway = session.Runway;
             Assert.That(runway.name, Is.EqualTo("09"));
 
             bool down = pilot.FlyUntil(() => Heard(SessionCue.Touchdown), 160, () =>
             {
                 double height = pilot.See.radarAltitudeFt;
-                if (scheme == ControlScheme.TouchAssisted)
+                if (scheme == ControlScheme.TouchAssisted && !joystick)
                 {
                     pilot.PointAt(runway.AimPoint + runway.direction * (height < 60 ? 900 : 0));
                     return;
@@ -131,11 +141,11 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void The_guided_first_flight_can_be_completed_by_following_the_prompts()
+        public void The_guided_first_flight_can_be_completed_by_following_the_prompts([Values] bool joystick)
         {
             FlightSession session = Create(ControlScheme.TouchAssisted);
             session.Begin(new FlightPlan { start = StartPoint.Runway, hour = 17, guided = true });
-            var pilot = new SyntheticPilot(session);
+            var pilot = new SyntheticPilot(session) { Joystick = joystick };
             var steps = new List<GuideStep>();
             bool finished = pilot.FlyUntil(() => Heard(SessionCue.Landed), 600, () =>
             {
@@ -155,15 +165,15 @@ namespace BlackHorizon.Tests
                     case GuideStep.Steer:
                     case GuideStep.Lighthouse:
                         pilot.Throttle(0.55);
-                        pilot.PointAt(new Vec3d(2900, -8250, -420));
+                        pilot.HeadFor(new Vec3d(2900, -8250, -420));
                         break;
                     case GuideStep.ReturnToBase:
                     {
                         pilot.Throttle(0.45);
                         Vec3d gate = session.Guide.Waypoint;
-                        if (session.View.ProjectPoint(gate, out _, out _))
+                        if (joystick || session.View.ProjectPoint(gate, out _, out _))
                         {
-                            pilot.PointAt(gate);
+                            pilot.HeadFor(gate);
                         }
                         else
                         {
@@ -177,10 +187,15 @@ namespace BlackHorizon.Tests
                     }
                     case GuideStep.SlowDown:
                         pilot.Throttle(0.05);
-                        pilot.PointAt(session.Guide.Waypoint + session.Runway.direction * 5000 + new Vec3d(0, 0, 60));
+                        pilot.HoldBrake();
+                        pilot.HeadFor(session.Guide.Waypoint + session.Runway.direction * 5000 + new Vec3d(0, 0, 60));
                         break;
                     case GuideStep.LowerGear:
+                        pilot.ReleaseBrake();
                         pilot.Tap(WidgetId.Gear);
+                        break;
+                    case GuideStep.FinalApproach when joystick:
+                        pilot.FlyApproach(session.Runway);
                         break;
                     case GuideStep.FinalApproach:
                         pilot.PointAt(session.Runway.AimPoint + session.Runway.direction * (t.radarAltitudeFt < 60 ? 900 : 0));
@@ -195,6 +210,139 @@ namespace BlackHorizon.Tests
             TestContext.WriteLine($"{session.LastLanding.grade} {session.LastLanding.score}, sink {session.LastLanding.sinkFpm:F0} fpm");
             Assert.That(finished, Is.True, $"stuck at {session.Guide.Step}, {session.Position}, {session.CrashCause}, {pilot.See.calibratedKnots:F0} kt");
             Assert.That(new[] { GuideStep.Lighthouse, GuideStep.LowerGear, GuideStep.Brake }, Is.SubsetOf(steps));
+        }
+
+        private (FlightSession session, SyntheticPilot pilot) Assisted(StartPoint start)
+        {
+            FlightSession session = Create(ControlScheme.TouchAssisted);
+            session.Begin(new FlightPlan { start = start, hour = 9 });
+            return (session, new SyntheticPilot(session) { Joystick = true });
+        }
+
+        [Test]
+        public void The_joystick_turns_level_and_letting_go_keeps_the_new_course([Values(-1, 1)] int side)
+        {
+            (_, SyntheticPilot pilot) = Assisted(StartPoint.OverTheIslands);
+            double altitude = pilot.See.altitudeFt, track = pilot.See.track;
+            pilot.FlyUntil(() => false, 5, () => pilot.Stick(0, side));
+            Assert.That(SimMath.WrapPi(pilot.See.track - track) * side * SimMath.Rad2Deg, Is.InRange(40, 80), "a full push turns briskly");
+            pilot.LetGo();
+            pilot.FlyUntil(() => false, 3, null);
+            Assert.That(pilot.See.roll * SimMath.Rad2Deg, Is.EqualTo(0).Within(2), "the wings come level by themselves");
+            double course = pilot.See.track;
+            pilot.FlyUntil(() => false, 20, null);
+            Assert.That(SimMath.WrapPi(pilot.See.track - course) * SimMath.Rad2Deg, Is.EqualTo(0).Within(1));
+            Assert.That(pilot.See.altitudeFt, Is.EqualTo(altitude).Within(80));
+        }
+
+        [Test]
+        public void The_joystick_sets_a_climb_that_stays_and_a_push_ends_it()
+        {
+            (_, SyntheticPilot pilot) = Assisted(StartPoint.OverTheIslands);
+            pilot.FlyUntil(() => false, 2.5, () => pilot.Stick(0.5, 0));
+            pilot.LetGo();
+            pilot.FlyUntil(() => false, 2, null);
+            double climb = pilot.See.gamma * SimMath.Rad2Deg;
+            Assert.That(climb, Is.InRange(8, 22));
+            pilot.FlyUntil(() => false, 6, null);
+            Assert.That(pilot.See.gamma * SimMath.Rad2Deg, Is.EqualTo(climb).Within(1.5));
+            bool level = pilot.FlyUntil(() => pilot.See.gamma < 0.03, 8, () => pilot.Stick(-0.6, 0));
+            Assert.That(level, Is.True);
+            pilot.LetGo();
+            pilot.FlyUntil(() => false, 3, null);
+            double altitude = pilot.See.altitudeFt;
+            pilot.FlyUntil(() => false, 10, null);
+            Assert.That(pilot.See.altitudeFt, Is.EqualTo(altitude).Within(40), "nearly level means level");
+        }
+
+        [Test]
+        public void Pulling_all_the_way_flies_a_loop_and_letting_go_recovers([Values] bool untilTheEnd)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Assisted(StartPoint.OverTheIslands);
+            pilot.FlyUntil(() => pilot.See.calibratedKnots > 390, 40, () => pilot.Throttle(1));
+            double course = pilot.See.track;
+            bool over = pilot.FlyUntil(() => Math.Abs(pilot.See.roll) > 2.8 && pilot.See.gamma < 0.3, 16, () => pilot.Stick(1, 0));
+            Assert.That(over, Is.True, "on its back over the top");
+            Assert.That(pilot.See.calibratedKnots, Is.GreaterThan(140));
+            if (untilTheEnd)
+            {
+                bool round = pilot.FlyUntil(() => Math.Abs(pilot.See.roll) < 0.4 && pilot.See.gamma > -0.1, 16, () => pilot.Stick(1, 0));
+                Assert.That(round, Is.True, "and round");
+            }
+
+            pilot.LetGo();
+            pilot.FlyUntil(() => false, 9, null);
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Flying));
+            Assert.That(pilot.See.roll * SimMath.Rad2Deg, Is.EqualTo(0).Within(6), "wings level");
+            Assert.That(pilot.See.gamma * SimMath.Rad2Deg, Is.InRange(-8, 36));
+            double away = Math.Abs(SimMath.WrapPi(pilot.See.track - course)) * SimMath.Rad2Deg;
+            Assert.That(away, untilTheEnd ? Is.LessThan(30) : Is.GreaterThan(150), "a whole loop comes back to the course, half of one turns round");
+        }
+
+        [TestCase(24, 0)]
+        [TestCase(-20, 9)]
+        [TestCase(12, -7)]
+        public void A_tap_sends_the_aircraft_to_the_place_touched(double aside, double up)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Assisted(StartPoint.OverTheIslands);
+            pilot.FlyUntil(() => false, 1, null);
+            double track = pilot.See.track + aside * SimMath.Deg2Rad, gamma = up * SimMath.Deg2Rad;
+            pilot.TapAt(new Vec3d(Math.Cos(gamma) * Math.Cos(track), Math.Cos(gamma) * Math.Sin(track), -Math.Sin(gamma)));
+            Assert.That(session.Controls.Assist.Travelling, Is.True);
+            pilot.FlyUntil(() => false, 8, null);
+            Assert.That(SimMath.WrapPi(pilot.See.track - track) * SimMath.Rad2Deg, Is.EqualTo(0).Within(1.5));
+            Assert.That(pilot.See.gamma * SimMath.Rad2Deg, Is.EqualTo(up).Within(1.5));
+            Assert.That(session.Controls.Assist.Travelling, Is.False, "it has arrived");
+        }
+
+        // Wheels that were forgotten allow hardly any load, so every dive has to end earlier.
+        [Test]
+        public void Forgotten_wheels_do_not_switch_off_the_protection([Values] bool joystick)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Assisted(StartPoint.OverTheIslands);
+            pilot.FlyUntil(() => pilot.See.calibratedKnots < 285, 40, () => pilot.Throttle(0));
+            pilot.Tap(WidgetId.Gear);
+            pilot.FlyUntil(() => pilot.See.calibratedKnots > 340, 60, () => pilot.Throttle(1));
+            double lowest = double.MaxValue;
+            bool lost = pilot.FlyUntil(() => session.Phase != SessionPhase.Flying, 60, () =>
+            {
+                lowest = Math.Min(lowest, pilot.See.radarAltitudeFt);
+                if (joystick)
+                {
+                    pilot.Stick(-1, 0.4);
+                }
+                else
+                {
+                    pilot.PointAt(session.Position + new Vec3d(600, 900, 900));
+                }
+            });
+            Assert.That(session.Controls.GearDown, Is.True);
+            Assert.That(lost || session.Phase != SessionPhase.Flying, Is.False, $"{session.CrashCause} at {pilot.See.calibratedKnots:F0} kt");
+            Assert.That(lowest, Is.InRange(40, 1500), "low, but not in the water");
+        }
+
+        // Thumbs that push the joystick anywhere, hold and tap at random, and change the view meanwhile: the ground is never hit.
+        [Test]
+        public void Careless_fingers_cannot_lose_the_aircraft([Range(1, 12)] int seed)
+        {
+            StartPoint start = seed % 2 == 0 ? StartPoint.FjordRun : StartPoint.OverTheIslands;
+            (FlightSession session, SyntheticPilot pilot) = Assisted(start);
+            var random = new Random(seed);
+            TouchControls glass = session.Controls.Touch;
+            ControlWidget stick = glass.Find(WidgetId.Stick);
+            double Any(double from, double to) => from + random.NextDouble() * (to - from);
+            for (int act = 0; act < 28; act++)
+            {
+                bool joystick = random.NextDouble() < 0.6;
+                session.Camera.SetMode((CameraMode)random.Next(3));
+                glass.Throttle.Set(Any(0.4, 1));
+                glass.TouchDown(3, joystick ? stick.X : Any(230, 690), joystick ? stick.Y : Any(20, 370));
+                glass.TouchMove(3, joystick ? stick.X + Any(-70, 70) : Any(230, 690), joystick ? stick.Y + Any(-70, 70) : Any(20, 370));
+                bool flying = !pilot.FlyUntil(() => session.Phase != SessionPhase.Flying, Any(0.05, 5), null);
+                glass.TouchUp(3);
+                Assert.That(flying && session.Phase == SessionPhase.Flying, Is.True,
+                    $"{session.CrashCause} after {pilot.Seconds:F0} s at {session.Position}");
+            }
         }
 
         [Test]

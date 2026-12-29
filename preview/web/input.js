@@ -1,4 +1,4 @@
-// Keyboard, gamepad and tilt, turned into the few numbers the C# core reads each frame. Touches go to the core directly.
+// Keyboard, gamepad and tilt, turned into the few numbers the C# core reads each frame. Touches are in fingers.js.
 
 const HELD = {
   ArrowUp: ['pitch', -1], KeyW: ['pitch', -1], ArrowDown: ['pitch', 1], KeyS: ['pitch', 1], ArrowLeft: ['roll', -1], KeyA: ['roll', -1],

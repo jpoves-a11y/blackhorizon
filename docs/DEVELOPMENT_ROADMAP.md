@@ -137,3 +137,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-28 | Spanish added next to English, switchable. From now on every text is written in both languages |
 | 2026-12-28 | Unity project: rendering, input, menus, sound, saves, quality control, first-open set-up, iPhone build. Compiled against Unity 6.3; not opened in the Editor yet |
 | 2026-12-28 | Milestone 1 report written. Open: first run in the Editor and on phones, measurements, corrections from both |
+| 2026-12-29 | First report from a phone: steering by touch did nothing, because the iPhone's browsers number fingers differently. Corrected. The default scheme now has a joystick beside pointing; terrain protection also covers a forgotten gear |

@@ -15,6 +15,8 @@ namespace BlackHorizon.Cameras
         /// <summary>0..1 vibration of the airframe.</summary>
         public double shake;
         public Vec3d pilotEye;
+        /// <summary>A finger points at the view, which then has to keep still: no leaning into the turn.</summary>
+        public bool steady;
         public IGroundModel ground;
     }
 
@@ -43,12 +45,14 @@ namespace BlackHorizon.Cameras
         private double _distance;
         private double _fov;
         private double _time;
+        private double _steady;
 
         public double Distance { get; set; } = 15.5;
         public double Height { get; set; } = 3.1;
 
         public void Reset(in CameraSubject s)
         {
+            _steady = 0;
             _attitude = TargetAttitude(s);
             _distance = Distance;
             _fov = 50;
@@ -58,6 +62,7 @@ namespace BlackHorizon.Cameras
         {
             _time += dt;
             double speed = s.velocity.Magnitude;
+            _steady = SimMath.Damp(_steady, s.steady ? 1 : 0, 4, dt);
             _attitude = Quatd.Slerp(_attitude, TargetAttitude(s), 1 - Math.Exp(-7.5 * dt));
             _distance = SimMath.Damp(_distance, Distance + 2.2 * SimMath.Clamp(s.axialG, -1, 1.2), 2.2, dt);
             _fov = SimMath.Damp(_fov, 49 + 9 * SimMath.SmoothStep(120, 420, speed), 1.5, dt);
@@ -75,7 +80,7 @@ namespace BlackHorizon.Cameras
             return new CameraPose { position = AboveGround(position, s.ground, 1.0), attitude = view, fovDeg = _fov };
         }
 
-        private static Quatd TargetAttitude(in CameraSubject s)
+        private Quatd TargetAttitude(in CameraSubject s)
         {
             s.attitude.ToEuler(out double roll, out double pitch, out _);
             Vec3d nose = s.attitude.Rotate(new Vec3d(1, 0, 0));
@@ -91,7 +96,8 @@ namespace BlackHorizon.Cameras
             // Follow half of a shallow bank and all of a steep one. Near the vertical, bank has no meaning,
             // so the correction fades out instead of spinning the view.
             double magnitude = Math.Abs(roll);
-            double follow = SimMath.Lerp(0.5, 1.0, SimMath.SmoothStep(60 * SimMath.Deg2Rad, 150 * SimMath.Deg2Rad, magnitude));
+            double follow = SimMath.Lerp(SimMath.Lerp(0.5, 1.0, SimMath.SmoothStep(60 * SimMath.Deg2Rad, 150 * SimMath.Deg2Rad, magnitude)),
+                SimMath.SmoothStep(95 * SimMath.Deg2Rad, 160 * SimMath.Deg2Rad, magnitude), _steady);
             double vertical = SimMath.SmoothStep(55 * SimMath.Deg2Rad, 80 * SimMath.Deg2Rad, Math.Abs(pitch));
             double correction = roll * (follow - 1) * (1 - vertical);
             return (toPath * s.attitude * Quatd.FromAxisAngle(new Vec3d(1, 0, 0), correction)).Normalized;

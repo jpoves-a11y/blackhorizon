@@ -94,7 +94,7 @@ engineering or training tool.
 
 | Level | Pitch and roll | Speed | Limits |
 | --- | --- | --- | --- |
-| **Guided** | Point where you want to go; the aircraft flies there and holds level when released | Automatic if the player wants | Will not stall. Climbs over terrain by itself while the gear is up |
+| **Guided** | A joystick or a finger says where to go; the aircraft flies there and levels itself when released | Automatic if the player wants | Will not stall. Climbs over terrain and ends every dive in time by itself, unless the aircraft is slow with the gear down: then it is landing |
 | **Standard** | Direct stick, turn compensation, runway steering help | Manual | Angle of attack and g limited by the flight control system |
 | **Pilot** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
 
@@ -107,9 +107,22 @@ Four schemes. All share the throttle, buttons and camera gestures, and can be sw
 | Scheme | Steering | For |
 | --- | --- | --- |
 | **A. Gyroscope** | Tilt the phone. The neutral position is captured when the scheme starts and can be recentred with one tap. Adjustable range, curve and dead zone | Playing on the move, immersion |
-| **B. Virtual stick** | A stick that appears where the thumb lands. Adjustable size, curve, side and inversion | Air combat |
-| **C. Touch assisted** | Drag to place an aiming point in the world; the aircraft flies towards it. Releasing holds the flight path | First-time players, sightseeing, one hand |
-| **D. Advanced** | Stick, rudder slider, separate brakes, manual gear, flap and trim controls | Simulation players and game controllers |
+| **B. Joystick** | Direct control. The joystick comes to where the thumb lands and moves the aircraft's own stick. Adjustable size, sensitivity, side and inversion | Air combat |
+| **C. Assisted** | Joystick and finger together, see below. The scheme every player starts with | First-time players, sightseeing, one hand |
+| **D. Advanced** | Joystick, rudder slider, separate brakes, manual gear, flap and trim controls | Simulation players and game controllers |
+
+The assisted scheme understands two languages at once:
+
+| Gesture | Result |
+| --- | --- |
+| Joystick sideways | A level turn, as tight as the thumb is far from the middle |
+| Joystick down or up | Climb or dive; the angle stays when the thumb lets go. All the way down with enough speed is a loop |
+| Finger held in the view | The aircraft flies towards the finger. A ring shows that the touch is felt, a second one where the path is going |
+| Tap in the view | The aircraft turns to that place and carries on in that direction |
+| Nothing | Wings level, course and climb as they are |
+
+The joystick is always visible, in one place, because a new player looks for it. During the first flight, the control that the current
+instruction talks about is framed.
 
 Shared controls:
 

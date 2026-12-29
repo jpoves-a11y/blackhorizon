@@ -32,6 +32,8 @@ namespace BlackHorizon.Tests
         private double _stickX;
         private double _stickY;
 
+        /// <summary>Flies the assisted scheme with the joystick only, never by touching the view.</summary>
+        public bool Joystick { get; set; }
         public double Seconds => _frame * Frame;
         public FlightTelemetry See => _session.Aircraft.Telemetry;
         private TouchControls Glass => _session.Controls.Touch;
@@ -89,16 +91,19 @@ namespace BlackHorizon.Tests
             roll = SimMath.Clamp(roll + Edge(roll), -1, 1);
             _hand = _delay[_frame % Reaction];
             _delay[_frame % Reaction] = (pitch, roll);
-            if (Scheme == ControlScheme.Gyroscope || Scheme == ControlScheme.TouchAssisted)
+            bool assisted = Scheme == ControlScheme.TouchAssisted;
+            if (Scheme == ControlScheme.Gyroscope || assisted && !Joystick)
             {
                 return;
             }
 
             if (!_steering)
             {
+                // The assisted scheme has its joystick in one place, and no thumb ever lands on its exact middle.
+                ControlWidget w = Glass.Find(WidgetId.Stick);
                 _steering = true;
-                _stickX = 190;
-                _stickY = 150;
+                _stickX = assisted ? Math.Round(w.X) + 8 : 190;
+                _stickY = assisted ? Math.Round(w.Y) - 6 : 150;
                 Glass.TouchDown(SteeringThumb, _stickX, _stickY);
             }
 
@@ -128,6 +133,34 @@ namespace BlackHorizon.Tests
                 _steering = true;
                 Glass.TouchDown(SteeringThumb, x, y);
             }
+        }
+
+        /// <summary>Makes for a place in the world: a finger on it, or the joystick until it lies ahead.</summary>
+        public void HeadFor(Vec3d world)
+        {
+            if (!Joystick)
+            {
+                PointAt(world);
+                return;
+            }
+
+            Vec3d to = world - _session.Position;
+            double climb = Math.Atan2(-to.z, Math.Sqrt(to.x * to.x + to.y * to.y));
+            HoldPath(SimMath.Clamp(climb, -0.3, 0.3), SimMath.WrapPi(Math.Atan2(to.y, to.x) - See.track));
+        }
+
+        /// <summary>Touches a place in the world for a moment.</summary>
+        public void TapAt(Vec3d direction)
+        {
+            _session.View.ProjectDirection(direction, out double x, out double y);
+            Glass.TouchDown(SteeringThumb, Math.Round(x), Math.Round(y));
+            for (int i = 0; i < 7; i++)
+            {
+                Advance();
+            }
+
+            Glass.TouchUp(SteeringThumb);
+            Advance();
         }
 
         public void LetGo()
@@ -202,6 +235,15 @@ namespace BlackHorizon.Tests
             Glass.TouchDown(ButtonThumb, w.X, w.Y);
         }
 
+        public void ReleaseBrake()
+        {
+            if (_braking)
+            {
+                Glass.TouchUp(ButtonThumb);
+                _braking = false;
+            }
+        }
+
         /// <summary>
         /// Flight path marker on the ring, wings on the centreline. Below the last few metres the eyes go to the
         /// far end of the runway, the wings stay level and the aircraft is left to settle.
@@ -224,6 +266,13 @@ namespace BlackHorizon.Tests
         public void HoldPath(double gamma, double trackError)
         {
             FlightTelemetry t = See;
+            if (Scheme == ControlScheme.TouchAssisted)
+            {
+                // Sideways is how tight to turn, up and down how fast the path bends, and the middle keeps both.
+                Stick((gamma - t.gamma) * 6, trackError * 2.5);
+                return;
+            }
+
             double bank = SimMath.Clamp(trackError * 2.2, -0.5, 0.5);
             double roll = (bank - t.roll) * 0.9;
             double pull = (gamma - t.gamma) * (t.gearHandleDown ? 5.5 : 3.0) + (1 / Math.Max(0.5, Math.Cos(t.roll)) - 1) * 0.3;

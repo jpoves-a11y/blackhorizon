@@ -38,6 +38,11 @@
                 <ui:Label text="@settings.steering" class="legend" />
                 <ui:VisualElement name="schemes" class="choices tall" />
                 <ui:VisualElement class="caption">
+                    <ui:Label text="@settings.stickSize" class="legend" />
+                    <ui:Label name="stick-size-value" class="value" />
+                </ui:VisualElement>
+                <ui:Slider name="stick-size" low-value="0.75" high-value="1.35" class="slide" />
+                <ui:VisualElement class="caption">
                     <ui:Label text="@settings.sensitivity" class="legend" />
                     <ui:Label name="sensitivity-value" class="value" />
                 </ui:VisualElement>

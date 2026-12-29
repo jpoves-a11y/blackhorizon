@@ -9,7 +9,7 @@ inglés.
 
 ![Despegue con poscombustión hacia la puesta de sol](docs/pictures/takeoff.jpg)
 
-| ![Cabina en un viraje cerrado sobre la costa](docs/pictures/cockpit.jpg) | ![Estelas de vapor sobre las islas](docs/pictures/islands.jpg) |
+| ![Cabina en un viraje cerrado sobre la costa](docs/pictures/cockpit.jpg) | ![Viraje sobre las islas con el joystick](docs/pictures/islands.jpg) |
 | --- | --- |
 
 *Imágenes de la [vista previa para el navegador](preview/README.md), que usa el mismo código de vuelo, los mismos modelos y el mismo sombreado
@@ -19,7 +19,7 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidente y reinicio, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 264 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidente y reinicio, pantalla de vuelo, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 316 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Armas, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
@@ -66,17 +66,18 @@ cambia en la parte superior del menú principal o en **Ajustes**.
 
 | Pilotaje | Cómo funciona |
 | --- | --- |
-| **Asistido** (por defecto) | Mantén un dedo hacia donde quieras volar. Suéltalo para seguir recto |
+| **Asistido** (por defecto) | **Joystick** abajo a la izquierda: a los lados viras, hacia abajo subes, hacia arriba bajas y, con velocidad, abajo del todo haces un rizo. **O tu dedo** en cualquier punto de la vista: mantenlo hacia donde quieras volar, o toca un sitio y el avión irá hasta él. Al soltar, las alas se nivelan |
 | **Inclinación** | Mueve el teléfono como una palanca de mando. El botón de arriba a la izquierda toma la posición actual como neutra |
-| **Palanca** | Aparece una palanca bajo tu pulgar. Hacia abajo, el morro sube |
-| **Avanzado** | Palanca y timón, frenos separados, sin ayudas |
+| **Joystick** | Control directo: tú ladeas y tiras. El joystick aparece donde pongas el pulgar |
+| **Avanzado** | Joystick y pedales, frenos separados, sin ayudas |
 
-La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. Todos los controles se pueden mover en
-**Ajustes > Colocar los controles**, y la forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
+La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En **Ajustes** están el tamaño, la
+sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares.
+La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 
 | | Teclado | Mando |
 | --- | --- | --- |
-| Pilotar | Flechas o W A S D | Palanca izquierda |
+| Pilotar | Flechas o W A S D | Joystick izquierdo |
 | Timón | Q, E | Botones superiores |
 | Más o menos potencia | Mayús, Z | Gatillo derecho, izquierdo |
 | Frenos | Espacio | B |

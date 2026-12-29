@@ -8,11 +8,11 @@ namespace BlackHorizon.Controls
     {
         /// <summary>Tilt the phone.</summary>
         Gyroscope,
-        /// <summary>Stick under the thumb.</summary>
+        /// <summary>A joystick that moves the aircraft's own stick.</summary>
         VirtualStick,
-        /// <summary>Point at where to go; the aircraft flies there.</summary>
+        /// <summary>A joystick or a finger in the view says where to go; the aircraft flies there and levels itself.</summary>
         TouchAssisted,
-        /// <summary>Stick, rudder and no steering help.</summary>
+        /// <summary>Joystick, rudder and no steering help.</summary>
         Advanced,
     }
 
@@ -31,6 +31,8 @@ namespace BlackHorizon.Controls
     [Serializable]
     public sealed class ControlSettings
     {
+        public const double StandardStickRadius = 60;
+
         public ControlScheme scheme = ControlScheme.TouchAssisted;
         public bool leftHanded;
         /// <summary>False: pull back (down on the screen) to climb, as in an aircraft.</summary>
@@ -40,8 +42,11 @@ namespace BlackHorizon.Controls
         public double stickCurve = 0.4;
         public double stickDeadZone = 0.06;
         /// <summary>Points of thumb travel for full deflection.</summary>
-        public double stickRadius = 60;
-        /// <summary>True: the stick appears wherever the thumb lands. False: it stays in place.</summary>
+        public double stickRadius = StandardStickRadius;
+        /// <summary>
+        /// True: the joystick appears wherever the thumb lands. False: it stays in place, as it always does in the assisted
+        /// scheme, where the rest of the screen is for pointing.
+        /// </summary>
         public bool floatingStick = true;
 
         public double gyroPitchRangeDeg = 20;
@@ -67,7 +72,7 @@ namespace BlackHorizon.Controls
             stickSensitivity = Within(stickSensitivity, 0.4, 1.6, 1.0);
             stickCurve = Within(stickCurve, 0, 1, 0.4);
             stickDeadZone = Within(stickDeadZone, 0, 0.3, 0.06);
-            stickRadius = Within(stickRadius, 36, 110, 60);
+            stickRadius = Within(stickRadius, 36, 110, StandardStickRadius);
             gyroPitchRangeDeg = Within(gyroPitchRangeDeg, 8, 45, 20);
             gyroRollRangeDeg = Within(gyroRollRangeDeg, 10, 60, 26);
             gyroDeadZone = Within(gyroDeadZone, 0, 0.3, 0.05);

@@ -173,6 +173,82 @@ namespace BlackHorizon.Tests
             Assert.That(touch.AimHeld || touch.LookHeld, Is.False, "an incoming call lets go of everything");
         }
 
+        [Test]
+        public void The_assisted_scheme_shows_a_joystick_beside_pointing([Values] bool leftHanded)
+        {
+            TouchControls touch = Create(ControlScheme.TouchAssisted, s => s.leftHanded = leftHanded);
+            ControlWidget stick = touch.Find(WidgetId.Stick);
+            double x = stick.X, y = stick.Y;
+            Assert.That(stick.Visible, Is.True);
+            Assert.That(x, leftHanded ? Is.GreaterThan(600) : Is.LessThan(250), "under the thumb that does not hold the throttle");
+
+            touch.TouchDown(1, x + 12, y - 9);
+            Assert.That((touch.StickRoll, touch.StickPitch), Is.EqualTo((0.0, 0.0)), "a thumb beside the middle does not jolt the aircraft");
+            touch.TouchMove(1, x + 12 + 40, y - 9);
+            Assert.That(touch.StickRoll, Is.GreaterThan(0.4));
+            Assert.That(touch.StickPitch, Is.Zero);
+            touch.TouchDown(2, 430, 300);
+            Assert.That(touch.AimHeld, Is.False, "with a thumb on the joystick the other hand looks around");
+            Assert.That(touch.LookHeld, Is.True);
+            touch.TouchUp(2);
+            touch.TouchUp(1);
+            Assert.That((stick.X, stick.Y), Is.EqualTo((x, y)), "it goes back to its place");
+
+            touch.TouchDown(1, x - 55, y);
+            Assert.That(touch.StickRoll, Is.LessThan(-0.3), "a touch on the rim means: go there");
+            touch.TouchUp(1);
+            touch.TouchDown(1, x + (leftHanded ? -130 : 130), y + 60);
+            Assert.That(touch.StickHeld, Is.False, "the rest of the screen is for pointing");
+            Assert.That(touch.AimHeld, Is.True);
+        }
+
+        [Test]
+        public void A_tap_shorter_than_a_frame_is_not_lost()
+        {
+            TouchControls touch = Create(ControlScheme.TouchAssisted);
+            touch.TouchDown(1, 500, 260);
+            touch.TouchUp(1);
+            Assert.That(touch.AimHeld, Is.True);
+            Assert.That((touch.AimX, touch.AimY), Is.EqualTo((500.0, 260.0)));
+            touch.AimRead();
+            Assert.That(touch.AimHeld, Is.False);
+        }
+
+        // Browsers on the iPhone number fingers with huge values that also come out negative. Unity counts from zero.
+        [Test]
+        public void Any_number_a_platform_gives_a_finger_works(
+            [Values(0, 7, -1, -2, -1290283417, int.MaxValue)] int finger, [Values] ControlScheme scheme)
+        {
+            TouchControls touch = Create(scheme);
+            touch.TouchDown(finger, 430, 300);
+            Assert.That(touch.AimHeld, Is.EqualTo(scheme == ControlScheme.TouchAssisted), "pointing at the sky");
+            Assert.That(touch.LookHeld, Is.EqualTo(scheme != ControlScheme.TouchAssisted), "looking around");
+            touch.TouchMove(finger, 440, 290);
+            touch.TouchUp(finger);
+            touch.AimRead();
+            Assert.That(touch.AimHeld || touch.LookHeld, Is.False);
+
+            ControlWidget throttle = touch.Find(WidgetId.Throttle), stick = touch.Find(WidgetId.Stick);
+            touch.TouchDown(finger, throttle.X, throttle.Y);
+            touch.TouchMove(finger, throttle.X, throttle.Y + 60);
+            Assert.That(touch.ThrottleHeld, Is.True);
+            Assert.That(touch.Throttle.Value, Is.GreaterThan(0.2));
+            touch.CancelAll();
+            Assert.That(touch.ThrottleHeld, Is.False, "an interruption lets go of it");
+            if (!stick.Visible)
+            {
+                return;
+            }
+
+            touch.TouchDown(finger, stick.X, stick.Y);
+            touch.TouchDown(finger + (finger == int.MaxValue ? -1 : 1), stick.X, stick.Y);
+            touch.TouchMove(finger, stick.X + 60, stick.Y);
+            Assert.That(touch.StickRoll, Is.EqualTo(1).Within(1e-6), "a second finger does not take the stick away");
+            touch.TouchUp(finger);
+            Assert.That(touch.StickHeld, Is.False);
+            Assert.That(touch.StickRoll, Is.Zero);
+        }
+
         // iPhone SE, 13 mini, 15, 16 Pro Max, and an iPad for later.
         private static readonly ScreenLayout[] Screens =
         {
@@ -188,7 +264,18 @@ namespace BlackHorizon.Tests
             [ValueSource(nameof(Screens))] ScreenLayout screen, [Values] ControlScheme scheme, [Values] bool leftHanded,
             [Values] bool onGround)
         {
-            var settings = new ControlSettings { scheme = scheme, leftHanded = leftHanded };
+            // The ends of the slider for the size of the joystick, and its middle.
+            foreach (double size in new[] { 0.75, 1, 1.35 })
+            {
+                CheckLayout(screen, new ControlSettings
+                {
+                    scheme = scheme, leftHanded = leftHanded, stickRadius = size * ControlSettings.StandardStickRadius,
+                }, onGround);
+            }
+        }
+
+        private static void CheckLayout(in ScreenLayout screen, ControlSettings settings, bool onGround)
+        {
             var touch = new TouchControls(settings, Gate);
             touch.SetLayout(screen);
             touch.SetContext(onGround, gearDown: true);
@@ -249,8 +336,7 @@ namespace BlackHorizon.Tests
             Assert.That(touch.Find(WidgetId.Gear).Visible, Is.False);
             touch.BeginEditing();
             Assert.That(touch.Find(WidgetId.Gear).Visible, Is.True);
-            bool stick = scheme == ControlScheme.VirtualStick || scheme == ControlScheme.Advanced;
-            Assert.That(touch.Find(WidgetId.Stick).Visible, Is.EqualTo(stick));
+            Assert.That(touch.Find(WidgetId.Stick).Visible, Is.EqualTo(scheme != ControlScheme.Gyroscope));
             touch.EndEditing();
             Assert.That(touch.Find(WidgetId.Gear).Visible, Is.False);
         }

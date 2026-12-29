@@ -9,7 +9,7 @@ Spanish.
 
 ![Take-off with afterburner towards the setting sun](docs/pictures/takeoff.jpg)
 
-| ![Cockpit in a steep turn over the coast](docs/pictures/cockpit.jpg) | ![Vapour trails above the islands](docs/pictures/islands.jpg) |
+| ![Cockpit in a steep turn over the coast](docs/pictures/cockpit.jpg) | ![A turn above the islands with the joystick](docs/pictures/islands.jpg) |
 | --- | --- |
 
 *Pictures from the [browser preview](preview/README.md), which runs the game's own flight code, models and shading.*
@@ -18,7 +18,7 @@ Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, crash and restart, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 264 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, crash and restart, flight display, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 316 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
 | **Later milestones** | Weapons, other aircraft, wingmen, the campaign, the walkable base, the living open world |
@@ -65,13 +65,14 @@ language at the top of the main menu or in **Settings**.
 
 | Steering | How |
 | --- | --- |
-| **Assisted** (default) | Hold a finger where you want to fly. Let go to fly straight on |
+| **Assisted** (default) | **Joystick** at the bottom left: sideways to turn, down to climb, up to descend, all the way down at speed for a loop. **Or your finger** anywhere in the view: hold it where you want to fly, or tap a place to be taken there. Let go and the wings come level |
 | **Tilt** | Hold the phone like a control stick. The button at the top left makes the current position the neutral one |
-| **Stick** | A stick appears under your thumb. Down pulls the nose up |
-| **Advanced** | Stick and rudder, separate brakes, no help |
+| **Joystick** | Direct control: you bank and pull yourself. The joystick comes to where your thumb lands |
+| **Advanced** | Joystick and rudder, separate brakes, no help |
 
-The throttle is at the right edge; push through the notch for the afterburner. All controls can be moved in **Settings > Arrange the
-controls**, and the steering can be changed in flight from the pause screen.
+The throttle is at the right edge; push through the notch for the afterburner. **Settings** has the size, the sensitivity and the direction
+of the joystick and a left-handed layout; **Arrange the controls** moves each of them to where your thumbs want it. The steering can be
+changed in flight from the pause screen.
 
 | | Keyboard | Controller |
 | --- | --- | --- |

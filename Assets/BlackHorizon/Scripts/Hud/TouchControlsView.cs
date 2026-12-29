@@ -8,11 +8,16 @@ namespace BlackHorizon.Hud
     public sealed class TouchControlsView
     {
         private const double Idle = 0.50;
+        private const double IdleStick = 0.80;
         private const double Held = 1.0;
+        /// <summary>Wide enough to be seen around a fingertip.</summary>
+        private const double FingerRing = 36;
 
         public HudWords Words { get; set; } = HudWords.None;
 
-        public void Draw(VectorCanvas canvas, TouchControls controls, double enginePower, bool afterburner, double opacity)
+        /// <param name="attention">The control the lesson is talking about; it gets a pulsing frame.</param>
+        public void Draw(VectorCanvas canvas, TouchControls controls, double enginePower, bool afterburner, WidgetId attention,
+            double time, double opacity)
         {
             canvas.ClearClip();
             // Indexed on purpose: enumerating an interface allocates.
@@ -24,7 +29,7 @@ namespace BlackHorizon.Hud
                     continue;
                 }
 
-                double a = opacity * (w.Pressed || controls.Editing ? Held : Idle);
+                double a = opacity * (w.Pressed || controls.Editing ? Held : w.Id == WidgetId.Stick ? IdleStick : Idle);
                 canvas.Width = 1.4;
                 switch (w.Id)
                 {
@@ -33,7 +38,36 @@ namespace BlackHorizon.Hud
                     case WidgetId.Rudder: Rudder(canvas, w, a); break;
                     default: Button(canvas, w, a, opacity); break;
                 }
+
+                if (w.Id == attention && !w.Pressed && !controls.Editing)
+                {
+                    Attention(canvas, w, controls.Throttle, time, opacity);
+                }
             }
+
+            if (controls.AimHeld)
+            {
+                canvas.Color = VectorCanvas.WithAlpha(HudPalette.Accent, 0.9 * opacity);
+                canvas.Width = 2;
+                canvas.Circle(controls.AimX, controls.AimY, FingerRing);
+            }
+        }
+
+        private static void Attention(VectorCanvas c, ControlWidget w, ThrottleLever lever, double time, double opacity)
+        {
+            double pulse = 0.5 - 0.5 * Math.Cos(time * 5);
+            c.Color = VectorCanvas.WithAlpha(HudPalette.Accent, opacity * (0.35 + 0.65 * pulse));
+            c.Width = 2.4;
+            double gap = 4 + 3 * pulse;
+            if (w.Shape == WidgetShape.Round)
+            {
+                c.Circle(w.X, w.Y, w.Width / 2 + gap);
+                return;
+            }
+
+            // The throttle is long. What the player has to take hold of is its handle.
+            double y = w.Y + w.Height * 0.86 * (lever.Value - 0.5);
+            c.Rect(w.X - 22 - gap, y - 9 - gap, 44 + 2 * gap, 18 + 2 * gap);
         }
 
         private static uint Ink(double alpha) => VectorCanvas.WithAlpha(HudPalette.Overlay, alpha);
@@ -43,20 +77,29 @@ namespace BlackHorizon.Hud
             double r = w.Width / 2;
             c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, a);
             c.FillCircle(w.X, w.Y, r);
-            c.Color = Ink(a * 0.65);
+            c.Color = Ink(a * 0.75);
             c.Circle(w.X, w.Y, r);
             for (int i = 0; i < 4; i++)
             {
+                // An arrowhead for each way the thumb can go. The one it goes towards lights up.
                 double angle = i * Math.PI / 2, s = Math.Sin(angle), o = Math.Cos(angle);
-                c.Line(w.X + o * (r - 9), w.Y + s * (r - 9), w.X + o * (r - 3), w.Y + s * (r - 3));
+                double towards = SimMath.Clamp01(1.4 * (w.ValueX * o + w.ValueY * s));
+                double tip = r - 5, foot = r - 13;
+                c.Color = Ink(a * SimMath.Lerp(0.65, 1, towards));
+                c.FillTriangle(w.X + o * tip, w.Y + s * tip,
+                    w.X + o * foot - s * 8, w.Y + s * foot + o * 8,
+                    w.X + o * foot + s * 8, w.Y + s * foot - o * 8);
             }
 
-            double kx = w.X + w.ValueX * r * 0.98, ky = w.Y + w.ValueY * r * 0.98;
-            c.Color = Ink(a * 0.35);
-            c.FillCircle(kx, ky, r * 0.36);
-            c.Color = w.Pressed ? VectorCanvas.WithAlpha(HudPalette.Accent, a) : Ink(a);
-            c.Width = 1.8;
-            c.Circle(kx, ky, r * 0.36);
+            double kx = w.X + w.ValueX * r * 0.98, ky = w.Y + w.ValueY * r * 0.98, knob = r * 0.42;
+            uint rim = w.Pressed ? VectorCanvas.WithAlpha(HudPalette.Accent, a) : Ink(a);
+            c.Color = VectorCanvas.WithAlpha(HudPalette.Panel, 1);
+            c.FillCircle(kx, ky, knob);
+            c.Color = VectorCanvas.WithAlpha(rim, 0.34 * a);
+            c.FillCircle(kx, ky, knob);
+            c.Color = rim;
+            c.Width = 2;
+            c.Circle(kx, ky, knob);
         }
 
         private static void Throttle(VectorCanvas c, ControlWidget w, ThrottleLever lever, double power, bool afterburner, double opacity)

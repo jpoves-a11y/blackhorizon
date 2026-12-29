@@ -25,8 +25,12 @@ namespace BlackHorizon.Controls
     /// </summary>
     public sealed class TouchControls
     {
+        private const int NoFinger = ControlWidget.NoFinger;
         /// <summary>Extra reach around a button, in points. Thumbs are not precise.</summary>
         private const double Slop = 12;
+        private const double StickSlop = 20;
+        /// <summary>How far the joystick comes to meet a thumb that lands beside its middle, as a share of its radius.</summary>
+        private const double StickGive = 0.35;
 
         private readonly ControlSettings _settings;
         private readonly List<ControlWidget> _widgets = new List<ControlWidget>();
@@ -44,12 +48,13 @@ namespace BlackHorizon.Controls
         private double _stickHomeY;
         private double _throttleTouchY;
         private double _rudderTouchX;
-        private int _lookTouch = -1;
+        private int _lookTouch = NoFinger;
         private double _lookX;
         private double _lookY;
-        private int _aimTouch = -1;
+        private int _aimTouch = NoFinger;
+        private bool _aimUnread;
         private ControlWidget _dragged;
-        private int _dragTouch = -1;
+        private int _dragTouch = NoFinger;
         private double _dragX;
         private double _dragY;
         private bool _onGround = true;
@@ -69,12 +74,15 @@ namespace BlackHorizon.Controls
         public bool WheelBrakeHeld => _wheelBrake.Pressed;
         public bool ThrottleHeld => _throttle.Pressed;
 
-        /// <summary>Finger position for the touch-assisted scheme.</summary>
-        public bool AimHeld => _aimTouch >= 0;
+        /// <summary>
+        /// A finger points at a place in the view, for the assisted scheme. A tap that comes and goes between two frames
+        /// counts until <see cref="AimRead"/>.
+        /// </summary>
+        public bool AimHeld => _aimTouch != NoFinger || _aimUnread;
         public double AimX { get; private set; }
         public double AimY { get; private set; }
 
-        public bool LookHeld => _lookTouch >= 0;
+        public bool LookHeld => _lookTouch != NoFinger;
 
         /// <summary>While true, touches move the controls instead of operating them.</summary>
         public bool Editing { get; private set; }
@@ -133,7 +141,8 @@ namespace BlackHorizon.Controls
             double l = layout.Left, r = layout.Right, t = layout.Top, b = layout.Bottom;
             double trackHeight = Math.Min(216 * s, (t - b) * 0.62);
 
-            Place(_stick, l + 30 + _settings.stickRadius, b + 34 + _settings.stickRadius, 2 * _settings.stickRadius, 2 * _settings.stickRadius);
+            double stick = _settings.stickRadius;
+            Place(_stick, l + Math.Max(90, stick + 8), b + Math.Max(94, stick + 8), 2 * stick, 2 * stick);
             Place(_throttle, r - 30 * s, b + 18 + trackHeight / 2, 56 * s, trackHeight);
             Place(_brake, r - 104 * s, b + 48 * s, 62 * s, 62 * s);
             Place(_wheelBrake, r - 104 * s, b + 44 * s, 54 * s, 54 * s);
@@ -178,7 +187,7 @@ namespace BlackHorizon.Controls
             _onGround = onGround;
             _gearDown = gearDown;
             bool advanced = _settings.scheme == ControlScheme.Advanced;
-            _stick.Visible = _settings.scheme == ControlScheme.VirtualStick || advanced;
+            _stick.Visible = _settings.scheme != ControlScheme.Gyroscope;
             _rudder.Visible = advanced;
             _brake.Visible = !advanced;
             _speedBrake.Visible = advanced;
@@ -193,7 +202,7 @@ namespace BlackHorizon.Controls
             _speedBrake.Lit = SpeedBrakeOn;
             foreach (ControlWidget w in _widgets)
             {
-                if (!w.Visible && w.Touch >= 0)
+                if (!w.Visible && w.Held)
                 {
                     ReleaseWidget(w);
                 }
@@ -222,21 +231,23 @@ namespace BlackHorizon.Controls
                 return;
             }
 
-            if (_stick.Visible && _stick.Touch < 0 && InStickZone(x, y))
+            if (_stick.Visible && !_stick.Held && InStickZone(x, y))
             {
                 Press(_stick, id, x, y);
                 return;
             }
 
-            if (_settings.scheme == ControlScheme.TouchAssisted && _aimTouch < 0)
+            // With a thumb on the joystick, the other hand is free to look around.
+            if (_settings.scheme == ControlScheme.TouchAssisted && _aimTouch == NoFinger && !_stick.Held)
             {
                 _aimTouch = id;
+                _aimUnread = true;
                 AimX = x;
                 AimY = y;
                 return;
             }
 
-            if (_lookTouch < 0)
+            if (_lookTouch == NoFinger)
             {
                 _lookTouch = id;
                 _lookX = x;
@@ -286,18 +297,18 @@ namespace BlackHorizon.Controls
         {
             if (id == _dragTouch)
             {
-                _dragTouch = -1;
+                _dragTouch = NoFinger;
                 _dragged = null;
             }
 
             if (id == _aimTouch)
             {
-                _aimTouch = -1;
+                _aimTouch = NoFinger;
             }
 
             if (id == _lookTouch)
             {
-                _lookTouch = -1;
+                _lookTouch = NoFinger;
             }
 
             foreach (ControlWidget w in _widgets)
@@ -312,17 +323,21 @@ namespace BlackHorizon.Controls
         /// <summary>Drops every finger. Needed when a call, a notification or the pause screen interrupts.</summary>
         public void CancelAll()
         {
-            _aimTouch = _lookTouch = _dragTouch = -1;
+            _aimTouch = _lookTouch = _dragTouch = NoFinger;
+            _aimUnread = false;
             _dragged = null;
             _lookDeltaX = _lookDeltaY = 0;
             foreach (ControlWidget w in _widgets)
             {
-                if (w.Touch >= 0)
+                if (w.Held)
                 {
                     ReleaseWidget(w);
                 }
             }
         }
+
+        /// <summary>The place pointed at has been taken into account for this frame.</summary>
+        public void AimRead() => _aimUnread = false;
 
         /// <summary>Finger travel over empty sky since the last call, in points.</summary>
         public void ConsumeLook(out double dx, out double dy)
@@ -358,7 +373,7 @@ namespace BlackHorizon.Controls
             double nearest = Slop;
             foreach (ControlWidget w in _widgets)
             {
-                if (!w.Visible || (w == _stick && !Editing) || (w.Touch >= 0 && !Editing))
+                if (!w.Visible || (w == _stick && !Editing) || (w.Held && !Editing))
                 {
                     continue;
                 }
@@ -374,11 +389,19 @@ namespace BlackHorizon.Controls
             return best;
         }
 
+        // In the assisted scheme the joystick stays put, because the rest of the screen is for pointing.
+        private bool StickFloats => _settings.floatingStick && _settings.scheme != ControlScheme.TouchAssisted;
+
         private bool InStickZone(double x, double y)
         {
-            if (!_settings.floatingStick)
+            if (_stick.DistanceTo(x, y) < StickSlop)
             {
-                return _stick.DistanceTo(x, y) < 24;
+                return true;
+            }
+
+            if (!StickFloats)
+            {
+                return false;
             }
 
             double u = _settings.leftHanded ? _layout.width - x : x;
@@ -392,13 +415,7 @@ namespace BlackHorizon.Controls
             switch (w.Id)
             {
                 case WidgetId.Stick:
-                    if (_settings.floatingStick)
-                    {
-                        double r = _settings.stickRadius;
-                        w.X = SimMath.Clamp(x, r * 0.8, _layout.width - r * 0.8);
-                        w.Y = SimMath.Clamp(y, r * 0.8, _layout.height - r * 0.8);
-                    }
-
+                    MeetThumb(x, y);
                     MoveStick(x, y);
                     break;
                 case WidgetId.Throttle:
@@ -435,10 +452,23 @@ namespace BlackHorizon.Controls
             CommandRaised?.Invoke(command);
         }
 
+        // A floating joystick goes wherever the thumb lands. A fixed one only comes to meet it: a thumb never lands exactly
+        // on the middle and that must not jolt the aircraft, while a touch on the rim still means "go there".
+        private void MeetThumb(double x, double y)
+        {
+            double dx = x - _stickHomeX, dy = y - _stickHomeY, distance = Math.Sqrt(dx * dx + dy * dy);
+            double r = 0.5 * _stick.Width;
+            double give = StickFloats ? distance : Math.Min(distance, StickGive * r);
+            double part = distance > 0 ? give / distance : 0;
+            _stick.X = SimMath.Clamp(_stickHomeX + dx * part, r * 0.8, _layout.width - r * 0.8);
+            _stick.Y = SimMath.Clamp(_stickHomeY + dy * part, r * 0.8, _layout.height - r * 0.8);
+        }
+
         private void MoveStick(double x, double y)
         {
-            double dx = (x - _stick.X) / _settings.stickRadius;
-            double dy = (y - _stick.Y) / _settings.stickRadius;
+            double r = 0.5 * _stick.Width;
+            double dx = (x - _stick.X) / r;
+            double dy = (y - _stick.Y) / r;
             double m = Math.Sqrt(dx * dx + dy * dy);
             if (m > 1)
             {
@@ -459,7 +489,7 @@ namespace BlackHorizon.Controls
 
         private void ReleaseWidget(ControlWidget w)
         {
-            w.Touch = -1;
+            w.Touch = NoFinger;
             w.Pressed = false;
             switch (w.Id)
             {

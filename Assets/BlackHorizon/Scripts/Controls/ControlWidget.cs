@@ -44,7 +44,14 @@ namespace BlackHorizon.Controls
         public double ValueX;
         public double ValueY;
 
-        internal int Touch = -1;
+        /// <summary>
+        /// Stands for "nobody touches it". Platforms number fingers as they like, and browsers on the iPhone use huge and
+        /// negative numbers, so neither -1 nor "less than zero" would do.
+        /// </summary>
+        internal const int NoFinger = int.MinValue;
+
+        internal int Touch = NoFinger;
+        internal bool Held => Touch != NoFinger;
 
         public ControlWidget(WidgetId id, WidgetShape shape, double width, double height)
         {

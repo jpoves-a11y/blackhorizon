@@ -24,8 +24,10 @@ namespace BlackHorizon.Controls
         public IGroundModel ground;
         /// <summary>Gravity in the screen frame, or zero without a motion sensor.</summary>
         public Vec3d gravity;
-        /// <summary>World direction under the finger. Only read while the aim touch is held.</summary>
+        /// <summary>Where a finger that rests on the view leads the aircraft. Only read while there is one.</summary>
         public Vec3d aimDirection;
+        /// <summary>The place in the world exactly under that finger.</summary>
+        public Vec3d aimPlace;
         public HardwareInput hardware;
     }
 
@@ -37,6 +39,9 @@ namespace BlackHorizon.Controls
         private readonly ControlSettings _settings;
         private bool _wasHardware;
         private bool _wasAssisted;
+        private Vec3d _place;
+        private double _placeX;
+        private double _placeY;
 
         public ControlSettings Settings => _settings;
         public TouchControls Touch { get; }
@@ -47,6 +52,8 @@ namespace BlackHorizon.Controls
         /// <summary>What was sent to the aircraft last frame. The cockpit stick and throttle follow it.</summary>
         public PilotInput Last { get; private set; }
         public bool AssistActive => _wasAssisted;
+        /// <summary>The assisted scheme is following a finger.</summary>
+        public bool Pointing { get; private set; }
 
         public PilotControls(ControlSettings settings, AircraftConfig aircraft)
         {
@@ -65,7 +72,7 @@ namespace BlackHorizon.Controls
             Gyro.Recentre();
             Assist.Reset(state, onGround);
             ApproachPower.Reset();
-            _wasHardware = _wasAssisted = false;
+            _wasHardware = _wasAssisted = Pointing = false;
             Last = new PilotInput { throttle = throttle, gearDown = gearDown };
         }
 
@@ -94,6 +101,18 @@ namespace BlackHorizon.Controls
             };
 
             bool assisted = _settings.scheme == ControlScheme.TouchAssisted && !f.hardware.Steering;
+            // A thumb on the joystick has the last word over a finger in the view.
+            bool pointing = assisted && Touch.AimHeld && !Touch.StickHeld;
+            if (!Pointing || Math.Abs(Touch.AimX - _placeX) + Math.Abs(Touch.AimY - _placeY) > 4)
+            {
+                // The view moves on under a finger that rests. What it touched stays where it was.
+                _place = f.aimPlace;
+                _placeX = Touch.AimX;
+                _placeY = Touch.AimY;
+            }
+
+            Pointing = pointing;
+            Touch.AimRead();
             if (assisted)
             {
                 if (_wasHardware)
@@ -101,7 +120,11 @@ namespace BlackHorizon.Controls
                     Assist.Hold(f.state, onGround);
                 }
 
-                Assist.Update(f.state, t, f.ground, Touch.AimHeld, f.aimDirection, ref input, dt);
+                var demand = new AssistDemand
+                {
+                    turn = Touch.StickRoll, pull = Touch.StickPitch, pointing = Pointing, direction = f.aimDirection, place = _place,
+                };
+                Assist.Update(f.state, t, f.ground, demand, ref input, dt);
             }
             else
             {

@@ -45,6 +45,8 @@ namespace BlackHorizon.Gameplay
         public bool HasWaypoint { get; private set; }
         public Vec3d Waypoint { get; private set; }
         public string WaypointName { get; private set; } = "";
+        /// <summary>The control the current instruction is about, if it is about one.</summary>
+        public WidgetId Control { get; private set; }
 
         /// <summary>Changing the language rewrites the current message.</summary>
         public TextTable Texts
@@ -78,6 +80,7 @@ namespace BlackHorizon.Gameplay
             Step = GuideStep.Idle;
             Message = "";
             HasWaypoint = false;
+            Control = WidgetId.None;
         }
 
         public void Update(in FlightTelemetry t, in Vec3d position, in RunwayGuide runway, ControlScheme scheme, double dt)
@@ -100,6 +103,7 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
+            Control = ControlFor(Step, scheme, t);
             if (_shown < MinimumShow)
             {
                 return;
@@ -109,7 +113,27 @@ namespace BlackHorizon.Gameplay
             if (next != Step)
             {
                 Enter(next, scheme);
+                Control = ControlFor(next, scheme, t);
                 StepReached?.Invoke(next);
+            }
+        }
+
+        private static WidgetId ControlFor(GuideStep step, ControlScheme scheme, in FlightTelemetry t)
+        {
+            bool advanced = scheme == ControlScheme.Advanced;
+            switch (step)
+            {
+                case GuideStep.PushThrottle: return WidgetId.Throttle;
+                case GuideStep.Rotate:
+                    return scheme == ControlScheme.VirtualStick || advanced ? WidgetId.Stick : WidgetId.None;
+                case GuideStep.Steer: return scheme == ControlScheme.Gyroscope ? WidgetId.None : WidgetId.Stick;
+                case GuideStep.RaiseGear:
+                case GuideStep.LowerGear: return WidgetId.Gear;
+                case GuideStep.SlowDown:
+                    return t.throttle > 0.3 ? WidgetId.Throttle : advanced ? WidgetId.SpeedBrake : WidgetId.Brake;
+                case GuideStep.Brake:
+                    return t.throttle > 0.1 ? WidgetId.Throttle : advanced ? WidgetId.WheelBrake : WidgetId.Brake;
+                default: return WidgetId.None;
             }
         }
 

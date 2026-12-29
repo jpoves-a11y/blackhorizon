@@ -194,6 +194,8 @@ namespace BlackHorizon.Game.UI
             Add(new ChoiceRow<ControlScheme>(_root.Q("schemes"), _texts, () => c.scheme, _flow.ChooseScheme, true,
                 (ControlScheme.Gyroscope, "@scheme.tilt"), (ControlScheme.VirtualStick, "@scheme.stick"),
                 (ControlScheme.TouchAssisted, "@scheme.assisted"), (ControlScheme.Advanced, "@scheme.advanced")));
+            const double Whole = ControlSettings.StandardStickRadius;
+            AddSlider("stick-size", 0.05f, () => (float)(c.stickRadius / Whole), v => Change(() => c.stickRadius = v * Whole), Share);
             AddSlider("sensitivity", 0.1f, () => (float)c.stickSensitivity, v => Change(() => c.stickSensitivity = v), Share);
 
             VisualElement switches = _root.Q("switches");

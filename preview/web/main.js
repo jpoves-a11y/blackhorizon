@@ -7,12 +7,14 @@ import { startGame, AT, CAMERA } from './game.js';
 import { Renderer } from './renderer.js';
 import { Sound } from './sound.js';
 import { Input } from './input.js';
+import { Fingers } from './fingers.js';
 import { useTexts, speak, t, number, language } from './texts.js';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('view');
 const SAVE = 'black-horizon-preview';
 const TILT = 0;                 // ControlScheme.Gyroscope
+const JOYSTICK = 60;            // ControlSettings.StandardStickRadius
 const GUIDE_DONE = 12;          // GuideStep.Finished
 const SCHEMES = ['tilt', 'stick', 'assisted', 'advanced'];
 const STARTS = ['runway', 'approach', 'islands', 'fjord'];
@@ -61,25 +63,19 @@ function toPoints(e) {
 
 /** In flight, and while the controls are being arranged, the core gets every finger. In the menus a finger looks around. */
 const steering = () => screenName === 'flight' || screenName === 'arrange';
-const touches = new Map();
-canvas.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  sound.unlock();
-  const p = toPoints(e);
-  touches.set(e.pointerId, p);
-  try { canvas.setPointerCapture(e.pointerId); } catch { /* the finger is already gone */ }
-  if (steering()) bridge.TouchDown(e.pointerId, ...p);
-});
-canvas.addEventListener('pointermove', e => {
-  const from = touches.get(e.pointerId);
-  if (!from) return;
-  const p = toPoints(e);
-  if (steering()) bridge.TouchMove(e.pointerId, ...p);
-  else bridge.Look(p[0] - from[0], p[1] - from[1]);
-  touches.set(e.pointerId, p);
-});
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => {
-  if (touches.delete(e.pointerId) && steering()) bridge.TouchUp(e.pointerId);
+const fingers = new Fingers(canvas, {
+  place: toPoints,
+  down: (n, p) => {
+    if (steering()) bridge.TouchDown(n, ...p);
+  },
+  move: (n, p, from) => {
+    if (steering()) bridge.TouchMove(n, ...p);
+    else bridge?.Look(p[0] - from[0], p[1] - from[1]);
+  },
+  up: n => {
+    sound.unlock();               // A phone lets a page start its sound when a finger lifts, not when it lands.
+    if (steering()) bridge.TouchUp(n);
+  },
 });
 for (const type of ['gesturestart', 'contextmenu', 'dblclick']) stage.addEventListener(type, e => e.preventDefault());
 
@@ -303,7 +299,7 @@ function chooseScheme(scheme) {
 
 function apply() {
   const c = settings.controls;
-  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickSensitivity, c.automaticApproachPower, c.haptics);
+  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.automaticApproachPower, c.haptics);
   bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
   sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
   save();
@@ -354,11 +350,12 @@ function wire() {
       chooseScheme(before === TILT ? 1 : before);
     }
   });
-  const slider = (id, owner, key) => {
-    const e = $(id), paint = () => { e.value = owner[key]; $(`${id}text`).textContent = `${Math.round(owner[key] * 100)} %`; };
-    e.oninput = () => { owner[key] = +e.value; paint(); apply(); };
+  const slider = (id, owner, key, whole = 1) => {
+    const e = $(id), paint = () => { e.value = owner[key] / whole; $(`${id}text`).textContent = `${Math.round(owner[key] / whole * 100)} %`; };
+    e.oninput = () => { owner[key] = +e.value * whole; paint(); apply(); };
     painters.push(paint);
   };
+  slider('sticksize', settings.controls, 'stickRadius', JOYSTICK);
   slider('sensitivity', settings.controls, 'stickSensitivity');
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
@@ -428,7 +425,7 @@ function tick(now) {
 
   const keys = input.frame(dt), tilting = settings.controls.scheme === TILT, flip = settings.controls.invertPitch ? -1 : 1;
   input.active = flying;
-  if (stage.classList.contains('menu') && !touches.size) bridge.Look(-dt * 7, 0);
+  if (stage.classList.contains('menu') && !fingers.count) bridge.Look(-dt * 7, 0);
   const events = bridge.Frame(dt, ...(tilting ? input.gravity : [0, 0, 0]), flying ? keys.pitch * flip : 0, flying ? keys.roll : 0, flying ? keys.yaw : 0,
     flying ? keys.throttle : 0, flying && keys.brake);
   if (events) game.events(events).forEach(react);

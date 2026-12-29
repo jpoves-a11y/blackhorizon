@@ -361,7 +361,8 @@ namespace BlackHorizon.Gameplay
                 telemetry = before,
                 ground = Ground,
                 gravity = input.gravity,
-                aimDirection = Aim(),
+                aimDirection = Aim(out Vec3d place),
+                aimPlace = place,
                 hardware = input.hardware,
             };
             PilotInput pilot = Controls.Update(frame, dt);
@@ -403,12 +404,22 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // The finger picks a direction in the world. It is stored relative to the view, so holding it near the edge
-        // keeps the aircraft turning while the camera follows.
-        private Vec3d Aim()
+        // A finger picks a place in the world. While it stays down it steers from the middle of the view, so that holding
+        // it near the edge keeps the aircraft turning as the camera follows. The lean of the view is left out of that:
+        // beside the middle has to mean a level turn, or every turn would wind down into the ground.
+        private Vec3d Aim(out Vec3d place)
         {
             TouchControls touch = Controls.Touch;
-            return touch.AimHeld ? View.Ray(touch.AimX, touch.AimY) : View.Pose.Forward;
+            if (!touch.AimHeld)
+            {
+                return place = View.Pose.Forward;
+            }
+
+            // Seen from beside the flight path there is no place ahead to touch: the finger steers from the path itself.
+            bool aboard = Camera.Mode != CameraMode.Flyby;
+            Vec3d direction = View.LevelRay(aboard ? View.Pose.Forward : Aircraft.State.velocity, touch.AimX, touch.AimY);
+            place = aboard ? View.Ray(touch.AimX, touch.AimY) : direction;
+            return direction;
         }
 
         private CameraSubject Subject()
@@ -425,6 +436,7 @@ namespace BlackHorizon.Gameplay
                 shake = SimMath.Clamp01(t.buffet + (t.weightOnWheels ? 0.25 * SimMath.SmoothStep(20, 160, t.groundSpeedKnots) : 0)
                     + 0.12 * t.afterburner),
                 pilotEye = Aircraft.Config.geometry.pilotEye,
+                steady = Controls.Pointing && Phase == SessionPhase.Flying,
                 ground = Ground,
             };
         }
@@ -562,7 +574,8 @@ namespace BlackHorizon.Gameplay
                 warnings = Warnings.Active,
                 runway = _runways.Active,
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,
-                showTarget = Controls.AssistActive && !t.weightOnWheels && (Controls.Touch.AimHeld || Controls.Assist.AvoidingTerrain),
+                showTarget = Controls.AssistActive && !t.weightOnWheels
+                    && (Controls.Pointing || Controls.Assist.Travelling || Controls.Assist.AvoidingTerrain),
                 target = Controls.Assist.Target,
                 showWaypoint = Guide.HasWaypoint,
                 waypoint = Guide.Waypoint,
@@ -574,7 +587,7 @@ namespace BlackHorizon.Gameplay
                 opacity = _hudOpacity,
             };
             _display.Draw(canvas, frame);
-            _controlsView.Draw(canvas, Controls.Touch, t.enginePower, t.afterburner > 0.01, _hudOpacity);
+            _controlsView.Draw(canvas, Controls.Touch, t.enginePower, t.afterburner > 0.01, Guide.Control, _time, _hudOpacity);
         }
 
         public enum CockpitScreen

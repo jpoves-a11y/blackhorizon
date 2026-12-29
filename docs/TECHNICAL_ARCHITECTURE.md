@@ -243,11 +243,18 @@ keys, controller ─────────┘        ▲
 ```
 
 - `TouchControls` lays out the widgets inside the safe area, follows every finger separately, and shows only what does something
-  at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone.
+  at the moment. Placement is saved as a fraction of the screen, so it survives a change of phone. In the assisted scheme the joystick
+  stays in one place and the rest of the view is for pointing.
+- A finger's number is a name and not an amount. Unity counts from zero; browsers on the iPhone use huge and negative numbers. The core
+  accepts any of them, and the preview (`web/fingers.js`) also translates them and lets go of fingers the browser forgot.
 - `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
   steering starts.
-- `FlightAssist` is the pilot behind the touch-assisted scheme. It flies the same aircraft through the same stick, keeps clear
-  of terrain while the gear is up, flares, and holds the centreline.
+- `FlightAssist` is the pilot behind the assisted scheme. It turns joystick and finger into a wanted path, flies the same aircraft there
+  through the same stick, flares, and holds the centreline. Without a touch it holds the path the aircraft has.
+- `PathGuard` tells it the lowest and the highest path angle that are safe now: from the ground ahead, the speed, and the load the
+  aircraft can still pull, which is little with the gear down. Slow with the gear down means landing, and only higher ground counts.
+- A finger in the view means a direction in a level picture (`CameraView.LevelRay`), and the chase camera does not lean while a finger
+  points. Otherwise the picture would turn under the finger and wind every turn tighter.
 - `ApproachPower` holds the approach speed while the gear is down. Touching the throttle cancels it. It is off in Advanced.
 - Any scheme can be chosen in flight from the pause screen. Keyboard and controller work at any time without a setting.
 
@@ -327,15 +334,15 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 264 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 316 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
 
-The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, compare the
-flight model with a published check case, verify that the model's wheels, control surfaces and displays agree with the
-simulation, and interrupt a save half-way.
+The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless
+fingers loose on the assisted one, compare the flight model with a published check case, verify that the model's wheels, control
+surfaces and displays agree with the simulation, and interrupt a save half-way.
 
 ## 15. Decisions
 

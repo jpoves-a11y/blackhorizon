@@ -27,13 +27,13 @@ python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 ## Files
 
 - `host/Bridge.cs`: the only C# made for the page. Passes numbers in and out of `FlightSession`; holds no rules of the game.
-- `web/main.js`: screens, saving, frame loop. `web/game.js`: calls into the core. `web/input.js`: keyboard, gamepad, tilt. `web/sound.js`: sound. `web/texts.js`: the words.
+- `web/main.js`: screens, saving, frame loop. `web/game.js`: calls into the core. `web/fingers.js`: fingers and mouse. `web/input.js`: keyboard, gamepad, tilt. `web/sound.js`: sound. `web/texts.js`: the words.
 - `web/shaders.js`: a short prelude of macros that lets GLSL ES 3.00 compile the shared HLSL library, and one entry point per material.
 - `web/renderer.js`, `web/gl.js`, `web/assets.js`: the renderer and its loaders.
 
 ## Controls
 
-Touch: throttle on the right, the rest depends on the steering chosen in Settings. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause. Any standard gamepad also works.
+Touch: throttle on the right, joystick on the left; a finger in the view also steers. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause. Any standard gamepad also works.
 
 Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and the permission it asks for.
 
