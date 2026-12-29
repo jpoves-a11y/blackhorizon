@@ -326,6 +326,7 @@ namespace BlackHorizon.FlightPhysics
                 case ObstacleKind.Mast: return CrashCause.Mast;
                 case ObstacleKind.Vehicle: return CrashCause.Vehicle;
                 case ObstacleKind.Aircraft: return CrashCause.Aircraft;
+                case ObstacleKind.Ship: return CrashCause.Ship;
                 default: return CrashCause.Building;
             }
         }

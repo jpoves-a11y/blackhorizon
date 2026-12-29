@@ -1,85 +1,69 @@
 {
-  "about": "Game values of invented weapons, chosen for play and not for realism. Metres, seconds, degrees. What each number means stands in Scripts/Combat/WeaponsConfig.cs.",
+  "about": "Rules of an arcade game: circles, clocks and chances, chosen for play. What each number means stands in Scripts/Combat/WeaponsConfig.cs.",
   "aim": {
-    "range": 9000,
-    "deg": 30
+    "circleDeg": 11,
+    "reach": 8000
   },
   "cannon": {
-    "ammunition": 400,
-    "roundsPerSecond": 20,
-    "reloadPerSecond": 8,
-    "speed": 900,
-    "life": 1.5,
-    "spreadDeg": 0.3,
-    "helpDeg": 8,
-    "near": 5,
-    "strength": 6
+    "shots": 240,
+    "perSecond": 12,
+    "backPerSecond": 8,
+    "reach": 1800,
+    "damage": 10,
+    "pace": 1300
   },
   "missile": {
     "count": 4,
-    "reloadSeconds": 10,
-    "lockSeconds": 0.8,
-    "lockRange": 5500,
-    "lockDeg": 15,
-    "keepDeg": 35,
-    "launchSpeed": 60,
-    "acceleration": 260,
-    "topSpeed": 720,
-    "turnDegPerSecond": 70,
-    "life": 11,
-    "fuse": 8,
-    "strength": 150
+    "backSeconds": 10,
+    "fillSeconds": 0.9,
+    "reach": 5500,
+    "damage": 150,
+    "pace": 700,
+    "shortest": 1.2,
+    "longest": 7
   },
   "bomb": {
     "count": 4,
-    "reloadSeconds": 12,
-    "gravity": 14,
-    "drag": 0.03,
-    "blast": 50,
-    "strength": 280,
-    "helpRange": 60
+    "backSeconds": 12,
+    "fallSeconds": 2.8,
+    "circle": 60,
+    "magnet": 70,
+    "damage": 280
   },
   "flares": {
     "count": 6,
-    "reloadSeconds": 8,
-    "perDrop": 6,
-    "burnSeconds": 3.2,
-    "decoy": 0.75,
-    "reach": 2500
+    "backSeconds": 8,
+    "sparks": 6,
+    "seconds": 3,
+    "chance": 0.75
   },
   "guns": {
-    "range": 2200,
-    "roundsPerSecond": 9,
-    "speed": 800,
-    "spreadDeg": 1.0,
+    "reach": 2200,
+    "lowest": 15,
     "burstSeconds": 1.2,
-    "pauseSeconds": 2.4,
-    "near": 6,
-    "share": 0.06,
-    "lowest": 15
+    "restSeconds": 2.8,
+    "steady": 0.45,
+    "turning": 0.1,
+    "share": 0.12
   },
   "launchers": {
-    "range": 5000,
-    "blind": 0.45,
-    "nearest": 900,
-    "lockSeconds": 2.4,
-    "pauseSeconds": 11,
-    "most": 2,
-    "launchSpeed": 90,
-    "acceleration": 160,
-    "topSpeed": 520,
-    "turnDegPerSecond": 38,
-    "keepDeg": 70,
-    "life": 12,
-    "fuse": 12,
-    "share": 0.5,
-    "lowest": 50
+    "reach": 5000,
+    "lowest": 50,
+    "warnSeconds": 3,
+    "withoutRadar": 2,
+    "restSeconds": 12,
+    "pace": 480,
+    "shortest": 5,
+    "longest": 9,
+    "dodgeSeconds": 3,
+    "dodgeDeg": 30,
+    "share": 0.45
   },
   "targets": [
-    { "kind": "Radar", "radius": 8, "length": 9, "width": 9, "height": 12, "strength": 70, "speed": 0, "score": 200 },
-    { "kind": "Launcher", "radius": 7, "length": 12, "width": 4, "height": 5, "strength": 90, "speed": 0, "score": 300 },
-    { "kind": "Gun", "radius": 6, "length": 6, "width": 6, "height": 4, "strength": 100, "speed": 0, "score": 200 },
-    { "kind": "Depot", "radius": 15, "length": 26, "width": 16, "height": 8, "strength": 240, "speed": 0, "score": 250 },
-    { "kind": "Boat", "radius": 13, "length": 32, "width": 7, "height": 10, "strength": 180, "speed": 9, "score": 300 }
+    { "kind": "Radar", "health": 70, "length": 9, "width": 9, "height": 12, "speed": 0, "score": 200 },
+    { "kind": "Launcher", "health": 90, "length": 12, "width": 4, "height": 5, "speed": 0, "score": 300 },
+    { "kind": "Gun", "health": 100, "length": 6, "width": 6, "height": 4, "speed": 0, "score": 200 },
+    { "kind": "Depot", "health": 240, "length": 26, "width": 16, "height": 8, "speed": 0, "score": 250 },
+    { "kind": "Boat", "health": 180, "length": 32, "width": 7, "height": 10, "speed": 9, "score": 300 }
   ]
 }

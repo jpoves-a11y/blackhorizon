@@ -9,6 +9,7 @@ namespace BlackHorizon.FlightPhysics
         Mast,
         Vehicle,
         Aircraft,
+        Ship,
     }
 
     public enum ObstacleTouch

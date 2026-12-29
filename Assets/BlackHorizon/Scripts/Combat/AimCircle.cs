@@ -1,0 +1,169 @@
+using System;
+using BlackHorizon.FlightPhysics;
+
+namespace BlackHorizon.Combat
+{
+    /// <summary>
+    /// The circle around the flight path marker. It picks the target ahead, says whether that one is inside, and fills the ring
+    /// that a missile needs. Below the aircraft it keeps the mark on which a bomb would land.
+    /// </summary>
+    public sealed class AimCircle
+    {
+        /// <summary>A target this many circles away from the middle is already marked, so that the player knows where to go.</summary>
+        private const double Marked = 2.6;
+        /// <summary>The picked one stays picked until another is closer to the middle by this share of the circle.</summary>
+        private const double Loyalty = 0.35;
+        /// <summary>The ring empties this many times faster than it fills.</summary>
+        private const double Emptying = 2;
+        /// <summary>No mark below this height, metres: a bomb needs a little room.</summary>
+        private const double LowestDrop = 25;
+
+        private readonly WeaponsConfig _config;
+        private readonly TargetSet _targets;
+        private readonly IGroundModel _ground;
+
+        /// <summary>The target that the game has picked, or -1.</summary>
+        public int Target { get; private set; } = -1;
+        public double Distance { get; private set; }
+        /// <summary>It is inside the circle and no hill is in the way.</summary>
+        public bool Inside { get; private set; }
+        public bool CannonReaches => Inside && Distance < _config.cannon.reach;
+        /// <summary>0..1, how full the ring is.</summary>
+        public double Ring { get; private set; }
+        public bool Full => Ring >= 1;
+        /// <summary>The nearest target that still stands, wherever it is, or -1.</summary>
+        public int Nearest { get; private set; } = -1;
+
+        /// <summary>Where a bomb would land, how long it would take, and the target it would land on, or -1.</summary>
+        public bool HasMark { get; private set; }
+        public Vec3d Mark { get; private set; }
+        public double MarkSeconds { get; private set; }
+        public int MarkOn { get; private set; } = -1;
+
+        public AimCircle(WeaponsConfig config, TargetSet targets, IGroundModel ground)
+        {
+            _config = config;
+            _targets = targets;
+            _ground = ground;
+        }
+
+        public void Reset()
+        {
+            Target = Nearest = MarkOn = -1;
+            Inside = HasMark = false;
+            Ring = 0;
+        }
+
+        /// <summary>A missile has used up the ring.</summary>
+        public void EmptyRing() => Ring = 0;
+
+        /// <param name="ahead">Where the aircraft is going, a direction of length 1.</param>
+        /// <param name="expected">Damage that is already on its way to each target. One that will not survive it needs no more.</param>
+        public void Update(in PlayerState player, in Vec3d ahead, double[] expected, bool missiles, bool bombs, double dt)
+        {
+            Pick(player, ahead, expected);
+            bool fills = missiles && Inside && Distance < _config.missile.reach && expected[Target] < _targets[Target].health;
+            Ring = SimMath.Clamp01(Ring + (fills ? dt : -Emptying * dt) / _config.missile.fillSeconds);
+            PlaceMark(player, bombs);
+        }
+
+        private void Pick(in PlayerState player, in Vec3d ahead, double[] expected)
+        {
+            int before = Target, best = -1;
+            double circle = _config.aim.circleDeg * SimMath.Deg2Rad, least = double.MaxValue, nearest = double.MaxValue;
+            Nearest = -1;
+            for (int i = 0; i < _targets.Count; i++)
+            {
+                ref readonly GroundTarget t = ref _targets[i];
+                if (t.destroyed)
+                {
+                    continue;
+                }
+
+                Vec3d to = t.Middle - player.position;
+                double distance = to.Magnitude;
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    Nearest = i;
+                }
+
+                double off = Math.Acos(SimMath.Clamp(Vec3d.Dot(to, ahead) / Math.Max(distance, 1), -1, 1)) / circle;
+                if (!player.flying || distance > _config.aim.reach || off > Marked)
+                {
+                    continue;
+                }
+
+                // Of two that are equally far from the middle the closer one counts, and one that is as good as gone counts last.
+                double cost = off + distance / _config.aim.reach - (i == before ? Loyalty : 0) + (expected[i] >= t.health ? 2 : 0);
+                if (cost < least && Visible(player.position, t.Top))
+                {
+                    least = cost;
+                    best = i;
+                    Distance = distance;
+                    Inside = off < 1;
+                }
+            }
+
+            Target = best;
+            Inside &= best >= 0;
+            if (best != before)
+            {
+                Ring = 0;
+            }
+        }
+
+        /// <summary>Whether no hill hides a place.</summary>
+        public bool Visible(in Vec3d eye, in Vec3d place)
+        {
+            const int Looks = 14;
+            for (int i = 1; i < Looks; i++)
+            {
+                Vec3d p = Vec3d.Lerp(eye, place, (double)i / Looks);
+                if (-p.z < _ground.Elevation(p.x, p.y))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // The mark runs ahead of the aircraft by as much as the drop takes. The ground is looked up where it lands.
+        private void PlaceMark(in PlayerState player, bool bombs)
+        {
+            HasMark = bombs && player.flying && player.height > LowestDrop;
+            MarkOn = -1;
+            if (!HasMark)
+            {
+                return;
+            }
+
+            double down = 100 / (_config.bomb.fallSeconds * _config.bomb.fallSeconds), sinking = player.velocity.z;
+            Vec3d mark = player.position;
+            double seconds = 0, floor = _ground.Elevation(mark.x, mark.y);
+            for (int i = 0; i < 4; i++)
+            {
+                double height = Math.Max(1, -player.position.z - floor);
+                seconds = (Math.Sqrt(sinking * sinking + 4 * down * height) - sinking) / (2 * down);
+                mark = player.position + player.velocity * seconds;
+                floor = _ground.Elevation(mark.x, mark.y);
+            }
+
+            mark.z = -floor;
+            double closest = _config.bomb.magnet;
+            for (int i = 0; i < _targets.Count; i++)
+            {
+                double dn = _targets[i].position.x - mark.x, de = _targets[i].position.y - mark.y, away = Math.Sqrt(dn * dn + de * de);
+                if (!_targets[i].destroyed && away < closest)
+                {
+                    closest = away;
+                    MarkOn = i;
+                }
+            }
+
+            Mark = MarkOn >= 0 ? _targets[MarkOn].position : mark;
+            MarkSeconds = seconds;
+        }
+    }
+}

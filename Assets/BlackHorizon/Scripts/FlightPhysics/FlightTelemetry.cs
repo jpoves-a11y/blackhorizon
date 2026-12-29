@@ -91,6 +91,10 @@ namespace BlackHorizon.FlightPhysics
         Ditched,
         /// <summary>Came to rest on its belly and will not fly again.</summary>
         Stranded,
+        Ship,
+        /// <summary>Hit by a missile or by a gun from the ground.</summary>
+        Missile,
+        Gunfire,
     }
 
     public struct FlightEvent

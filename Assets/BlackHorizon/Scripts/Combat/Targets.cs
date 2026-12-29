@@ -39,41 +39,20 @@ namespace BlackHorizon.Combat
         public TargetKind kind;
         /// <summary>The foot of it, north-east-down.</summary>
         public Vec3d position;
-        public Vec3d velocity;
         /// <summary>Radians, clockwise from north.</summary>
         public double heading;
-        public double radius;
         public double height;
-        /// <summary>What it can still take, and what it could take when it was whole.</summary>
-        public double strength;
+        /// <summary>What is left of its health, and what it began with.</summary>
+        public double health;
         public double whole;
         public bool destroyed;
         /// <summary>Seconds since it was destroyed.</summary>
         public double since;
-        /// <summary>No hill stands between it and the player's aircraft.</summary>
-        public bool seen;
 
         public Vec3d Middle => position + new Vec3d(0, 0, -0.5 * height);
         public Vec3d Top => position + new Vec3d(0, 0, -height);
         /// <summary>1 whole to 0 destroyed.</summary>
-        public double Health => destroyed ? 0 : strength / whole;
-        /// <summary>Guns, launchers and boats shoot back.</summary>
-        public bool Armed => kind == TargetKind.Gun || kind == TargetKind.Launcher || kind == TargetKind.Boat;
-    }
-
-    /// <summary>Something in the air that weapons can be aimed at and hit: the player's aircraft and, later, the others.</summary>
-    public interface ICombatant
-    {
-        bool Alive { get; }
-        Vec3d Position { get; }
-        Vec3d Velocity { get; }
-        Quatd Attitude { get; }
-        AirframeDamage Damage { get; }
-        /// <summary>Metres above the ground or the sea.</summary>
-        double Height { get; }
-        bool OnGround { get; }
-        /// <summary>A hit takes a share of the strength of a part.</summary>
-        void Take(AirframePart part, double share, CrashCause cause, in Vec3d at);
+        public double Share => destroyed ? 0 : health / whole;
     }
 
     /// <summary>Where the targets of the region stand: on the two islands without a village, and on the water around them.</summary>

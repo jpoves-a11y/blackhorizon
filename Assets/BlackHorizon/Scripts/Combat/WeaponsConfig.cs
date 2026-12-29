@@ -3,8 +3,9 @@ using System;
 namespace BlackHorizon.Combat
 {
     /// <summary>
-    /// The numbers of the invented weapons, from Data/Combat/weapons.json. All of them are chosen for play: how quick a thing
-    /// feels and how much a hit matters. None of them describes anything real. Metres, seconds and degrees throughout.
+    /// The numbers of the arcade fight, from Data/Combat/weapons.json. It is a game of circles, clocks and dice: what is inside
+    /// the aim circle can be hit, a ring fills up, a clock runs out, a chance is drawn. Whatever flies is a picture that moves
+    /// along a drawn curve and arrives when its clock says so. All values are chosen for play. Metres, seconds and degrees.
     /// </summary>
     [Serializable]
     public sealed class WeaponsConfig
@@ -14,7 +15,7 @@ namespace BlackHorizon.Combat
         public MissileConfig missile;
         public BombConfig bomb;
         public FlareConfig flares;
-        public GunSiteConfig guns;
+        public GunConfig guns;
         public LauncherConfig launchers;
         public TargetConfig[] targets;
 
@@ -43,163 +44,140 @@ namespace BlackHorizon.Combat
             foreach (TargetKind kind in (TargetKind[])Enum.GetValues(typeof(TargetKind)))
             {
                 TargetConfig t = Target(kind);
-                if (t == null || !(t.radius > 0) || !(t.length > 0) || !(t.width > 0) || !(t.height > 0) || !(t.strength > 0))
+                if (t == null || !(t.health > 0) || !(t.length > 0) || !(t.width > 0) || !(t.height > 0))
                 {
                     return $"target {kind} is missing or incomplete";
                 }
             }
 
-            return !(aim.range > 0 && aim.deg > 0) ? "nothing can be aimed at"
-                : !(cannon.ammunition > 0 && cannon.roundsPerSecond > 0 && cannon.reloadPerSecond > 0 && cannon.speed > 0
-                    && cannon.life > 0 && cannon.near > 0 && cannon.strength > 0) ? "the cannon is incomplete"
-                : !(missile.count > 0 && missile.reloadSeconds > 0 && missile.lockSeconds > 0 && missile.lockRange > 0 && missile.lockDeg > 0
-                    && missile.keepDeg >= missile.lockDeg && missile.topSpeed > 0 && missile.turnDegPerSecond > 0 && missile.life > 0
-                    && missile.fuse > 0 && missile.strength > 0) ? "the missile is incomplete"
-                : !(bomb.count > 0 && bomb.reloadSeconds > 0 && bomb.gravity > 0 && bomb.drag >= 0 && bomb.blast > 0 && bomb.strength > 0)
+            return !(aim.circleDeg > 0 && aim.reach > 0) ? "the aim circle is incomplete"
+                : !(cannon.shots > 0 && cannon.perSecond > 0 && cannon.backPerSecond > 0 && cannon.reach > 0 && cannon.damage > 0
+                    && cannon.pace > 0) ? "the cannon is incomplete"
+                : !(missile.count > 0 && missile.backSeconds > 0 && missile.fillSeconds > 0 && missile.reach > 0 && missile.damage > 0
+                    && missile.pace > 0 && missile.shortest > 0 && missile.longest >= missile.shortest) ? "the missile is incomplete"
+                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.circle > 0 && bomb.damage > 0)
                     ? "the bomb is incomplete"
-                : !(flares.count > 0 && flares.reloadSeconds > 0 && flares.perDrop > 0 && flares.burnSeconds > 0 && flares.decoy >= 0
-                    && flares.decoy <= 1 && flares.reach > 0) ? "the flares are incomplete"
-                : !(guns.range > 0 && guns.roundsPerSecond > 0 && guns.speed > 0 && guns.burstSeconds > 0 && guns.near > 0 && guns.share > 0)
-                    ? "the guns are incomplete"
-                : !(launchers.range > launchers.nearest && launchers.lockSeconds > 0 && launchers.pauseSeconds > 0 && launchers.most > 0
-                    && launchers.topSpeed > 0 && launchers.turnDegPerSecond > 0 && launchers.life > 0 && launchers.fuse > 0
-                    && launchers.share > 0) ? "the launchers are incomplete"
+                : !(flares.count > 0 && flares.backSeconds > 0 && flares.sparks > 0 && flares.seconds > 0 && IsChance(flares.chance))
+                    ? "the flares are incomplete"
+                : !(guns.reach > 0 && guns.burstSeconds > 0 && guns.restSeconds > 0 && guns.share > 0 && IsChance(guns.steady)
+                    && IsChance(guns.turning)) ? "the guns are incomplete"
+                : !(launchers.reach > 0 && launchers.warnSeconds > 0 && launchers.restSeconds > 0 && launchers.pace > 0
+                    && launchers.shortest > launchers.dodgeSeconds && launchers.longest >= launchers.shortest && launchers.dodgeDeg > 0
+                    && launchers.share > 0 && launchers.withoutRadar >= 1) ? "the launchers are incomplete"
                 : null;
         }
+
+        private static bool IsChance(double p) => p >= 0 && p <= 1;
     }
 
-    /// <summary>What the game picks out by itself: the target ahead.</summary>
     [Serializable]
     public sealed class AimConfig
     {
-        public double range;
-        /// <summary>How far beside the flight path it may be.</summary>
-        public double deg;
+        /// <summary>Half the width of the aim circle around the flight path marker.</summary>
+        public double circleDeg;
+        /// <summary>Targets further away than this are not picked.</summary>
+        public double reach;
     }
 
     [Serializable]
     public sealed class CannonConfig
     {
-        public int ammunition;
-        public double roundsPerSecond;
-        /// <summary>Rounds that come back in a second in which the cannon is silent.</summary>
-        public double reloadPerSecond;
-        /// <summary>Metres per second on top of the aircraft's own.</summary>
-        public double speed;
-        public double life;
-        public double spreadDeg;
-        /// <summary>Rounds go to the lead point when the flight path is this close to it.</summary>
-        public double helpDeg;
-        /// <summary>A round that passes a target this closely hits it.</summary>
-        public double near;
-        /// <summary>Strength that one hit takes from a target on the ground.</summary>
-        public double strength;
+        public int shots;
+        public double perSecond;
+        /// <summary>Shots that come back in a second in which the button is not held.</summary>
+        public double backPerSecond;
+        public double reach;
+        /// <summary>Health that one shot takes.</summary>
+        public double damage;
+        /// <summary>How fast the streaks look, metres per second.</summary>
+        public double pace;
     }
 
     [Serializable]
     public sealed class MissileConfig
     {
         public int count;
-        public double reloadSeconds;
-        public double lockSeconds;
-        public double lockRange;
-        public double lockDeg;
-        /// <summary>A locked target stays locked while it is within this angle.</summary>
-        public double keepDeg;
-        /// <summary>Metres per second on top of the aircraft's own.</summary>
-        public double launchSpeed;
-        public double acceleration;
-        public double topSpeed;
-        public double turnDegPerSecond;
-        public double life;
-        /// <summary>Metres from a target at which it goes off.</summary>
-        public double fuse;
-        public double strength;
+        public double backSeconds;
+        /// <summary>The ring is full after a target has been in the circle for this long.</summary>
+        public double fillSeconds;
+        public double reach;
+        public double damage;
+        /// <summary>How fast it looks, and the shortest and the longest time it is on its way.</summary>
+        public double pace;
+        public double shortest;
+        public double longest;
     }
 
     [Serializable]
     public sealed class BombConfig
     {
         public int count;
-        public double reloadSeconds;
-        /// <summary>How fast it falls, m/s^2, and what the air takes from its speed, share per second.</summary>
-        public double gravity;
-        public double drag;
-        /// <summary>Everything this close to where it lands is hit, the nearer the harder.</summary>
-        public double blast;
-        public double strength;
-        /// <summary>A bomb that would land this close to a target falls onto it.</summary>
-        public double helpRange;
+        public double backSeconds;
+        /// <summary>Seconds that a drop from 100 metres takes.</summary>
+        public double fallSeconds;
+        /// <summary>Everything inside this circle around the mark is hit, the middle hardest.</summary>
+        public double circle;
+        /// <summary>A mark this close to a target jumps onto it.</summary>
+        public double magnet;
+        public double damage;
     }
 
     [Serializable]
     public sealed class FlareConfig
     {
-        /// <summary>Drops, not single flares.</summary>
         public int count;
-        public double reloadSeconds;
-        public int perDrop;
-        public double burnSeconds;
-        /// <summary>Chance that a missile goes after a drop instead of the player.</summary>
-        public double decoy;
-        /// <summary>Missiles further away than this do not notice the drop.</summary>
-        public double reach;
+        public double backSeconds;
+        /// <summary>Lights in one drop, and how long they shine.</summary>
+        public int sparks;
+        public double seconds;
+        /// <summary>Chance that a missile on its way to the player goes for the lights instead.</summary>
+        public double chance;
     }
 
-    /// <summary>The guns that shoot back, on land and on the boats.</summary>
+    /// <summary>What the guns on land and on the boats do: a burst of streaks, and a dice at the end of it.</summary>
     [Serializable]
-    public sealed class GunSiteConfig
+    public sealed class GunConfig
     {
-        public double range;
-        public double roundsPerSecond;
-        public double speed;
-        public double spreadDeg;
-        public double burstSeconds;
-        public double pauseSeconds;
-        /// <summary>A round that passes the aircraft this closely hits it.</summary>
-        public double near;
-        /// <summary>Share of the strength of a part that one hit takes.</summary>
-        public double share;
-        /// <summary>Metres above the ground below which they leave an aircraft alone.</summary>
+        public double reach;
+        /// <summary>Metres above the ground below which they do not notice an aircraft.</summary>
         public double lowest;
+        public double burstSeconds;
+        public double restSeconds;
+        /// <summary>Chance that a burst hits someone who flies straight on, and someone who turns.</summary>
+        public double steady;
+        public double turning;
+        /// <summary>Share of the strength of a part that a hit takes.</summary>
+        public double share;
     }
 
-    /// <summary>The missile launchers on the ground.</summary>
+    /// <summary>What the launchers do: a warning, a missile with a clock, and a moment in which a turn dodges it.</summary>
     [Serializable]
     public sealed class LauncherConfig
     {
-        public double range;
-        /// <summary>Share of the range that is left to them once the radar on their island is gone.</summary>
-        public double blind;
-        public double nearest;
-        public double lockSeconds;
-        public double pauseSeconds;
-        /// <summary>No more missiles than this are after the player at the same time.</summary>
-        public int most;
-        public double launchSpeed;
-        public double acceleration;
-        public double topSpeed;
-        public double turnDegPerSecond;
-        /// <summary>A missile that has the player further off its nose than this has lost them.</summary>
-        public double keepDeg;
-        public double life;
-        public double fuse;
-        /// <summary>Share of its strength that the part nearest to the explosion loses.</summary>
-        public double share;
+        public double reach;
         public double lowest;
+        public double warnSeconds;
+        /// <summary>The warning takes so many times longer once the radar on their island is gone.</summary>
+        public double withoutRadar;
+        public double restSeconds;
+        public double pace;
+        public double shortest;
+        public double longest;
+        /// <summary>Whoever turns this far in the last seconds has dodged it.</summary>
+        public double dodgeSeconds;
+        public double dodgeDeg;
+        public double share;
     }
 
     [Serializable]
     public sealed class TargetConfig
     {
         public string kind;
-        /// <summary>What counts as a hit: a ball around its middle.</summary>
-        public double radius;
-        /// <summary>What an aircraft can fly into: a box.</summary>
+        public double health;
+        /// <summary>The box that an aircraft can fly into.</summary>
         public double length;
         public double width;
         public double height;
-        public double strength;
         /// <summary>Metres per second, for what moves.</summary>
         public double speed;
         /// <summary>Points for destroying it.</summary>
