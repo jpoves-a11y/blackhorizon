@@ -9,7 +9,9 @@ and without a phone. It is finished once the criteria that need both are met. Th
 [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md).
 
 Done next to it: the three steps of the third report from the log, which are accidents (step 1), weapons and targets on the ground (step 2)
-and enemy fighters (step 3). What was built and what is still open stands under [Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
+and enemy fighters (step 3), and the [five wishes of 30 December](#the-five-wishes-of-30-december), which are a brake and an engine that count, wiser
+fighters, damage one sees, a view for the bomb, and sound from a phone on silent. What was built and what is still open stands under
+[Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
 
 ## Rules for every milestone
 
@@ -53,7 +55,7 @@ enemy fighters do without: they belong to the arcade fight and follow simple rul
 | Training | Four lessons with grading |
 
 **Main risk:** opponents that cheat or look foolish. Mitigation: they keep to limits of speed, turn and climb that the player's aircraft beats,
-they take turns and show what they are about to do, and hundreds of whole fights run as a test before anyone sees them.
+they show what they are about to do and what helps against it, and hundreds of whole fights run as a test before anyone sees them.
 
 ### Steps 2 and 3 of the third report: weapons and opponents
 
@@ -76,7 +78,7 @@ Agreed with the player on 2026-12-29, after step 1. The handling stays as it is:
 | **Aiming by itself.** A circle lies around the flight path. The game picks the target nearest to its middle; what is inside can be hit. An arrow at the edge shows the way to the nearest one when none is ahead | `Combat/AimCircle.cs`, `Hud/PlaceMark.cs` |
 | **Cannon:** hits whatever is in the circle and near enough, with tracers | `Combat/Battle.cs` |
 | **Missile:** a ring around the target fills up in 0.9 seconds. Then the button is green, and the missile flies to the target on a curve and arrives | `Combat/Battle.cs`, `Combat/Pictures.cs` |
-| **Bomb:** a mark on the ground shows where it will land. Close to a target the mark jumps onto it and the button turns green | `Combat/Battle.cs` |
+| **Bomb:** a mark on the ground shows where it will land. Close to a target the mark jumps onto it and the button turns green. Since 30 December it can also be [aimed by hand](#the-five-wishes-of-30-december) | `Combat/Battle.cs`, `Combat/BombMark.cs` |
 | **Flares:** three times out of four a missile goes for them instead | `Combat/Battle.cs` |
 | Everything comes back by itself in flight, and at once when the aircraft stands at the base | `Combat/WeaponStock.cs`, `FlightSession` |
 | **Thirteen targets** on the two islands without a village and at sea: two radars, two launchers, three gun turrets, three depots and three boats that drive in circles. They have health, burn when they are destroyed and leave wrecks. One can fly into them | `Combat/Targets.cs`, `Combat/TargetSet.cs`, `Gameplay/FlightObstacles.cs`, `tools/art/combat_kit.py` |
@@ -99,7 +101,7 @@ Still open: nobody has played it on a phone, so every number is a first guess. T
 | **Waves in every flight.** The first fighter comes alone, twelve seconds after the wheels are up. Then they come in pairs, on Hard also in threes, with a pause after each wave. None comes during take-off and landing or behind the menus | `Combat/WaveClock.cs`, `Combat/BattleFoes.cs` |
 | **They are easy to find.** They overtake the player and then stay ahead, fast when they are behind and slow when they are in front. They lean into their turns, turn away when they have been in the circle for too long, fly over every hill, and go home after 100 seconds. Far away they are drawn up to 2.6 times as big as they are, because on a phone they would be dots | `Combat/FighterSet.cs`, `Combat/Fighter.cs`, `Gameplay/CombatModels.cs` |
 | **Nothing new to learn.** Circle, ring, cannon and missile work as they do against targets on the ground. While fighters are about, the arrow shows the way to the nearest of them, and targets on the ground count only inside the circle | `Combat/AimCircle.cs`, `Combat/FoeList.cs` |
-| **They take turns with the player.** Before each attack a fighter has been ahead for some seconds, where one can aim at it; only somebody who always turns away from them is attacked without that. One of them attacks at a time, with a burst from close by, or with a missile after a warning of 2.5 seconds. A turn dodges it and flares catch it, as with the missiles of the launchers. A fighter turns away from the player's missile, and sometimes its own flares catch it. One can fly into them | `Combat/BattleFoes.cs` |
+| **They take turns with the player**, since 30 December only on Easy, see [below](#the-five-wishes-of-30-december). Before each attack a fighter has been ahead for some seconds, where one can aim at it; only somebody who always turns away from them is attacked without that. One of them attacks at a time, with a burst from close by, or with a missile after a warning of 2.5 seconds. A turn dodges it and flares catch it, as with the missiles of the launchers. A fighter turns away from the player's missile, and sometimes its own flares catch it. One can fly into them | `Combat/BattleFoes.cs` |
 | **Three levels** in the settings: Easy at the start, Normal, Hard. They change what a hit costs, how often a burst hits, how tough the fighters are, how tightly they turn, how often their flares help, how long they rest, how many come, and how far one has to turn to dodge a missile. The warnings are the same on all three | `Data/Combat/weapons.json`, `Gameplay/GameSettings.cs` |
 | **The guided flight teaches every weapon** after the lighthouse. A fighter that does no harm leads towards a depot, for cannon and missile. Then comes a missile that never hits, for the flares, and the depot, for the bomb. The button of the lesson lights up, the message stands between the thumbs, and a step that nobody does ends by itself | `Gameplay/FlightGuide.cs`, `Hud/FreeSpace.cs` |
 | Fighters shot down in the record and on the card of the loss | `PilotLog`, `LossReport` |
@@ -110,7 +112,7 @@ aircraft and a `Theatre` above it all. What was built are actors: each has a moo
 climb. They cannot lose control, and a few numbers tune them. With three of them the rules of the whole game take about a tenth of a millisecond per
 picture in the preview, no more than without.
 
-What was checked at the end:
+What was checked at the end of step 3:
 
 | Check | Result |
 | --- | --- |
@@ -123,6 +125,36 @@ What was checked at the end:
 | Garbage in flight | None |
 
 Still open: the same as for step 2. Nobody has played against them on a phone or heard them, so the levels are a first guess.
+
+### The five wishes of 30 December
+
+The player asked for them in one message after step 3. All five are done, in Unity and in the preview.
+
+| Wish | What the player gets | Where it is |
+| --- | --- | --- |
+| A brake that slows down much more. Without power, or with a lot of brake, the speed goes down to nothing and the aircraft falls. Realistic for the power of the engine | **Speed comes from the engine.** A steep climb costs speed unless the afterburner pays for it, and a dive gives some. A turn still costs nothing. **The brake stops the aircraft in the air**, and a closed throttle does the same in its own time. Then it falls nose first. Whoever lets go of the brake and gives it power pulls out by itself, some 400 metres lower; whoever goes on braking goes on falling. A word says what to do, and the card after a crash says what it was. With the wheels out everything is as gentle as before. With **Keep clear of the ground** switched on the aircraft never falls. The three other schemes keep their real physics, with a brake twice as strong | `Controls/CruiseControl.cs`, `Controls/ArcadePilot.cs`, `AircraftSystems/WarningSystem.cs` |
+| On Normal and Hard, fighters that are smarter and attack | **They get behind the player** and stay there, burst after burst, and with a missile in the end. The display says so and what helps, "turn hard or brake", and a bar shows how much of it is done. Then the fighter shoots past and is right ahead for five seconds. One that is chased swings back and comes from behind. Two of a wave come from two sides, and while the player is busy with one, the other is quicker. On Hard two attack at a time, but never two from behind and never two missiles. They hold their fire while the player falls. Easy stays as it was | `Combat/FighterSet.cs`, `Combat/BattleFoes.cs`, `Data/Combat/weapons.json` |
+| A wing or any other part that is hit smokes, burns when it is badly damaged, and loses a piece. One notices the damage | **Every blow leaves its mark:** burnt skin with holes, scraps that fly off, and smoke that gets thicker and darker with the next one. A part that has lost some 40% of its strength burns. Flaps, slats, the rudder and the petals of the brake fall off before the part they hang on gives up, and the aircraft flies on without them. Where a part was torn off, it burns for a while. The small picture of the aircraft in the display shows the part in amber and then in red. A repair wipes it all away | `Effects/AirframeWounds.cs`, `FlightPhysics/Structure/AirframeDamage.cs`, `Shaders/Library/Surface.hlsl` |
+| For the bombs, a camera that looks at the ground while the button is held and lets one choose where the bomb falls. Sliding the finger aside cancels | **Hold the button and look down.** The joystick pushes the mark over the ground, the aircraft flies on by itself and turns towards it, and next to a target the mark sticks to it. Let go, and the bomb falls there. Slide the finger over the ring around the button, and there is no bomb. A short tap still drops at once. Turrets hit no better meanwhile, because whoever aims cannot swerve | `Combat/BombMark.cs`, `Gameplay/BombAim.cs`, `Cameras/CameraRigs.cs` |
+| The preview is silent on the phone without headphones | **An iPhone that is switched to silent mutes the sound of a web page**, but not in headphones. The page now counts as music, which is never muted | `preview/web/sound.js` |
+
+What was checked:
+
+| Check | Result |
+| --- | --- |
+| Brake held at 400 knots | 24 km/h after 7.3 seconds. Level again 8.3 seconds after letting go, 418 m lower |
+| Throttle closed at 300 knots | A warning after 9 seconds, a fall after 16 |
+| Throttle at the gate, then with the afterburner | In level flight it gains 6.3 and 13.3 m/s², in a steep climb it loses 1.4 and gains 5.0 |
+| 480 simulated fights of two minutes with four kinds of player, who fly straight on, fly wildly, are still learning or fight well: 360 over the islands on all three levels, 120 between the mountains on Normal | No fighter flew into the ground, and two of them were never closer to each other than 67 m |
+| The player who fights well, in 30 of them on each level | Shoots down 143 of 150 on Easy, 133 of 160 on Normal, 150 of 178 on Hard, and is hit 0, 19 and 82 times. Before, 2 times on Hard |
+| The one who is still learning | Shoots down 110 of 148, 142 of 152 and 133 of 177, and is hit 0, 35 and 194 times |
+| The view of the bomb: opened, pushed onto targets, dropped, cancelled, with every scheme, with keys, with a finger that the system takes away, over hills, at 400 random places | The bomb falls on the mark. Meanwhile the aircraft flies on level and keeps at least 60 m above the hills. In one place of 400 a hill hid the mark |
+| Letting go for a landing with the ground guard off, the same 1,500 approaches as before | In 737 the game said that it would land by itself, and it landed in 736. The last one was let go in a steep dive, 41 m above a hill |
+| Real touches in a browser on three sizes of phone | `preview/check.js`, 42 checks. New among them: the bomb held, pushed, cancelled and dropped, and the sound on something that calls itself an iPhone |
+| Garbage in flight | None |
+
+Still open: nobody has played any of it on a phone. Whether the brake is strong enough, whether the levels are fun, whether the view of the bomb is quick
+to understand, and whether the speaker of a real iPhone now plays, only the player can say.
 
 **For every step**
 
@@ -234,3 +266,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | **Step 2 is done:** weapons and targets on the ground, in Unity and in the preview. The rules are those of an arcade game, circles, clocks and chances, and simpler than first planned |
 | 2026-12-29 | Report: the display should be easier, simpler, intuitive and a little more transparent. A new easy display is the default, in km/h and metres, one thing at a time and nothing under a thumb. The one of before is "Full" in the settings, next to a slider for the transparency |
 | 2026-12-29 | **Step 3 is done:** enemy fighters in waves, on three levels, in Unity and in the preview, and a guided flight that teaches the weapons. Simpler than first planned: the fighters are actors with moods and do not fly the player's flight model. Pictures of it showed two faults, both corrected: the first fighter attacked from behind before one had ever seen it, and at 500 metres it was a dot |
+| 2026-12-30 | Report with five wishes, all done: a brake that stops the aircraft in the air, an engine that decides how fast, and a fall without speed; fighters that get behind the player on Normal and Hard; damage one sees, with smoke, fire and pieces that fall off; a view of the ground while the button of the bomb is held; sound from an iPhone that is switched to silent. In detail under [Milestone 2](#the-five-wishes-of-30-december) |

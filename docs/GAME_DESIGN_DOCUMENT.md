@@ -15,8 +15,8 @@ You are a pilot, not a mission selector. You have a base, an aircraft with your 
 flew yesterday, and a sea that both sides are about to fight over. You can walk to the jet and leave.
 
 The game should be quick in the hand from the first second. The arcade scheme, which everyone starts with, flies where the
-joystick points and never stalls, and a beginner takes off within a minute. One tap in the settings makes a simulation of the
-same aircraft: there a stall is a stall, and a late flare is a hard landing.
+joystick points as long as the aircraft has speed, and a beginner takes off within a minute. One tap in the settings makes a
+simulation of the same aircraft: there a stall is a stall, and a late flare is a hard landing.
 
 ### Pillars
 
@@ -91,7 +91,9 @@ In the arcade scheme:
 
 - The aircraft answers at once and settles by itself. A quarter turn takes three and a half seconds and costs neither height nor
   speed. Half a second after letting go it flies straight and level.
-- Nothing bad happens to a player who looks elsewhere: no stall, no ground, no mountain.
+- Speed comes from the engine. A steep climb spends it, a dive gives some back, and the brake can take all of it. An aircraft that stands
+  still in the air falls.
+- Whoever lets go of the joystick flies on straight and level. Before the aircraft falls or meets the ground, a word and a sound say so.
 - It still looks and sounds like a fighter: wings that lean over, vapour, burner, load.
 
 In the simulation schemes:
@@ -105,7 +107,7 @@ In the simulation schemes:
 
 | Level | Pitch and roll | Speed | Limits |
 | --- | --- | --- | --- |
-| **Arcade** | The joystick says how tight to turn and how steep to climb; its middle is straight and level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and turns and climbs do not slow the aircraft down | Cannot stall. Can hit the ground, and is warned before; the switch **Keep clear of the ground** makes it avoid that by itself. Lands and stops by itself if the player wants |
+| **Arcade** | The joystick says how tight to turn and how steep to climb; its middle is straight and level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and the engine decides how fast the aircraft gets there. A turn costs nothing, a steep climb costs speed unless the afterburner burns | Falls only without speed, after a long time on the brake or with the throttle closed, and catches itself as soon as it is fast enough. Can hit the ground. Is warned before both; the switch **Keep clear of the ground** makes it avoid both by itself. Lands and stops by itself if the player wants |
 | **Simulation** | Direct stick, turn compensation, runway steering help | Manual; the landing speed is kept automatically if the player wants | Angle of attack and g limited by the flight control system |
 | **Advanced** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
 
@@ -132,7 +134,12 @@ In the arcade scheme the joystick is the only thing that steers:
 | Nearly sideways, nearly straight down | Counts as exactly that. A thumb is never exact |
 | Let go | Straight and level |
 
-- **Speed:** the throttle stands for a speed, which is shown above it. The aircraft keeps it in turns and climbs.
+- **Speed:** the throttle stands for a speed, which is shown above it. The engine pushes as hard as it can to get there and keeps the speed in
+  turns. A steep climb slows the aircraft down, unless the afterburner burns, and a dive makes it faster. With the throttle closed nothing keeps
+  the speed up.
+- **Brake:** in the air it slows down hard, from 400 knots to a standstill in about seven seconds. Then the aircraft falls nose first, and the
+  joystick only turns it about. Without the brake and with some power it catches itself after about 400 metres. With the wheels out the brake is
+  gentle and never stops the aircraft in the air.
 - **Landing gear** at any speed: the aircraft slows down first and then lowers it.
 - **Landing:** with the wheels called for on the way to the runway and the joystick let go, the aircraft lands and stops by itself. A touch
   of the joystick takes over, full throttle goes around, and a setting switches this help off.
@@ -162,6 +169,7 @@ reduced camera motion, no information carried by colour alone, adjustable game s
 
 - **Chase:** spring-damped, leans into turns, widens with speed, holds the horizon steady enough to land from.
 - **Cockpit:** head movement under g, look around, instruments that work, reflections in the canopy.
+- **Bomb:** looks down at the ground where the bomb will fall, while its button is held. See [Combat](#the-view-of-the-bomb).
 - **Fly-by, orbit and wing** cameras for replays and photographs.
 
 The flight display is drawn as thin lines that let the picture through. How much, the player decides with a slider. It has two forms:
@@ -186,13 +194,29 @@ path is all the aiming there is; the game picks the target.
 | --- | --- | --- |
 | **Cannon**, 240 shots | Hits whatever is in the circle and near enough | Hold it while it is green |
 | **Missile**, 4 | A ring closes around the target. Once it is full, the missile flies there and arrives | Keep the target in the circle for a moment, then tap |
-| **Bomb**, 4 | A mark on the ground shows where it lands; near a target it jumps onto it | Tap when it turns green |
+| **Bomb**, 4 | A mark on the ground shows where it lands; near a target it jumps onto it | Hold it, move the mark, let go. Or tap when it turns green |
 | **Flares**, 6 | Three times out of four, a missile goes for them | Tap when one comes |
 
 Everything comes back by itself in flight, and at once at the base. Radars, launchers, gun turrets, depots and boats have health, burn and leave
 wrecks. A launcher shows three seconds before that it aims, and a hard turn just before its missile arrives dodges it. Turrets hit someone who turns
 far less often than someone who flies straight on. A radar that is gone makes the launcher of its island slower. The first hit never brings the
 aircraft down.
+
+### The view of the bomb
+
+Flying over a target at the right moment is hard on a phone. Looking down and pointing is not:
+
+| The player | What happens |
+| --- | --- |
+| Holds the button | After a fifth of a second the view glides down to the ground around the mark, close enough to recognise a target. A circle on the ground shows how far the bomb reaches |
+| Moves the joystick, or tilts the phone | The mark goes that way, like a piece on a board. The aircraft flies on level by itself and turns gently towards the mark. Next to a target the mark sticks to it, the circle turns green, and "LET GO!" stands above it. While there is none in the circle, an arrow in it says which way to push |
+| Lets go | The bomb falls, and the view glides back |
+| Slides the finger over the ring around the button | The ring turns red on the way there, and there is no bomb. The camera button does the same |
+| Only taps the button | The bomb falls at once on the mark ahead, for whoever is in a hurry |
+
+The mark cannot go everywhere: ahead of the aircraft, not behind it, and not too far to the side. While the player aims, turrets hit no better than
+somebody who swerves. A missile that comes has to be dodged all the same, and the display says "LET GO AND TURN!". A call, a pause or another app never
+drops a bomb.
 
 ### Enemy fighters
 
@@ -201,18 +225,22 @@ They seek the fight, so that nobody has to search for them: they overtake the pl
 smoke. The farther away they are, the more the picture enlarges them, up to 2.6 times, so that one sees on a phone what one shoots at. The four
 buttons do to them what they do to everything else.
 
-It is a game of turns. First a fighter is ahead for some seconds, and the player can aim at it. Then it may attack. Whoever always turns away from
-them does not get out of it that way: after a while they attack from anywhere.
+On Easy it is a game of turns. First a fighter is ahead for some seconds, and the player can aim at it. Then it may attack. Whoever always turns away
+from them does not get out of it that way: after a while they attack from anywhere. On Normal and Hard they do not wait for their turn. They look for
+the place behind the player, and help each other.
 
 | What they do | What the player sees | What helps |
 | --- | --- | --- |
 | Turn away after a moment in the circle | They lean over and leave to one side | Turn after them; they come back ahead by themselves |
-| Fire a burst from close by | Tracers | Turning. Whoever turns is hit five times less often |
+| Fire a burst from close by | Tracers | Turning. Whoever turns is hit half as often |
+| Get behind the player and stay there, burst after burst, with a missile in the end. Normal and Hard only | "BEHIND YOU!", what helps, an arrow, and a bar that shows how much of it is done | A hard turn, or the brake for a second. Then the fighter shoots past and is right ahead for five seconds |
+| Swing back when they are chased, or come from the other side while the player is busy. Normal and Hard only | The arrow | Leaving the first one alone |
 | Aim with a missile for 2.5 seconds | A word, an arrow, a beep that gets faster | The same as against a launcher: a hard turn at the end, or flares |
 | Turn away from the player's missile, sometimes with flares | A bang beside them instead of on them | The next missile, or the cannon |
 
-Only one of them attacks at a time, and never while a missile is still on its way. After 100 seconds they fly home. They are actors and no simulated
-aircraft: each has a mood and a goal, and keeps to limits that the player's aircraft beats.
+One of them attacks at a time, on Hard two, but never two from behind and never while a missile is still on its way. They hold their fire while the
+player falls out of the sky. After 100 seconds they fly home. They are actors and no simulated aircraft: each has a mood and a goal, and keeps to limits
+that the player's aircraft beats.
 
 ### Later weapons
 
@@ -244,6 +272,17 @@ What breaks depends on what hits what, and how fast. Realistic, and sometimes po
 The player sees where the parts end up: the camera stays with the largest one until it lies still, and the card then says what was hit and what
 broke. Whoever brings a damaged aircraft back and stops gets it repaired on the spot.
 
+One sees the damage long before something breaks:
+
+| How bad it is | What one sees |
+| --- | --- |
+| The first hit | Burnt skin with holes where it hit, scraps that fly off, a thin band of smoke from that part. In the small picture of the aircraft the part turns amber |
+| A quarter of its strength gone | Thicker and darker smoke, and the first panel falls off: a flap, the rudder, a petal of the brake. A slat goes later. The aircraft flies on without them |
+| Some 40% of its strength gone | Flames, larger with every blow. In the small picture the part turns red |
+| Gone | The part breaks off, and the place where it was burns for some seconds and smokes on |
+
+Smoke and flames are thinner where they would hide the way ahead from the camera.
+
 Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences.
 
 ### How hard it is
@@ -252,15 +291,19 @@ Three levels in the settings, for fighters and for what shoots from the ground. 
 
 | | Easy, the start | Normal | Hard |
 | --- | --- | --- | --- |
-| Fighters at once | 2 | 2 | 3 |
+| Fighters in the first wave, and at most | 1, 2 | 1, 2 | 2, 3 |
+| So many of them attack at a time | 1 | 1 | 2 |
+| They get behind the player | never | often | nearly always |
 | A fighter falls after | 1 missile, or 1.2 s of cannon | 2 missiles, or 1.7 s | 3 missiles, or 2.6 s |
 | Its flares catch a missile | 15% | 35% | 55% |
 | Its turns, compared with Normal | 80% | 100% | 125% |
-| A burst hits somebody who flies straight on | 18% | 30% | 45% |
+| A burst of a fighter hits somebody who flies straight on, and somebody who turns | 24%, 12% | 40%, 20% | 60%, 30% |
+| A burst of a turret | 18%, 4% | 30%, 6% | 45%, 9% |
 | A hit costs, compared with Normal | 60% | 100% | 150% |
-| Pauses, compared with Normal | 150% | 100% | 50% |
-| Seconds a fighter is ahead before it attacks | 6 | 4 | 2 |
+| Pause after a wave | 38 s | 20 s | 13 s |
+| Peace between two attacks | 14 s | 3 s | 2.5 s |
 | Turn that dodges a missile | 18° | 30° | 45° |
+| Turn that shakes off a fighter, or time on the brake | | 70°, 0.9 s | 105°, 1.4 s |
 
 The warnings are the same on every level, and so is the way to dodge, a turn in the last three seconds: what one has learned stays true. The joystick
 all the way to one side is enough on each of them, even for somebody who needs a moment to notice.

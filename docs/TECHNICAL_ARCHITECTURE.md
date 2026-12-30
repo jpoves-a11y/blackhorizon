@@ -71,7 +71,7 @@ The names in the first column are those of the project brief.
 | **FlightPhysics** | `Scripts/FlightPhysics` | Complete for conventional aircraft |
 | **AircraftController** | `Scripts/Controls`, `FlightPhysics/FlightControl` | Complete: four schemes, assistance, flight control computer |
 | **AircraftSystems** | `Scripts/AircraftSystems`; engine, fuel, gear and structure in `FlightPhysics` | Rig, moving parts, warnings, engine, fuel, gear, brakes, flaps, an airframe that breaks part by part. Failures of systems: M2 |
-| **CameraSystem** | `Scripts/Cameras` | Chase, cockpit, fly-by, orbit, wreck |
+| **CameraSystem** | `Scripts/Cameras` | Chase, cockpit, fly-by, orbit, wreck, and down on the mark of a bomb |
 | **WeatherSystem** | `Gameplay/Weather.cs`, `FlightPhysics/Environment`, `World/SkyClock.cs` | Three conditions, wind, gusts, day cycle. Moving fronts: M3 |
 | **WorldStreaming** | `Scripts/World`, `Game/Rendering/TerrainView`, `TreeView` | One region, streamed. More regions: M3, M5 |
 | **InputSystem** | `Game/Controls`, `Scripts/Controls` | Touch, tilt, keyboard, game controller |
@@ -112,7 +112,11 @@ PilotInput ─► FlightControlComputer ─► Actuators ─► aerodynamics ┐
   one consistent aircraft: load, angle of attack, engine, sound, vapour.
 - **Structure.** `AirframeDamage` keeps the health of thirteen parts, described in the aircraft's data file: where a part is, how much it stands,
   what it weighs, which share of the lift it carries. A lost part takes its lift, control, mass and drag balance with it, so an aircraft without a
-  wing tip flies crooked by itself, and one without a wing cannot be held. The help of the arcade scheme fades with the damage.
+  wing tip flies crooked by itself, and one without a wing cannot be held. The help of the arcade scheme fades with the damage. Seven panels hang
+  on them (flaps, slats, rudder, petals of the brake) and come off when the part that carries them has worn down so far. Losing one is no accident.
+- **What damage looks like.** `AirframeWounds` only watches those books. Every blow, whoever dealt it, leaves a burnt spot at its place and throws
+  scraps; smoke and flames follow from how much of its strength a part has lost. The shader gets eight spots (`_BH_Wounds`) and paints soot, bare
+  metal and holes there, so no second set of textures is needed. Smoke is a ribbon close by it and puffs further away, thinner where it would hide the way ahead.
 - **Contact.** `HullContacts` tests the parts against the ground, the sea and whatever `IObstacles` knows near them. Blows are shared: a part
   takes what the speed across the surface and its own toughness say, and pushes the aircraft by the rest. Sliding wears parts down.
   `WorldObstacles` answers for buildings, masts, vehicles, parked aircraft and trees, from the same lists the picture is drawn from.
@@ -138,10 +142,17 @@ nothing: it is a game of circles, clocks and chances.
 - **`CombatDirector`** connects it with the flight. Buttons go in; smoke, sounds, damage through `AircraftSimulation.Hit`, words for the display
   and the shaking of the camera come out. `CombatModels` and `CombatLights` list what has to be drawn, for both front ends.
 - **Targets** are obstacles as well (`FlightObstacles`), so one can fly into them. No tree grows where one stands.
-- **Fighters** (`FighterSet`) are actors and no simulated aircraft. Each has a mood, roaming, attacking, passing, breaking, leaving or falling, and
-  every mood is a goal to fly to and a clock. It turns towards the goal, no tighter than the data allows, and leans into the turn. Before it moves it
-  looks at the ground up to nine seconds ahead and climbs in time. `WaveClock` says when the next ones come. `BattleFoes.cs` lets one of them attack
-  at a time, and only one that the player has seen ahead for a while (`Fighter.shown`). When none was for a long time, any of them may.
+- **The bomb** has a mark on the ground, `BombMark`. By itself it runs ahead of the aircraft. While the button is held, `BombAim` in `Gameplay` gives
+  the joystick to the mark, lets the aircraft fly on level behind the ground guard, whatever the scheme, and sends the camera down to it. The mark is
+  pushed about like a piece on a board, inside a field ahead of the aircraft, and sticks to a target next to it. Nobody computes where a bomb would
+  fall: it flies a drawn curve to the mark. Letting go of the button drops it. A finger that slid away, that the system took, a call or a pause do not.
+- **Fighters** (`FighterSet`) are actors and no simulated aircraft. Each has a mood, roaming, attacking, passing, breaking, hunting, overtaking, leaving
+  or falling, and every mood is a goal to fly to and a clock. It turns towards the goal, no tighter than the data allows, and leans into the turn.
+  Before it moves it looks at the ground up to nine seconds ahead and climbs in time. `WaveClock` says when the next ones come.
+- **Who may attack** is decided in `BattleFoes.cs`: so many at a time as the level says, and never while a missile is on its way. On Easy only one that
+  the player has seen ahead for a while (`Fighter.shown`); when none was for a long time, any of them may. With wits (`LevelConfig.wits`) a dice may
+  send it behind the player instead, where it hunts: burst after burst and a missile in the end, until the player has turned or braked enough
+  (`Fighter.shaken`). Then it overtakes and is an easy target for some seconds. Nobody shoots while the player falls.
 - **One list of foes.** `FoeList` numbers targets and fighters together, so circle, ring, cannon and missile need no second rule. While fighters are
   about, targets on the ground count only inside the circle.
 - **Levels.** `Battle.Difficulty` picks a row of factors from the data file. It can change in flight.
@@ -190,6 +201,8 @@ ground that is drawn elsewhere, and the region costs no storage.
   up to three background threads build them; the main thread uploads at most three per frame. A chunk is replaced only when
   all four of its children are ready, so holes cannot appear. Skirts hide the seams between levels.
 - **Trees:** 512 m tiles with up to 1,296 trees, placed by a seeded function in the background, drawn as instances from one buffer.
+- **A second place:** both streamers take one more point (`Also`) and keep the ground and the trees around it ready as well. The view of the bomb needs
+  that: it looks from close by at a place far ahead of the aircraft. It gets ready as soon as there is a mark, before anybody holds the button.
 - **Airfield:** runway, taxiways, markings, buildings and lamps come from `AirfieldLayout`, which physics and rendering share.
 - **Sea and sky:** functions of position, wind and time.
 
@@ -286,7 +299,8 @@ keys, controller ─────────┘        ▲
   lands on its side of the screen; every other finger looks around.
 - The four weapon buttons stand beside brake and gear and are there in the air while `TouchControls.Armed` is set, which `CombatDirector` does.
   Each shows how many are left, a ring that closes while more come back, and turns green when now is the moment (`ShowStock`). The cannon
-  works while held (`CannonHeld`), the other three raise one command per press.
+  works while held (`CannonHeld`), missile and flares raise one command per press. The bomb goes when its button is let go (`BombHeld`, `BombSlide`),
+  so there is time to aim and to change one's mind. A key and a button of the controller count in the same way.
 - A finger's number is a name and not an amount. Unity counts from zero; browsers on the iPhone use huge and negative numbers. The core
   accepts any of them, and the preview (`web/fingers.js`) also translates them and lets go of fingers the browser forgot.
 - `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
@@ -294,8 +308,13 @@ keys, controller ─────────┘        ▲
 - `ArcadePilot` is the pilot behind the arcade scheme. `ArcadeDemand` reads the joystick as "how tight" and "how steep" and ignores the
   lesser direction unless it is meant. The pilot turns that into a rate of turn and a path angle, flies them with the same stick a
   player has, and requests the rest as `PathHelp`. On the wheels it keeps the aircraft between the edges of the runway.
-- `CruiseControl` gives the throttle its meaning in the arcade scheme: a speed. It also looks after the speed on the way in to land and
-  slows down before the wheels come out.
+- `CruiseControl` gives the throttle its meaning in the arcade scheme: a speed, and says how hard the aircraft may change its own to get there. With the
+  wheels up that is what the engine gives at this height, half as much again, less what the air and the climb take; `PathHelp` only pays for turns.
+  Closed throttle or brake take the speed down to nothing. It also looks after the speed on the way in to land and slows down before the wheels
+  come out. With the wheels out, or with **Keep clear of the ground** switched on, `PathHelp` covers whatever the engine lacks.
+- **The fall.** An aircraft that is too slow to be carried is left to its weight: `ArcadePilot.Falling` points the nose at the ground, the joystick
+  only turns it about, and the brake holds it back a little. Fast enough and off the brake, it flies again and pulls out by itself. `WarningSystem`
+  says so seconds before, and nothing else at that moment.
 - `PathGuard` works while the aircraft lands by itself, and all the time if the player switches **Keep clear of the ground** on. It tells the pilot
   the lowest and the highest path angle that are safe now: from the ground ahead, the speed, and the load the
   aircraft can still pull, which is little with the gear down. On the way to the runway (`RunwayAhead.Clearance`) it asks for less height
@@ -393,7 +412,7 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 904 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 1,123 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
@@ -401,9 +420,10 @@ they can also be loaded from JSON in headless tests; story facts are named value
 | The preview played with touches on three sizes of phone | `node preview/check.js` | Playwright with its Chromium |
 
 The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless thumbs
-loose on the arcade one, hold its landing help to its promises, fly into every kind of thing that can be hit, bring aircraft home without a
-wing tip or a tailplane, hit every kind of target with every weapon, dodge what comes back and take what they do not dodge, let fighters and
-three kinds of player meet in 360 whole fights, look for words, marks and messages under every button of six screens, compare the flight
+loose on the arcade one, hold its landing help to its promises, brake until the aircraft falls and catch it again, fly into every kind of thing
+that can be hit, bring aircraft home without a wing tip or a tailplane, look for burnt skin where something hit, hit every kind of target with
+every weapon, push the mark of a bomb onto targets and change their mind, dodge what comes back and take what they do not dodge, let fighters and
+four kinds of player meet in 480 whole fights, look for words, marks and messages under every button of six screens, compare the flight
 model with a published check case, verify that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a
 save half-way.
 
@@ -414,11 +434,14 @@ save half-way.
 | Own rigid body | Unity physics (PhysX) | Double precision, fixed 240 Hz, deterministic, testable without Unity |
 | Tables from wind tunnel data | Lift and drag formulas | Stall, adverse yaw and control weakness come for free and feel coherent |
 | Arcade handling as an extra push on the flight path | A second, simpler flight model; or tuning the real one until it turns quickly | One aircraft for both. The simulation schemes keep the published data, and switching in flight has no seam |
+| In the arcade scheme only turns are free: speed comes from the engine | A throttle that keeps its speed whatever happens; or real drag in turns as well | The first took the engine and the brake out of the game. The second makes quick turns, which are the fun of it, a punishment |
 | The joystick is the only thing that steers in the arcade scheme | Pointing at the picture | Tried and taken out: players look for a joystick, and the picture is then free for looking around |
 | Ground as a function | Height map tiles | No storage, no seams, physics and picture always agree. Regions with hand-made shapes will combine both |
 | Own frame inside URP | Standard URP path with post-processing | One light model for everything, fewer passes, shared with the preview |
 | A fight of circles, clocks and chances | Simulated shells and missiles that steer | Easy to play and to tune, the same at every frame rate, and nothing can miss at high speed by accident. What flies only has to look right |
 | Enemy fighters are actors with a mood, a goal and limits | The player's flight model with an autopilot | They stay where the fight is fun, cannot lose control, cost next to nothing and are tuned with a few numbers. Wingmen, whom one watches from close by, will fly the real model |
+| A bomb is aimed by pushing its mark over the ground | Flying over the target at the right moment | The moment is hard to hit on a phone, and one looks at the mark instead of the target. A short tap still does it the old way |
+| Damage is painted by the shader and computed from the books of the airframe | Textures of a damaged aircraft; an effect for every kind of hit | It is where the hit was, for weapons and mountains alike, on any model, and a repair needs no work |
 | An easy flight display, the full one as a choice | One display for everybody | A pilot's display takes practice. Speed, height, direction and one word at the right time do not |
 | Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |
 | A part is hidden by shrinking its bones | Separate models of broken aircraft | Every combination of missing parts works, pieces fit where they broke, and nothing more has to be drawn by an artist |
@@ -432,6 +455,7 @@ save half-way.
 - Fighters keep clear of the ground, of each other and of the player, but not of masts and buildings. One that was shot down is gone where it hits the
   ground and leaves only smoke.
 - Broken pieces do not touch each other or anything but ground and sea.
+- Eight burnt spots at most. A ninth takes the place of the smallest one.
 - Standard URP materials are not drawn until the pass described in section 7 exists.
 - Requires reversed depth and structured buffers in vertex shaders: Metal, Direct3D 11/12 or Vulkan. OpenGL is not supported.
 - The picture of the Scene view in the Editor is empty; the game is visible in the Game view while playing.

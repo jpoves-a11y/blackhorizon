@@ -25,8 +25,9 @@ python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 `build.py web`, `build.py art` and `build.py runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
 
 `node preview/check.js` then plays it on three sizes of phone in a browser without a window, with real touches on the buttons the game draws: pause,
-cannon with one thumb while the other steers, bomb, flares, a missile when its button turns green, a fighter, the whole guided flight from the menu to
-the card of the landing, and the settings of the display and the level. It takes about 20 seconds and needs Playwright with its Chromium.
+cannon with one thumb while the other steers, a bomb by a tap, one aimed through the view of the ground and one cancelled, flares, a missile when its
+button turns green, a fighter, the whole guided flight from the menu to the card of the landing, the settings of the display and the level, and the sound
+on something that calls itself an iPhone. It takes about half a minute and needs Playwright with its Chromium.
 
 ## Files
 
@@ -37,7 +38,7 @@ the card of the landing, and the settings of the display and the level. It takes
 
 ## Controls
 
-Touch: joystick on the left, throttle, weapons, brake and gear on the right; a finger in the rest of the view looks around. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause, F cannon, V missile, X bomb, T flares. Any standard gamepad also works.
+Touch: joystick on the left, throttle, weapons, brake and gear on the right; a finger in the rest of the view looks around. The rest depends on the steering chosen in Settings. The mouse works like one finger. Keyboard: arrows or WASD steer, Q and E rudder, Shift and Z throttle, Space brakes, G landing gear, C view, R recentre the tilt, Esc pause, F cannon, V missile, X bomb (hold it to aim, C cancels), T flares. Any standard gamepad also works.
 
 Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and the permission it asks for.
 
@@ -45,3 +46,4 @@ Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and
 
 - Measured only with software rendering in Chromium. Speed on real phones and graphics cards is not measured yet; the picture quality adapts itself to the frame rate.
 - The sounds are synthesised placeholders and were checked by their spectra, not by ear.
+- An iPhone that is switched to silent mutes the sound of web pages, except in headphones. `web/sound.js` asks to be treated like music, which is not muted. That has not been heard on a real iPhone yet.

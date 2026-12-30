@@ -18,7 +18,7 @@ fighters on the way, in English or Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, a simple flight display and a full one, cockpit displays, three cameras, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 904 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 1,123 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
 | **Later milestones** | Other aircraft to fly, wingmen, the campaign, the walkable base, the living open world |
@@ -72,7 +72,10 @@ language at the top of the main menu or in **Settings**.
 
 The joystick comes to where your thumb lands. A finger in the rest of the picture only looks around.
 
-The throttle is at the right edge; push through the notch for the afterburner. In Arcade it sets the speed, and the aircraft keeps that speed.
+The throttle is at the right edge; push through the notch for the afterburner. In Arcade it sets the speed, and the engine gets the aircraft there: a
+steep climb costs speed unless the afterburner burns. **BRAKE** slows down hard. Hold it long enough, or close the throttle, and the speed goes down to
+nothing: the aircraft falls nose first. Let go of the brake, push the throttle up, and it catches itself some 400 metres lower.
+
 **To land**, bring the runway in front of you, tap **GEAR** and let go of the joystick: the aircraft slows down, lands and stops by itself. Whoever
 wants to land by hand switches **Landing help** off.
 
@@ -83,19 +86,21 @@ turns green when now is the moment:
 | --- | --- |
 | **CANNON** | Hold it. It hits whatever is in the circle and near enough |
 | **MISSILE** | Tap it once the ring around the target is full |
-| **BOMB** | Tap it when the mark on the ground lies on a target |
+| **BOMB** | Hold it to look down at the ground. The joystick moves the mark while the aircraft flies on by itself. Let go, and the bomb falls there; slide your finger aside, and there is no bomb. Or tap it when it is green: that drops at once |
 | **FLARES** | Tap it when a missile comes. A hard turn just before it arrives works, too |
 
 Thirteen targets wait on two islands and at sea, and an arrow shows the way to the nearest. What you use comes back by itself, and at once when you
 stand at the base.
 
 **Enemy fighters** come in every flight, first one, then two, with pauses between them, and never while you take off or land. You do not have to search:
-they overtake you and stay ahead, and the arrow points to them. The weapons work on them in the same way. Turn when one shoots at you. **Settings >
-Enemy fighters** chooses between **Easy**, **Normal** and **Hard**, where up to three come at once.
+they overtake you and stay ahead, and the arrow points to them. The weapons work on them in the same way. Turn when one shoots at you. On **Normal** and
+**Hard** they also get behind you and stay there: turn hard or brake, and the one behind shoots past, right into your circle. **Settings > Enemy
+fighters** chooses between **Easy**, **Normal** and **Hard**, where up to three come at once and two attack at a time.
 
 **Everything solid can be hit.** Touch the ground, the sea, a tree or a building, and what breaks depends on what touched it: without a wing tip or a
-part of the tail the aircraft flies crooked and can be brought home, without a wing it falls. Land it, stop, and it is repaired. Whoever would rather
-not crash switches **Keep clear of the ground** on.
+part of the tail the aircraft flies crooked and can be brought home, without a wing it falls. One sees it coming: a part that was hit smokes, loses
+flaps and other panels, and burns when it is about to give up. Land it, stop, and it is repaired. Whoever would rather not crash switches **Keep clear of
+the ground** on; then the aircraft does not run out of speed either.
 
 **Settings** also has the **Flight display**, simple with km/h and metres or full with every instrument, and its **Transparency**, the size,
 the sensitivity and the direction of the joystick and a left-handed layout; **Arrange the controls** moves each of them to where your thumbs want
@@ -110,7 +115,7 @@ it. The steering can be changed in flight from the pause screen.
 | Landing gear | G | A |
 | Cannon | F | X |
 | Missile | V | Press the right stick |
-| Bomb | X | D-pad down |
+| Bomb: tap to drop, hold to aim, View cancels | X | D-pad down |
 | Flares | T | Press the left stick |
 | View | C | Y |
 | Pause | Esc or P | Menu |

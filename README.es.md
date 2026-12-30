@@ -19,7 +19,7 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 904 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 1.123 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
@@ -73,9 +73,13 @@ cambia en la parte superior del menú principal o en **Ajustes**.
 
 El joystick aparece donde pongas el pulgar. Un dedo en el resto de la imagen solo sirve para mirar alrededor.
 
-La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En Arcade fija la velocidad, y el avión la
-mantiene. **Para aterrizar**, pon la pista delante, toca **TREN** y suelta el joystick: el avión frena, aterriza y se detiene solo. Si prefieres
-aterrizar tú, desactiva **Ayuda al aterrizar**.
+La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En Arcade fija la velocidad, y el motor lleva el
+avión hasta ella: subir muy empinado cuesta velocidad, salvo con la poscombustión. **FRENO** frena con mucha fuerza. Si lo mantienes el tiempo
+suficiente, o si cierras la potencia, la velocidad baja hasta cero y el avión cae en picado. Suelta el freno y sube la potencia, y se recupera solo unos
+400 metros más abajo.
+
+**Para aterrizar**, pon la pista delante, toca **TREN** y suelta el joystick: el avión frena, aterriza y se detiene solo. Si prefieres aterrizar tú,
+desactiva **Ayuda al aterrizar**.
 
 **Armas.** En el aire aparecen cuatro botones junto al pulgar derecho. Vuela de forma que un objetivo quede dentro del círculo; el juego apunta por ti
 y un botón se pone verde cuando es el momento:
@@ -84,7 +88,7 @@ y un botón se pone verde cuando es el momento:
 | --- | --- |
 | **CAÑÓN** | Mantenlo pulsado. Acierta a lo que esté dentro del círculo y lo bastante cerca |
 | **MISIL** | Tócalo cuando el anillo del objetivo esté completo |
-| **BOMBA** | Tócalo cuando la marca del suelo esté sobre un objetivo |
+| **BOMBA** | Mantenlo pulsado para mirar al suelo. El joystick mueve la marca mientras el avión vuela solo. Al soltar, la bomba cae ahí; si deslizas el dedo hacia un lado, no hay bomba. O tócalo cuando esté en verde: la tira al momento |
 | **BENGALAS** | Tócalo cuando venga un misil. También sirve girar fuerte justo antes de que llegue |
 
 Hay trece objetivos en dos islas y en el mar, y una flecha indica el camino al más cercano. Lo que gastas vuelve solo, y de golpe si te paras en la
@@ -92,11 +96,13 @@ base.
 
 Los **cazas enemigos** llegan en todos los vuelos, primero uno y después de dos en dos, con pausas entre oleadas y nunca mientras despegas o aterrizas.
 No hay que buscarlos: te adelantan, se quedan delante y la flecha los señala. Las armas funcionan igual con ellos. Gira cuando uno te dispare. En
-**Ajustes > Cazas enemigos** eliges entre **Fácil**, **Normal** y **Difícil**, donde vienen hasta tres a la vez.
+**Normal** y **Difícil** también se ponen detrás de ti y se quedan ahí: gira fuerte o frena, y el que te sigue te adelanta y queda justo en tu círculo.
+En **Ajustes > Cazas enemigos** eliges entre **Fácil**, **Normal** y **Difícil**, donde vienen hasta tres a la vez y atacan dos.
 
 **Contra todo lo sólido se puede chocar.** Si tocas el suelo, el mar, un árbol o un edificio, lo que se rompe depende de con qué te das: sin una punta del
-ala o parte de la cola el avión vuela torcido y puedes volver a casa; sin un ala, cae. Aterriza, párate y se repara. Si prefieres no estrellarte, activa
-**Protección contra el suelo**.
+ala o parte de la cola el avión vuela torcido y puedes volver a casa; sin un ala, cae. Se ve venir: la parte dañada echa humo, pierde flaps y otras
+piezas, y arde cuando está a punto de ceder. Aterriza, párate y se repara. Si prefieres no estrellarte, activa **Protección contra el suelo**; con ella el
+avión tampoco se queda sin velocidad.
 
 En **Ajustes** están también la **Pantalla de vuelo**, sencilla con km/h y metros o completa con todos los instrumentos, y su **Transparencia**, el
 tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares.
@@ -111,7 +117,7 @@ La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 | Tren de aterrizaje | G | A |
 | Cañón | F | X |
 | Misil | V | Pulsar el joystick derecho |
-| Bomba | X | Cruceta abajo |
+| Bomba: un toque la tira, mantener apunta, Vista cancela | X | Cruceta abajo |
 | Bengalas | T | Pulsar el joystick izquierdo |
 | Vista | C | Y |
 | Pausa | Esc o P | Menú |

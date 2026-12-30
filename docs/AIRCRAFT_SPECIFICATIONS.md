@@ -105,6 +105,16 @@ water less, and a blow that is shared by several parts counts less for each.
 | Nose | 8 m/s | | 350 kg |
 | Nose leg / main leg | 5 / 6 m/s, or 5.5 m/s of sink on landing | | 90 / 170 kg |
 
+Seven panels fall off by themselves when the part that carries them has worn down so far. They make the damage visible and hardly change the handling.
+Their weight is counted in the table above.
+
+| Panel | On | Falls off when so much of its strength is gone | Weight |
+| --- | --- | --- | --- |
+| Flap, each | Wing | 28% | 40 kg |
+| Slat, each | Wing | 55% | 20 kg |
+| Rudder | Fin | 28% | 35 kg |
+| Petals of the speed brake, right / left | Engine | 28% / 50% | 15 kg |
+
 ### Data sources and accuracy
 
 - Below Mach 0.6 the aerodynamic tables come from NASA Technical Paper 1538 (1979), a public-domain wind tunnel data set, in
@@ -120,12 +130,12 @@ water less, and a blow that is shared by several parts counts less for each.
 
 | System | Milestone 1 | Later |
 | --- | --- | --- |
-| Engine | Spool, afterburner, fuel flow, flame-out without fuel | Start sequence, damage, fire |
+| Engine | Spool, afterburner, fuel flow, flame-out without fuel, smoke and fire when it is hit | Start sequence, loss of thrust from damage |
 | Fuel | One quantity, affects mass and balance | Tanks, transfer, leaks, refuelling |
-| Structure | Thirteen parts that wear, break off and change the handling | Fire, leaks |
+| Structure | Thirteen parts that wear, smoke, burn, break off and change the handling, and seven panels | Fire that spreads, leaks |
 | Gear | Extension, brakes, steering, breaks leg by leg, warnings | Emergency extension, tyre failure |
 | Flaps | Automatic with gear | Damage, asymmetric failure |
-| Speed brake | Yes | |
+| Speed brake | Open in 0.9 seconds, drag coefficient 0.15, twice that of a real one (`EST`). In the arcade scheme it can stop the aircraft in the air | |
 | Flight display | An easy form in km/h and metres, a full one with all instruments, marks for the fight | |
 | Weapons | Cannon with 240 shots, four missiles, four bombs, six flares. All of them come back in flight. Rules of an arcade game, see the [design document](GAME_DESIGN_DOCUMENT.md#7-combat) | More kinds of missile and bomb, chosen in the hangar |
 | Cockpit | Working displays, animated stick and throttle | Touchable switches, damage |

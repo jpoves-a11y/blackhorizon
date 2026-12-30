@@ -38,7 +38,7 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Ground surfaces | Poly Haven scans, CC0, recoloured | Final for this region | More layers for snow, desert and city regions |
 | Region and airfield maps | `tools/dotnet/WorldBake`, from the game's own terrain function | Final by construction | Rebaked when the terrain changes |
 | Clouds, sky, sea noise | `tools/art`, by script | Final | |
-| Burner, smoke, spray, vapour, lamps; flares, tracers, explosions and fires of the fight | Shaders | Prototype | Tuning by an effects artist on a device |
+| Burner, smoke, spray, vapour, lamps; flares, tracers, explosions and fires of the fight; burnt skin, smoke and flames of a damaged aircraft | Shaders | Prototype | Tuning by an effects artist on a device |
 | Engine, wind, tyre and cabin loops | `tools/audio`, synthesised | **Placeholder** | Recordings, see section 5 |
 | Clicks, gear, touchdown, warnings, crash, weapons and explosions | `tools/audio`, synthesised | **Placeholder** | Recordings and designed sounds |
 | Menu theme | `tools/audio`, synthesised sketch | **Placeholder** | A composed and recorded theme |
@@ -114,6 +114,10 @@ The first level is used up to 45 m, the second up to 130 m, the third beyond tha
 bones to nothing, and a flying piece by shrinking everything else, so there are no separate models. Every break therefore needs a dark closing
 face on **both** sides of the cut, made of vertices that belong to one side only. `tools/art/kestrel_airframe.py` builds them and refuses to
 export a mesh in which they poke through the skin.
+
+*Panels* fall off in the same way, and earlier: the bones `Flaperon`, `Slat`, `Rudder`, `BrakeUp` and `BrakeLow`. They are bodies of their own with a
+gap around them, so the only thing to watch is that one does not look into the aircraft where they were. Burnt skin and holes are painted by the shader
+wherever something hit, so the model needs no second set of textures.
 
 The rig file `Data/Aircraft/<name>_rig.json` gives each bone its parent, pivot and motions, the places of the cockpit displays and the
 points where lamps, trails and vapour start. Its axes are those of the simulation: x forward, y right, z down. If a new model moves a
