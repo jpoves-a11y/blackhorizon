@@ -710,7 +710,7 @@ namespace BlackHorizon.Hud
             }
 
             canvas.Width = 1.9;
-            Message(canvas, w, Warning.Stall, Words.Stall, HudPalette.Danger, blink, cx, ref y);
+            Message(canvas, w, Warning.Stall, f.braking ? Words.BrakeOff : Words.Stall, HudPalette.Danger, blink, cx, ref y);
             Message(canvas, w, Warning.EngineOut, Words.EngineOut, HudPalette.Danger, blink, cx, ref y);
             Message(canvas, w, Warning.GearUp, Words.GearUp, HudPalette.Danger, blink, cx, ref y);
             Message(canvas, w, Warning.SinkRate, Words.SinkRate, HudPalette.Danger, blink, cx, ref y);

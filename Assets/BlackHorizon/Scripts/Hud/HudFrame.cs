@@ -48,6 +48,8 @@ namespace BlackHorizon.Hud
         /// <summary>Corners of the glass in aircraft axes, counter-clockwise as the pilot sees them.</summary>
         public Vec3d[] combiner;
         public Warning warnings;
+        /// <summary>The player holds the brake. Too slow, that is the first thing to stop.</summary>
+        public bool braking;
         public HudNotice notice;
         /// <summary>What the aircraft has lost, or nothing.</summary>
         public AirframeDamage damage;

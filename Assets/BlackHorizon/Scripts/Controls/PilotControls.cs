@@ -39,11 +39,14 @@ namespace BlackHorizon.Controls
         /// <summary>The button for the wheels is there this close to the runway, metres, and wherever the aircraft is this slow, knots.</summary>
         private const double WheelsNear = 15000;
         private const double WheelsSlow = 260;
+        /// <summary>The least speed to fly away with once the wheels are up again, knots.</summary>
+        private const double AwayKnots = 230;
 
         private readonly ControlSettings _settings;
         private readonly CruiseControl _cruise;
         private readonly double _wheelsKnots;
         private bool _wasArcade;
+        private bool _hadWheels;
         private bool _onGround;
         private bool _stopping;
 
@@ -59,12 +62,14 @@ namespace BlackHorizon.Controls
         /// <summary>What was sent to the aircraft last frame. The cockpit stick and throttle follow it.</summary>
         public PilotInput Last { get; private set; }
         public bool ArcadeActive => _settings.scheme == ControlScheme.Arcade;
+        /// <summary>The player holds the brake.</summary>
+        public bool Braking { get; private set; }
         /// <summary>The landing speed is looked after, until the player takes hold of the throttle.</summary>
         public bool AutomaticPower => ApproachPower.Active || ArcadeActive && _cruise.Landing;
         /// <summary>Left alone from here, the aircraft lands and comes to a stop by itself.</summary>
         public bool LandsItself => ArcadeActive && (_onGround ? _stopping : Landing.Descending);
-        /// <summary>The speed the throttle stands for in the arcade scheme, calibrated knots. Zero where it stands for power.</summary>
-        public double CruiseKnots => ArcadeActive ? _cruise.Wanted : 0;
+        /// <summary>The speed the throttle stands for in the arcade scheme, calibrated knots. Less than nothing where it stands for power.</summary>
+        public double CruiseKnots => ArcadeActive ? _cruise.Wanted : -1;
 
         public PilotControls(ControlSettings settings, AircraftConfig aircraft)
         {
@@ -84,8 +89,8 @@ namespace BlackHorizon.Controls
             Touch.SetContext(t.weightOnWheels, gearDown);
             // In the arcade scheme the throttle stands for a speed in the air, everywhere else for power.
             Touch.Throttle.Set(!ArcadeActive || t.weightOnWheels ? t.throttle
-                : gearDown ? 0 : CruiseControl.Lever(t.calibratedKnots, Touch.Throttle.Gate));
-            GearDown = gearDown;
+                : gearDown ? 0 : CruiseControl.Lever(Math.Max(t.calibratedKnots, CruiseControl.Slowest), Touch.Throttle.Gate));
+            GearDown = _hadWheels = gearDown;
             GearWaiting = _stopping = false;
             Gyro.Recentre();
             Arcade.Reset(state, t.weightOnWheels);
@@ -158,6 +163,13 @@ namespace BlackHorizon.Controls
                 ? ArcadeDemand.From(SimMath.Clamp(f.hardware.roll + f.hardware.yaw, -1, 1), f.hardware.pitch, _settings, Landing.Share)
                 : ArcadeDemand.From(Touch.ThumbRight, Touch.ThumbPull, _settings, Landing.Share);
             bool wheels = GearDown || GearWaiting;
+            if (_hadWheels && !wheels && !leverHeld && Touch.Throttle.Value < CruiseControl.Lever(AwayKnots, Touch.Throttle.Gate))
+            {
+                // The help on the way in has closed the throttle, and closed it would stop the aircraft with the wheels up.
+                Touch.Throttle.Set(CruiseControl.Lever(AwayKnots, Touch.Throttle.Gate));
+            }
+
+            _hadWheels = wheels;
             Landing.Update(f.state, t, f.runway, wheels, _settings.landingHelp && !_cruise.ClimbingAway, demand.Steering, dt);
             if (t.weightOnWheels)
             {
@@ -179,9 +191,9 @@ namespace BlackHorizon.Controls
             }
             else
             {
-                bool brake = Touch.BrakeHeld || f.hardware.brake;
-                demand.acceleration = _cruise.Update(t, Touch.Throttle, leverHeld, wheels,
-                    _settings.landingHelp ? Landing.ToGo : null, brake, dt, out input.throttle);
+                demand.braking = Touch.BrakeHeld || f.hardware.brake;
+                demand.acceleration = _cruise.Update(t, Touch.Throttle, leverHeld, wheels, _settings.landingHelp ? Landing.ToGo : null,
+                    demand.braking, _settings.groundGuard, Arcade.Falling, f.damage?.Thrust ?? 1, dt, out input.throttle);
                 _stopping = _cruise.Landing;
             }
 
@@ -223,7 +235,8 @@ namespace BlackHorizon.Controls
 
         private void Brakes(in ControlFrame f, bool onGround, ref PilotInput input)
         {
-            bool combined = Touch.BrakeHeld || f.hardware.brake || ArcadeActive && _stopping && onGround;
+            Braking = Touch.BrakeHeld || f.hardware.brake;
+            bool combined = Braking || ArcadeActive && _stopping && onGround;
             bool wheels = Touch.WheelBrakeHeld || combined && onGround;
             input.speedBrake = combined || Touch.SpeedBrakeOn ? 1 : ArcadeActive ? _cruise.SpeedBrake : ApproachPower.SpeedBrake;
             if (!wheels)

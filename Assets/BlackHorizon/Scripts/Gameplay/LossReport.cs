@@ -22,6 +22,8 @@ namespace BlackHorizon.Gameplay
         public bool unharmed;
         /// <summary>Nobody had lowered the wheels.</summary>
         public bool wheelsUp;
+        /// <summary>It had run out of speed and fell.</summary>
+        public bool fell;
         /// <summary>What the player had shot down and destroyed in this flight.</summary>
         public int fighters;
         public int targets;
@@ -36,6 +38,11 @@ namespace BlackHorizon.Gameplay
             if (key != null)
             {
                 text.Append(texts.Format(key, Figures.Speed(texts, knots, everyday)));
+            }
+
+            if (fell)
+            {
+                text.Append(text.Length > 0 ? " " : "").Append(texts["lost.fell"]);
             }
 
             if (unharmed)

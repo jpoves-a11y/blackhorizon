@@ -14,8 +14,14 @@ namespace BlackHorizon.FlightPhysics
         private const double ContactHeight = 30;
         /// <summary>The strongest push the arcade scheme gets, m/s^2.</summary>
         private const double MostHelp = 95;
-        /// <summary>Slower than this the path has no direction worth bending.</summary>
+        /// <summary>The nose follows the path without delay from this speed on, m/s. The slower it is, the more it lags.</summary>
         private const double SlowestHelped = 35;
+        /// <summary>In slow flight the nose turns no faster than this, rad/s, and follows the way over the ground: the wind would turn it about.</summary>
+        private const double SlowNose = 1.3;
+        private const double SlowFlight = 30;
+        private const double FastFlight = 60;
+        /// <summary>Nearly at a standstill the nose goes where the aircraft is about to fall. That counts like this many m/s downwards.</summary>
+        private const double AboutToFall = 7;
         /// <summary>The help builds up over this many seconds after lift-off.</summary>
         private const double HelpDelay = 0.4;
         /// <summary>How closely the nose follows a helped flight path, 1/s: the rates, and the angles to the airflow.</summary>
@@ -366,7 +372,7 @@ namespace BlackHorizon.FlightPhysics
         {
             Vec3d v = _state.velocity;
             double speed = v.Magnitude;
-            if (!wanted.active || _wasOnGround || speed < SlowestHelped || _contacts.SinceTouch < TouchPause || !_damage.Controllable)
+            if (!wanted.active || _wasOnGround || _contacts.SinceTouch < TouchPause || !_damage.Controllable)
             {
                 _helpShare = 0;
                 _push = Vec3d.Zero;
@@ -374,20 +380,26 @@ namespace BlackHorizon.FlightPhysics
             }
 
             _helpShare = Math.Min(1, _helpShare + StepSize / HelpDelay);
-            Vec3d missing = Vec3d.Cross(wanted.turning, v) + v * (wanted.acceleration / speed) - acceleration;
+            Vec3d along = wanted.falling || speed < 1 ? _state.attitude.Rotate(new Vec3d(1, 0, 0)) : v / speed;
+            Vec3d missing = Vec3d.Cross(wanted.turning, v) + along * wanted.acceleration - acceleration;
+            missing.z += wanted.falling ? SimMath.StandardGravity : 0;
             _push = missing * (_helpShare * Math.Min(1, MostHelp * _damage.Authority / Math.Max(1e-6, missing.Magnitude)));
             acceleration += _push;
 
             // The nose turns with the path, keeps the angle of attack the flight control computer asks for and no sideslip. It
             // does not chase gusts, and just before a landing it points along the runway instead of into the wind.
             double landing = _gear.Position * (1 - SimMath.SmoothStep(LinedUpHeight, 4 * LinedUpHeight, agl));
-            Vec3d air = _state.attitude.InverseRotate(v - wind * (1 - landing));
-            double sa = Math.Sin(flow.alpha), ca = Math.Cos(flow.alpha);
+            double fast = SimMath.SmoothStep(SlowFlight, FastFlight, speed);
+            Vec3d path = v - wind * (fast * (1 - landing));
+            path.z += AboutToFall * (1 - SimMath.SmoothStep(AboutToFall, 3 * AboutToFall, speed));
+            Vec3d air = _state.attitude.InverseRotate(path);
+            double alpha = SimMath.Lerp(Math.Atan2(air.z, air.x), flow.alpha, fast);
+            double sa = Math.Sin(alpha), ca = Math.Cos(alpha), most = SimMath.Lerp(SlowNose, 100, fast);
             double straighten = HelpedAngles * Math.Atan2(air.y, Math.Max(SlowestHelped, air.x));
             Vec3d rates = _state.attitude.InverseRotate(wanted.turning) + new Vec3d(
                 ca * wanted.rolling - sa * straighten,
-                HelpedAngles * (_computer.AlphaCommand - flow.alpha),
-                sa * wanted.rolling + ca * straighten);
+                SimMath.Clamp(HelpedAngles * (_computer.AlphaCommand - alpha), -most, most),
+                SimMath.Clamp(sa * wanted.rolling + ca * straighten, -most, most));
             angular = Vec3d.Lerp(angular, (rates - _state.angularVelocity) * HelpedRates, _helpShare);
         }
 
@@ -646,7 +658,7 @@ namespace BlackHorizon.FlightPhysics
             double pressure = SimMath.SmoothStep(1500, 12000, flow.dynamicPressure);
             double separated = SimMath.SmoothStep(13, 25, alphaDeg) * SimMath.Lerp(0.35, 1, pressure);
             double transonic = 0.22 * SimMath.SmoothStep(0.90, 0.96, flow.mach) * (1 - SimMath.SmoothStep(1.02, 1.08, flow.mach)) * pressure;
-            double brake = 0.25 * _surfaces.speedBrake * pressure;
+            double brake = 0.4 * _surfaces.speedBrake * pressure;
             t.buffet = _wasOnGround ? 0 : SimMath.Clamp01(separated + transonic + brake);
 
             double skid = 0;

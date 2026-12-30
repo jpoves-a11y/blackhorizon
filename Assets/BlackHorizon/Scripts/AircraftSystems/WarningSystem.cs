@@ -27,6 +27,9 @@ namespace BlackHorizon.AircraftSystems
     {
         private const double LowFuelFraction = 0.08;
         private const double BingoFraction = 0.22;
+        /// <summary>In the arcade scheme the speed itself tells, in calibrated knots: below the first it is too low, and above the second it is enough again.</summary>
+        private const double TooSlow = 150;
+        private const double FastEnough = 165;
 
         private readonly AircraftConfig _config;
         private readonly double[] _held = new double[32];
@@ -50,7 +53,8 @@ namespace BlackHorizon.AircraftSystems
 
         /// <param name="ground">Nothing while something else keeps the aircraft clear of the ground.</param>
         /// <param name="agile">It is flown in the arcade scheme, which pulls out of a dive in half the distance.</param>
-        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, bool agile, double dt)
+        /// <param name="falling">It ran out of speed and falls.</param>
+        public void Update(in RigidState state, in FlightTelemetry t, IGroundModel ground, bool agile, bool falling, double dt)
         {
             _airborneSeconds = t.weightOnWheels ? 0 : _airborneSeconds + dt;
             bool flying = _airborneSeconds > 2.5;
@@ -60,8 +64,10 @@ namespace BlackHorizon.AircraftSystems
             double alphaDeg = t.alpha * SimMath.Rad2Deg;
             double alphaLimit = SimMath.Lerp(_config.control.alphaLimitDeg, _config.control.alphaLimitGearDownDeg, t.gear);
 
-            Set(Warning.PullUp, flying && ground != null && ImpactAhead(state, t, ground, agile), 0.12, 0.5, dt);
-            Set(Warning.Stall, flying && alphaDeg > alphaLimit - (Is(Warning.Stall) ? 2.5 : 1.0), 0.1, 0.4, dt);
+            // Whoever has no speed left cannot pull up. One thing at a time.
+            bool slow = falling || agile && !t.gearHandleDown && t.calibratedKnots < (Is(Warning.Stall) ? FastEnough : TooSlow);
+            Set(Warning.PullUp, flying && !slow && ground != null && ImpactAhead(state, t, ground, agile), 0.12, slow ? 0 : 0.5, dt);
+            Set(Warning.Stall, flying && (slow || alphaDeg > alphaLimit - (Is(Warning.Stall) ? 2.5 : 1.0)), 0.1, 0.4, dt);
             Set(Warning.EngineOut, !t.engineRunning, 0, 0, dt);
             // Low, slow and descending without wheels is a landing about to go wrong.
             Set(Warning.GearUp, flying && !t.gearHandleDown && agl < 900 && t.calibratedKnots < 185 && sinkFpm > 250

@@ -140,6 +140,8 @@ namespace BlackHorizon.Gameplay
         private const double OneAccident = 10;
         /// <summary>Seconds after which contact counts as a new one.</summary>
         private const double OneTouch = 1.5;
+        /// <summary>An aircraft that hits the ground this many seconds after it fell for want of speed was lost to that.</summary>
+        private const double AfterFall = 5;
         /// <summary>Seconds between the sounds of pieces that come down; closer together they only make noise.</summary>
         private const double BetweenThuds = 0.09;
 
@@ -166,6 +168,7 @@ namespace BlackHorizon.Gameplay
         private double _lastBreak;
         private double _touchKnots;
         private double _lastTouch;
+        private double _lastFall;
         private bool _lost;
         private int _wreck;
         private Vec3d _wreckVelocity;
@@ -372,7 +375,7 @@ namespace BlackHorizon.Gameplay
             SinceCrash = _sinceLost = _standing = 0;
             _loss = default;
             _firstCause = CrashCause.None;
-            _firstBreak = _lastBreak = _lastTouch = _lastThud = -1000;
+            _firstBreak = _lastBreak = _lastTouch = _lastThud = _lastFall = -1000;
             CrashCause = CrashCause.None;
             _lost = false;
             _wreck = 0;
@@ -536,8 +539,10 @@ namespace BlackHorizon.Gameplay
             }
 
             Repair(t, pilot, dt);
+            bool falling = Controls.ArcadeActive && Controls.Arcade.Falling;
+            _lastFall = falling ? _time : _lastFall;
             bool guarded = Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
-            Warnings.Update(Aircraft.State, t, guarded ? null : Ground, Controls.ArcadeActive, dt);
+            Warnings.Update(Aircraft.State, t, guarded ? null : Ground, Controls.ArcadeActive, falling, dt);
             Warning raised = Warnings.Active & ~_lastWarnings;
             _lastWarnings = Warnings.Active;
             if (raised != Warning.None)
@@ -812,6 +817,8 @@ namespace BlackHorizon.Gameplay
             _loss.cause = begun || resting ? _firstCause : cause;
             _loss.knots = begun || resting ? _firstKnots
                 : _time - _lastTouch < OneTouch ? _touchKnots : Aircraft.State.velocity.Magnitude * SimMath.MsToKnots;
+            double after = (begun ? _firstBreak : _time) - _lastFall;
+            _loss.fell = !resting && after < AfterFall && after > -OneBlow;
             Log.aircraftLost += cause == CrashCause.Stranded ? 0 : 1;
             Warnings.Reset();
             _lastWarnings = Warning.None;
@@ -952,6 +959,7 @@ namespace BlackHorizon.Gameplay
                 cockpit = Camera.Mode == CameraMode.Cockpit,
                 combiner = _glass,
                 warnings = Warnings.Active,
+                braking = Controls.Braking,
                 notice = _noticeAge < NoticeSeconds ? _notice : HudNotice.None,
                 damage = Aircraft.Damage,
                 runway = _runways.Active,

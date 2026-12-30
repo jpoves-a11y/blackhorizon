@@ -14,6 +14,8 @@ namespace BlackHorizon.Controls
         public double agility;
         /// <summary>Change of speed along the path, m/s^2.</summary>
         public double acceleration;
+        /// <summary>The player holds the brake.</summary>
+        public bool braking;
 
         public bool Steering => turn != 0 || climb != 0;
 
@@ -43,7 +45,7 @@ namespace BlackHorizon.Controls
     /// The pilot behind the arcade scheme. The joystick says how tight to turn and how steep to climb; its middle means
     /// straight and level. This class flies the aircraft there with the same controls a pilot has, and asks the simulation
     /// for the <see cref="PathHelp"/> that wings and engine cannot give, so that a turn is quick at any speed and costs
-    /// neither height nor speed.
+    /// neither height nor speed. Only an aircraft that is too slow to fly falls, and flies again once it is fast enough.
     /// </summary>
     public sealed class ArcadePilot
     {
@@ -73,6 +75,20 @@ namespace BlackHorizon.Controls
         private const double LoopAfter = 3;
         private const double LoopEntry = 50 * SimMath.Deg2Rad;
         private const double LoopKnots = 185;
+        /// <summary>
+        /// Slower than this, in calibrated knots at a normal weight, the wings no longer carry the whole aircraft and it sinks. Once
+        /// it hardly moves, m/s, or goes down steeply it falls, until it is fast enough to fly again.
+        /// </summary>
+        private const double StallKnots = 105;
+        private const double NormalMass = 10360;
+        private const double Standstill = 5;
+        /// <summary>With the wheels out and slower than this, m/s, it has only bounced or rolled over an edge. Nothing helps it then.</summary>
+        private const double Bouncing = 35;
+        private const double FallBegins = 35 * SimMath.Deg2Rad;
+        private const double FliesAgain = 140;
+        /// <summary>How fast the joystick turns a falling aircraft about, radians per second, and how briskly it does.</summary>
+        private const double FallingTurn = 75 * SimMath.Deg2Rad;
+        private const double FallingRoll = 100 * SimMath.Deg2Rad;
         /// <summary>What the wings pull beyond level flight, in g. The help beyond physics does the rest.</summary>
         private const double MostLoad = 4.6;
         /// <summary>Wings and tail are kept off the ground below this height, metres: always with the guard, a little without.</summary>
@@ -101,6 +117,8 @@ namespace BlackHorizon.Controls
         public bool AvoidingTerrain { get; private set; }
         /// <summary>-1..1, how tight the aircraft turns now, for a view that looks where it is going.</summary>
         public double Turning => _thumb;
+        /// <summary>It ran out of speed and falls, until it is fast enough again.</summary>
+        public bool Falling { get; private set; }
 
         public ArcadePilot(AircraftConfig config)
         {
@@ -110,7 +128,7 @@ namespace BlackHorizon.Controls
         public void Reset(in RigidState state, bool onGround)
         {
             _wasOnGround = _takingOff = onGround;
-            _climbingOut = _looping = false;
+            _climbingOut = _looping = Falling = false;
             Hold(state, onGround);
         }
 
@@ -140,6 +158,7 @@ namespace BlackHorizon.Controls
             {
                 Roll(state, t, f.runway, demand, ref input);
                 _wasOnGround = true;
+                Falling = false;
                 return;
             }
 
@@ -153,7 +172,16 @@ namespace BlackHorizon.Controls
             input.turnCompensation = 0;
             input.runwayAssist = false;
             input.yaw = 0;
-            if (Math.Abs(t.gamma) < 1.47)
+            double carried = t.calibratedKnots / StallKnots;
+            carried *= carried * NormalMass / (_limits.EmptyMass + t.fuelKg);
+            Falling = Falls(state, t, carried, demand, !guarded && !input.gearDown);
+            if (Falling)
+            {
+                Fall(demand, state, t, ref input, dt);
+                return;
+            }
+
+            if (Math.Abs(t.gamma) < 1.47 && t.groundSpeedKnots > Standstill)
             {
                 // Straight up or down the course means nothing; the last one stays.
                 _course = t.track;
@@ -210,13 +238,32 @@ namespace BlackHorizon.Controls
                 return;
             }
 
-            _rising = SimMath.Damp(_rising, SimMath.Clamp(3 * (gamma - t.gamma), -push, pull), 9, dt);
+            // Wings that carry less than the aircraft weighs let it sink, however far back the joystick is.
+            double sinking = carried < 1 && !guarded ? (carried - Math.Cos(t.gamma)) * G / Math.Max(3, state.velocity.Magnitude) : pull;
+            _rising = SimMath.Damp(_rising, Math.Min(sinking, SimMath.Clamp(3 * (gamma - t.gamma), -push, pull)), 9, dt);
             var right = new Vec3d(-Math.Sin(_course), Math.Cos(_course), 0);
 
             // The wings carry the aircraft at the bank they have, and as much of the manoeuvre as they can.
             double lift = Math.Cos(t.gamma) + speed * _rising / G, lean = Math.Cos(leaning);
             double load = lift * (lean > 0 ? lean / Math.Max(lean * lean, 0.04) : Math.Max(lean, -0.6));
             Fly(new Vec3d(0, 0, _turning) + right * _rising, load, Rolling * SimMath.WrapPi(bank - leaning), demand, t, ref input);
+            input.help.active = !input.gearDown || state.velocity.Magnitude > Bouncing;
+        }
+
+        private bool Falls(in RigidState state, in FlightTelemetry t, double carried, in ArcadeDemand demand, bool may)
+            => Falling ? t.calibratedKnots < FliesAgain || demand.braking
+                : may && (state.velocity.Magnitude < Standstill || carried < 0.8 && t.gamma < -FallBegins);
+
+        // Its weight takes it down, nose first. All the joystick does is turn it about, which is how the player picks the way out.
+        private void Fall(in ArcadeDemand demand, in RigidState state, in FlightTelemetry t, ref PilotInput input, double dt)
+        {
+            _thumb = SimMath.Damp(_thumb, demand.turn, 6, dt);
+            _course = SimMath.WrapPi(_course + _thumb * FallingTurn * dt);
+            _rising = _turning = _pulled = 0;
+            _looping = _climbingOut = AvoidingTerrain = false;
+            Target = Direction(_course, -1.2);
+            Fly(new Vec3d(0, 0, _thumb * FallingTurn), 0, SimMath.Clamp(-Rolling * BankAcrossPath(state, t), -FallingRoll, FallingRoll), demand, t, ref input);
+            input.help.falling = true;
         }
 
         private void Fly(in Vec3d turning, double load, double rolling, in ArcadeDemand demand, in FlightTelemetry t, ref PilotInput input)
@@ -249,10 +296,10 @@ namespace BlackHorizon.Controls
             MostLoad * SimMath.SmoothStep(110, 380, t.calibratedKnots));
 
         // Angle between the wings' lift and the vertical plane of the flight path, positive leaning right.
-        private static double BankAcrossPath(in RigidState state, in FlightTelemetry t)
+        private double BankAcrossPath(in RigidState state, in FlightTelemetry t)
         {
-            Vec3d path = Direction(t.track, t.gamma);
-            var right = new Vec3d(-Math.Sin(t.track), Math.Cos(t.track), 0);
+            Vec3d path = Direction(_course, t.gamma);
+            var right = new Vec3d(-Math.Sin(_course), Math.Cos(_course), 0);
             Vec3d lift = state.attitude.Rotate(new Vec3d(0, 0, -1));
             return Math.Atan2(Vec3d.Dot(lift, right), Vec3d.Dot(lift, Vec3d.Cross(right, path)));
         }

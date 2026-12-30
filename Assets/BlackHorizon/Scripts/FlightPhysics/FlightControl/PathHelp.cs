@@ -18,5 +18,10 @@ namespace BlackHorizon.FlightPhysics
         public double rolling;
         /// <summary>Change of speed along the path, m/s^2, whatever engine and drag say.</summary>
         public double acceleration;
+        /// <summary>
+        /// Too slow for the wings: the aircraft falls, and its nose follows. The turn then is one about the vertical, and the
+        /// acceleration comes on top of the weight and points where the nose does.
+        /// </summary>
+        public bool falling;
     }
 }

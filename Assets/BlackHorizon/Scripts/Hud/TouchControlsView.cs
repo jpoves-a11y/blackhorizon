@@ -10,7 +10,7 @@ namespace BlackHorizon.Hud
         /// <summary>0..50 up to military power, 100 with full afterburner.</summary>
         public double enginePower;
         public bool burning;
-        /// <summary>Zero where the throttle stands for power.</summary>
+        /// <summary>Less than nothing where the throttle stands for power.</summary>
         public double wantedKnots;
         public double knots;
         /// <summary>Write the speed in km/h and only while the player moves the lever, and leave the marks beside it away.</summary>
@@ -128,7 +128,7 @@ namespace BlackHorizon.Hud
 
             // What answers the lever comes up behind it: it lags, and seeing that teaches patience.
             double power = reading.enginePower;
-            double answer = reading.wantedKnots > 0 ? CruiseControl.Lever(reading.knots, lever.Gate)
+            double answer = reading.wantedKnots >= 0 ? CruiseControl.Lever(reading.knots, lever.Gate)
                 : power <= 50 ? power / 50 * lever.Gate : lever.Gate + (power - 50) / 50 * (1 - lever.Gate);
             c.Color = VectorCanvas.WithAlpha(reading.burning ? HudPalette.Caution : HudPalette.Accent, a * 0.55);
             c.FillRect(x - slot, bottom, 2 * slot, travel * SimMath.Clamp01(answer));
@@ -166,7 +166,7 @@ namespace BlackHorizon.Hud
             else if (!reading.easy || w.Pressed)
             {
                 c.Color = Ink(a);
-                double value = reading.wantedKnots <= 0 ? lever.Value / lever.Gate * 100
+                double value = reading.wantedKnots < 0 ? lever.Value / lever.Gate * 100
                     : reading.easy ? Math.Round(reading.wantedKnots * SimMath.KnotsToMs * 0.36) * 10 : reading.wantedKnots;
                 c.Number((int)Math.Round(value), x, ty, 11, TextAlign.Centre);
             }

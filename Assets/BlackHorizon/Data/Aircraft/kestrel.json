@@ -133,7 +133,7 @@
       "flapLift": 0.24,
       "flapDrag": 0.022,
       "flapPitch": -0.02,
-      "speedBrakeDrag": 0.07,
+      "speedBrakeDrag": 0.15,
       "speedBrakePitch": 0.0,
       "storesDrag": 0.001
     }
@@ -231,7 +231,7 @@
     "leadingEdgeRate": 25.0,
     "flapLimit": 20.0,
     "flapSeconds": 3.0,
-    "speedBrakeSeconds": 1.6
+    "speedBrakeSeconds": 0.9
   },
   "control": {
     "maxLoadFactor": 9.0,
