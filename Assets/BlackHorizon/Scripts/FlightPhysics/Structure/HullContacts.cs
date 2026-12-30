@@ -212,7 +212,7 @@ namespace BlackHorizon.FlightPhysics
                     continue;
                 }
 
-                for (int i = 0; i < AirframeDamage.PartCount; i++)
+                for (int i = 0; i < AirframeDamage.Structural; i++)
                 {
                     var part = (AirframePart)i;
                     if (part != AirframePart.Engine && _damage.Has(part) && !_damage.Destroyed && (part < AirframePart.NoseGear || gear > 0.6))
@@ -277,7 +277,7 @@ namespace BlackHorizon.FlightPhysics
             _raise(new FlightEvent { kind = FlightEventKind.HullScrape, cause = cause, severity = severity, part = point, position = at });
         }
 
-        /// <summary>Hurts a part. Whatever comes off is reported and pulls at the rest. True when something did.</summary>
+        /// <summary>Hurts a part. Whatever comes off is reported and pulls at the rest. True when the part itself did.</summary>
         /// <param name="kick">What the rest feels when it comes off, per kilogram of what was lost, m/s in world axes.</param>
         public bool Strike(in RigidState body, AirframePart part, double loss, CrashCause cause, double severity, string point,
             in Vec3d at, in Vec3d kick)
@@ -315,7 +315,7 @@ namespace BlackHorizon.FlightPhysics
             {
                 kind = FlightEventKind.PartLost, cause = cause, severity = severity, part = point, parts = lost, position = at,
             });
-            return true;
+            return (lost & AirframeDamage.Bit(part)) != 0;
         }
 
         private static CrashCause CauseOf(ObstacleKind kind)

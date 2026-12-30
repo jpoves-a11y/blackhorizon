@@ -8,6 +8,9 @@ namespace BlackHorizon.Hud
     {
         /// <summary>Points on the screen for one metre.</summary>
         private const double Scale = 3.1;
+        /// <summary>A part with less of its strength than this shows that it has been hit, and with less than that how badly.</summary>
+        private const double Hit = 0.98;
+        private const double Badly = 0.6;
 
         public static void Draw(VectorCanvas canvas, AirframeDamage damage, double cx, double cy, double alpha, bool blink)
         {
@@ -21,13 +24,14 @@ namespace BlackHorizon.Hud
                 }
 
                 bool there = damage.Has(part);
-                // Wheels only matter once they are missing, and an engine once it suffers.
-                if (part >= AirframePart.NoseGear && there || part == AirframePart.Engine && damage.Health(part) > 0.95)
+                double health = damage.Health(part);
+                // Wheels and panels only matter once they are missing, and an engine once it suffers.
+                if (part >= AirframePart.NoseGear && there || part == AirframePart.Engine && health > Hit)
                 {
                     continue;
                 }
 
-                uint color = !there ? HudPalette.Danger : damage.Health(part) > 0.95 ? HudPalette.Muted : HudPalette.Caution;
+                uint color = health < Badly ? HudPalette.Danger : health < Hit ? HudPalette.Caution : HudPalette.Muted;
                 canvas.Color = VectorCanvas.WithAlpha(color, alpha * (there ? 0.8 : 1));
                 double dx = p.to.y - p.from.y, dy = p.to.x - p.from.x, length = Math.Sqrt(dx * dx + dy * dy);
                 double thick = part == AirframePart.Fin ? 0.22 : p.halfWidth;

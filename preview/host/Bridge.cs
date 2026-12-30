@@ -41,6 +41,7 @@ namespace BlackHorizon.Preview
     {
         private const int StateSize = 1024;
         private const int BonesAt = 512;
+        private const int WoundsAt = 400;
         private const int OwnLampsAt = 128;
         private const int EventStride = 8;
         // A piece of an aircraft: id, parts, soot, place from the eye, three axes; then its bones like those of the aircraft.
@@ -317,6 +318,10 @@ namespace BlackHorizon.Preview
             }
         }
 
+        /// <summary>For preview/check.js and for pictures: a blow that takes a share of its strength from a part of the aircraft.</summary>
+        [JSExport]
+        internal static void Harm(int part, double share) => _session.Aircraft.Hit((AirframePart)part, share, CrashCause.Gunfire, _session.Position);
+
         /// <summary>
         /// For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, how many targets still stand, which of
         /// the four buttons say "now", one bit each, and how many fighters are in the air and have been shot down.
@@ -427,8 +432,9 @@ namespace BlackHorizon.Preview
             }                                                               // 106
 
             WriteBones(State, BonesAt, s.Pose, ~s.Aircraft.Damage.Missing);
+            s.Trails.Wounds.Marks.CopyTo(State, WoundsAt);
             WritePieces(s.Trails.Debris, camera.position);
-            State[107] = s.Trails.Puffs.Write(Puffs, origin, camera.position);
+            State[107] = s.Trails.WritePuffs(Puffs, origin, camera.position);
             State[108] = s.Trails.WriteTrails(Trails, TrailCounts, origin, camera.position);
             State[112] = (float)s.Weather.CloudBase;
             State[113] = (float)s.Weather.CloudTop;
@@ -484,7 +490,7 @@ namespace BlackHorizon.Preview
                     continue;
                 }
 
-                Pieces[at + 1] = piece.parts & 0xffff;
+                Pieces[at + 1] = piece.parts & 0xffffff;
                 Pieces[at + 2] = (float)piece.scorch;
                 Turn(Pieces, at + 4, piece.position - eye);
                 Turn(Pieces, at + 7, piece.attitude.Rotate(new Vec3d(0, 1, 0)));

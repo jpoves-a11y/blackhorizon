@@ -792,7 +792,14 @@ namespace BlackHorizon.Gameplay
                 fire: 0, floats: 2 + 3 * Math.Abs(debris.Scatter(1).x));
             bool wing = (e.parts & (AirframeDamage.Bit(AirframePart.LeftWing) | AirframeDamage.Bit(AirframePart.RightWing))) != 0;
             Trails.Tear(at, s.velocity, mass, fuel: wing);
-            if (_time - _lastBreak > OneAccident || damage.Missing == e.parts)
+            if ((e.parts & ~AirframeDamage.Panels) == 0)
+            {
+                // A panel is no accident.
+                Raise(SessionCue.PartLost, 0, at, e.cause, e.parts);
+                return;
+            }
+
+            if (_time - _lastBreak > OneAccident || (damage.Missing & ~AirframeDamage.Panels) == (e.parts & ~AirframeDamage.Panels))
             {
                 _firstCause = e.cause;
                 _firstKnots = s.velocity.Magnitude * SimMath.MsToKnots;
@@ -811,7 +818,7 @@ namespace BlackHorizon.Gameplay
         // From here on the player only watches. What counts is what the accident began with, not the last blow of it.
         private void Lose(CrashCause cause)
         {
-            _loss.parts = Aircraft.Damage.Missing;
+            _loss.parts = Aircraft.Damage.Missing & ~AirframeDamage.Panels;
             _loss.fighters = Combat?.Battle.FightersDown ?? 0;
             _loss.targets = Combat == null ? 0 : Combat.Battle.Targets.Count - Combat.Battle.Targets.Standing;
             if (_lost)
@@ -840,7 +847,7 @@ namespace BlackHorizon.Gameplay
             bool afloat = e.cause == CrashCause.Ditched, resting = afloat || e.cause == CrashCause.Stranded;
             AirframeDamage damage = Aircraft.Damage;
             _loss.shattered = !resting && Violence(e.severity, Aircraft.State.velocity) > 0.5
-                && (damage.Missing == 0 || _time - _firstBreak < OneBlow);
+                && ((damage.Missing & ~AirframeDamage.Panels) == 0 || _time - _firstBreak < OneBlow);
             _loss.resting = resting;
             _loss.afloat = afloat;
             _loss.unharmed = resting && damage.Controllable && damage.Has(AirframePart.Nose);
@@ -884,17 +891,18 @@ namespace BlackHorizon.Gameplay
                 double violence = Violence(e.severity, onward);
                 foreach (AirframePart part in Shed)
                 {
-                    uint bit = AirframeDamage.Bit(part);
-                    if ((left & bit) == 0 || Aircraft.Damage.Config(part) == null || 0.5 + 0.5 * debris.Scatter(1).x > violence)
+                    if ((left & AirframeDamage.Bit(part)) == 0 || Aircraft.Damage.Config(part) == null || 0.5 + 0.5 * debris.Scatter(1).x > violence)
                     {
                         continue;
                     }
 
-                    left &= ~bit;
+                    // It takes along what hangs on it and is still there.
+                    uint piece = Aircraft.Damage.With(part) & left;
+                    left &= ~piece;
                     bool wing = part == AirframePart.LeftWing || part == AirframePart.RightWing;
                     Vec3d thrown = onward * (0.75 + 0.2 * debris.Scatter(1).x) + debris.Scatter(5 + 9 * violence);
                     thrown.z = -(2 + 13 * violence * Math.Abs(debris.Scatter(1).x));
-                    debris.Throw(Aircraft.Config, bit, Pose, s.position, s.attitude, thrown, s.angularVelocity + debris.Scatter(3 + 5 * violence),
+                    debris.Throw(Aircraft.Config, piece, Pose, s.position, s.attitude, thrown, s.angularVelocity + debris.Scatter(3 + 5 * violence),
                         fire: water ? 0 : wing ? EffectsDirector.WingBurns : 0, floats: 1 + 3 * Math.Abs(debris.Scatter(1).x));
                 }
 
@@ -919,17 +927,17 @@ namespace BlackHorizon.Gameplay
         internal void Raise(SessionCue cue, double value = 0, Vec3d position = default, CrashCause cause = CrashCause.None, uint parts = 0)
             => EventRaised?.Invoke(new SessionEvent
             {
-                cue = cue, value = value, cause = cause, parts = parts, position = position, loudness = Loudness(cue, value, position),
+                cue = cue, value = value, cause = cause, parts = parts, position = position, loudness = Loudness(cue, value, position, parts),
             });
 
         // Harder contacts are louder, distant ones softer.
-        private double Loudness(SessionCue cue, double value, in Vec3d position)
+        private double Loudness(SessionCue cue, double value, in Vec3d position, uint parts)
         {
             switch (cue)
             {
                 case SessionCue.Touchdown: return Math.Min(1, 0.35 + 0.2 * value);
                 case SessionCue.Scrape: return Math.Min(1, 0.3 + 0.1 * value);
-                case SessionCue.PartLost: return Math.Min(1, 0.6 + 0.02 * value);
+                case SessionCue.PartLost: return (parts & ~AirframeDamage.Panels) == 0 ? 0.4 : Math.Min(1, 0.6 + 0.02 * value);
                 case SessionCue.Debris: return Math.Min(0.9, 0.09 * value) * 45 / Math.Max(45, Vec3d.Distance(position, Camera.Pose.position));
                 case SessionCue.Explosion: return Math.Min(1, 0.7 * value) * Math.Sqrt(300 / Math.Max(300, Vec3d.Distance(position, Camera.Pose.position)));
                 case SessionCue.AircraftHit: return Math.Min(1, 0.4 + 0.6 * value);

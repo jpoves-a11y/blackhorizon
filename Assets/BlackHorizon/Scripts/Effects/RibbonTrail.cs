@@ -27,6 +27,7 @@ namespace BlackHorizon.Effects
             public Vec3d position;
             public double strength;
             public double age;
+            public float shade;
         }
 
         private readonly Point[] _points;
@@ -34,12 +35,15 @@ namespace BlackHorizon.Effects
         private readonly double _life;
         private readonly double _startWidth;
         private readonly double _endWidth;
-        private readonly float _shade;
         private int _head;
         private int _count;
         private bool _live;
 
         public int MaxVertices => _points.Length * 2;
+        /// <summary>Metres from the camera at which it cannot be seen any more. It is all there at twice as many.</summary>
+        public double GoneAt { get; set; }
+        /// <summary>Of what is added from now on; see <see cref="RibbonVertex.shade"/>.</summary>
+        public float Shade { get; set; }
 
         public RibbonTrail(int points, double spacing, double life, double startWidth, double endWidth, double shade = 1)
         {
@@ -48,7 +52,7 @@ namespace BlackHorizon.Effects
             _life = life;
             _startWidth = startWidth;
             _endWidth = endWidth;
-            _shade = (float)shade;
+            Shade = (float)shade;
         }
 
         public void Clear()
@@ -102,13 +106,13 @@ namespace BlackHorizon.Effects
             }
         }
 
-        private void Lead(in Vec3d source, double strength) => At(0) = new Point { position = source, strength = strength };
+        private void Lead(in Vec3d source, double strength) => At(0) = new Point { position = source, strength = strength, shade = Shade };
 
         private void Push(in Vec3d position, double strength)
         {
             _head = (_head + 1) % _points.Length;
             _count = Math.Min(_count + 1, _points.Length);
-            At(0) = new Point { position = position, strength = strength };
+            At(0) = new Point { position = position, strength = strength, shade = Shade };
         }
 
         /// <summary>Writes the strip and returns the number of vertices, 0 when there is nothing to see.</summary>
@@ -130,9 +134,10 @@ namespace BlackHorizon.Effects
                 double t = SimMath.Clamp01(p.age / _life);
                 double half = 0.5 * SimMath.Lerp(_startWidth, _endWidth, Math.Sqrt(t));
                 across = length > 1e-6 ? across * (half / length) : new Vec3d(0, half, 0);
-                float alpha = (float)(p.strength * (1 - t) * (1 - t));
-                Put(ref target[v++], p.position - across - origin, -1, alpha, _shade);
-                Put(ref target[v++], p.position + across - origin, 1, alpha, _shade);
+                double near = GoneAt > 0 ? SimMath.SmoothStep(GoneAt, 2 * GoneAt, view.Magnitude) : 1;
+                float alpha = (float)(p.strength * (1 - t) * (1 - t) * near);
+                Put(ref target[v++], p.position - across - origin, -1, alpha, p.shade);
+                Put(ref target[v++], p.position + across - origin, 1, alpha, p.shade);
             }
 
             return v - start;

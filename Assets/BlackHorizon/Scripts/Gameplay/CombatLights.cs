@@ -1,5 +1,6 @@
 using System;
 using BlackHorizon.Combat;
+using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.World;
 
@@ -11,7 +12,7 @@ namespace BlackHorizon.Gameplay
     /// </summary>
     public sealed class CombatLights
     {
-        public const int Most = Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads;
+        public const int Most = AirframeWounds.Most + Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads;
         /// <summary>Streaks that glow at their head. Seen from behind there is little more of them to see.</summary>
         private const int MostHeads = 30;
         private const float AllAround = -10;
@@ -25,12 +26,22 @@ namespace BlackHorizon.Gameplay
         /// <summary>How many of them burn.</summary>
         public int Count { get; private set; }
 
+        /// <param name="wounds">What burns on the aircraft of the player.</param>
         /// <param name="sinceShot">Seconds since the last shot of the cannon.</param>
         /// <param name="muzzle">Where that shot left the aircraft.</param>
         /// <param name="player">Where the player is. Fighters far from there are drawn bigger than they are, and their lights with them.</param>
-        public void Update(Battle battle, double time, double sinceShot, in Vec3d muzzle, in Vec3d player)
+        public void Update(Battle battle, AirframeWounds wounds, double time, double sinceShot, in Vec3d muzzle, in Vec3d player, in Quatd attitude)
         {
             Count = 0;
+            for (int i = 0; i < AirframeWounds.Most; i++)
+            {
+                double fire = wounds.Fire(i) * (0.78 + 0.22 * Math.Sin(time * 47 + 1.9 * i));
+                if (fire > 0.02)
+                {
+                    Add(player + attitude.Rotate(wounds[i].place), 0.2 + 0.2 * fire, 15 * fire, 5.5 * fire, 1.3 * fire);
+                }
+            }
+
             for (int i = 0; i < battle.Rockets.Length; i++)
             {
                 ref readonly Rocket r = ref battle.Rockets[i];

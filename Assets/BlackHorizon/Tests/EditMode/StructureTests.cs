@@ -43,24 +43,51 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void A_wing_takes_its_tip_along_and_a_tip_nothing_else()
+        public void A_wing_takes_along_what_hangs_on_it_and_a_tip_nothing_else()
         {
             Assert.That(_damage.Hurt(AirframePart.LeftTip, 1), Is.EqualTo(Bits(AirframePart.LeftTip)));
             Assert.That(_damage.Controllable, Is.True);
-            Assert.That(_damage.Hurt(AirframePart.LeftWing, 1), Is.EqualTo(Bits(AirframePart.LeftWing)), "the tip was gone already");
-            Assert.That(_damage.Hurt(AirframePart.RightWing, 1), Is.EqualTo(Bits(AirframePart.RightWing, AirframePart.RightTip)));
+            Assert.That(_damage.Hurt(AirframePart.LeftWing, 1), Is.EqualTo(Bits(AirframePart.LeftWing, AirframePart.LeftFlap, AirframePart.LeftSlat)),
+                "the tip was gone already");
+            Assert.That(_damage.Hurt(AirframePart.RightWing, 1), Is.EqualTo(_damage.With(AirframePart.RightWing)));
+            Assert.That(_damage.With(AirframePart.RightWing),
+                Is.EqualTo(Bits(AirframePart.RightWing, AirframePart.RightTip, AirframePart.RightFlap, AirframePart.RightSlat)));
             Assert.That(_damage.Controllable, Is.False);
             Assert.That(_damage.Hurt(AirframePart.RightTip, 1), Is.Zero, "nothing comes off twice");
+        }
+
+        // One sees that a part suffers before it gives up, and the aircraft flies on without what falls off it.
+        [Test]
+        public void Panels_fall_off_before_the_part_that_carries_them()
+        {
+            foreach (AirframePart panel in Enum.GetValues(typeof(AirframePart)))
+            {
+                if ((Bits(panel) & AirframeDamage.Panels) == 0)
+                {
+                    continue;
+                }
+
+                _damage.Repair();
+                AirframePart carrier = _damage.Carrier(panel);
+                double holds = _damage.Config(panel).holdsTo;
+                Assert.That(_damage.Hurt(carrier, 1 - holds - 0.001) & Bits(panel), Is.Zero, $"{panel} holds on");
+                Assert.That(_damage.Hurt(carrier, 0.002) & Bits(panel), Is.EqualTo(Bits(panel)), $"{panel} falls off");
+                Assert.That(_damage.Has(panel), Is.False);
+                Assert.That(_damage.Has(carrier) && _damage.Controllable, Is.True, $"without its {panel} it still flies");
+                Assert.That(_damage.Hurt(carrier, 0.001) & Bits(panel), Is.Zero, "nothing comes off twice");
+            }
         }
 
         [Test]
         public void Blows_add_up_and_a_repair_undoes_them()
         {
-            Assert.That(_damage.Hurt(AirframePart.Fin, 0.6), Is.Zero);
+            Assert.That(_damage.Hurt(AirframePart.Fin, 0.2), Is.Zero);
             Assert.That(_damage.Any, Is.True);
+            Assert.That(_damage.Hurt(AirframePart.Fin, 0.4), Is.EqualTo(Bits(AirframePart.Rudder)));
             Assert.That(_damage.Has(AirframePart.Fin), Is.True);
             Assert.That(_damage.Hurt(AirframePart.Fin, 0.6), Is.EqualTo(Bits(AirframePart.Fin)));
-            Assert.That(_damage.Hurt(AirframePart.Engine, 2), Is.Zero, "the engine stays where it is");
+            Assert.That(_damage.Hurt(AirframePart.Engine, 2), Is.EqualTo(Bits(AirframePart.LeftBrake, AirframePart.RightBrake)),
+                "the engine stays where it is");
             Assert.That(_damage.Thrust, Is.Zero);
             _damage.Repair();
             Whole_it_is_whole();

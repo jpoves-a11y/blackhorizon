@@ -57,6 +57,42 @@ BHSurface BHScorched(BHSurface s, float burnt, float2 on)
     return s;
 }
 
+// Where the aircraft has been hit: right, up and forward of its centre and how far the burnt skin reaches, metres. See Effects/AirframeWounds.cs.
+uniform float4 _BH_Wounds[8];
+
+// Burnt skin with soot that the wind has drawn backwards, bare metal around it and holes in the middle. `on` is the place on the aircraft
+// as it was built.
+BHSurface BHWounded(BHSurface s, float3 on)
+{
+    float soot = 0.0, deep = 0.0;
+    for (int i = 0; i < 8; i++)
+    {
+        float4 wound = _BH_Wounds[i];
+        float reach = max(wound.w, 0.001);
+        float3 away = (on - wound.xyz) / reach;
+        soot = max(soot, 1.0 - length(float3(away.x, away.y, away.z * (away.z < 0.0 ? 0.38 : 1.2))));
+        deep = max(deep, 1.0 - 1.5 * length(away));
+    }
+
+    if (soot > 0.0)
+    {
+        float2 spread = float2(on.x + 0.6 * on.y, on.z);
+        float blots = SAMPLE_TEXTURE2D_LOD(_BH_Noise, sampler_BH_Noise, spread * 0.21, 0.0).r;
+        float cells = SAMPLE_TEXTURE2D_LOD(_BH_Noise, sampler_BH_Noise, spread * 0.17, 0.0).b;
+        float brown = smoothstep(0.0, 0.40, soot * 1.7 - 0.55 * blots), black = smoothstep(0.12, 0.62, soot * 1.7 - 0.60 * blots - 0.15 * cells);
+        float torn = deep * 0.42 + 0.80 * (1.0 - cells), hole = smoothstep(0.86, 0.89, torn);
+        float bare = smoothstep(0.80, 0.86, torn) * (1.0 - hole) * step(0.05, deep);
+        s.albedo = lerp(lerp(s.albedo, s.albedo * float3(0.42, 0.34, 0.28), brown), float3(0.020, 0.018, 0.017), black * 0.95);
+        s.albedo = lerp(lerp(s.albedo, float3(0.26, 0.24, 0.23), bare), float3(0.003, 0.003, 0.003), hole);
+        s.metal = lerp(s.metal * (1.0 - black), 0.9, bare) * (1.0 - hole);
+        s.smoothness = lerp(lerp(s.smoothness, 0.10, max(black, 0.6 * brown)), 0.40, bare) * (1.0 - 0.9 * hole);
+        s.occlusion *= 1.0 - 0.9 * hole;
+        s.emission *= 1.0 - max(black, hole);
+    }
+
+    return s;
+}
+
 // Physically based shading. `shadow` is the share of direct light that arrives; `mirrored` what the surface reflects.
 float3 BHLit(BHSurface s, float3 view, float shadow, float3 mirrored)
 {

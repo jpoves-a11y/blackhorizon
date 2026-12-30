@@ -23,7 +23,7 @@ namespace BlackHorizon.Tests
             var output = new PuffInstance[PuffField.Capacity];
             for (int i = 0; i < 1000; i++)
             {
-                field.Emit((PuffKind)(i % 7), field.Scatter(100), field.Scatter(10));
+                field.Emit((PuffKind)(i % Enum.GetNames(typeof(PuffKind)).Length), field.Scatter(100), field.Scatter(10));
                 field.Update(new Vec3d(3, 0, 0), Frame);
             }
 
@@ -116,6 +116,7 @@ namespace BlackHorizon.Tests
             var frame = new EffectsFrame { attitude = Quatd.Identity, velocity = new Vec3d(100, 0, 0), wetness = 1 };
             frame.telemetry.weightOnWheels = true;
             frame.telemetry.groundSpeedKnots = 120;
+            frame.damage = new AirframeDamage(TestData.LoadAircraft("kestrel"));
             director.Crash(Vec3d.Zero, new Vec3d(80, 0, 10), 0, false);
             for (int i = 0; i < 6; i++)
             {
@@ -135,6 +136,13 @@ namespace BlackHorizon.Tests
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 120; i++)
             {
+                // The whole aircraft suffers, some of it falls off, and in the end somebody mends it.
+                frame.damage.Hurt((AirframePart)(i % 10), 0.09);
+                if (i == 110)
+                {
+                    frame.damage.Repair();
+                }
+
                 Step();
             }
 

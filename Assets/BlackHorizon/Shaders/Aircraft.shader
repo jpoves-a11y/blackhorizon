@@ -31,6 +31,7 @@ Shader "Hidden/BlackHorizon/Aircraft"
             float3 fromEye : TEXCOORD0;
             float3 normal : TEXCOORD1;
             float2 uv : TEXCOORD2;
+            float3 built : TEXCOORD3;       // the same place on the aircraft as it was built: right, up, forward
         };
 
         float4 Fragment(Varyings i) : SV_Target
@@ -49,6 +50,11 @@ Shader "Hidden/BlackHorizon/Aircraft"
             s.emission = SAMPLE_TEXTURE2D(_BH_Lit, sampler_BH_Lit, i.uv).rgb * _BH_Finish.x
                 + s.albedo * BHFieldLight(position + float3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
             s = BHScorched(s, _BH_Finish.z, i.uv);
+            if (_BH_Finish.y < 0.5)
+            {
+                s = BHWounded(s, i.built);
+            }
+
             float3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * lerp(1.0, 0.25, _BH_Finish.y);
             float3 color = BHLit(s, view, BHSunlight(position, normal), mirrored);
             return float4(BHApplyHaze(color, position), 1.0);
@@ -66,6 +72,7 @@ Shader "Hidden/BlackHorizon/Aircraft"
                 Varyings o;
                 BHPose(vertex, normal, parts, o.fromEye, o.normal);
                 o.uv = uv;
+                o.built = vertex;
                 o.positionCS = BHSeenToClip(o.fromEye);
                 return o;
             }
@@ -85,6 +92,7 @@ Shader "Hidden/BlackHorizon/Aircraft"
                 o.fromEye = BHTurn(vertex * place.position.w, place.turn.xy) + place.position.xyz + _BH_At.xyz - _BH_Eye.xyz;
                 o.normal = BHTurn(normal, place.turn.xy);
                 o.uv = uv;
+                o.built = float3(1000.0, 0.0, 0.0);     // nobody has ever hit these
                 o.positionCS = BHSeenToClip(o.fromEye);
                 return o;
             }

@@ -270,6 +270,29 @@ const CHECKS = {
     expect('no fighter was shot down', (await phone.fight())[DOWN] > 0);
   },
 
+  async 'a wing that is hit smokes, then it burns, and a new flight begins with a whole aircraft'(phone) {
+    const LEFT_WING = 2, look = () => phone.page.evaluate(() => {
+      const { game, AT } = window.preview, marks = [...game.state.subarray(AT.wounds, AT.wounds + 32)].filter((_, i) => i % 4 === 3 && game.state[AT.wounds + i] > 0);
+      return { marks: marks.length, puffs: game.state[AT.puffs] };
+    });
+    const harm = share => phone.page.evaluate(([part, share]) => window.preview.game.bridge.Harm(part, share), [LEFT_WING, share]);
+    await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
+    await phone.wait(30);
+    const whole = await look();
+    await harm(0.2);
+    await phone.wait(60);
+    const hurt = await look();
+    await harm(0.4);
+    await phone.wait(60);
+    const burning = await look();
+    await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
+    await phone.wait(30);
+    const again = await look(), seen = JSON.stringify([whole, hurt, burning, again]);
+    expect(`it begins with damage: ${seen}`, !whole.marks && !whole.puffs && !again.marks && !again.puffs);
+    expect(`no mark or no smoke: ${seen}`, hurt.marks === 1 && hurt.puffs > 3);
+    expect(`it does not burn: ${seen}`, burning.marks === 2 && burning.puffs > 2 * hurt.puffs);
+  },
+
   async 'the first flight teaches every weapon and ends with the card of a landing'(phone) {
     const reach = async (what, how) => expect(`${what}, at step ${await phone.lesson()} of the lesson`, await phone.fly(how));
     await phone.page.evaluate(() => window.preview.menu());

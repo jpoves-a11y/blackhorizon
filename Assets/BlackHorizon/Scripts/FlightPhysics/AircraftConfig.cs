@@ -49,6 +49,8 @@ namespace BlackHorizon.FlightPhysics
                 if (!Enum.IsDefined(typeof(AirframePart), p.part ?? "")) return $"parts: unknown part '{p.part}'";
                 if (!string.IsNullOrEmpty(p.on) && Array.FindIndex(parts, q => q.part == p.on) < 0) return $"parts: '{p.part}' hangs on the missing part '{p.on}'";
                 if (p.breakSpeed <= 0 || p.toughness <= 0 || p.massKg <= 0) return $"parts: '{p.part}' needs strength and mass";
+                bool panel = AirframeDamage.Parse(p.part) >= (AirframePart)AirframeDamage.Structural;
+                if (panel != (p.holdsTo > 0 && p.holdsTo < 1)) return $"parts: '{p.part}': only a panel falls off by itself, and it needs holdsTo";
             }
 
             foreach (AirframePart needed in new[] { AirframePart.LeftWing, AirframePart.RightWing, AirframePart.NoseGear, AirframePart.LeftGear, AirframePart.RightGear })
@@ -368,6 +370,8 @@ namespace BlackHorizon.FlightPhysics
         public string part;
         /// <summary>The part it hangs on and goes along with. Empty: the fuselage.</summary>
         public string on;
+        /// <summary>A panel falls off when what it hangs on has less of its strength left than this, 0..1. Nothing else uses it.</summary>
+        public double holdsTo;
         /// <summary>Its middle line, body axes relative to the centre of gravity, and how far it reaches around that line, metres.</summary>
         public Vec3d from;
         public Vec3d to;

@@ -63,10 +63,28 @@ namespace BlackHorizon.Tests
             Assert.That(Number("game.js", @"TRAILS = (\d+)"), Is.EqualTo(EffectsDirector.TrailCount));
             Assert.That(Number("game.js", @"TRAIL_VERTICES = (\d+)"), Is.EqualTo(EffectsDirector.MaxTrailVertices));
             Assert.That(Number("game.js", @"FIGHT_MODELS = (\d+)"), Is.EqualTo(CombatModels.Most));
+            string bridge = File.ReadAllText(Path.Combine(TestData.Root, "preview/host/Bridge.cs"));
+            MatchCollection places = Regex.Matches(bridge, @"const int (\w+)At = (\d+);");
+            Assert.That(places.Count, Is.GreaterThanOrEqualTo(3));
+            foreach (Match place in places)
+            {
+                string name = char.ToLowerInvariant(place.Groups[1].Value[0]) + place.Groups[1].Value.Substring(1);
+                Assert.That(Number("game.js", $@"\b{name}: (\d+)"), Is.EqualTo(int.Parse(place.Groups[2].Value)), name);
+            }
+
             foreach (CameraMode mode in Enum.GetValues(typeof(CameraMode)))
             {
                 Assert.That(Number("game.js", $@"{Names(typeof(CameraMode))[(int)mode]}: (\d+)"), Is.EqualTo((int)mode), $"{mode}");
             }
+        }
+
+        // The shaders cannot ask the rules how many wounds there may be.
+        [Test]
+        public void The_shaders_have_room_for_every_wound()
+        {
+            string skin = File.ReadAllText(Path.Combine(TestData.Root, "Assets/BlackHorizon/Shaders/Library/Surface.hlsl"));
+            Assert.That(Regex.Match(skin, @"_BH_Wounds\[(\d+)\]").Groups[1].Value, Is.EqualTo(AirframeWounds.Most.ToString()));
+            Assert.That(Regex.Matches(skin, @"i < (\d+)").Cast<Match>().Select(m => m.Groups[1].Value), Has.Member(AirframeWounds.Most.ToString()));
         }
     }
 }

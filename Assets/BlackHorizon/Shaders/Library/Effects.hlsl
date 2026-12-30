@@ -77,7 +77,8 @@ float4 BHPuff(float2 corner, float spin, float heat, float alpha, float shade, f
     float3 color = (shade * lerp(0.50, 1.0, saturate(lumps.r * 0.7 + lumps.b * 0.6)))
         * (_BH_LightColor.rgb * (shadow * (0.50 * wrap + forward)) + BHAmbient(normal));
     float core = saturate(body * 1.6 - 0.45 + lumps.r * 0.4);
-    color += lerp(float3(2.6, 0.50, 0.06), float3(13.0, 6.6, 2.1), core) * (heat * heat * (0.35 + core));
+    // Fire that cools down turns red.
+    color += lerp(float3(2.6, 0.50, 0.06), float3(13.0, 6.6, 2.1), core * saturate(heat * 1.4)) * (heat * heat * (0.35 + core));
     return float4(BHApplyHaze(color, position), saturate(density));
 }
 

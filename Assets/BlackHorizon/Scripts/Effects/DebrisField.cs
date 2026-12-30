@@ -129,7 +129,11 @@ namespace BlackHorizon.Effects
                 {
                     b.mass += part.massKg;
                     b.middle += (part.from + part.to) * (0.5 * part.massKg);
-                    AddPoints(b, part);
+                    // A panel that is still in its place touches nothing before the wing does.
+                    if (b.count == 0 || (bit & AirframeDamage.Panels) == 0)
+                    {
+                        AddPoints(b, part);
+                    }
                 }
             }
 

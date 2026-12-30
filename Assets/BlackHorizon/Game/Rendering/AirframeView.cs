@@ -29,6 +29,7 @@ namespace BlackHorizon.Game.Rendering
         private readonly AirframeRig _rig;
         private readonly AirframeBody _own;
         private readonly AirframeBody[] _pieces = new AirframeBody[DebrisField.Capacity];
+        private readonly Vector4[] _wounds = new Vector4[AirframeWounds.Most];
         private readonly Vector3 _nozzle;
         private readonly LineView[] _screens;
         private readonly VectorCanvas _canvas = new VectorCanvas();
@@ -74,6 +75,14 @@ namespace BlackHorizon.Game.Rendering
         {
             _own.Place(f.Session.Position, f.Session.Attitude, f.Origin);
             _own.Bend(_rig, f.Session.Pose, ~f.Session.Aircraft.Damage.Missing);
+            float[] marks = f.Session.Trails.Wounds.Marks;
+            for (int i = 0; i < _wounds.Length; i++)
+            {
+                _wounds[i] = new Vector4(marks[4 * i], marks[4 * i + 1], marks[4 * i + 2], marks[4 * i + 3]);
+            }
+
+            // Pieces carry the marks that they had on the aircraft.
+            _outside.SetVectorArray(ShaderIds.Wounds, _wounds);
             DebrisField debris = f.Session.Trails.Debris;
             for (int i = 0; i < _pieces.Length; i++)
             {

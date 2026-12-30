@@ -98,7 +98,7 @@ namespace BlackHorizon.Gameplay
             left &= (left & AirframeDamage.Bit(AirframePart.LeftWing)) != 0 ? ~AirframeDamage.Bit(AirframePart.LeftTip) : uint.MaxValue;
             left &= (left & AirframeDamage.Bit(AirframePart.RightWing)) != 0 ? ~AirframeDamage.Bit(AirframePart.RightTip) : uint.MaxValue;
             var list = new StringBuilder();
-            for (int i = 0; i < AirframeDamage.PartCount; i++)
+            for (int i = 0; i < AirframeDamage.Structural; i++)
             {
                 if ((left & 1u << i) != 0)
                 {

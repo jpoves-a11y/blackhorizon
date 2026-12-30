@@ -31,7 +31,6 @@ namespace BlackHorizon.Effects
         public const double WingBurns = 14;
         private const int VapourPoints = 90;
         private const int ContrailPoints = 170;
-        private const int SmokePoints = 80;
         /// <summary>Mass of a piece whose smoke is as thick as that of a whole aircraft, kilograms.</summary>
         private const double Heavy = 4000;
 
@@ -40,24 +39,26 @@ namespace BlackHorizon.Effects
             new RibbonTrail(VapourPoints, 5, 1.5, 0.10, 0.9),
             new RibbonTrail(VapourPoints, 5, 1.5, 0.10, 0.9),
             new RibbonTrail(ContrailPoints, 30, 26, 1.4, 26),
-            new RibbonTrail(SmokePoints, 9, 3.2, 0.25, 4.5, 0.72),
-            new RibbonTrail(SmokePoints, 12, 5, 0.9, 9, 0.12),
         };
 
         private readonly Vec3d[] _trailSources = new Vec3d[3];
         private readonly Vec3d[] _tyres = new Vec3d[3];
         private readonly double[] _pieceClocks = new double[DebrisField.Capacity];
         private double _tyreClock;
+        private Vec3d _way;
 
         public PuffField Puffs { get; } = new PuffField();
         /// <summary>Everything that has come off an aircraft.</summary>
         public DebrisField Debris { get; } = new DebrisField();
+        /// <summary>What hits have done to the aircraft.</summary>
+        public AirframeWounds Wounds { get; } = new AirframeWounds();
         /// <summary>Smoke and light of the fight, or nothing when the aircraft carries no weapons.</summary>
         public CombatEffects Combat { get; set; }
-        /// <summary>Left wingtip, right wingtip, contrail, what leaks where something broke off, a damaged engine.</summary>
-        private const int OwnTrails = 5;
-        public const int TrailCount = OwnTrails + CombatEffects.TrailCount;
-        public const int MaxTrailVertices = 2 * (2 * VapourPoints + ContrailPoints + 2 * SmokePoints) + CombatEffects.MaxTrailVertices;
+        /// <summary>Left wingtip, right wingtip and contrail, then the smoke of every wound, then the fight.</summary>
+        private const int OwnTrails = 3;
+        public const int TrailCount = OwnTrails + AirframeWounds.Most + CombatEffects.TrailCount;
+        public const int MaxTrailVertices = 2 * (2 * VapourPoints + ContrailPoints + AirframeWounds.Most * AirframeWounds.SmokePoints)
+            + CombatEffects.MaxTrailVertices;
 
         public EffectsDirector()
         {
@@ -85,6 +86,7 @@ namespace BlackHorizon.Effects
         {
             Puffs.Clear();
             Debris.Clear();
+            Wounds.Clear();
             Combat?.Clear();
             foreach (RibbonTrail trail in _trails)
             {
@@ -92,8 +94,12 @@ namespace BlackHorizon.Effects
             }
         }
 
+        /// <summary>Writes every puff for the camera, and returns how many there are.</summary>
+        public int WritePuffs(PuffInstance[] target, in Vec3d origin, in Vec3d camera) => Puffs.Write(target, origin, camera, _way);
+
         public void Update(in EffectsFrame f, AirframeEffects strengths, IGroundModel ground, double dt)
         {
+            _way = f.attitude.Rotate(new Vec3d(1, 0, 0));
             for (int i = 0; i < 3; i++)
             {
                 bool there = f.damage == null || i == 2 || f.damage.Has(i == 0 ? AirframePart.LeftTip : AirframePart.RightTip);
@@ -101,7 +107,7 @@ namespace BlackHorizon.Effects
                 _trails[i].Update(f.position + f.attitude.Rotate(_trailSources[i]), strength, f.wind, dt);
             }
 
-            Wounds(f, dt);
+            Wounds.Update(f, Puffs, dt);
             Debris.Update(ground, f.wind, dt);
             Burn(dt);
             Combat?.Update(f.wind, dt);
@@ -112,35 +118,6 @@ namespace BlackHorizon.Effects
             }
 
             Puffs.Update(f.wind, dt);
-        }
-
-        private static readonly AirframePart[] Leaking =
-        {
-            AirframePart.LeftWing, AirframePart.RightWing, AirframePart.LeftTip, AirframePart.RightTip,
-        };
-
-        // Fuel and smoke stream out where something is missing or full of holes.
-        private void Wounds(in EffectsFrame f, double dt)
-        {
-            double leak = 0, smoke = 0;
-            Vec3d where = _trailSources[2];
-            if (f.damage != null && f.damage.Any && !f.crashed)
-            {
-                foreach (AirframePart part in Leaking)
-                {
-                    double open = f.damage.Config(part) == null ? 0 : f.damage.Has(part) ? 0.6 * (1 - f.damage.Health(part)) : 1;
-                    if (open > leak)
-                    {
-                        leak = open;
-                        where = f.damage.Config(part).from;
-                    }
-                }
-
-                smoke = f.damage.Config(AirframePart.Engine) == null ? 0 : 1 - f.damage.Health(AirframePart.Engine);
-            }
-
-            _trails[3].Update(f.position + f.attitude.Rotate(where), 0.5 * leak, f.wind, dt);
-            _trails[4].Update(f.position + f.attitude.Rotate(_trailSources[2]), 0.75 * SimMath.SmoothStep(0.05, 0.6, smoke), f.wind, dt);
         }
 
         // Burning pieces trail smoke while they fly and stand under a column of it when they lie still.
@@ -335,12 +312,13 @@ namespace BlackHorizon.Effects
                 total += counts[i];
             }
 
+            total += Wounds.Write(target, total, counts, OwnTrails, origin, camera);
             if (Combat != null)
             {
-                return total + Combat.Write(target, total, counts, OwnTrails, origin, camera);
+                return total + Combat.Write(target, total, counts, OwnTrails + AirframeWounds.Most, origin, camera);
             }
 
-            Array.Clear(counts, OwnTrails, CombatEffects.TrailCount);
+            Array.Clear(counts, OwnTrails + AirframeWounds.Most, CombatEffects.TrailCount);
             return total;
         }
     }

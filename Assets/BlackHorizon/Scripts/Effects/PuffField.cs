@@ -15,6 +15,12 @@ namespace BlackHorizon.Effects
         Splash,
         /// <summary>Soil and scraps that fly out of a crash and fall back.</summary>
         Clod,
+        /// <summary>Dark smoke out of a damaged aircraft, close behind it.</summary>
+        Fume,
+        /// <summary>A tongue of fire on it.</summary>
+        Flame,
+        /// <summary>A bit of its skin that a hit has torn off.</summary>
+        Scrap,
     }
 
     /// <summary>One soft sprite as the GPU reads it: 32 bytes, position east-up-north from the render origin.</summary>
@@ -55,7 +61,19 @@ namespace BlackHorizon.Effects
             new Behaviour { life = 0.8, startSize = 0.10, endSize = 0.05, drag = 0.4, rise = -9.8, alpha = 1.00, shade = 1.00, heat = 3.0 },
             new Behaviour { life = 3.6, startSize = 1.6, endSize = 7.0, drag = 0.55, rise = -9.8, alpha = 0.55, shade = 0.95 },
             new Behaviour { life = 2.8, startSize = 0.55, endSize = 0.45, drag = 0.25, rise = -9.8, alpha = 1.00, shade = 0.13 },
+            new Behaviour { life = 0.75, startSize = 0.8, endSize = 4.2, drag = 1.3, rise = 0.8, alpha = 0.52, shade = 0.07 },
+            new Behaviour { life = 0.33, startSize = 0.60, endSize = 1.35, drag = 1.6, rise = 0.8, alpha = 0.85, shade = 0.06, heat = 0.70 },
+            new Behaviour { life = 1.8, startSize = 0.24, endSize = 0.16, drag = 0.35, rise = -9.8, alpha = 1.00, shade = 0.16 },
         };
+
+        /// <summary>What comes out of the aircraft itself fades before it reaches the camera behind it: nobody wants to fly blind.</summary>
+        private const double GoneAt = 3;
+        private const double ThereAt = 11;
+        /// <summary>Flames are brighter, so they fade earlier by as many metres.</summary>
+        private const double Bright = 4;
+        /// <summary>How much of it is left right in front of whoever flies, and how many of its radii beside the way it is all there.</summary>
+        private const double InTheWay = 0.08;
+        private const double Beside = 1.5;
 
         private struct Puff
         {
@@ -137,8 +155,11 @@ namespace BlackHorizon.Effects
             }
         }
 
-        /// <summary>Fills the instance array from far to near and returns how many are alive.</summary>
-        public int Write(PuffInstance[] target, in Vec3d origin, in Vec3d camera)
+        /// <summary>
+        /// Fills the instance array from far to near and returns how many are alive. What comes out of the aircraft stays out of the way that
+        /// it flies, as seen from the camera; without a way it is all shown.
+        /// </summary>
+        public int Write(PuffInstance[] target, in Vec3d origin, in Vec3d camera, in Vec3d way = default)
         {
             int count = 0;
             for (int i = 0; i < Capacity; i++)
@@ -163,15 +184,29 @@ namespace BlackHorizon.Effects
                 o.x = (float)r.y;
                 o.y = (float)-r.z;
                 o.z = (float)r.x;
-                o.size = (float)(p.scale * SimMath.Lerp(b.startSize, b.endSize, Math.Sqrt(t)));
+                double size = p.scale * SimMath.Lerp(b.startSize, b.endSize, Math.Sqrt(t));
+                o.size = (float)size;
                 o.spin = p.spin;
                 o.heat = (float)(b.heat * (1 - SimMath.SmoothStep(0.05, 0.75, t)));
-                o.alpha = (float)(b.alpha * fade);
+                o.alpha = (float)(b.alpha * fade * (p.kind < PuffKind.Fume ? 1 : Shown(p, size, camera, way)));
                 o.shade = (float)b.shade;
             }
 
             Count = count;
             return count;
+        }
+
+        private static double Shown(in Puff p, double size, in Vec3d camera, in Vec3d way)
+        {
+            Vec3d d = p.position - camera;
+            double earlier = p.kind == PuffKind.Flame ? Bright : 0, near = SimMath.SmoothStep(GoneAt + earlier, ThereAt + earlier, d.Magnitude);
+            if (way.SqrMagnitude < 0.5)
+            {
+                return near;
+            }
+
+            double beside = (d - way * Vec3d.Dot(d, way)).Magnitude;
+            return near * SimMath.Lerp(InTheWay, 1, SimMath.SmoothStep(0.3 * size, Beside * size, beside));
         }
     }
 }

@@ -106,9 +106,10 @@ def part_of(name):
     """The part of the aircraft, as the flight data name it, that a bone goes with when it breaks. The rest is the fuselage."""
     side = {"R": "Right", "L": "Left"}.get(name[-1], "")
     stem = name[:-1] if side else name
-    return {"Wing": side + "Wing", "Flaperon": side + "Wing", "Slat": side + "Wing", "WingTip": side + "Tip", "SlatTip": side + "Tip",
-            "Stabilator": side + "Tail", "Fin": "Fin", "Rudder": "Fin", "Nose": "Nose", "NoseStrut": "NoseGear", "NoseOleo": "NoseGear",
-            "NoseWheel": "NoseGear", "MainStrut": side + "Gear", "MainOleo": side + "Gear", "MainWheel": side + "Gear"}.get(stem, "")
+    return {"Wing": side + "Wing", "Flaperon": side + "Flap", "Slat": side + "Slat", "WingTip": side + "Tip", "SlatTip": side + "Tip",
+            "Stabilator": side + "Tail", "Fin": "Fin", "Rudder": "Rudder", "Nose": "Nose", "NoseStrut": "NoseGear", "NoseOleo": "NoseGear",
+            "NoseWheel": "NoseGear", "MainStrut": side + "Gear", "MainOleo": side + "Gear", "MainWheel": side + "Gear",
+            "BrakeUp": side + "Brake", "BrakeLow": side + "Brake"}.get(stem, "")
 
 
 def g_nose_half():

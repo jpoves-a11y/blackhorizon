@@ -108,6 +108,32 @@ namespace BlackHorizon.Tests
             Assert.That(pilot.See.radarAltitudeFt, Is.GreaterThan(600));
         }
 
+        // It falls down behind the aircraft, one hears it, and that is all.
+        [Test]
+        public void A_panel_that_falls_off_is_no_accident()
+        {
+            (FlightSession session, SyntheticPilot pilot) = Begin();
+            Place(session, -9000, -14000, 900, 180, 350);
+            pilot.FlyUntil(() => false, 1, null);
+            session.Aircraft.Hit(AirframePart.RightWing, 0.35, CrashCause.Gunfire, session.Position);
+            pilot.FlyUntil(() => false, 0.1, null);
+            SessionEvent torn = _events.Single(e => e.cue == SessionCue.PartLost);
+            Assert.That(torn.parts, Is.EqualTo(Bits(AirframePart.RightFlap)));
+            Assert.That(torn.loudness, Is.LessThan(0.5));
+            Assert.That(Pieces(session), Is.EqualTo(1));
+            pilot.FlyUntil(() => false, 6, null);
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Flying));
+            Assert.That(session.Lost, Is.False);
+            Assert.That(session.Position.z, Is.LessThan(-700), "it still flies where the pilot wants");
+
+            // Whatever ends the flight later, the card does not list it.
+            Tear(session, AirframePart.RightWing);
+            string text = session.Loss.Text(TestData.Texts("es"));
+            Assert.That(session.Lost, Is.True);
+            Assert.That(session.Loss.parts & AirframeDamage.Panels, Is.Zero);
+            Assert.That(text, Does.Contain("ala derecha").And.Not.Contain("part."));
+        }
+
         private static int Pieces(FlightSession session)
         {
             int count = 0;
@@ -207,7 +233,7 @@ namespace BlackHorizon.Tests
             Assert.That(turned, Is.GreaterThan(2 * Math.PI), "it rolls over and over");
             Assert.That(session.Position.z - start, Is.GreaterThan(80), "and falls");
             Assert.That(pilot.Seconds, Is.LessThan(2));
-            Assert.That(session.Loss.parts, Is.EqualTo(session.Aircraft.Damage.Missing));
+            Assert.That(session.Loss.parts, Is.EqualTo(session.Aircraft.Damage.Missing & ~AirframeDamage.Panels));
             Watch(session, 5, () => session.Over);
             Assert.That(session.Over, Is.True, "nobody has to watch it to the end");
             Assert.That(session.Log.aircraftLost, Is.EqualTo(1), "and it counts, even if the player starts again before it hits");
@@ -237,7 +263,7 @@ namespace BlackHorizon.Tests
             pilot.FlyUntil(() => session.Phase == SessionPhase.Crashed, 60, null);
             Assert.That(session.CrashCause, Is.EqualTo(CrashCause.Stranded));
             Assert.That(session.Loss.unharmed && session.Loss.wheelsUp, Is.True);
-            Assert.That(session.Aircraft.Damage.Missing, Is.Zero);
+            Assert.That(session.Aircraft.Damage.Missing & ~AirframeDamage.Panels, Is.Zero, "whatever fell off, it was only panels");
             Assert.That(session.Log.aircraftLost, Is.Zero, "it can be mended");
             Assert.That(_events.Count(e => e.cue == SessionCue.Scrape), Is.GreaterThan(5), "sparks all the way");
         }
@@ -299,7 +325,7 @@ namespace BlackHorizon.Tests
         public void Every_way_to_lose_it_has_words([Values("en", "es")] string language)
         {
             TextTable texts = TestData.Texts(language);
-            uint loose = (1u << AirframeDamage.PartCount) - 1 & ~Bits(AirframePart.Fuselage, AirframePart.Engine);
+            uint loose = (1u << AirframeDamage.PartCount) - 1 & ~Bits(AirframePart.Fuselage, AirframePart.Engine) & ~AirframeDamage.Panels;
             foreach (CrashCause cause in Enum.GetValues(typeof(CrashCause)))
             {
                 foreach (bool resting in new[] { false, true })

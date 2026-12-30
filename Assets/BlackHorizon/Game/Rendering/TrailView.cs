@@ -32,7 +32,7 @@ namespace BlackHorizon.Game.Rendering
         {
             EffectsDirector trails = f.Session.Trails;
             Vec3d eye = f.Session.View.Pose.position;
-            _puffCount = trails.Puffs.Write(_puffs, f.Origin, eye);
+            _puffCount = trails.WritePuffs(_puffs, f.Origin, eye);
             if (_puffCount > 0)
             {
                 _puffBuffer.SetData(_puffs, 0, 0, _puffCount);

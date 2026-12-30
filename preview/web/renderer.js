@@ -283,6 +283,7 @@ export class Renderer {
     // The aircraft, and what has come off it or is left of it. `seen` counts from the eye, `at` from the render origin.
     this.body = { seen, at: shift(seen), axes: new Float32Array([...vec(AT.bodyRight), ...vec(AT.bodyUp), ...vec(AT.bodyForward)]), bones: this.game.bones, scorch: 0, parts: HULL, flown: true };
     this.pieces = this.game.pieces.map(p => ({ ...p, at: shift(p.seen) }));
+    this.wounds = s.slice(AT.wounds, AT.wounds + 32);
     this.exposure = s[AT.exposure];
 
     const wind = Math.hypot(s[AT.windEast], s[AT.windNorth]);
@@ -383,7 +384,7 @@ export class Renderer {
 
   /** How a body lies for whoever looks from `eye`. The player's own eye gets the exact places: single precision is too coarse for a cockpit 15 km up. */
   pose(body, eye) {
-    return { uAxes: body.axes, uBones: body.bones, uScorch: body.scorch, uBodyAt: eye === this.eye ? body.seen : G.minus(body.at, eye) };
+    return { uAxes: body.axes, uBones: body.bones, uScorch: body.scorch, _BH_Wounds: this.wounds, uBodyAt: eye === this.eye ? body.seen : G.minus(body.at, eye) };
   }
 
   drawShadows(eye) {

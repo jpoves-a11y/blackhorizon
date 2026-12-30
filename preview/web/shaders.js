@@ -332,10 +332,19 @@ void main() {
   aircraft: {
     use: ['Surface', 'Clouds', 'FieldLight'],
     vertex: `${CAMERA}${PARKED_OR_SKINNED}
-out vec3 vFromEye, vNormal; out vec2 vUv;
-void main() { place(vFromEye, vNormal); vUv = aUv; gl_Position = seenToClip(vFromEye); }`,
+out vec3 vFromEye, vNormal, vBuilt; out vec2 vUv;
+void main() {
+  place(vFromEye, vNormal);
+  vUv = aUv;
+#ifdef SKINNED
+  vBuilt = aPosition;
+#else
+  vBuilt = vec3(1000.0, 0.0, 0.0);  // nobody has ever hit these
+#endif
+  gl_Position = seenToClip(vFromEye);
+}`,
     fragment: `${SHADOWS}${CLIP}${OUTPUT}
-in vec3 vFromEye, vNormal; in vec2 vUv;
+in vec3 vFromEye, vNormal, vBuilt; in vec2 vUv;
 uniform sampler2D uBase, uBump, uMask, uGlow;
 uniform float uGlowPower, uInterior, uScorch;
 void main() {
@@ -352,6 +361,7 @@ void main() {
   s.normal = BHBumpedNormal(normal, vFromEye, vUv, bump);
   s.emission = texture(uGlow, vUv).rgb * uGlowPower + s.albedo * BHFieldLight(position + vec3(_BH_Origin.x, 0.0, _BH_Origin.z), normal);
   s = BHScorched(s, uScorch, vUv);
+  if (uInterior < 0.5) s = BHWounded(s, vBuilt);
   float shadow = sunlight(position, normal);
   vec3 mirrored = BHSurroundings(reflect(-view, s.normal), 1.0 - s.smoothness) * mix(1.0, 0.25, uInterior);
   vec3 color = BHLit(s, view, shadow, mirrored);

@@ -22,6 +22,14 @@ namespace BlackHorizon.FlightPhysics
         NoseGear,
         LeftGear,
         RightGear,
+        /// <summary>From here on panels: they fall off by themselves when what carries them is badly hurt, and one flies on without.</summary>
+        LeftFlap,
+        RightFlap,
+        LeftSlat,
+        RightSlat,
+        Rudder,
+        LeftBrake,
+        RightBrake,
     }
 
     /// <summary>
@@ -30,7 +38,11 @@ namespace BlackHorizon.FlightPhysics
     /// </summary>
     public sealed class AirframeDamage
     {
-        public const int PartCount = (int)AirframePart.RightGear + 1;
+        public const int PartCount = (int)AirframePart.RightBrake + 1;
+        /// <summary>The parts whose loss is an accident, from the fuselage to the last leg.</summary>
+        public const int Structural = (int)AirframePart.RightGear + 1;
+        /// <summary>One bit per panel, for whoever wants to leave them out.</summary>
+        public const uint Panels = ((1u << PartCount) - 1) & ~((1u << Structural) - 1);
 
         /// <summary>A part that is still there but full of holes counts for this share of its loss.</summary>
         private const double Holes = 0.35;
@@ -96,6 +108,21 @@ namespace BlackHorizon.FlightPhysics
 
         public static uint Bit(AirframePart part) => 1u << (int)part;
 
+        /// <summary>One bit for the part and for everything that hangs on it, whether it is still there or not.</summary>
+        public uint With(AirframePart part)
+        {
+            uint bits = 0;
+            for (int i = 0; i < PartCount; i++)
+            {
+                bits |= _parts[i] != null && HangsOn(i, (int)part) ? 1u << i : 0;
+            }
+
+            return bits;
+        }
+
+        /// <summary>What a part hangs on: another part or the fuselage.</summary>
+        public AirframePart Carrier(AirframePart part) => (AirframePart)_on[(int)part];
+
         /// <summary>The data of a part, or null when this type of aircraft has no such part.</summary>
         public PartConfig Config(AirframePart part) => _parts[(int)part];
 
@@ -132,18 +159,19 @@ namespace BlackHorizon.FlightPhysics
             // The fuselage and the engine stay where they are. Without strength the first is a wreck and the second dead weight.
             if (health <= 0 && part != AirframePart.Fuselage && part != AirframePart.Engine)
             {
-                for (int i = 0; i < PartCount; i++)
-                {
-                    if (_parts[i] != null && HangsOn(i, (int)part))
-                    {
-                        lost |= 1u << i;
-                    }
-                }
-
-                lost &= ~Missing;
-                Missing |= lost;
+                lost = With(part);
             }
 
+            for (int i = Structural; i < PartCount; i++)
+            {
+                if (_parts[i] != null && _on[i] == (int)part && health < _parts[i].holdsTo)
+                {
+                    lost |= 1u << i;
+                }
+            }
+
+            lost &= ~Missing;
+            Missing |= lost;
             Refresh();
             return lost;
         }
