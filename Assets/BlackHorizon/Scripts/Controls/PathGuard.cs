@@ -68,6 +68,45 @@ namespace BlackHorizon.Controls
             return state.Altitude - TerrainMargin - highest;
         }
 
+        /// <summary>
+        /// Whether a dive has to end now: with the nose going up from here the path only just clears the ground, there and for some
+        /// seconds of level flight. What stands higher than the aircraft does now is up to the player.
+        /// </summary>
+        /// <param name="turning">How fast the path turns now, radians per second.</param>
+        /// <param name="pull">How fast the nose goes up, radians per second.</param>
+        public static bool LastMoment(in RigidState state, IGroundModel ground, double turning, double pull)
+        {
+            const double Step = 0.1, Along = 0.3, Ready = 0.25, Longest = 9;
+            Vec3d v = state.velocity;
+            double speed = Math.Max(v.Magnitude, 40), gamma = Math.Asin(SimMath.Clamp(-v.z / speed, -1, 1)), track = Math.Atan2(v.y, v.x);
+            double north = state.position.x, east = state.position.y, altitude = state.Altitude, time = 0;
+            for (; gamma < 0 && time < Longest; time += Step)
+            {
+                gamma += time > Ready ? Math.Max(pull, 0.05) * Step : 0;
+                track += turning * Step;
+                north += speed * Math.Cos(gamma) * Math.Cos(track) * Step;
+                east += speed * Math.Cos(gamma) * Math.Sin(track) * Step;
+                altitude += speed * Math.Sin(gamma) * Step;
+                if (altitude - ground.Elevation(north, east) < TerrainMargin)
+                {
+                    return true;
+                }
+            }
+
+            for (; time < Longest; time += Along)
+            {
+                north += speed * Math.Cos(track) * Along;
+                east += speed * Math.Sin(track) * Along;
+                double needed = ground.Elevation(north, east) + TerrainMargin;
+                if (needed > altitude && needed < state.Altitude)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <param name="turning">How fast the path turns now, radians per second. The ground is checked along that turn as well.</param>
         /// <param name="pull">How hard the path can be bent upwards, m/s^2.</param>
         /// <param name="landing">0 in flight to 1 on the way to the runway.</param>

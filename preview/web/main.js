@@ -310,7 +310,7 @@ function chooseScheme(scheme) {
 
 function apply() {
   const c = settings.controls;
-  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.landingHelp, c.groundGuard, c.haptics);
+  bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.keepTurning, c.landingHelp, c.groundGuard, c.haptics);
   bridge.ApplyDisplay(settings.display.detail, settings.display.transparency);
   bridge.ApplyDifficulty(settings.difficulty);
   bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
@@ -377,7 +377,7 @@ function wire() {
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
   slider('effects', settings, 'effectsVolume');
-  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['landing', 'landingHelp'], ['guard', 'groundGuard']]) {
+  for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['turning', 'keepTurning'], ['landing', 'landingHelp'], ['guard', 'groundGuard']]) {
     $(id).checked = settings.controls[key];
     $(id).onchange = e => { settings.controls[key] = e.target.checked; apply(); };
   }

@@ -204,7 +204,7 @@ namespace BlackHorizon.Preview
         /// <summary>Applies the settings screen. The session keeps its reference to the control settings.</summary>
         [JSExport]
         internal static void ApplyControls(int scheme, bool invertPitch, bool leftHanded, double stickRadius, double sensitivity,
-            bool landingHelp, bool groundGuard, bool haptics)
+            bool keepTurning, bool landingHelp, bool groundGuard, bool haptics)
         {
             ControlSettings c = _settings.controls;
             c.scheme = (ControlScheme)scheme;
@@ -212,6 +212,7 @@ namespace BlackHorizon.Preview
             c.leftHanded = leftHanded;
             c.stickRadius = stickRadius;
             c.stickSensitivity = sensitivity;
+            c.keepTurning = keepTurning;
             c.landingHelp = landingHelp;
             c.groundGuard = groundGuard;
             c.haptics = haptics;

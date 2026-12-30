@@ -10,7 +10,7 @@ namespace BlackHorizon.Controls
         Gyroscope,
         /// <summary>A joystick that moves the aircraft's own stick.</summary>
         VirtualStick,
-        /// <summary>A joystick says how tight to turn and how steep to climb. Quick, level by itself, with help beyond physics.</summary>
+        /// <summary>A joystick moves where the aircraft points, and it flies on that way. Quick, with help beyond physics.</summary>
         Arcade,
         /// <summary>Joystick, rudder and no steering help.</summary>
         Advanced,
@@ -60,6 +60,11 @@ namespace BlackHorizon.Controls
         public bool landingHelp = true;
         /// <summary>The arcade scheme keeps the aircraft clear of the ground, whatever the joystick says.</summary>
         public bool groundGuard;
+        /// <summary>
+        /// In the arcade scheme a turn goes on when the joystick is let go, until it is steered out of. Otherwise the wings come level
+        /// and the aircraft flies straight on. It keeps on climbing or diving either way.
+        /// </summary>
+        public bool keepTurning;
         public bool haptics = true;
 
         public List<WidgetPlacement> placements = new List<WidgetPlacement>();

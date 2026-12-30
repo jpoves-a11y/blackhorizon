@@ -189,7 +189,7 @@ namespace BlackHorizon.Controls
             PushRight = right * shaped;
         }
 
-        private static ArcadeDemand Onward(in ControlFrame f) => new ArcadeDemand { turn = f.aimTurn, agility = 1 };
+        private static ArcadeDemand Onward(in ControlFrame f) => new ArcadeDemand { turn = f.aimTurn, agility = 1, level = true };
 
         private void FlyArcade(in ControlFrame f, bool leverHeld, ref PilotInput input, double dt)
         {

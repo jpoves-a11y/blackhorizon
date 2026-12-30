@@ -13,8 +13,8 @@ using NUnit.Framework;
 namespace BlackHorizon.Tests
 {
     /// <summary>
-    /// What the arcade scheme promises: a joystick, quick turns that cost nothing, a landing that needs no hands, and, with
-    /// the ground guard switched on, an aircraft nobody can lose.
+    /// What the arcade scheme promises: a joystick, quick turns that cost nothing, an aircraft that flies on the way it points when
+    /// the joystick is let go, a landing that needs no hands, and, with the ground guard switched on, an aircraft nobody can lose.
     /// </summary>
     public sealed class ArcadeTests
     {
@@ -41,10 +41,12 @@ namespace BlackHorizon.Tests
 
         private static double Degrees(double radians) => radians * SimMath.Rad2Deg;
 
-        // Puts the throttle where it stands for this speed and waits until the aircraft flies it.
+        // Puts the throttle where it stands for this speed and waits until the aircraft flies it, level.
         private static void Settle(FlightSession session, SyntheticPilot pilot, double knots)
         {
             session.Controls.Touch.Throttle.Set(CruiseControl.Lever(knots, Gate));
+            pilot.FlyUntil(() => Math.Abs(pilot.See.gamma) < 0.03, 10, () => pilot.HoldPath(0, 0));
+            pilot.LetGo();
             pilot.FlyUntil(() => false, 40, null);
             Assert.That(pilot.See.calibratedKnots, Is.EqualTo(knots).Within(12));
         }
@@ -56,6 +58,7 @@ namespace BlackHorizon.Tests
             ArcadeDemand aside = ArcadeDemand.From(0.95, 0.2, settings, 0);
             Assert.That(aside.turn, Is.GreaterThan(0.9));
             Assert.That(aside.climb, Is.Zero, "nearly sideways means sideways");
+            Assert.That(ArcadeDemand.From(0.9, 0.4, settings, 0).climb, Is.Zero, "all the more because the nose would stay there");
             ArcadeDemand down = ArcadeDemand.From(-0.2, 0.95, settings, 0);
             Assert.That(down.climb, Is.GreaterThan(0.9));
             Assert.That(down.turn, Is.Zero, "and nearly straight down means straight down");
@@ -111,19 +114,143 @@ namespace BlackHorizon.Tests
             Assert.That(Rate(1, 0.5), Is.EqualTo(0.5 * full).Within(1.5));
         }
 
+        // Up and to the right, let go, and it goes on up there. The same for every other direction, and for level.
         [TestCase(0, 1)]
+        [TestCase(0.7, 0.7)]
         [TestCase(0.6, 0)]
         [TestCase(-0.5, -0.6)]
-        public void Letting_go_means_straight_and_level(double pull, double side)
+        [TestCase(-0.7, 0)]
+        public void Letting_go_it_flies_on_the_way_it_points(double pull, double side)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
+            session.Controls.Touch.Throttle.Set(1);
+            if (pull < 0)
+            {
+                pilot.FlyUntil(() => pilot.See.radarAltitudeFt > 9000, 60, () => pilot.HoldPath(0.5, 0));
+                pilot.FlyUntil(() => Math.Abs(pilot.See.gamma) < 0.01, 10, () => pilot.HoldPath(0, 0));
+            }
+
+            double before = pilot.See.track;
+            pilot.FlyUntil(() => false, 1.6, () => pilot.Stick(pull, side));
+            double gamma = pilot.See.gamma, track = pilot.See.track;
+            pilot.LetGo();
+            pilot.FlyUntil(() => false, 1, null);
+            TestContext.WriteLine($"let go at {Degrees(gamma):F1} degrees up and {Degrees(SimMath.WrapPi(track - before)):F1} to the right; "
+                + $"a second later {Degrees(pilot.See.gamma):F1} and {Degrees(SimMath.WrapPi(pilot.See.track - before)):F1}");
+            Assert.That(Math.Abs(Degrees(gamma)), pull == 0 ? Is.LessThan(1) : Is.InRange(10, 50));
+            Assert.That(Degrees(pilot.See.gamma - gamma) * Math.Sign(pull), Is.InRange(-1, 6), "the nose stays where it was let go");
+            Assert.That(Degrees(SimMath.WrapPi(pilot.See.track - track)) * Math.Sign(side), Is.InRange(-1, 9));
+            gamma = pilot.See.gamma;
+            track = pilot.See.track;
+            double height = pilot.See.altitudeFt, off = 0, aside = 0;
+            pilot.FlyUntil(() => false, 9, () =>
+            {
+                off = Math.Max(off, Math.Abs(Degrees(pilot.See.gamma - gamma)));
+                aside = Math.Max(aside, Math.Abs(Degrees(SimMath.WrapPi(pilot.See.track - track))));
+            });
+            Assert.That(off, Is.LessThan(1.5), "and it goes on there");
+            Assert.That(aside, Is.LessThan(1));
+            Assert.That(Degrees(pilot.See.roll), Is.EqualTo(0).Within(1), "with its wings level");
+            Assert.That(pilot.See.altitudeFt - height, pull == 0 ? Is.EqualTo(0).Within(30) : pull > 0 ? Is.GreaterThan(1200) : Is.LessThan(-1200));
+        }
+
+        // Nobody meets the horizon exactly. Close to it the nose catches.
+        [TestCase(1.2, true)]
+        [TestCase(-1.2, true)]
+        [TestCase(5, false)]
+        [TestCase(-5, false)]
+        public void Let_go_close_to_level_it_flies_level(double degrees, bool level)
         {
             (_, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
-            pilot.FlyUntil(() => false, 4, () => pilot.Stick(pull, side));
+            int up = Math.Sign(degrees);
+            bool there = pilot.FlyUntil(() => Degrees(pilot.See.gamma) * up > degrees * up, 5, () => pilot.Stick(0.3 * up, 0));
+            Assert.That(there, Is.True);
             pilot.LetGo();
-            pilot.FlyUntil(() => false, 3, null);
-            double altitude = pilot.See.altitudeFt, track = pilot.See.track;
-            pilot.FlyUntil(() => false, 30, null);
-            Assert.That(pilot.See.altitudeFt, Is.EqualTo(altitude).Within(40));
-            Assert.That(Degrees(SimMath.WrapPi(pilot.See.track - track)), Is.EqualTo(0).Within(1));
+            pilot.FlyUntil(() => false, 4, null);
+            Assert.That(Degrees(pilot.See.gamma), level ? Is.EqualTo(0).Within(0.3) : Is.EqualTo(degrees).Within(1.5));
+        }
+
+        // Hands off, every dive ends above the ground, at the last moment. Only somebody who pushes flies into it.
+        [Test]
+        public void No_dive_ends_in_the_sea_unless_somebody_pushes([Values(8, 25, 45)] double steep, [Values(250, 420, 650)] double knots)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
+            Dive(session, new Vec3d(-1500, -21500, -1700), 4.2, steep, knots);
+            pilot.FlyUntil(() => pilot.See.radarAltitudeFt < 2000, 60, null);
+            Assert.That(Degrees(pilot.See.gamma), Is.EqualTo(-steep).Within(2), "nothing helps before it is needed");
+            double lowest = double.MaxValue;
+            bool level = pilot.FlyUntil(() => pilot.See.gamma > -0.005, 40, () => lowest = Math.Min(lowest, pilot.See.radarAltitudeFt));
+            TestContext.WriteLine($"level {lowest:F0} ft over the water");
+            Assert.That(level, Is.True, $"{session.CrashCause} at {session.Position}");
+            Assert.That(lowest, Is.InRange(80, 550));
+            pilot.FlyUntil(() => false, 20, null);
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Flying));
+            Assert.That(Degrees(pilot.See.gamma), Is.EqualTo(0).Within(1), "and it stays there");
+        }
+
+        private static void Dive(FlightSession session, Vec3d from, double heading, double steep, double knots)
+        {
+            session.Aircraft.ResetInFlight(from, heading, knots * SimMath.KnotsToMs, -steep * SimMath.Deg2Rad, 0.6, gearDown: false);
+            session.Controls.Reset(session.Aircraft.State, session.Aircraft.Telemetry, false);
+            session.Controls.Touch.Throttle.Set(CruiseControl.Lever(knots, Gate));
+        }
+
+        // A climb that is left alone costs speed, and gets shallower before that is gone.
+        [Test]
+        public void A_climb_goes_on_but_never_until_it_falls([Values(0.4, 0.77)] double lever)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
+            session.Controls.Touch.Throttle.Set(lever);
+            pilot.FlyUntil(() => pilot.See.gamma > 0.95, 6, () => pilot.Stick(1, 0));
+            pilot.LetGo();
+            pilot.FlyUntil(() => false, 2, null);
+            double height = pilot.See.altitudeFt, slowest = double.MaxValue;
+            Assert.That(Degrees(pilot.See.gamma), Is.GreaterThan(50));
+            pilot.FlyUntil(() => false, 60, () =>
+            {
+                Assert.That(session.Controls.Arcade.Falling, Is.False);
+                slowest = Math.Min(slowest, pilot.See.calibratedKnots);
+            });
+            TestContext.WriteLine($"{pilot.See.altitudeFt - height:F0} ft higher after a minute, never slower than {slowest:F0} kt, now climbing at {Degrees(pilot.See.gamma):F0} degrees");
+            Assert.That(slowest, Is.GreaterThan(125));
+            Assert.That(pilot.See.altitudeFt, Is.GreaterThan(height + 3000));
+        }
+
+        // A setting for whoever wants the turn to go on as well: the joystick then leans the aircraft over, and over it stays.
+        [Test]
+        public void A_turn_goes_on_as_well_for_whoever_wants_that([Values(-1, 1)] int side)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
+            session.Controls.Settings.keepTurning = true;
+            Settle(session, pilot, 350);
+            double Rate(double seconds, Action thumb)
+            {
+                double last = pilot.See.track, turned = 0;
+                pilot.FlyUntil(() => false, seconds, () =>
+                {
+                    thumb?.Invoke();
+                    turned += Degrees(SimMath.WrapPi(pilot.See.track - last)) * side;
+                    last = pilot.See.track;
+                });
+                return turned / seconds;
+            }
+
+            Rate(0.55, () => pilot.Stick(0.75, 0.75 * side));
+            pilot.LetGo();
+            Rate(1, null);
+            double gamma = pilot.See.gamma, bank = pilot.See.roll, rate = Rate(3, null), later = Rate(5, null);
+            TestContext.WriteLine($"let go at {Degrees(gamma):F0} degrees up and {Degrees(bank):F0} over: {rate:F0} degrees/s, and later {later:F0}");
+            Assert.That(rate, Is.InRange(8, 32), "up and to the side it goes on");
+            Assert.That(later, Is.EqualTo(rate).Within(2.5));
+            Assert.That(Degrees(pilot.See.gamma - gamma), Is.EqualTo(0).Within(1.5));
+            Assert.That(Degrees(pilot.See.roll - bank), Is.EqualTo(0).Within(6));
+
+            // The other way: the wings come level and catch there, so that everybody finds straight on.
+            bool level = pilot.FlyUntil(() => Math.Abs(pilot.See.roll) < 0.03, 3, () => pilot.Stick(0, -side));
+            Assert.That(level, Is.True);
+            pilot.LetGo();
+            Assert.That(Rate(1, null), Is.InRange(-6, 6));
+            Assert.That(Rate(4, null), Is.EqualTo(0).Within(0.5), "straight on");
             Assert.That(Degrees(pilot.See.roll), Is.EqualTo(0).Within(1));
         }
 
@@ -152,7 +279,6 @@ namespace BlackHorizon.Tests
             (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
             // High enough for a whole loop: with less room it rolls upright at the top.
             pilot.FlyUntil(() => pilot.See.radarAltitudeFt > 4000, 40, () => pilot.Stick(0.6, 0));
-            pilot.LetGo();
             Settle(session, pilot, 400);
             double course = pilot.See.track;
             bool turnedOver = pilot.FlyUntil(() => Math.Abs(pilot.See.roll) > 1.5, 3, () => pilot.Stick(1, 0));
@@ -166,11 +292,12 @@ namespace BlackHorizon.Tests
                 Assert.That(round, Is.True, "and round");
             }
 
+            double gamma = pilot.See.gamma;
             pilot.LetGo();
             pilot.FlyUntil(() => false, 6, null);
             Assert.That(session.Phase, Is.EqualTo(SessionPhase.Flying));
             Assert.That(Degrees(pilot.See.roll), Is.EqualTo(0).Within(2));
-            Assert.That(Degrees(pilot.See.gamma), Is.EqualTo(0).Within(2));
+            Assert.That(Degrees(pilot.See.gamma - gamma), Is.EqualTo(0).Within(6), "the way it was going, but the right way up");
             double away = Math.Abs(Degrees(SimMath.WrapPi(pilot.See.track - course)));
             Assert.That(away, untilTheEnd ? Is.LessThan(5) : Is.GreaterThan(175), "a whole loop comes back to the course, half of one turns round");
         }
@@ -488,10 +615,13 @@ namespace BlackHorizon.Tests
         {
             (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.Approach);
             session.Controls.Settings.landingHelp = false;
-            double altitude = pilot.See.altitudeFt;
-            pilot.FlyUntil(() => false, 20, null);
-            Assert.That(session.Controls.Landing.Active || session.Controls.AutomaticPower || session.Controls.LandsItself, Is.False);
-            Assert.That(pilot.See.altitudeFt, Is.EqualTo(altitude).Within(60), "hands off is level flight, as everywhere else");
+            double gamma = pilot.See.gamma, track = pilot.See.track;
+            pilot.FlyUntil(() => false, 20, () =>
+            {
+                Assert.That(session.Controls.Landing.Active || session.Controls.AutomaticPower || session.Controls.LandsItself, Is.False);
+                Assert.That(Degrees(pilot.See.gamma - gamma), Is.EqualTo(0).Within(0.6), "hands off it flies on the way it points, as everywhere else");
+                Assert.That(Degrees(SimMath.WrapPi(pilot.See.track - track)), Is.EqualTo(0).Within(0.6));
+            });
         }
 
         [Test]

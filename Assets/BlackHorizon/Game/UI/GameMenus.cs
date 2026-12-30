@@ -214,6 +214,7 @@ namespace BlackHorizon.Game.UI
             VisualElement switches = _root.Q("switches");
             _ = new SwitchRow(switches, _texts, "settings.invertPitch", () => c.invertPitch, on => Change(() => c.invertPitch = on));
             _ = new SwitchRow(switches, _texts, "settings.leftHanded", () => c.leftHanded, on => Change(() => c.leftHanded = on));
+            _ = new SwitchRow(switches, _texts, "settings.keepTurning", () => c.keepTurning, on => Change(() => c.keepTurning = on));
             _ = new SwitchRow(switches, _texts, "settings.landingHelp", () => c.landingHelp, on => Change(() => c.landingHelp = on));
             _ = new SwitchRow(switches, _texts, "settings.groundGuard", () => c.groundGuard, on => Change(() => c.groundGuard = on));
             _ = new SwitchRow(switches, _texts, "settings.haptics", () => c.haptics, on => Change(() => c.haptics = on));

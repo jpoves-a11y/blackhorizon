@@ -8,7 +8,7 @@ namespace BlackHorizon.Controls
     {
         /// <summary>-1..1, positive to the right. How far out says how tight.</summary>
         public double turn;
-        /// <summary>-1..1, positive climbs. How far out says how steep.</summary>
+        /// <summary>-1..1, positive raises the nose. How far out says how fast.</summary>
         public double climb;
         /// <summary>The player's setting for how quick the aircraft turns, 1 is normal.</summary>
         public double agility;
@@ -16,17 +16,22 @@ namespace BlackHorizon.Controls
         public double acceleration;
         /// <summary>The player holds the brake.</summary>
         public bool braking;
+        /// <summary>Nobody is there to steer: it levels off, wherever it was pointed before.</summary>
+        public bool level;
+        /// <summary>The player wants a turn to go on as well when the joystick is let go.</summary>
+        public bool keepsTurning;
 
         public bool Steering => turn != 0 || climb != 0;
 
         /// <summary>
         /// Reads a joystick. Half of the art is what it leaves out: a thumb never moves exactly sideways, so the lesser
-        /// direction only counts when it is meant, and the rim is all the way in every direction.
+        /// direction only counts when it is meant, and the rim is all the way in every direction. Up and down has to be meant
+        /// more clearly, because the nose stays where a careless turn has left it.
         /// </summary>
         /// <param name="landing">0 in flight to 1 on the way to the runway, where small corrections in both directions count.</param>
         public static ArcadeDemand From(double right, double pull, ControlSettings settings, double landing)
         {
-            double wedge = 0.25 * (1 - landing);
+            double wedge = 0.25 * (1 - landing), upDown = 0.42 * (1 - landing);
             double travel = Math.Min(1, Math.Sqrt(right * right + pull * pull));
             double longer = Math.Max(Math.Abs(right), Math.Abs(pull));
             double x = longer > 1e-6 ? right * travel / longer : 0, y = longer > 1e-6 ? pull * travel / longer : 0;
@@ -35,17 +40,19 @@ namespace BlackHorizon.Controls
             return new ArcadeDemand
             {
                 turn = SimMath.Expo(SimMath.DeadZone(x, zone + wedge * Math.Abs(y)), curve),
-                climb = SimMath.Expo(SimMath.DeadZone(y, zone + wedge * Math.Abs(x)), curve),
+                climb = SimMath.Expo(SimMath.DeadZone(y, zone + upDown * Math.Abs(x)), curve),
                 agility = settings.stickSensitivity,
+                keepsTurning = settings.keepTurning,
             };
         }
     }
 
     /// <summary>
-    /// The pilot behind the arcade scheme. The joystick says how tight to turn and how steep to climb; its middle means
-    /// straight and level. This class flies the aircraft there with the same controls a pilot has, and asks the simulation
-    /// for the <see cref="PathHelp"/> that wings and engine cannot give, so that a turn is quick at any speed and costs
-    /// neither height nor speed. Only an aircraft that is too slow to fly falls, and flies again once it is fast enough.
+    /// The pilot behind the arcade scheme. The joystick moves where the aircraft points: sideways it turns, up and down it raises
+    /// and lowers the nose. Let go, the aircraft flies on the way it points, up, down or level, and only its wings come level.
+    /// This class flies it there with the same controls a pilot has, and asks the simulation for the <see cref="PathHelp"/>
+    /// that wings and engine cannot give, so that a turn is quick at any speed and costs neither height nor speed. Only an
+    /// aircraft that is too slow to fly falls, and flies again once it is fast enough.
     /// </summary>
     public sealed class ArcadePilot
     {
@@ -59,9 +66,25 @@ namespace BlackHorizon.Controls
         private const double MostBank = 78 * SimMath.Deg2Rad;
         private const double Steepest = 60 * SimMath.Deg2Rad;
         private const double SteepestDive = 45 * SimMath.Deg2Rad;
-        /// <summary>Set up to land, the joystick works in a small range around the approach.</summary>
+        /// <summary>How briskly the nose goes to the angle it is to keep, 1/s, and how long it still moves once the joystick is let go, seconds.</summary>
+        private const double Keeping = 3;
+        private const double Coasting = 0.15;
+        /// <summary>Let go within this of level, the aircraft flies level. Nobody meets it exactly. On the way to a runway a little counts.</summary>
+        private const double NearlyLevel = 2.5 * SimMath.Deg2Rad;
+        /// <summary>
+        /// A turn that goes on by itself: how fast the joystick makes it tighter or wider, 1/s, how little is none, the seconds for
+        /// which the wings catch when they come level, and those within which letting go means straight on.
+        /// </summary>
+        private const double LeaningRate = 2.4;
+        private const double NoLean = 0.1;
+        private const double Catching = 0.35;
+        private const double Forgiving = 0.7;
+        /// <summary>Set up to land, the joystick works in a small range around the approach, or moves the nose this slowly.</summary>
         private const double LandingBank = 40 * SimMath.Deg2Rad;
         private const double LandingPitch = 9 * SimMath.Deg2Rad;
+        private const double LandingRate = 8 * SimMath.Deg2Rad;
+        /// <summary>A dive that nobody pushes ends at the last moment, with this share of what the nose can do.</summary>
+        private const double PullOut = 0.8;
         /// <summary>How fast the wings lean over, radians per second, and how briskly they settle.</summary>
         private const double RollRate = 240 * SimMath.Deg2Rad;
         private const double Rolling = 7;
@@ -104,6 +127,16 @@ namespace BlackHorizon.Controls
         private double _turning;
         private double _rising;
         private double _course;
+        /// <summary>The angle at which the aircraft flies on while nobody moves the nose, radians, positive climbing.</summary>
+        private double _steep;
+        /// <summary>The joystick was moving the nose a moment ago.</summary>
+        private bool _moving;
+        /// <summary>The aircraft is too slow, or too high, for the angle that it is asked for.</summary>
+        private bool _short;
+        private bool _wasDescending;
+        /// <summary>-1..1, the turn that goes on by itself, and the seconds since it came to none on the way to the other side.</summary>
+        private double _lean;
+        private double _sinceNone;
         private bool _wasOnGround;
         private bool _takingOff;
         private bool _climbingOut;
@@ -135,8 +168,9 @@ namespace BlackHorizon.Controls
         /// <summary>Starts afresh from the way the aircraft is going now.</summary>
         public void Hold(in RigidState state, bool onGround)
         {
-            _thumb = _turning = _rising = _pulled = 0;
-            AvoidingTerrain = _looping = false;
+            _thumb = _turning = _rising = _pulled = _steep = _lean = 0;
+            _sinceNone = Forgiving;
+            AvoidingTerrain = _looping = _moving = _short = _wasDescending = false;
             Vec3d v = state.velocity;
             if (onGround || Math.Abs(v.x) + Math.Abs(v.y) < 5)
             {
@@ -145,7 +179,12 @@ namespace BlackHorizon.Controls
             }
 
             _course = Math.Atan2(v.y, v.x);
+            _steep = Settled(Math.Atan2(-v.z, Math.Sqrt(v.x * v.x + v.y * v.y)), 0);
         }
+
+        // An angle at which the aircraft may stay.
+        private static double Settled(double gamma, double landing)
+            => Math.Abs(gamma) < NearlyLevel * (1 - landing) ? 0 : SimMath.Clamp(gamma, -SteepestDive, Steepest);
 
         /// <param name="landing">Knows the way to the runway. It flies while the player does not.</param>
         /// <param name="guarded">Keeps the aircraft clear of the ground, whatever the joystick says.</param>
@@ -165,6 +204,7 @@ namespace BlackHorizon.Controls
             if (_wasOnGround)
             {
                 Hold(state, onGround: false);
+                _steep = 0;
                 _climbingOut = _takingOff || input.throttle > 0.5;
                 _wasOnGround = _takingOff = false;
             }
@@ -205,7 +245,8 @@ namespace BlackHorizon.Controls
             // Sideways: the joystick sets the turn, and the wings lean over as a turn like that wants to look.
             double tightest = Math.Min(TurnRate * quick * demand.agility, MostBend / speed) * SimMath.Lerp(0.25, 1, room);
             double most = Math.Min(SimMath.Lerp(MostBank, LandingBank, landing.Share), Math.Atan(speed * tightest / G));
-            _thumb = SimMath.Damp(_thumb, SimMath.Clamp(demand.turn * able + drift, -1, 1), demand.turn == 0 ? 14 : 9, dt);
+            double aside = Aside(demand, demand.keepsTurning && !demand.level && !landing.Descending, dt);
+            _thumb = SimMath.Damp(_thumb, SimMath.Clamp(aside * able + drift, -1, 1), aside == 0 ? 14 : 9, dt);
             double leaning = BankAcrossPath(state, t), bank, turn;
             if (landing.Active)
             {
@@ -222,16 +263,21 @@ namespace BlackHorizon.Controls
             bank = SimMath.Clamp(bank, -SimMath.Lerp(0.14, 1.5, room), SimMath.Lerp(0.14, 1.5, room));
             _turning = SimMath.Damp(_turning, turn, 14, dt);
 
-            // Up and down: the joystick sets how steep.
-            double level = landing.Descending ? landing.Slope : ClimbOut(demand, t);
-            double gamma = level - (landing.Active ? 0 : sag)
-                + demand.climb * (demand.climb > 0 ? able : 1) * SimMath.Lerp(demand.climb > 0 ? Steepest : SteepestDive, LandingPitch, landing.Share);
+            // Up and down: the joystick moves the nose.
+            Point(demand, t, landing, able * pull, push, able);
             _guard.Update(state, t, ground, f.runway, _turning, pull * speed, landing.Share, guarded || landing.Active, Math.Max(0, -demand.climb));
-            AvoidingTerrain = _guard.ForTerrain && _guard.Lowest > gamma + 0.02;
-            gamma = SimMath.Clamp(gamma, _guard.Lowest, _guard.Highest);
+            if (demand.climb >= 0 && !landing.Descending)
+            {
+                // Without somebody who pushes, no dive ends in the ground.
+                bool ends = !guarded && landing.Share < 0.5 && _steep < 0 && PathGuard.LastMoment(state, ground, _turning, PullOut * pull);
+                _steep = ends ? 0 : Math.Max(_steep, Math.Min(_guard.Lowest, 0));
+            }
+
+            double wanted = _steep - (landing.Active ? 0 : sag), gamma = SimMath.Clamp(wanted, _guard.Lowest, _guard.Highest);
+            AvoidingTerrain = _guard.ForTerrain && _guard.Lowest > wanted + 0.02;
             Target = Direction(_course, gamma);
 
-            _pulled = demand.climb > 0.9 && Math.Abs(demand.turn) < 0.3 ? _pulled + dt : 0;
+            _pulled = demand.climb > 0.9 && Math.Abs(aside) < 0.3 ? _pulled + dt : 0;
             if (Loops(demand, state, t, ground, leaning, speed / pull, input.gearDown))
             {
                 Loop(demand, state, t, speed, pull, ref input);
@@ -239,8 +285,10 @@ namespace BlackHorizon.Controls
             }
 
             // Wings that carry less than the aircraft weighs let it sink, however far back the joystick is.
-            double sinking = carried < 1 && !guarded ? (carried - Math.Cos(t.gamma)) * G / Math.Max(3, state.velocity.Magnitude) : pull;
-            _rising = SimMath.Damp(_rising, Math.Min(sinking, SimMath.Clamp(3 * (gamma - t.gamma), -push, pull)), 9, dt);
+            bool sinks = carried < 1 && !guarded;
+            double sinking = sinks ? (carried - Math.Cos(t.gamma)) * G / Math.Max(3, state.velocity.Magnitude) : pull;
+            _rising = SimMath.Damp(_rising, Math.Min(sinking, SimMath.Clamp(Keeping * (gamma - t.gamma), -push, pull)), 9, dt);
+            _short = sinks || wanted > _guard.Highest;
             var right = new Vec3d(-Math.Sin(_course), Math.Cos(_course), 0);
 
             // The wings carry the aircraft at the bank they have, and as much of the manoeuvre as they can.
@@ -259,8 +307,9 @@ namespace BlackHorizon.Controls
         {
             _thumb = SimMath.Damp(_thumb, demand.turn, 6, dt);
             _course = SimMath.WrapPi(_course + _thumb * FallingTurn * dt);
-            _rising = _turning = _pulled = 0;
-            _looping = _climbingOut = AvoidingTerrain = false;
+            // Whatever it was doing before, it flies on level.
+            _rising = _turning = _pulled = _steep = _lean = 0;
+            _looping = _climbingOut = AvoidingTerrain = _moving = _short = false;
             Target = Direction(_course, -1.2);
             Fly(new Vec3d(0, 0, _thumb * FallingTurn), 0, SimMath.Clamp(-Rolling * BankAcrossPath(state, t), -FallingRoll, FallingRoll), demand, t, ref input);
             input.help.falling = true;
@@ -280,12 +329,76 @@ namespace BlackHorizon.Controls
             };
         }
 
-        // After lift-off the aircraft climbs away by itself, until it is clear of everything or the player takes over.
-        private double ClimbOut(in ArcadeDemand demand, in FlightTelemetry t)
+        // The angle at which to fly. The joystick moves it up and down as fast as the nose can follow, and where it is let go it stays.
+        private void Point(in ArcadeDemand demand, in FlightTelemetry t, LandingHelp landing, double pull, double push, double able)
         {
-            double remaining = ClimbOutHeightFt - t.radarAltitudeFt;
-            _climbingOut &= demand.climb == 0 && remaining > 20;
-            return _climbingOut ? SimMath.Clamp(remaining * 0.0006, 0, 1) * ClimbOutGamma : 0;
+            _climbingOut &= demand.climb == 0;
+            if (landing.Descending)
+            {
+                // Somebody knows the way down, and the joystick works around that.
+                _steep = landing.Slope + demand.climb * (demand.climb > 0 ? able : 1)
+                    * SimMath.Lerp(demand.climb > 0 ? Steepest : SteepestDive, LandingPitch, landing.Share);
+            }
+            else if (demand.level)
+            {
+                _steep = 0;
+            }
+            else if (_climbingOut)
+            {
+                // After lift-off it climbs away by itself, until it is clear of everything or the player takes over.
+                double remaining = ClimbOutHeightFt - t.radarAltitudeFt;
+                _climbingOut = remaining > 20;
+                _steep = _climbingOut ? SimMath.Clamp(remaining * 0.0006, 0, 1) * ClimbOutGamma : 0;
+            }
+            else if (demand.climb != 0)
+            {
+                double rate = demand.climb * SimMath.Lerp(demand.climb > 0 ? pull : push, LandingRate, landing.Share);
+                double next = t.gamma + rate / Keeping;
+                // What it is too slow for is still what the player wants.
+                _steep = SimMath.Clamp(_short && rate > 0 ? Math.Max(_steep, next) : next, -SteepestDive, Steepest);
+            }
+            else if (_moving && !(_short && _steep > t.gamma))
+            {
+                _steep = Settled(t.gamma + Coasting * _rising, landing.Share);
+            }
+            else if (_wasDescending)
+            {
+                // The way down to the runway ends here, and so does the descent.
+                _steep = Math.Max(_steep, 0);
+            }
+
+            _moving = demand.climb != 0;
+            _wasDescending = landing.Descending;
+        }
+
+        // How far the joystick is out to one side. For whoever wants a turn to go on, it makes the turn tighter or wider instead, and
+        // what there is when it is let go stays. On the way to the other side the wings catch when they are level.
+        private double Aside(in ArcadeDemand demand, bool goesOn, double dt)
+        {
+            _sinceNone += dt;
+            if (!goesOn)
+            {
+                _lean = 0;
+                return demand.turn;
+            }
+
+            if (demand.turn == 0)
+            {
+                return _lean = _sinceNone < Forgiving || Math.Abs(_lean) < NoLean ? 0 : _lean;
+            }
+
+            if (_sinceNone < Catching)
+            {
+                return 0;
+            }
+
+            double next = SimMath.Clamp(_lean + demand.turn * LeaningRate * dt, -1, 1);
+            if (next * _lean < 0)
+            {
+                _sinceNone = next = 0;
+            }
+
+            return _lean = next;
         }
 
         private static Vec3d Direction(double track, double gamma) => new Vec3d(
@@ -329,8 +442,11 @@ namespace BlackHorizon.Controls
         {
             Vec3d path = state.velocity / speed, wing = state.attitude.Rotate(new Vec3d(0, 1, 0));
             double upwards = -state.attitude.Rotate(new Vec3d(0, 0, -1)).z;
-            _rising = pull;
-            _turning = _thumb = 0;
+            // Let go, it flies on from here the way it points. On its back the pull leads down.
+            _rising = pull * Math.Sign(upwards);
+            _steep = Settled(t.gamma, 0);
+            _turning = _thumb = _lean = 0;
+            _moving = _short = false;
             Fly((wing - path * Vec3d.Dot(wing, path)).Normalized * pull, speed * pull / G + upwards, demand.turn, demand, t, ref input);
         }
 
