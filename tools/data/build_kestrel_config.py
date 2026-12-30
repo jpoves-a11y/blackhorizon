@@ -176,13 +176,22 @@ def part(name, start, end, size, mass, break_speed, wear, toughness, on="", lift
             "breakSpeed": break_speed, "wear": wear, "toughness": toughness, "lift": lift, "arm": arm, "tornDrag": drag}
 
 
+def panel(name, on, holds_to, start, end, size, mass, drag):
+    """A small part that hangs on another one and falls off by itself once that one has less than this share of its strength left."""
+    p = part(name, start, end, size, mass, 3.0, 0.60, 3.0, on=on, drag=drag)
+    return {"part": p.pop("part"), "on": p.pop("on"), "holdsTo": holds_to, **p}
+
+
 def both(parts):
-    """Adds the left side of everything on the right."""
+    """Adds the left side of everything on the right. A pair of numbers holds one for the right side and one for the left."""
     out = []
     for p in parts:
-        out.append(p)
+        holds = p.get("holdsTo")
+        out.append(dict(p, holdsTo=holds[0]) if isinstance(holds, tuple) else p)
         if p["part"].startswith("Right"):
             left = dict(p, part=p["part"].replace("Right", "Left"), on=p["on"].replace("Right", "Left"))
+            if isinstance(holds, tuple):
+                left["holdsTo"] = holds[1]
             for end in ("from", "to"):
                 left[end] = vec(p[end]["x"], -p[end]["y"], p[end]["z"])
             out.append(left)
@@ -236,7 +245,7 @@ config = {
         },
         "increments": {  # EST
             "gearDrag": .028, "gearPitch": -.005, "flapLift": .24, "flapDrag": .022, "flapPitch": -.020,
-            "speedBrakeDrag": .070, "speedBrakePitch": .0, "storesDrag": .001,
+            "speedBrakeDrag": .150, "speedBrakePitch": .0, "storesDrag": .001,
         },
     },
     "engine": {
@@ -264,7 +273,7 @@ config = {
     "actuators": {
         "elevatorLimit": 25.0, "elevatorRate": 60.0, "aileronLimit": 21.5, "aileronRate": 80.0,
         "rudderLimit": 30.0, "rudderRate": 120.0, "bandwidth": 20.2, "leadingEdgeLimit": 25.0,
-        "leadingEdgeRate": 25.0, "flapLimit": 20.0, "flapSeconds": 3.0, "speedBrakeSeconds": 1.6,
+        "leadingEdgeRate": 25.0, "flapLimit": 20.0, "flapSeconds": 3.0, "speedBrakeSeconds": 0.9,
     },
     "control": {
         "maxLoadFactor": 9.0, "minLoadFactor": -3.0, "maxLoadFactorGearDown": 1.9, "minLoadFactorGearDown": 0.4,
@@ -300,14 +309,19 @@ config = {
     "parts": both([
         part("Fuselage", (5.5, 0.0, 0.1), (-5.9, 0.0, 0.05), (0.75, 0.85), 4470.0, 13.0, 0.11, 26.0),
         part("Nose", (8.0, 0.0, 0.25), (5.5, 0.0, 0.10), (0.35, 0.40), 350.0, 6.0, 0.20, 8.0, drag=0.030),
-        part("RightWing", (-0.4, 1.2, 0.0), (-1.05, 3.3, 0.0), (1.55, 0.15), 520.0, 9.0, 0.28, 14.0, lift=0.23, arm=2.3, drag=0.022),
+        part("RightWing", (-0.4, 1.2, 0.0), (-1.05, 3.3, 0.0), (1.55, 0.15), 460.0, 9.0, 0.28, 14.0, lift=0.23, arm=2.3, drag=0.022),
         part("RightTip", (-1.05, 3.3, 0.0), (-1.45, 4.7, -0.05), (0.85, 0.10), 150.0, 4.0, 0.60, 6.0, on="RightWing", lift=0.065, arm=3.95,
              drag=0.005),
         part("RightTail", (-4.6, 1.0, -0.04), (-5.45, 2.85, 0.21), (0.80, 0.08), 110.0, 5.0, 0.45, 6.0, drag=0.006, arm=1.0),
-        part("Fin", (-3.5, 0.0, -0.9), (-4.9, 0.0, -3.3), (0.95, 0.08), 190.0, 5.0, 0.60, 8.0, drag=0.004),
-        part("Engine", (-1.8, 0.0, -0.1), (-5.8, 0.0, -0.15), (0.50, 0.50), 1500.0, 13.0, 0.10, 9.0),
+        part("Fin", (-3.5, 0.0, -0.9), (-4.9, 0.0, -3.3), (0.95, 0.08), 155.0, 5.0, 0.60, 8.0, drag=0.004),
+        part("Engine", (-1.8, 0.0, -0.1), (-5.8, 0.0, -0.15), (0.50, 0.50), 1470.0, 13.0, 0.10, 9.0),
         part("NoseGear", (3.5, 0.0, 0.8), (3.45, 0.0, 1.7), (0.25, 0.20), 90.0, 6.0, 0.60, 5.0),
         part("RightGear", (-0.4, 0.75, 0.6), (-0.55, 1.18, 1.7), (0.30, 0.25), 170.0, 6.0, 0.60, 6.0),
+        # Panels: one sees them go before the part that carries them does. The aircraft flies on without them.
+        panel("RightFlap", "RightWing", 0.72, (-1.9, 1.3, -0.08), (-1.9, 3.25, -0.08), (0.42, 0.05), 40.0, 0.004),
+        panel("RightSlat", "RightWing", 0.45, (1.05, 1.65, -0.08), (-0.1, 3.2, -0.08), (0.16, 0.06), 20.0, 0.002),
+        panel("Rudder", "Fin", 0.72, (-4.6, 0.0, -1.1), (-5.35, 0.0, -2.8), (0.30, 0.05), 35.0, 0.003),
+        panel("RightBrake", "Engine", (0.72, 0.5), (-4.7, 0.75, -0.1), (-5.6, 0.75, -0.1), (0.25, 0.06), 15.0, 0.001),
     ]),
 }
 
