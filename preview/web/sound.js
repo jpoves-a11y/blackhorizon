@@ -10,6 +10,19 @@ const SHOTS = {
   rearmed: 'Repaired', fightersComing: 'FightersComing', flyBy: 'FlyBy', skyClear: 'SkyClear',
 };
 const PULL_UP = 1, WATER = 2;   // Bits of Warning.PullUp and value of CrashCause.Water in the C# core.
+const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/** Half a second in which nothing is heard, as a file that is its own address. */
+function silence(rate) {
+  const samples = rate / 2, bytes = new Uint8Array(44 + samples).fill(128, 44), view = new DataView(bytes.buffer);
+  const word = (at, letters) => bytes.set([...letters].map(l => l.charCodeAt(0)), at);
+  word(0, 'RIFF');
+  word(8, 'WAVEfmt ');
+  word(36, 'data');
+  for (const [at, value] of [[4, 36 + samples], [16, 16], [24, rate], [28, rate], [40, samples]]) view.setUint32(at, value, true);
+  for (const [at, value] of [[20, 1], [22, 1], [32, 1], [34, 8]]) view.setUint16(at, value, true);
+  return `data:audio/wav;base64,${btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''))}`;
+}
 
 export class Sound {
   constructor() {
@@ -22,18 +35,22 @@ export class Sound {
   async load(files) {
     const names = [...LOOPS, ...Object.values(SHOTS), 'Splash', 'PullUp'];
     await Promise.all([...names.map(n => `${n}.wav`), 'Theme.mp3'].map(async f => { this.data[f.split('.')[0]] = await files.binary(`sound/${f}`); }));
+    this.loaded = true;
   }
 
-  /** Browsers only allow sound after a tap, so this runs from the first one. */
+  /** Browsers only allow sound after a tap, and a phone takes it away again after a call or a look at another app. So this runs at every tap. */
   async unlock() {
+    if (!this.loaded) return;
     if (this.context) {
       if (this.context.state !== 'running') this.context.resume().catch(() => {});
+      this.#speaker();
       return;
     }
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
     const c = this.context = new Context({ latencyHint: 'interactive' });
     c.resume().catch(() => {});
+    this.#speaker();
     const limiter = c.createDynamicsCompressor();
     limiter.threshold.value = -8;
     limiter.ratio.value = 8;
@@ -71,6 +88,7 @@ export class Sound {
     this.engine.gain.setTargetAtTime(master * engine, now, 0.05);
     this.effects.gain.setTargetAtTime(master * effects, now, 0.05);
     this.fadeMusic();
+    this.#speaker();
   }
 
   fadeMusic() {
@@ -113,6 +131,29 @@ export class Sound {
   }
 
   suspend(asleep) {
-    if (this.context) (asleep ? this.context.suspend() : this.context.resume()).catch(() => {});
+    if (!this.context) return;
+    (asleep ? this.context.suspend() : this.context.resume()).catch(() => {});
+    this.#speaker(!asleep);
+  }
+
+  /**
+   * An iPhone that is switched to silent mutes the sounds of a page like a ringtone, but only on its speaker: with headphones they are heard. It
+   * does not mute music and films. So the page asks to be treated like those. Inside another page it may not ask, and there an empty track that
+   * plays along has the same effect.
+   */
+  #speaker(wanted = true) {
+    if (!APPLE) return;
+    if (!wanted || !this.volumes.master) {
+      // Whatever else the phone was playing may go on.
+      this.track?.pause();
+      return;
+    }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* the track will do */ }
+    if (!this.track) {
+      this.track = Object.assign(document.createElement('audio'), { src: silence(this.context.sampleRate), loop: true, preload: 'auto', disableRemotePlayback: true });
+      this.track.setAttribute('playsinline', '');
+      this.track.setAttribute('x-webkit-airplay', 'deny');
+    }
+    if (this.track.paused) this.track.play().catch(() => {});
   }
 }

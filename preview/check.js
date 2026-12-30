@@ -9,6 +9,8 @@ const fs = require('fs'), http = require('http'), path = require('path');
 
 const folder = path.resolve(process.argv[2] ?? path.join(__dirname, 'dist'));
 const PHONES = { 'phone on its side': [844, 390], 'phone upright': [390, 844], 'small phone': [667, 375] };
+/** What an iPhone calls itself. The page helps its speaker along. */
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' };
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -26,7 +28,9 @@ function serve() {
 /** One phone with the game on it, and as many fingers as wanted. */
 class Phone {
   static async open(browser, url, [width, height]) {
-    const phone = new Phone(), context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'es-ES' });
+    const phone = new Phone();
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'es-ES', userAgent: IPHONE });
+    await context.addInitScript(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }));
     phone.page = await context.newPage();
     phone.problems = [];
     phone.fingers = new Map();
@@ -158,6 +162,31 @@ const STEP = { raiseGear: 4, steer: 5, cannon: 7, missile: 8, flares: 9, bomb: 1
 const LIGHTHOUSE = [-8250, 420, 2900], IN_LINE = [-9500, 500, 0], RUNWAY = [1500, 60, 0];
 
 const CHECKS = {
+  async 'the first tap starts the sound, also for the speaker of an iPhone that is switched to silent'(phone) {
+    const sound = () => phone.page.evaluate(() => {
+      const { context, track } = window.preview.sound;
+      return { runs: context?.state === 'running', plays: !!track && track.loop && !track.paused && !track.muted && track.volume === 1, kind: navigator.audioSession.type };
+    });
+    const turn = away => phone.page.evaluate(away => {
+      Object.defineProperty(document, 'hidden', { value: away, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, away);
+    expect('something plays before the first tap', !(await sound()).runs);
+    await phone.page.locator('#go-record').tap();
+    await phone.until(() => window.preview.sound.layers && window.preview.sound.track?.currentTime > 0, 'sound');
+    const first = await sound();
+    expect(`after the first tap: ${JSON.stringify(first)}`, first.runs && first.plays && first.kind === 'playback');
+    await turn(true);
+    await wait(200);
+    const away = await sound();
+    expect(`with another app in front: ${JSON.stringify(away)}`, !away.runs && !away.plays);
+    await turn(false);
+    await wait(200);
+    const back = await sound();
+    expect(`back again: ${JSON.stringify(back)}`, back.runs && back.plays);
+    await phone.page.evaluate(() => window.preview.menu());
+  },
+
   async 'the pause button stops the flight, and it goes on'(phone) {
     await phone.page.evaluate(() => window.preview.fly(0, false));
     await wait(300);

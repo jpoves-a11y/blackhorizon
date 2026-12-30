@@ -82,11 +82,12 @@ const fingers = new Fingers(canvas, {
     else bridge?.Look(p[0] - from[0], p[1] - from[1]);
   },
   up: n => {
-    sound.unlock();               // A phone lets a page start its sound when a finger lifts, not when it lands.
     if (steering()) bridge.TouchUp(n);
   },
 });
 for (const type of ['gesturestart', 'contextmenu', 'dblclick']) stage.addEventListener(type, e => e.preventDefault());
+// A phone lets a page start its sound when a finger lifts, not when it lands.
+for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, () => sound.unlock(), { capture: true, passive: true });
 
 let hintTimer;
 function hint(text) {
@@ -157,7 +158,6 @@ function menu() {
 }
 
 function fly(start, guided) {
-  sound.unlock();
   navigator.wakeLock?.request('screen').catch(() => {});
   if (settings.controls.scheme === TILT) {
     input.startTilt().then(ok => { if (!ok) { chooseScheme(1); hint(t('hint.noTilt')); } bridge.Command(2); });
@@ -331,17 +331,17 @@ function openSettings(from) {
 
 function wire() {
   $('go-first').onclick = () => { plan = { ...plan, hour: 17, weather: 0 }; $('hour').value = 17; fly(0, true); };
-  $('go-free').onclick = () => { back = 'menu'; sound.unlock(); show('free'); repaint(); };
-  $('go-record').onclick = () => { sound.unlock(); record(); };
-  $('go-settings').onclick = () => { sound.unlock(); openSettings('menu'); };
-  $('go-about').onclick = () => { back = 'menu'; sound.unlock(); show('about'); };
+  $('go-free').onclick = () => { back = 'menu'; show('free'); repaint(); };
+  $('go-record').onclick = record;
+  $('go-settings').onclick = () => openSettings('menu');
+  $('go-about').onclick = () => { back = 'menu'; show('about'); };
   $('takeoff').onclick = () => fly(plan.start, false);
   for (const b of document.querySelectorAll('[data-back]')) b.onclick = goBack;
   $('arrange-reset').onclick = () => bridge.Arrange(true, true);
   $('arrange-done').onclick = doneArranging;
 
   const switches = [...document.querySelectorAll('[data-language]')];
-  for (const b of switches) b.onclick = () => { sound.unlock(); setLanguage(+b.dataset.language); save(); };
+  for (const b of switches) b.onclick = () => { setLanguage(+b.dataset.language); save(); };
   painters.push(() => switches.forEach(b => b.setAttribute('aria-pressed', b.lang === language)));
   choices('language', () => [{ value: 0, label: t('settings.automatic') }, { value: 1, label: 'English' }, { value: 2, label: 'Español' }],
     () => settings.language, choice => { setLanguage(choice); save(); });
@@ -527,7 +527,7 @@ async function boot(kept = {}) {
     bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false, false);
     for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
     window.claude?.hot?.snapshot?.(() => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), plan, flying: screenName === 'flight' || screenName === 'pause' }));
-    window.preview = { game, renderer, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
+    window.preview = { game, renderer, sound, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
     requestAnimationFrame(tick);
     await frame();
     await frame();
