@@ -10,7 +10,7 @@ namespace BlackHorizon.Combat
         Gone,
         /// <summary>It weaves ahead of the player, where it can be seen.</summary>
         Roaming,
-        /// <summary>It turns towards the player and shoots. Never two at a time.</summary>
+        /// <summary>It turns towards the player and shoots once: a burst or a missile.</summary>
         Attacking,
         /// <summary>It flies on past the player.</summary>
         Passing,
@@ -20,6 +20,10 @@ namespace BlackHorizon.Combat
         Leaving,
         /// <summary>Shot down: it burns and tumbles to the ground.</summary>
         Falling,
+        /// <summary>It gets behind the player and stays there, burst after burst, until it is shaken off. Never two at a time.</summary>
+        Hunting,
+        /// <summary>Shaken off: it shoots past the player, and then it is right ahead for a moment and minds nothing.</summary>
+        Overtaking,
     }
 
     /// <summary>
@@ -56,6 +60,19 @@ namespace BlackHorizon.Combat
         public double ahead;
         /// <summary>In this attack it uses a missile and not its gun.</summary>
         public bool missile;
+        /// <summary>
+        /// It is behind the player now, close enough to shoot; for how long all in all; and 0..1, how much the player has done to get rid
+        /// of it.
+        /// </summary>
+        public bool behind;
+        public double sits;
+        public double shaken;
+        /// <summary>It has just flown past or turned away, and means to get behind the player next.</summary>
+        public bool eager;
+        /// <summary>Seconds in which it leaves the player alone.</summary>
+        public double peace;
+        /// <summary>How often it has turned away. Every second time it swings back halfway.</summary>
+        public int breaks;
         /// <summary>Where it was shot down and how fast it was then. One of its wings goes its own way from there.</summary>
         public Vec3d torn;
         public Vec3d tornSpeed;
@@ -65,6 +82,8 @@ namespace BlackHorizon.Combat
         public Vec3d place;
 
         public bool There => mood != FighterMood.Gone;
+        /// <summary>It is after the player just now.</summary>
+        public bool Attacks => mood == FighterMood.Attacking || mood == FighterMood.Hunting;
         /// <summary>In one piece, so that it can be aimed at.</summary>
         public bool Flies => mood != FighterMood.Gone && mood != FighterMood.Falling;
         /// <summary>1 whole to 0 destroyed.</summary>

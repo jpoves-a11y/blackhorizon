@@ -5,8 +5,9 @@ namespace BlackHorizon.Combat
 {
     /// <summary>
     /// The side of the opponents. Guns and fighters shoot in bursts with a dice at the end. Launchers and fighters aim for a while, which
-    /// the player sees, and then send a missile with a clock. Fighters come in waves, and only one of them attacks at a time, after the player
-    /// has had a turn: it was ahead for a moment, where one can aim at it.
+    /// the player sees, and then send a missile with a clock. Fighters come in waves and take turns: whoever attacks was ahead for a
+    /// moment before that, where one can aim at it. Clever ones do more. They get behind the player and stay there until a hard turn or
+    /// the brake shakes them off, they turn the tables on whoever chases them, and they come to the help of each other.
     /// </summary>
     public sealed partial class Battle
     {
@@ -24,9 +25,14 @@ namespace BlackHorizon.Combat
         private const double Close = 240;
         private const double Touch = 13;
         /// <summary>After a wave has come its fighters look around for so long before the first one attacks.</summary>
-        private const double LookAround = 5;
+        private const double LookAround = 3.5;
         /// <summary>Whoever always turns away from them does not have peace for that. After so long they attack from anywhere.</summary>
         private const double Patience = 14;
+        /// <summary>After so long in the circle of the player one of them gets help. The clever ones are so many times quicker then.</summary>
+        private const double HelpAfter = 0.6;
+        private const double Hurry = 5;
+        /// <summary>Small corrections do not shake anybody off, degrees per second.</summary>
+        private const double Steady = 5;
         /// <summary>The good news waits until the last one has been seen to burn.</summary>
         private const double NewsAfter = 1.8;
         /// <summary>Two of a wave appear this far apart, metres.</summary>
@@ -126,7 +132,7 @@ namespace BlackHorizon.Combat
                 return;
             }
 
-            int size = _waves.Update(_level.most, Fighters.Room, dt);
+            int size = _waves.Update(_level.least, _level.most, Fighters.Room, dt);
             if (size > 0)
             {
                 Come(player, size);
@@ -134,22 +140,23 @@ namespace BlackHorizon.Combat
         }
 
         // Mostly they come from behind, overtake the player and are then right ahead. Sometimes they come from ahead, but not the first one.
+        // Clever ones come from both sides, and one of them has its eye on the place behind the player from the beginning.
         private void Come(in PlayerState player, int size)
         {
             WaveConfig rules = Config.waves;
-            bool behind = _dice.NextDouble() < rules.behind || _waves.Number == 1;
-            double course = Math.Atan2(_ahead.y, _ahead.x) + _dice.Range(-1, 1) * rules.sideDeg * SimMath.Deg2Rad;
-            Vec3d way = new Vec3d(Math.Cos(course), Math.Sin(course), 0) * (behind ? -rules.near : rules.far);
+            bool behind = _dice.NextDouble() < rules.behind || _waves.Number == 1, split = _level.wits > 0 && _dice.NextDouble() < _level.wits;
+            double course = Math.Atan2(_along.y, _along.x) + _dice.Range(-1, 1) * rules.sideDeg * SimMath.Deg2Rad;
+            Vec3d way = new Vec3d(Math.Cos(course), Math.Sin(course), 0), from = player.position + way * (behind ? -rules.near : rules.far);
             double down = Math.Max(player.position.z, -Config.fighters.highest) + _dice.Range(-110, 50);
-            double pace = Math.Max(140, player.velocity.Magnitude) * (behind ? 1.8 : 1);
             int side = _dice.NextDouble() < 0.5 ? -1 : 1, came = 0;
             for (int i = 0; i < size; i++)
             {
-                double beside = (i - 0.5 * (size - 1)) * Apart;
-                Vec3d at = player.position + way + new Vec3d(-Math.Sin(course), Math.Cos(course), 0) * beside;
+                bool follows = split && i % 2 == 1 ? !behind : behind;
+                double beside = (i - 0.5 * (size - 1)) * Apart, pace = Math.Max(140, player.velocity.Magnitude) * (follows ? 1.8 : 1);
+                Vec3d at = player.position + way * (follows ? -rules.near : rules.far) + new Vec3d(-way.y, way.x, 0) * beside;
                 at.z = down - 45 * i;
-                came += Fighters.Add(at, behind ? course : course + Math.PI, pace, i % 2 == 0 ? side : -side, _level.tough, tame: false,
-                    Config.fighters.ahead + 110 * i) ? 1 : 0;
+                came += Fighters.Add(at, follows ? course : course + Math.PI, pace, i % 2 == 0 ? side : -side, _level.tough, tame: false,
+                    Config.fighters.ahead + 110 * i, eager: follows && _level.wits > 0 && _dice.NextDouble() < _level.wits) ? 1 : 0;
             }
 
             if (came > 0)
@@ -158,7 +165,7 @@ namespace BlackHorizon.Combat
                 _shotDown = 0;
                 _news = 0;
                 _quiet = LookAround * _level.rest;
-                Raise(BattleEventKind.FightersComing, player.position + way, Weapon.Cannon, -1, came);
+                Raise(BattleEventKind.FightersComing, from, Weapon.Cannon, -1, came);
             }
         }
 
@@ -168,7 +175,7 @@ namespace BlackHorizon.Combat
         /// </summary>
         public bool SendTame(double ahead, Vec3d? towards = null)
         {
-            Vec3d way = Flat(_ahead), at = _player.position - way * TameBehind + new Vec3d(-way.y, way.x, -0.15) * TameBeside;
+            Vec3d way = _along, at = _player.position - way * TameBehind + new Vec3d(-way.y, way.x, -0.15) * TameBeside;
             if (!Fighters.Add(at, Math.Atan2(way.y, way.x), 1.8 * Math.Max(140, _player.velocity.Magnitude), 1, 1, tame: true, ahead, towards))
             {
                 return false;
@@ -184,7 +191,7 @@ namespace BlackHorizon.Combat
             int place = FreeRocket();
             if (place >= 0)
             {
-                Vec3d way = Flat(_ahead), from = _player.position + way * ahead + new Vec3d(0, 0, -120);
+                Vec3d way = _along, from = _player.position + way * ahead + new Vec3d(0, 0, -120);
                 SendAtPlayer(_player, place, -1, from, way * -1);
                 Rockets[place].seconds = GentleSeconds;
                 Rockets[place].gentle = true;
@@ -213,6 +220,7 @@ namespace BlackHorizon.Combat
 
                 int foe = Foes.OfFighter(i);
                 Vec3d before = Fighters[i].position;
+                FighterMood mood = Fighters[i].mood;
                 if (!Fighters[i].Flies)
                 {
                     if (Fighters.Fall(i, dt))
@@ -224,16 +232,40 @@ namespace BlackHorizon.Combat
                     continue;
                 }
 
-                if (!Fighters.Fly(i, player, _ahead, Aim.Target == foe && Aim.Inside, _level.turn, dt))
+                if (!Fighters.Fly(i, player, _ahead, _along, Aim.Target == foe && Aim.Inside, _level, dt))
                 {
                     Forget(foe);
                     continue;
+                }
+
+                if (Fighters[i].mood != mood)
+                {
+                    ThinkAgain(i, mood);
                 }
 
                 Meet(player, i, before);
             }
 
             _player = player;
+        }
+
+        // Something it was doing is over.
+        private void ThinkAgain(int index, FighterMood before)
+        {
+            if (before == FighterMood.Hunting)
+            {
+                _quiet = _level.pause * _dice.Range(0.8, 1.2);
+            }
+
+            if (Fighters[index].mood != FighterMood.Roaming || Fighters[index].tame || before == FighterMood.Overtaking || _level.wits <= 0
+                || _dice.NextDouble() >= _level.wits)
+            {
+                return;
+            }
+
+            // It has flown past or turned away, so it is close to the place behind the player. Whoever was chased turns the tables at once.
+            Fighters.Urge(index);
+            _quiet = before == FighterMood.Breaking ? Math.Min(_quiet, 0) : _quiet;
         }
 
         // How close the two came between the last frame and this one.
@@ -317,7 +349,7 @@ namespace BlackHorizon.Combat
                 }
             }
 
-            bool fair = player.flying && !player.peaceful;
+            bool fair = player.flying && !player.peaceful && !player.falling;
             for (int i = 0; i < Targets.Count; i++)
             {
                 ref readonly GroundTarget t = ref Targets[i];
@@ -366,36 +398,66 @@ namespace BlackHorizon.Combat
             }
         }
 
-        // One fighter at a time attacks, with a burst from close by or with a missile. A dice says which.
+        // They take turns: one at a time attacks, on the hardest level two, and never two from behind.
         private void Attack(in PlayerState player, bool fair, ref Danger danger, bool underWay, double dt)
         {
-            int index = Fighters.Attacker;
+            int busy = 0;
             for (int i = 0; i < Fighters.Count; i++)
             {
-                if (i != index)
+                int foe = Foes.OfFighter(i);
+                _rest[foe] = Math.Max(0, _rest[foe] - dt);
+                if (!Fighters[i].Attacks)
                 {
-                    int other = Foes.OfFighter(i);
-                    _warning[other] = _burst[other] = 0;
+                    _warning[foe] = _burst[foe] = 0;
+                    continue;
+                }
+
+                busy++;
+                if (Fighters[i].mood == FighterMood.Hunting)
+                {
+                    Follow(player, i, fair, ref danger, ref underWay, dt);
+                }
+                else
+                {
+                    Strike(player, i, fair, ref danger, ref underWay, dt);
                 }
             }
 
-            if (index < 0)
+            if (busy >= _level.atOnce)
             {
-                _quiet -= dt;
-                if (fair && _quiet <= 0 && !underWay)
-                {
-                    int watched = Aim.Target >= 0 && Foes.InTheAir(Aim.Target) ? Foes.Fighter(Aim.Target) : -1;
-                    int next = Fighters.Next(player.position, watched, _quiet > -Patience ? Config.fighters.showSeconds * _level.rest : 0);
-                    if (next >= 0)
-                    {
-                        Fighters.Attack(next, player.position, _dice.NextDouble() < Config.fighters.missileChance);
-                        _quiet = 0.5 * Config.fighters.restSeconds * _level.rest;
-                    }
-                }
-
                 return;
             }
 
+            // Whoever is busy with one of them has the next one behind soon.
+            int watched = Aim.Target >= 0 && Foes.InTheAir(Aim.Target) ? Foes.Fighter(Aim.Target) : -1;
+            bool helps = _level.wits > 0 && watched >= 0 && Fighters[watched].nerves > HelpAfter;
+            _quiet -= dt * (helps ? 1 + Hurry * _level.wits : 1);
+            if (!fair || _quiet > 0 || underWay)
+            {
+                return;
+            }
+
+            int next = Fighters.Next(player.position, watched, helps || _quiet < -Patience ? 0 : Config.fighters.showSeconds * _level.rest);
+            if (next < 0)
+            {
+                return;
+            }
+
+            if (Fighters.Hunter < 0 && _level.wits > 0 && (Fighters[next].eager || _dice.NextDouble() < _level.wits))
+            {
+                Fighters.Hunt(next, _dice.NextDouble() < Config.fighters.missileChance);
+            }
+            else
+            {
+                Fighters.Attack(next, player.position, _dice.NextDouble() < Config.fighters.missileChance);
+            }
+
+            _quiet = 0.5 * _level.pause;
+        }
+
+        // One attack: a burst from close by or a missile. A dice has said which.
+        private void Strike(in PlayerState player, int index, bool fair, ref Danger danger, ref bool underWay, double dt)
+        {
             FighterConfig rules = Config.fighters;
             Fighter f = Fighters[index];
             int foe = Foes.OfFighter(index);
@@ -403,13 +465,56 @@ namespace BlackHorizon.Combat
             double far = to.Magnitude;
             bool sees = fair && Vec3d.Dot(to, f.Forward) > far * Math.Cos(rules.noseDeg * SimMath.Deg2Rad) && Aim.Visible(player.position, f.position);
             bool done = Shoot(player, foe, nose, sees && !f.missile && far < rules.gunReach, dt);
-            done |= Warn(player, foe, nose, f.Forward, rules.warnSeconds, rules.warnSeconds, sees && f.missile && !underWay && far < rules.missileReach, dt);
+            bool sent = Warn(player, foe, nose, f.Forward, rules.warnSeconds, rules.warnSeconds, sees && f.missile && !underWay && far < rules.missileReach, dt);
+            underWay |= sent;
             Point(ref danger, foe, f.position);
-            if (done)
+            if (done || sent)
             {
                 Fighters.Turn(index, FighterMood.Passing, 2.6);
-                _quiet = rules.restSeconds * _level.rest * _dice.Range(0.8, 1.2);
+                _quiet = _level.pause * _dice.Range(0.8, 1.2);
             }
+        }
+
+        // Burst after burst from behind, and a missile for whoever does nothing about it. A hard turn or the brake shakes it off, and then
+        // it flies past and is right ahead.
+        private void Follow(in PlayerState player, int index, bool fair, ref Danger danger, ref bool underWay, double dt)
+        {
+            FighterConfig rules = Config.fighters;
+            Fighter f = Fighters[index];
+            int foe = Foes.OfFighter(index);
+            if (!f.behind)
+            {
+                _burst[foe] = 0;
+                return;
+            }
+
+            if (Fighters.Shake(index, (player.braking ? dt / rules.shakeSeconds : (_turnRate - Steady) * dt / rules.shakeDeg) / _level.luck))
+            {
+                _quiet = _level.pause * _dice.Range(0.8, 1.2);
+                Raise(BattleEventKind.ShakenOff, f.position, Weapon.Cannon, foe);
+                return;
+            }
+
+            bool sees = fair && Aim.Visible(player.position, f.position), aims = f.missile && f.sits > rules.huntMissileSeconds;
+            Vec3d nose = f.At(8, 0, 0.6);
+            bool shoots = sees && !aims && f.sits > rules.huntWarnSeconds && _rest[foe] <= 0 && Vec3d.Distance(player.position, f.position) < rules.gunReach;
+            if (Shoot(player, foe, nose, shoots, dt))
+            {
+                _rest[foe] = rules.huntPause * _level.rest * _dice.Range(0.7, 1.3);
+            }
+
+            if (Warn(player, foe, nose, f.Forward, rules.warnSeconds, rules.warnSeconds, sees && aims && !underWay, dt))
+            {
+                underWay = true;
+                Fighters.Turn(index, FighterMood.Passing, 2.6);
+                _quiet = _level.pause * _dice.Range(0.8, 1.2);
+                return;
+            }
+
+            danger.hunted = true;
+            danger.hunter = f.position;
+            danger.shaken = Fighters[index].shaken;
+            Point(ref danger, foe, f.position);
         }
 
         /// <param name="seconds">How long the warning takes.</param>
@@ -483,9 +588,11 @@ namespace BlackHorizon.Combat
             }
 
             _burst[foe] = 0;
-            if (_dice.NextDouble() < (_turnRate > Turning ? rules.turning : rules.steady) * _level.luck)
+            bool fighter = Foes.InTheAir(foe), turns = _turnRate > Turning;
+            double chance = fighter ? turns ? Config.fighters.turning : Config.fighters.steady : turns ? rules.turning : rules.steady;
+            if (_dice.NextDouble() < chance * _level.luck)
             {
-                HitPlayer(player, Foes.InTheAir(foe) ? HitBy.FighterGun : HitBy.Gun, rules.share, foe);
+                HitPlayer(player, fighter ? HitBy.FighterGun : HitBy.Gun, fighter ? Config.fighters.share : rules.share, foe);
             }
 
             return true;

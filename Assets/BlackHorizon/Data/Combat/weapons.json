@@ -85,11 +85,19 @@
     "missileReach": 4500,
     "missileChance": 0.5,
     "warnSeconds": 2.5,
-    "restSeconds": 9,
     "showSeconds": 4,
     "attackSeconds": 22,
     "nerveSeconds": 2.2,
     "breakSeconds": 2.6,
+    "huntSeconds": 16,
+    "huntWarnSeconds": 1.5,
+    "huntPause": 1.6,
+    "huntMissileSeconds": 5.5,
+    "shakeDeg": 70,
+    "shakeSeconds": 0.9,
+    "steady": 0.4,
+    "turning": 0.2,
+    "share": 0.1,
     "crashShare": 0.8
   },
   "waves": {
@@ -103,8 +111,17 @@
     "sideDeg": 35
   },
   "levels": [
-    { "level": "Easy", "tough": 1, "hurt": 0.6, "luck": 0.6, "rest": 1.5, "turn": 0.8, "flares": 0.15, "most": 2 },
-    { "level": "Normal", "tough": 1.4, "hurt": 1, "luck": 1, "rest": 1, "turn": 1, "flares": 0.35, "most": 2 },
-    { "level": "Hard", "tough": 2.2, "hurt": 1.5, "luck": 1.5, "rest": 0.5, "turn": 1.25, "flares": 0.55, "most": 3 }
+    {
+      "level": "Easy", "tough": 1, "hurt": 0.6, "luck": 0.6, "rest": 1.5, "turn": 0.8, "flares": 0.15,
+      "least": 1, "most": 2, "wits": 0, "atOnce": 1, "pause": 13.5
+    },
+    {
+      "level": "Normal", "tough": 1.4, "hurt": 1, "luck": 1, "rest": 0.8, "turn": 1, "flares": 0.35,
+      "least": 1, "most": 2, "wits": 0.7, "atOnce": 1, "pause": 3
+    },
+    {
+      "level": "Hard", "tough": 2.2, "hurt": 1.5, "luck": 1.5, "rest": 0.5, "turn": 1.25, "flares": 0.55,
+      "least": 2, "most": 3, "wits": 0.9, "atOnce": 2, "pause": 2.5
+    }
   ]
 }

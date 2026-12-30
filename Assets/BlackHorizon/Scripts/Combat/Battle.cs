@@ -28,6 +28,10 @@ namespace BlackHorizon.Combat
         public bool peaceful;
         /// <summary>The wheels are out. Fighters go home then, and no new ones come.</summary>
         public bool landing;
+        /// <summary>The brake is held. That is one way to get rid of a fighter behind.</summary>
+        public bool braking;
+        /// <summary>It has run out of speed. Nobody shoots at someone who has trouble enough.</summary>
+        public bool falling;
     }
 
     public enum BattleEventKind
@@ -65,6 +69,8 @@ namespace BlackHorizon.Combat
         FlyBy,
         /// <summary>The last one of a wave is gone, and the player shot at least one of them down.</summary>
         SkyClear,
+        /// <summary>The fighter behind the player could not follow any longer and flies past.</summary>
+        ShakenOff,
     }
 
     /// <summary>What hit the player.</summary>
@@ -104,6 +110,12 @@ namespace BlackHorizon.Combat
         /// <summary>A turn counts now, and how much of it is done, 0..1.</summary>
         public bool dodge;
         public double dodged;
+        /// <summary>A fighter is behind the player, where it is, and how much has been done to shake it off, 0..1.</summary>
+        public bool hunted;
+        public Vec3d hunter;
+        public double shaken;
+
+        public bool Any => incoming || hunted || warning > 0;
     }
 
     /// <summary>
@@ -121,12 +133,16 @@ namespace BlackHorizon.Combat
         private const double ToFlaresSeconds = 0.9;
         /// <summary>So many of the shots miss a fighter at the rim of the circle, and none in its middle.</summary>
         private const double MissesAtTheRim = 0.75;
+        /// <summary>With less of the way than this along the ground nobody can say where an aircraft is going.</summary>
+        private const double Steep = 0.3;
 
         private readonly IGroundModel _ground;
         private readonly BattleEvent[] _events = new BattleEvent[MostEvents];
         private readonly double[] _expected;
         private DeterministicRandom _dice = new DeterministicRandom(1);
         private Vec3d _ahead = new Vec3d(1, 0, 0);
+        /// <summary>The same seen from above. In a dive it stays as it was before.</summary>
+        private Vec3d _along = new Vec3d(1, 0, 0);
         private double _turnRate;
         private double _sinceShot;
         private bool _wasFull;
@@ -263,6 +279,7 @@ namespace BlackHorizon.Combat
             Vec3d ahead = player.velocity.Magnitude > 30 ? player.velocity.Normalized : player.attitude.Rotate(new Vec3d(1, 0, 0));
             double turned = Math.Acos(SimMath.Clamp(Vec3d.Dot(ahead, _ahead), -1, 1)) * SimMath.Rad2Deg;
             _ahead = ahead;
+            _along = ahead.x * ahead.x + ahead.y * ahead.y > Steep * Steep ? Flat(ahead) : _along;
             _turnRate = SimMath.Damp(_turnRate, Math.Min(90, turned / dt), 5, dt);
         }
 

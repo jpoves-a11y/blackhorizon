@@ -77,8 +77,8 @@ namespace BlackHorizon.Combat
             foreach (Difficulty difficulty in (Difficulty[])Enum.GetValues(typeof(Difficulty)))
             {
                 LevelConfig l = Level(difficulty);
-                if (l == null || !(l.tough > 0) || !(l.hurt > 0) || !(l.luck > 0) || !(l.rest > 0) || !(l.turn > 0) || !IsChance(l.flares) || l.most < 1
-                    || l.most > FighterSet.Most)
+                if (l == null || !(l.tough > 0) || !(l.hurt > 0) || !(l.luck > 0) || !(l.rest > 0) || !(l.turn > 0) || !IsChance(l.flares)
+                    || !IsChance(l.wits) || !(l.pause > 0) || l.atOnce < 1 || l.least < 1 || l.most < l.least || l.most > FighterSet.Most)
                 {
                     return $"level {difficulty} is missing or incomplete";
                 }
@@ -109,9 +109,11 @@ namespace BlackHorizon.Combat
                 : !(fighters.health > 0 && fighters.size > 0 && fighters.ringReach > 0 && fighters.slowest > 0 && fighters.fastest > fighters.slowest && fighters.ahead > 0
                     && fighters.turnDeg > 0 && fighters.hardDeg >= fighters.turnDeg && fighters.climbDeg > 0 && fighters.lowest > 0
                     && fighters.highest > fighters.lowest && fighters.noseDeg > 0 && fighters.gunReach > 0
-                    && fighters.missileReach > fighters.gunReach && IsChance(fighters.missileChance) && fighters.warnSeconds > 0 && fighters.restSeconds > 0 && fighters.showSeconds > 0
+                    && fighters.missileReach > fighters.gunReach && IsChance(fighters.missileChance) && fighters.warnSeconds > 0 && fighters.showSeconds > 0
                     && fighters.attackSeconds > fighters.warnSeconds && fighters.nerveSeconds > 0 && fighters.breakSeconds > 0
-                    && fighters.crashShare > 0) ? "the fighters are incomplete"
+                    && fighters.huntSeconds > 0 && fighters.huntWarnSeconds > 0 && fighters.huntPause > 0 && fighters.huntMissileSeconds > 0
+                    && fighters.shakeDeg > 0 && fighters.shakeSeconds > 0 && IsChance(fighters.steady) && IsChance(fighters.turning)
+                    && fighters.share > 0 && fighters.crashShare > 0) ? "the fighters are incomplete"
                 : !(waves.sizes.Length > 0 && waves.firstSeconds > 0 && waves.pauseSeconds > 0 && waves.staySeconds > 0
                     && IsChance(waves.behind) && waves.far > 0 && waves.near > 0 && waves.sideDeg >= 0) ? "the waves are incomplete"
                 : null;
@@ -271,15 +273,35 @@ namespace BlackHorizon.Combat
         /// <summary>Chance that an attack is one with a missile. The others are bursts.</summary>
         public double missileChance;
         public double warnSeconds;
-        /// <summary>For so long nobody attacks after an attack.</summary>
-        public double restSeconds;
-        /// <summary>The player has a turn as well: before a fighter attacks, it has been ahead of the player for so long, where one can see it.</summary>
+        /// <summary>
+        /// The player has a turn as well: before a fighter attacks, it has been ahead of the player for so long, where one can see it. This
+        /// does not count for a clever one that gets behind the player.
+        /// </summary>
         public double showSeconds;
         /// <summary>An attack that comes to nothing ends after this time.</summary>
         public double attackSeconds;
         /// <summary>After so long in the circle of the player it turns away hard, and for how long.</summary>
         public double nerveSeconds;
         public double breakSeconds;
+        /// <summary>
+        /// One that has got behind the player stays there for so long at most. Its first burst comes after huntWarnSeconds, and huntPause
+        /// lies between two bursts.
+        /// </summary>
+        public double huntSeconds;
+        public double huntWarnSeconds;
+        public double huntPause;
+        /// <summary>Whoever has not shaken it off after so long gets a missile from it as well, by the chance above.</summary>
+        public double huntMissileSeconds;
+        /// <summary>Whoever turns this far in one go has shaken it off, and so has whoever brakes for this long.</summary>
+        public double shakeDeg;
+        public double shakeSeconds;
+        /// <summary>
+        /// Like those of the guns: the chance that a burst hits someone who flies straight on, and someone who turns, and the share of the
+        /// strength of a part that a hit takes.
+        /// </summary>
+        public double steady;
+        public double turning;
+        public double share;
         /// <summary>Share of the strength of a part that is gone when the two aircraft touch.</summary>
         public double crashShare;
     }
@@ -312,7 +334,10 @@ namespace BlackHorizon.Combat
         public double tough;
         /// <summary>Times what a hit on the player takes.</summary>
         public double hurt;
-        /// <summary>The luck of the opponents: times the chance that a burst hits, and times how far one has to turn to dodge a missile.</summary>
+        /// <summary>
+        /// The luck of the opponents: times the chance that a burst hits, and times how far one has to turn to dodge a missile or to shake
+        /// off a fighter.
+        /// </summary>
         public double luck;
         /// <summary>Times the pauses between attacks and between waves.</summary>
         public double rest;
@@ -320,7 +345,17 @@ namespace BlackHorizon.Combat
         public double turn;
         /// <summary>Chance that a missile of the player goes for the flares of a fighter.</summary>
         public double flares;
-        /// <summary>Fighters in one wave at most.</summary>
+        /// <summary>Fighters in one wave at least and at most.</summary>
+        public int least;
         public int most;
+        /// <summary>
+        /// How clever the fighters are: the chance that one gets behind the player and stays there, that one which was chased turns the
+        /// tables, and how quickly another one comes to its help. With 0 they do none of it.
+        /// </summary>
+        public double wits;
+        /// <summary>So many of them attack at the same time.</summary>
+        public int atOnce;
+        /// <summary>Seconds of peace between two attacks of fighters.</summary>
+        public double pause;
     }
 }

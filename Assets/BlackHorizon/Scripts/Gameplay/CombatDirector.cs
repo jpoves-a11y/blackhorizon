@@ -75,7 +75,8 @@ namespace BlackHorizon.Gameplay
             return missing;
         }
 
-        internal void Update(bool flying, bool cannon, bool peaceful, bool landing, double dt)
+        /// <param name="player">What the player is doing. Where the aircraft is comes from the session.</param>
+        internal void Update(PlayerState player, double dt)
         {
             _time += dt;
             _sinceShot += dt;
@@ -83,18 +84,11 @@ namespace BlackHorizon.Gameplay
             _sinceComplaint += dt;
             _noticeAge += dt;
             Shake *= Math.Exp(-ShakeFades * dt);
-            Vec3d position = _session.Position;
-            Battle.Update(new PlayerState
-            {
-                position = position,
-                velocity = _session.Aircraft.State.velocity,
-                attitude = _session.Attitude,
-                height = -position.z - _session.Ground.Elevation(position.x, position.y),
-                flying = flying,
-                cannon = cannon,
-                peaceful = peaceful,
-                landing = landing,
-            }, dt);
+            player.position = _session.Position;
+            player.velocity = _session.Aircraft.State.velocity;
+            player.attitude = _session.Attitude;
+            player.height = -player.position.z - _session.Ground.Elevation(player.position.x, player.position.y);
+            Battle.Update(player, dt);
             for (int i = 0; i < Battle.EventCount; i++)
             {
                 React(Battle.Event(i));
@@ -174,6 +168,10 @@ namespace BlackHorizon.Gameplay
                 case BattleEventKind.Fooled:
                     Notice(e.kind == BattleEventKind.Dodged ? CombatNotice.Dodged : CombatNotice.Fooled);
                     _session.Log.missilesBeaten++;
+                    _session.Raise(SessionCue.Dodged);
+                    break;
+                case BattleEventKind.ShakenOff:
+                    Notice(CombatNotice.ShakenOff);
                     _session.Raise(SessionCue.Dodged);
                     break;
                 case BattleEventKind.PlayerHit:
@@ -266,11 +264,11 @@ namespace BlackHorizon.Gameplay
             _noticeAge = 0;
         }
 
-        // Slow beeps while somebody takes aim, faster and faster ones while a missile comes.
+        // Slow beeps while somebody takes aim or is behind, faster and faster ones while a missile comes.
         private void Beep(double dt)
         {
             Danger danger = Battle.Danger;
-            if (!danger.incoming && danger.warning <= 0)
+            if (!danger.Any)
             {
                 _beep = 0;
                 return;

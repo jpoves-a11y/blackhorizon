@@ -23,6 +23,8 @@ namespace BlackHorizon.Hud
         /// <summary>A fighter dropped flares, and the missile of the player went for them.</summary>
         TheirFlares,
         SkyClear,
+        /// <summary>The fighter behind the player flies past now.</summary>
+        ShakenOff,
     }
 
     /// <summary>What the display of the fight needs besides the fight itself.</summary>
@@ -73,7 +75,7 @@ namespace BlackHorizon.Hud
             _alpha = f.opacity * f.Ink;
             canvas.ClearClip();
             // One thing at a time: whoever has to dodge now needs neither the way to the next target nor the news.
-            bool danger = c.flying && (c.battle.Danger.incoming || c.battle.Danger.warning > 0);
+            bool danger = c.flying && c.battle.Danger.Any;
             if (c.flying)
             {
                 DrawOthers(canvas, f, c.battle);
@@ -250,17 +252,31 @@ namespace BlackHorizon.Hud
             return false;
         }
 
-        // Where it comes from, and in the middle one word: they aim at you, a missile is coming, turn now.
+        // Where it comes from, and in the middle one word: they aim at you, one is behind you, a missile is coming, turn now.
         private void DrawDanger(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
         {
             Danger d = c.battle.Danger;
-            if (!d.incoming && d.warning <= 0)
+            if (!d.Any)
             {
                 return;
             }
 
             double x = f.layout.CentreX, y = f.layout.CentreY + f.layout.height * 0.235;
-            uint color = Solid(d.incoming ? HudPalette.Danger : HudPalette.Caution);
+            uint color = Solid(d.incoming || d.hunted ? HudPalette.Danger : HudPalette.Caution);
+            if (d.hunted && !d.incoming)
+            {
+                // What to do about it stands right below, and the bar says how much of it is done.
+                PlaceMark.Draw(canvas, Words, f, d.hunter, null, false, color);
+                canvas.Color = color;
+                canvas.Width = 2;
+                canvas.Text(Words.Behind, x, y, 17, TextAlign.Centre);
+                Quantity.Bar(canvas, x - AlertBar / 2, y - 10, AlertBar, 4, d.shaken, HudPalette.Good, _solid);
+                canvas.Color = Solid(HudPalette.Overlay);
+                canvas.Width = 1.5;
+                canvas.Text(Words.ShakeOff, x, y - 27, 11, TextAlign.Centre);
+                return;
+            }
+
             int picked = c.battle.Aim.Target;
             if (picked < 0 || Vec3d.Distance(d.position, c.battle.Foes.Middle(picked)) > SamePlace)
             {
@@ -367,6 +383,7 @@ namespace BlackHorizon.Hud
                 case CombatNotice.FighterDown: return Words.FighterDown;
                 case CombatNotice.TheirFlares: return Words.TheirFlares;
                 case CombatNotice.SkyClear: return Words.SkyClear;
+                case CombatNotice.ShakenOff: return Words.ShakenOff;
                 default: return Words.Loaded;
             }
         }

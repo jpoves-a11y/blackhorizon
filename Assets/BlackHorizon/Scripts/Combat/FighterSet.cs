@@ -34,12 +34,24 @@ namespace BlackHorizon.Combat
         /// </summary>
         private const double TooClose = 330;
         private const double Behind = 480;
+        private const double RightBehind = 380;
         private const double Beside = 75;
         private const double Above = 40;
         private const double Lane = 170;
-        private const double SlipFrom = 60;
-        private const double SlipSpeed = 55;
+        private const double SlipFrom = 80;
+        private const double SlipSpeed = 70;
         private const double PassingSeconds = 2.6;
+        /// <summary>
+        /// Shaken off, it shoots past on one side until it is so far ahead of the player, which takes no longer than this. There it stays for
+        /// a moment, at this distance, where everybody can hit it. It minds nothing meanwhile, and does not attack again for a while.
+        /// </summary>
+        private const double WellAhead = 230;
+        private const double Aside = 120;
+        private const double RushSeconds = 7;
+        private const double AheadSeconds = 5;
+        private const double InFront = 450;
+        private const double Dazed = 7;
+        private const double PeaceSeconds = 16;
         /// <summary>Cosine of the angle from the path of the player up to which one of them is seen, and how tight it turns outside of that.</summary>
         private const double Seen = 0.45;
         private const double UnseenDeg = 32;
@@ -109,14 +121,14 @@ namespace BlackHorizon.Combat
             }
         }
 
-        /// <summary>The one that attacks, or -1.</summary>
-        public int Attacker
+        /// <summary>The one that is behind the player or on its way there, or -1.</summary>
+        public int Hunter
         {
             get
             {
                 for (int i = 0; i < Most; i++)
                 {
-                    if (_fighters[i].mood == FighterMood.Attacking)
+                    if (_fighters[i].mood == FighterMood.Hunting)
                     {
                         return i;
                     }
@@ -145,7 +157,8 @@ namespace BlackHorizon.Combat
         /// <param name="tough">Times the usual health.</param>
         /// <param name="ahead">How far ahead of the player it wants to be.</param>
         /// <param name="towards">Where a tame one leads the player.</param>
-        public bool Add(Vec3d position, double heading, double speed, int side, double tough, bool tame, double ahead, Vec3d? towards = null)
+        /// <param name="eager">It means to get behind the player first of all.</param>
+        public bool Add(Vec3d position, double heading, double speed, int side, double tough, bool tame, double ahead, Vec3d? towards = null, bool eager = false)
         {
             for (int i = 0; i < Most; i++)
             {
@@ -158,7 +171,7 @@ namespace BlackHorizon.Combat
                 f = new Fighter
                 {
                     mood = FighterMood.Roaming, position = position, heading = heading, speed = speed, side = side, weave = i * 2.1, tame = tame, ahead = ahead,
-                    health = _config.health * tough, whole = _config.health * tough, leads = towards.HasValue, place = towards ?? default,
+                    health = _config.health * tough, whole = _config.health * tough, leads = towards.HasValue, place = towards ?? default, eager = eager,
                 };
                 f.position.z = Math.Min(position.z, -(Floor(f) + _config.lowest));
                 return true;
@@ -189,17 +202,21 @@ namespace BlackHorizon.Combat
             }
         }
 
-        /// <summary>Whose turn it is to attack: the nearest one, and rather one that the player is not after. -1 when nobody has time.</summary>
+        /// <summary>
+        /// Whose turn it is to attack: one that is eager to, or else the nearest one, and rather one that the player is not after. -1 when
+        /// nobody has time.
+        /// </summary>
         /// <param name="watched">The one the player aims at, or -1.</param>
-        /// <param name="shown">Only one that the player has seen ahead for so many seconds.</param>
+        /// <param name="shown">Only one that the player has seen ahead for so many seconds. Whoever is eager does not wait for that.</param>
         public int Next(in Vec3d player, int watched, double shown)
         {
             int best = -1;
             double nearest = double.MaxValue;
             for (int i = 0; i < Most; i++)
             {
-                double distance = Vec3d.Distance(_fighters[i].position, player) + (i == watched ? HomeAt : 0);
-                if (_fighters[i].mood == FighterMood.Roaming && !_fighters[i].tame && _fighters[i].shown >= shown && distance < nearest)
+                ref readonly Fighter f = ref _fighters[i];
+                double distance = Vec3d.Distance(f.position, player) + (f.eager ? -HomeAt : i == watched ? HomeAt : 0);
+                if (f.mood == FighterMood.Roaming && !f.tame && f.peace <= 0 && (f.eager || f.shown >= shown) && distance < nearest)
                 {
                     nearest = distance;
                     best = i;
@@ -207,6 +224,38 @@ namespace BlackHorizon.Combat
             }
 
             return best;
+        }
+
+        /// <summary>It means to get behind the player as soon as it may.</summary>
+        public void Urge(int index) => _fighters[index].eager = true;
+
+        /// <summary>It gets behind the player and stays there.</summary>
+        /// <param name="missile">In the end it means to send a missile as well.</param>
+        public void Hunt(int index, bool missile)
+        {
+            Turn(index, FighterMood.Hunting, _config.attackSeconds);
+            ref Fighter f = ref _fighters[index];
+            f.missile = missile;
+            f.eager = f.behind = false;
+            f.shown = f.shaken = f.sits = 0;
+        }
+
+        /// <summary>The player does something about the one behind. True when that has shaken it off.</summary>
+        /// <param name="effort">What was done in this frame. Together it takes 1. Below zero it settles down again.</param>
+        public bool Shake(int index, double effort)
+        {
+            ref Fighter f = ref _fighters[index];
+            f.shaken = SimMath.Clamp01(f.shaken + effort);
+            if (f.shaken < 1)
+            {
+                return false;
+            }
+
+            Turn(index, FighterMood.Overtaking, AheadSeconds);
+            f.behind = false;
+            f.nerves = -Dazed;
+            f.peace = PeaceSeconds;
+            return true;
         }
 
         /// <param name="missile">It means to send a missile and not a burst. Whoever comes from afar and has the player before its nose always does.</param>
@@ -217,6 +266,7 @@ namespace BlackHorizon.Combat
             Vec3d to = player - f.position;
             double far = to.Magnitude;
             f.missile = missile || far > 1.5 * _config.gunReach && Vec3d.Dot(to, f.Forward) > 0.8 * far;
+            f.eager = false;
             f.shown = 0;
         }
 
@@ -248,12 +298,13 @@ namespace BlackHorizon.Combat
 
         /// <summary>One frame of a fighter in one piece. False when it has flown out of sight.</summary>
         /// <param name="ahead">Where the player is going, a direction of length 1.</param>
+        /// <param name="along">The same seen from above. In a steep dive it is where the player was going before.</param>
         /// <param name="watched">It is in the circle of the player.</param>
-        /// <param name="turn">Times how tight it turns, for the level of difficulty.</param>
-        public bool Fly(int index, in PlayerState player, in Vec3d ahead, bool watched, double turn, double dt)
+        public bool Fly(int index, in PlayerState player, in Vec3d ahead, in Vec3d along, bool watched, LevelConfig level, double dt)
         {
             ref Fighter f = ref _fighters[index];
             f.clock += dt;
+            f.peace -= dt;
             f.weave += 0.6 * dt;
             f.nerves = watched ? f.nerves + dt : Math.Min(f.nerves + 0.3 * dt, 0);
             if (f.mood == FighterMood.Leaving && (f.clock > HomeAfter || Vec3d.Distance(f.position, player.position) > HomeAt))
@@ -262,9 +313,9 @@ namespace BlackHorizon.Combat
                 return false;
             }
 
-            ChangeMind(index, ref f, player, turn);
-            double pace = Math.Max(100, player.velocity.Magnitude), speed;
-            Vec3d along = Flat(ahead), right = new Vec3d(-along.y, along.x, 0), off = f.position - player.position, goal;
+            ChangeMind(index, ref f, along, player, level);
+            double pace = Math.Max(100, player.velocity.Magnitude), turn = level.turn, speed;
+            Vec3d right = new Vec3d(-along.y, along.x, 0), off = f.position - player.position, goal;
             double front = Vec3d.Dot(off, along);
             // Behind the player it turns as tight as it likes, because nobody can see it there.
             bool seen = Vec3d.Dot(off, ahead) > Seen * off.Magnitude;
@@ -273,11 +324,13 @@ namespace BlackHorizon.Combat
             switch (f.mood)
             {
                 case FighterMood.Attacking:
+                case FighterMood.Hunting:
                     if (Vec3d.Dot(-off, f.Forward) > 0.5 * off.Magnitude)
                     {
                         // It has the player before its nose, from ahead or from behind, and flies a little to one side of the player.
+                        double keeps = f.mood == FighterMood.Hunting ? RightBehind : Behind;
                         goal = player.position + right * (Beside * (Vec3d.Dot(off, right) < 0 ? -1 : 1)) + new Vec3d(0, 0, -Above);
-                        speed = pace * (front > 0 ? 0.9 : SimMath.Clamp(1 + (off.Magnitude - Behind) / 700, 0.8, 1.9));
+                        speed = pace * (front > 0 ? 0.9 : SimMath.Clamp(1 + (off.Magnitude - keeps) / 700, 0.8, 1.9));
                         tight = seen ? _config.hardDeg : unseen;
                     }
                     else if (front > -0.5 * Behind)
@@ -299,8 +352,19 @@ namespace BlackHorizon.Combat
                     goal = f.position + Flat(f.Forward) * 2000 + new Vec3d(0, 0, -Above);
                     speed = pace * 1.25;
                     break;
+                case FighterMood.Overtaking:
+                    bool rushes = front < WellAhead && f.clock < RushSeconds;
+                    double lane = front < 0.5 * WellAhead ? Aside * (Vec3d.Dot(off, right) < 0 ? -1 : 1) : 0;
+                    goal = player.position + along * (front + (rushes ? 900 : 500)) + right * lane + new Vec3d(0, 0, -Above);
+                    speed = rushes ? Math.Max(1.9 * pace, pace + 110) : pace * SimMath.Clamp(1 + (InFront - front) / 700, 0.75, 1.4);
+                    f.until = rushes ? f.clock + AheadSeconds : f.until;
+                    tight = seen ? _config.hardDeg : unseen;
+                    break;
                 case FighterMood.Breaking:
-                    goal = f.position + new Vec3d(-Math.Sin(f.heading), Math.Cos(f.heading), 0) * (2000 * f.side) + new Vec3d(0, 0, -120 * Math.Sin(f.weave));
+                    // A clever one swings back halfway every second time, and climbs or dives as well.
+                    double swings = level.wits > 0 && f.breaks % 2 == 0 && f.clock > 0.45 * f.until ? -f.side : f.side;
+                    goal = f.position + new Vec3d(-Math.Sin(f.heading), Math.Cos(f.heading), 0) * (2000 * swings)
+                        + new Vec3d(0, 0, -(120 + 400 * level.wits) * Math.Sin(f.weave));
                     speed = pace * 1.05;
                     break;
                 case FighterMood.Leaving:
@@ -329,24 +393,49 @@ namespace BlackHorizon.Combat
 
             goal.z = KeepApart(index, f, player, goal.z);
             Steer(ref f, goal, SlipAside(index, f, player), tight * turn, SimMath.Clamp(speed, _config.slowest, _config.fastest), dt);
+            Sit(ref f, player, along, dt);
             return true;
         }
 
-        private void ChangeMind(int index, ref Fighter f, in PlayerState player, double turn)
+        // Whether one that wants to be behind the player is there now, close enough to shoot.
+        private void Sit(ref Fighter f, in PlayerState player, in Vec3d along, double dt)
         {
+            Vec3d to = player.position - f.position;
+            double far = to.Magnitude;
+            f.behind = f.mood == FighterMood.Hunting && far < 1.3 * _config.gunReach && Vec3d.Dot(to, along) > 0.6 * far && Vec3d.Dot(to, f.Forward) > 0.6 * far;
+            f.sits += f.behind ? dt : 0;
+        }
+
+        private void ChangeMind(int index, ref Fighter f, in Vec3d along, in PlayerState player, LevelConfig level)
+        {
+            bool aimedAt = f.nerves > _config.nerveSeconds / level.turn && !f.tame;
             switch (f.mood)
             {
                 case FighterMood.Roaming:
-                    if (f.nerves > _config.nerveSeconds / turn && !f.tame)
+                    if (aimedAt)
                     {
                         Break(index);
                     }
 
                     break;
                 case FighterMood.Attacking:
-                    if (f.clock > f.until || Vec3d.Distance(f.position, player.position) < TooClose && FromAhead(f, player))
+                case FighterMood.Hunting:
+                    if (aimedAt && level.wits > 0 && Vec3d.Dot(f.Forward, along) > 0)
+                    {
+                        // It wanted to let the player pass, but the player has stayed behind it.
+                        Break(index);
+                    }
+                    else if (f.mood == FighterMood.Hunting ? f.sits > _config.huntSeconds || f.sits <= 0 && f.clock > f.until
+                        : f.clock > f.until || Vec3d.Distance(f.position, player.position) < TooClose && FromAhead(f, player))
                     {
                         Turn(index, FighterMood.Passing, PassingSeconds);
+                    }
+
+                    break;
+                case FighterMood.Overtaking:
+                    if (f.clock > f.until)
+                    {
+                        Turn(index, FighterMood.Roaming);
                     }
 
                     break;
@@ -355,7 +444,7 @@ namespace BlackHorizon.Combat
                     if (f.clock > f.until)
                     {
                         f.side = -f.side;
-                        f.nerves = -Calm;
+                        f.nerves = -Calm * Math.Min(1, level.rest);
                         Turn(index, FighterMood.Roaming);
                     }
 
@@ -366,9 +455,12 @@ namespace BlackHorizon.Combat
         /// <summary>It turns away hard for a moment, and is calm for a while after that.</summary>
         public void Break(int index)
         {
-            if (_fighters[index].mood == FighterMood.Roaming || _fighters[index].mood == FighterMood.Passing)
+            FighterMood mood = _fighters[index].mood;
+            if (mood == FighterMood.Roaming || mood == FighterMood.Passing || mood == FighterMood.Overtaking || _fighters[index].Attacks)
             {
                 Turn(index, FighterMood.Breaking, _config.breakSeconds);
+                _fighters[index].breaks++;
+                _fighters[index].behind = false;
             }
         }
 

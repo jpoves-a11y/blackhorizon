@@ -15,10 +15,11 @@ namespace BlackHorizon.Tests
         private static readonly WorldGround Islands = new WorldGround(new CalderCoast());
         private static readonly FlatGround Flat = new FlatGround();
 
-        /// <summary>Somebody who flies like the arcade scheme: turns and climbs as told, and never touches the ground.</summary>
+        /// <summary>Somebody who flies like the arcade scheme: turns, climbs and brakes as told, and never touches the ground.</summary>
         private sealed class Flyer
         {
-            private const double Speed = 190;
+            private const double Fast = 190;
+            private const double Slow = 60;
 
             public readonly Battle Battle;
             public readonly List<BattleEvent> Events = new List<BattleEvent>();
@@ -30,6 +31,7 @@ namespace BlackHorizon.Tests
             private double _climb;
             private double _turning;
 
+            public double Speed { get; private set; } = Fast;
             public double Seconds { get; private set; }
 
             public Flyer(Battle battle, IGroundModel ground, Vec3d position, double heading)
@@ -52,6 +54,7 @@ namespace BlackHorizon.Tests
                     _ground.Elevation(State.position.x + 900 * Math.Cos(_heading), State.position.y + 900 * Math.Sin(_heading)));
                 climb = -State.position.z < low + 90 ? 0.5 : climb;
                 _climb = SimMath.MoveTowards(_climb, climb, 0.5 * dt);
+                Speed = SimMath.MoveTowards(Speed, State.braking ? Slow : Fast, (State.braking ? 35 : 9) * dt);
                 State.velocity = new Vec3d(Math.Cos(_heading) * Math.Cos(_climb), Math.Sin(_heading) * Math.Cos(_climb), -Math.Sin(_climb)) * Speed;
                 State.position += State.velocity * dt;
                 State.position.z = Math.Min(State.position.z, -ground - 30);
@@ -88,11 +91,11 @@ namespace BlackHorizon.Tests
             }
 
             /// <summary>Turns towards a place as far as thumbs would.</summary>
-            public void StepTowards(in Vec3d place)
+            public void StepTowards(in Vec3d place, double tight = 30)
             {
                 Vec3d to = place - State.position;
                 double off = SimMath.WrapPi(Math.Atan2(to.y, to.x) - _heading) * SimMath.Rad2Deg;
-                Step(SimMath.Clamp(1.1 * off, -30, 30), SimMath.Clamp(Math.Atan2(-to.z, Math.Sqrt(to.x * to.x + to.y * to.y)), -0.45, 0.45));
+                Step(SimMath.Clamp(1.1 * off, -tight, tight), SimMath.Clamp(Math.Atan2(-to.z, Math.Sqrt(to.x * to.x + to.y * to.y)), -0.45, 0.45));
             }
 
             /// <summary>Goes for the nearest foe and sends a missile whenever the ring is full.</summary>
@@ -127,19 +130,25 @@ namespace BlackHorizon.Tests
             Wild,
             /// <summary>Goes after them with cannon and missiles, dodges most of what comes, and needs a moment for everything.</summary>
             Fighting,
+            /// <summary>The same, but slower in everything, with a gentler hand, and half of what comes is noticed too late.</summary>
+            Learning,
         }
 
         private sealed class Tally
         {
-            public int waves, came, down, cleared, missiles, hits, rammed, pushed, mostInTheAir, mostAttackers, mostMissiles;
-            public double share, lowest = 1e9, closest = 1e9;
+            public int waves, came, down, cleared, missiles, hits, rammed, pushed, mostInTheAir, mostAttackers, mostHunters, mostMissiles, bursts, shaken;
+            public double share, lowest = 1e9, closest = 1e9, hunted;
             public bool finite = true;
             /// <summary>Seconds from the arrival of a wave until the first of it is down.</summary>
             public readonly List<double> untilFirst = new List<double>();
+            /// <summary>What those that touched the player were about.</summary>
+            public readonly List<string> touched = new List<string>();
+            public readonly FighterMood[] moods = new FighterMood[FighterSet.Most];
 
             public override string ToString()
                 => $"{waves} waves with {came}, {down} down, the first after {untilFirst.DefaultIfEmpty().Average():F0} s, {cleared} beaten, {missiles} missiles, "
-                    + $"{hits} hits that cost {share:F1}, rammed {rammed}, pushed up {pushed}, never lower than {lowest:F0} m"
+                    + $"{bursts} bursts, {hits} hits that cost {share:F1}, {hunted:F0} s with one behind, {shaken} shaken off, rammed {rammed} {string.Join(" ", touched)}, "
+                    + $"pushed up {pushed}, never lower than {lowest:F0} m"
                     + (closest < 1e8 ? $", never closer than {closest:F0} m" : "");
         }
 
@@ -168,7 +177,17 @@ namespace BlackHorizon.Tests
                 while (me.Seconds < Long)
                 {
                     hand.Fly(me, style);
+                    for (int i = 0; i < battle.EventCount; i++)
+                    {
+                        BattleEvent e = battle.Event(i);
+                        if (e.kind == BattleEventKind.PlayerHit && e.by == HitBy.Fighter && e.part == AirframePart.Fuselage)
+                        {
+                            tally.touched.Add($"{tally.moods[battle.Foes.Fighter(e.target)]}{(me.State.braking ? "+brake" : "")}");
+                        }
+                    }
+
                     Watch(tally, battle);
+                    tally.hunted += battle.Danger.hunted ? Frame : 0;
                 }
 
                 Count(tally, me);
@@ -180,18 +199,18 @@ namespace BlackHorizon.Tests
         /// <summary>What a player does with joystick and buttons.</summary>
         private sealed class Hand
         {
-            private const double Late = 0.8;
-
             private readonly DeterministicRandom _random;
-            private double _turn, _climb, _change, _full, _inside;
-            private bool _warned, _awake, _flares;
+            private double _turn, _climb, _change, _full, _inside, _hunted;
+            private bool _warned, _awake, _flares, _brakes;
 
             public Hand(DeterministicRandom random) => _random = random;
 
             public void Fly(Flyer me, Style style)
             {
                 AimCircle aim = me.Battle.Aim;
-                if (style != Style.Fighting || aim.Nearest < 0)
+                bool learning = style == Style.Learning;
+                double late = learning ? 1.6 : 0.8, wakes = learning ? 0.5 : 0.7, tight = learning ? 20 : 30;
+                if (style != Style.Fighting && !learning || aim.Nearest < 0)
                 {
                     _change -= Frame;
                     if (style == Style.Wild && _change < 0)
@@ -209,8 +228,8 @@ namespace BlackHorizon.Tests
                 Danger danger = me.Battle.Danger;
                 _full = aim.Full ? _full + Frame : 0;
                 _inside = aim.CannonReaches ? _inside + Frame : 0;
-                me.State.cannon = _inside > Late;
-                if (_full > Late)
+                me.State.cannon = _inside > late;
+                if (_full > late)
                 {
                     me.Battle.PressMissile();
                     _full = 0;
@@ -218,7 +237,7 @@ namespace BlackHorizon.Tests
 
                 if (danger.incoming && !_warned)
                 {
-                    _awake = _random.NextDouble() < 0.7;
+                    _awake = _random.NextDouble() < wakes;
                     _flares = _random.NextDouble() < 0.4;
                 }
 
@@ -229,30 +248,41 @@ namespace BlackHorizon.Tests
                     _flares = false;
                 }
 
-                if (danger.dodge && _awake && danger.secondsLeft < 2.9 - Late)
+                if (_hunted <= 0 && danger.hunted)
                 {
-                    me.Step(30);
+                    _awake = _random.NextDouble() < wakes;
+                    _brakes = _random.NextDouble() < 0.5;
+                }
+
+                _hunted = danger.hunted ? _hunted + Frame : 0;
+                bool acts = _awake && _hunted > late;
+                me.State.braking = acts && _brakes;
+                if (danger.dodge && _awake && danger.secondsLeft < 2.9 - late || acts && !_brakes)
+                {
+                    me.Step(tight);
                 }
                 else
                 {
-                    me.StepTowards(me.Battle.Foes.Middle(aim.Target >= 0 ? aim.Target : aim.Nearest));
+                    me.StepTowards(me.Battle.Foes.Middle(aim.Target >= 0 ? aim.Target : aim.Nearest), tight);
                 }
             }
         }
 
         private static void Watch(Tally tally, Battle battle)
         {
-            int flying = 0, attackers = 0;
+            int flying = 0, attackers = 0, hunters = 0;
             for (int i = 0; i < battle.Fighters.Count; i++)
             {
                 Fighter f = battle.Fighters[i];
+                tally.moods[i] = f.mood;
                 if (!f.Flies)
                 {
                     continue;
                 }
 
                 flying++;
-                attackers += f.mood == FighterMood.Attacking ? 1 : 0;
+                attackers += f.Attacks ? 1 : 0;
+                hunters += f.mood == FighterMood.Hunting ? 1 : 0;
                 double sum = f.position.x + f.position.y + f.position.z + f.heading + f.climb + f.bank + f.speed;
                 tally.finite &= !double.IsNaN(sum) && !double.IsInfinity(sum);
                 tally.lowest = Math.Min(tally.lowest, -f.position.z - Islands.Elevation(f.position.x, f.position.y));
@@ -265,6 +295,7 @@ namespace BlackHorizon.Tests
 
             tally.mostInTheAir = Math.Max(tally.mostInTheAir, flying);
             tally.mostAttackers = Math.Max(tally.mostAttackers, attackers);
+            tally.mostHunters = Math.Max(tally.mostHunters, hunters);
             tally.mostMissiles = Math.Max(tally.mostMissiles, battle.Rockets.Count(r => r.Live && r.atPlayer && r.fate == RocketFate.OnItsWay));
         }
 
@@ -276,6 +307,8 @@ namespace BlackHorizon.Tests
             tally.down += me.Battle.FightersDown;
             tally.cleared += me.Heard(BattleEventKind.SkyClear);
             tally.missiles += me.Heard(BattleEventKind.RocketAway);
+            tally.shaken += me.Heard(BattleEventKind.ShakenOff);
+            tally.bursts += me.Heard(BattleEventKind.GunShot) / 12;
             BattleEvent[] hits = me.Events.Where(e => e.kind == BattleEventKind.PlayerHit).ToArray();
             tally.hits += hits.Length;
             tally.share += hits.Sum(e => e.share);
@@ -295,6 +328,20 @@ namespace BlackHorizon.Tests
             }
         }
 
+        // The first one that is after the player, or -1.
+        private static int Attacker(Battle battle)
+        {
+            for (int i = 0; i < battle.Fighters.Count; i++)
+            {
+                if (battle.Fighters[i].Attacks)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         [Test]
         public void Whole_fights_over_the_islands_stay_in_order([Values] Difficulty difficulty, [Values] Style style)
         {
@@ -306,7 +353,8 @@ namespace BlackHorizon.Tests
             Assert.That(t.closest, Is.GreaterThan(18), "metres between two of them");
             Assert.That(t.rammed, Is.LessThanOrEqualTo(1));
             Assert.That(t.mostInTheAir, Is.InRange(1, TestData.LoadWeapons().Level(difficulty).most));
-            Assert.That(t.mostAttackers, Is.EqualTo(1), "they take turns");
+            Assert.That(t.mostAttackers, Is.InRange(1, TestData.LoadWeapons().Level(difficulty).atOnce), "they take turns");
+            Assert.That(t.mostHunters, Is.EqualTo(difficulty == Difficulty.Easy ? 0 : 1), "and there is room for one behind the player");
             Assert.That(t.mostMissiles, Is.LessThanOrEqualTo(1));
         }
 
@@ -336,7 +384,7 @@ namespace BlackHorizon.Tests
                 for (int last = -1; me.Seconds < 110;)
                 {
                     me.Step();
-                    int now = me.Battle.Fighters.Attacker;
+                    int now = Attacker(me.Battle);
                     attacks += now >= 0 && now != last ? 1 : 0;
                     last = now;
                 }
@@ -363,14 +411,14 @@ namespace BlackHorizon.Tests
 
         // They come from behind. Without this rule the first attack came from there as well, and whoever flew straight on never saw who it was.
         [Test]
-        public void Nobody_attacks_before_it_was_ahead_where_one_can_see_it([Values] Difficulty difficulty)
+        public void On_the_easy_level_nobody_attacks_before_it_was_ahead_where_one_can_see_it()
         {
             WeaponsConfig config = TestData.LoadWeapons();
-            double turn = config.fighters.showSeconds * config.Level(difficulty).rest;
+            double turn = config.fighters.showSeconds * config.Level(Difficulty.Easy).rest;
             int early = 0;
             for (ulong seed = 1; seed <= 10; seed++)
             {
-                Flyer me = OverFlatGround(difficulty, seed);
+                Flyer me = OverFlatGround(Difficulty.Easy, seed);
                 Assert.That(me.StepUntil(BattleEventKind.FightersComing, 60), Is.True);
                 var seen = new double[FighterSet.Most];
                 double since = me.Seconds, first = -1;
@@ -385,7 +433,7 @@ namespace BlackHorizon.Tests
                     }
 
                     me.Step();
-                    int now = me.Battle.Fighters.Attacker;
+                    int now = Attacker(me.Battle);
                     if (now >= 0 && now != last)
                     {
                         early += seen[now] < turn - 2 * Frame ? 1 : 0;
@@ -406,15 +454,238 @@ namespace BlackHorizon.Tests
         {
             WeaponsConfig config = TestData.LoadWeapons();
             config.fighters.showSeconds = 1e9;
-            Flyer me = OverFlatGround(Difficulty.Normal, 1, config);
+            Flyer me = OverFlatGround(Difficulty.Easy, 1, config);
             me.StepUntil(BattleEventKind.FightersComing, 60);
             double since = me.Seconds;
-            while (me.Battle.Fighters.Attacker < 0 && me.Seconds < 100)
+            while (Attacker(me.Battle) < 0 && me.Seconds < 100)
             {
                 me.Step();
             }
 
             Assert.That(me.Seconds - since, Is.InRange(15, 25));
+        }
+
+        // --- One behind the player ----------------------------------------------------------------------------------------
+
+        // Flies straight on until a fighter is behind. False when none comes.
+        private static bool GetHunted(Flyer me, double seconds = 90)
+        {
+            for (double end = me.Seconds + seconds; me.Seconds < end && !me.Battle.Danger.hunted;)
+            {
+                me.Step();
+            }
+
+            return me.Battle.Danger.hunted;
+        }
+
+        // The one that is after the player from behind, as the display needs it.
+        private static Fighter Hunter(Flyer me) => me.Battle.Fighters[me.Battle.Fighters.Hunter];
+
+        [Test]
+        public void Clever_ones_get_behind_the_player_and_say_so_before_they_shoot([Values] Difficulty difficulty)
+        {
+            WeaponsConfig config = TestData.LoadWeapons();
+            int hunted = 0, bursts = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                Flyer me = OverFlatGround(difficulty, seed);
+                if (!GetHunted(me, 45))
+                {
+                    continue;
+                }
+
+                hunted++;
+                int foe = me.Battle.Foes.OfFighter(me.Battle.Fighters.Hunter), shots = me.Heard(BattleEventKind.GunShot);
+                double since = me.Seconds, first = -1;
+                while (me.Battle.Danger.hunted && me.Seconds < since + 30)
+                {
+                    Vec3d to = me.State.position - me.Battle.Danger.hunter;
+                    Assert.That(Vec3d.Dot(to, me.State.velocity), Is.GreaterThan(0), "behind");
+                    Assert.That(me.Battle.Danger.hunter, Is.EqualTo(Hunter(me).position));
+                    me.Step();
+                    first = first < 0 && me.Events.Any(e => e.kind == BattleEventKind.GunShot && e.target == foe) && me.Heard(BattleEventKind.GunShot) > shots
+                        ? me.Seconds - since : first;
+                }
+
+                bursts += (me.Heard(BattleEventKind.GunShot) - shots) / 12;
+                Assert.That(first < 0 || first >= config.fighters.huntWarnSeconds - 2 * Frame, Is.True, $"the first shot after {first:F1} s");
+                Assert.That(me.Seconds - since, Is.LessThan(config.fighters.huntSeconds + 3), "it does not stay for ever");
+            }
+
+            TestContext.WriteLine($"{hunted} of 12 were hunted, with {bursts} bursts");
+            Assert.That(hunted, difficulty == Difficulty.Easy ? Is.Zero : Is.GreaterThan(8));
+            Assert.That(bursts, difficulty == Difficulty.Easy ? Is.Zero : Is.GreaterThan(2 * hunted), "one burst after the other");
+        }
+
+        [Test]
+        public void A_hard_turn_or_the_brake_shakes_it_off_and_then_it_is_right_ahead([Values] bool brake, [Values(Difficulty.Normal, Difficulty.Hard)] Difficulty difficulty)
+        {
+            int inFront = 0, done = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                Flyer me = OverFlatGround(difficulty, seed);
+                if (!GetHunted(me))
+                {
+                    continue;
+                }
+
+                int index = me.Battle.Fighters.Hunter;
+                double since = me.Seconds, filled = 0;
+                while (me.Heard(BattleEventKind.ShakenOff) == 0 && me.Battle.Danger.hunted && me.Seconds < since + 12)
+                {
+                    Assert.That(me.Battle.Danger.shaken, Is.GreaterThanOrEqualTo(filled - 0.02), "the bar fills");
+                    filled = me.Battle.Danger.shaken;
+                    me.State.braking = brake;
+                    me.Step(brake ? 0 : 22);
+                }
+
+                me.State.braking = false;
+                if (me.Heard(BattleEventKind.ShakenOff) == 0)
+                {
+                    continue;
+                }
+
+                done++;
+                Assert.That(me.Seconds - since, brake ? Is.LessThan(1.8) : Is.InRange(2, 7.5));
+                Assert.That(me.Battle.Danger.hunted, Is.False);
+                Assert.That(me.Battle.Fighters[index].mood, Is.EqualTo(FighterMood.Overtaking));
+                double ahead = 0;
+                for (int i = 0; i < 30 * 12; i++)
+                {
+                    me.Step();
+                    Vec3d off = me.Battle.Fighters[index].position - me.State.position;
+                    ahead += off.Magnitude < 700 && me.Battle.Aim.Inside && me.Battle.Foes.Fighter(me.Battle.Aim.Target) == index ? Frame : 0;
+                    Assert.That(me.Battle.Fighters[index].Attacks, Is.False, "for a while it has enough");
+                }
+
+                inFront += ahead > 1.5 ? 1 : 0;
+            }
+
+            TestContext.WriteLine($"{done} shaken off, {inFront} of them were in the circle soon without steering at all");
+            Assert.That(done, Is.GreaterThan(7));
+            Assert.That(inFront, Is.GreaterThan(0.8 * done));
+        }
+
+        [Test]
+        public void Whoever_does_nothing_about_it_gets_a_missile_as_well()
+        {
+            int missiles = 0;
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                WeaponsConfig config = TestData.LoadWeapons();
+                config.fighters.missileChance = 1;
+                Flyer me = OverFlatGround(Difficulty.Normal, seed, config);
+                if (!GetHunted(me))
+                {
+                    continue;
+                }
+
+                double since = me.Seconds;
+                int before = me.Heard(BattleEventKind.RocketAway);
+                while (me.Battle.Danger.hunted)
+                {
+                    me.Step();
+                }
+
+                if (me.Heard(BattleEventKind.RocketAway) > before)
+                {
+                    missiles++;
+                    Assert.That(me.Seconds - since, Is.GreaterThan(config.fighters.huntMissileSeconds + config.fighters.warnSeconds - 0.2));
+                }
+            }
+
+            Assert.That(missiles, Is.GreaterThan(8));
+        }
+
+        // Somebody follows one of them everywhere, until it has had enough of that.
+        [Test]
+        public void Whoever_is_chased_turns_away_and_a_clever_one_turns_the_tables([Values(0, 1)] int wits)
+        {
+            int broke = 0, tables = 0;
+            for (ulong seed = 1; seed <= 20; seed++)
+            {
+                WeaponsConfig config = TestData.LoadWeapons();
+                config.Level(Difficulty.Normal).wits = wits;
+                Flyer me = OverFlatGround(Difficulty.Normal, seed, config);
+                me.StepUntil(BattleEventKind.FightersComing, 60);
+                bool breaking = false;
+                for (double end = me.Seconds + 40; me.Seconds < end;)
+                {
+                    me.StepTowards(me.Battle.Fighters[0].position);
+                    breaking |= me.Battle.Fighters[0].mood == FighterMood.Breaking;
+                    if (breaking && me.Battle.Fighters[0].mood != FighterMood.Breaking)
+                    {
+                        broke++;
+                        me.Step();
+                        me.Step();
+                        tables += me.Battle.Fighters[0].mood == FighterMood.Hunting ? 1 : 0;
+                        break;
+                    }
+                }
+            }
+
+            TestContext.WriteLine($"{broke} turned away, {tables} went for the place behind the player at once");
+            Assert.That(broke, Is.GreaterThan(9));
+            Assert.That(tables, wits > 0 ? Is.GreaterThan(0.9 * broke) : Is.Zero);
+        }
+
+        // Two against one: whoever is after one of them hears from the other sooner than somebody who is not.
+        [Test]
+        public void They_come_to_the_help_of_each_other()
+        {
+            double Attacked(bool chases)
+            {
+                double sum = 0;
+                for (ulong seed = 1; seed <= 30; seed++)
+                {
+                    WeaponsConfig config = TestData.LoadWeapons();
+                    config.waves.sizes = new[] { 2 };
+                    // Only the help counts here.
+                    config.fighters.nerveSeconds = 1000;
+                    config.Level(Difficulty.Normal).pause = 60;
+                    config.Level(Difficulty.Normal).wits = 1;
+                    Flyer me = OverFlatGround(Difficulty.Normal, seed, config);
+                    me.StepUntil(BattleEventKind.FightersComing, 60);
+                    while (me.Seconds < 40)
+                    {
+                        me.Step();
+                    }
+
+                    double since = me.Seconds;
+                    int target = me.Battle.Aim.Target >= 0 ? me.Battle.Foes.Fighter(me.Battle.Aim.Target) : 0;
+                    while (me.Seconds < since + 70 && Attacker(me.Battle) < 0)
+                    {
+                        if (chases)
+                        {
+                            me.StepTowards(me.Battle.Fighters[target].position);
+                        }
+                        else
+                        {
+                            me.Step(25);
+                        }
+                    }
+
+                    sum += me.Seconds - since;
+                }
+
+                return sum / 30;
+            }
+
+            double chasing = Attacked(true), alone = Attacked(false);
+            TestContext.WriteLine($"the next attack after {chasing:F0} s, or {alone:F0} s for somebody who chases nobody");
+            Assert.That(chasing, Is.LessThan(0.6 * alone));
+        }
+
+        [Test]
+        public void Nobody_shoots_at_somebody_who_is_falling()
+        {
+            Flyer me = OverFlatGround(Difficulty.Hard, 3);
+            me.StepUntil(BattleEventKind.FightersComing, 60);
+            me.State.falling = true;
+            Assert.That(me.StepUntil(BattleEventKind.GunShot, 60), Is.False);
+            Assert.That(me.Heard(BattleEventKind.RocketAway), Is.Zero);
+            me.State.falling = false;
+            Assert.That(me.StepUntil(BattleEventKind.GunShot, 60), Is.True);
         }
 
         [Test]
@@ -447,7 +718,7 @@ namespace BlackHorizon.Tests
                 }
             }
 
-            Assert.That(sizes, Is.EqualTo(new[] { 1, 2, 2, 3, 3, 3 }.Select(n => Math.Min(n, level.most))));
+            Assert.That(sizes, Is.EqualTo(new[] { 1, 2, 2, 3, 3, 3 }.Select(n => Math.Max(level.least, Math.Min(n, level.most)))));
             Assert.That(pauses[0], Is.EqualTo(config.waves.firstSeconds).Within(0.1));
             Assert.That(pauses.Skip(1), Is.All.EqualTo(config.waves.pauseSeconds * level.rest).Within(0.2));
         }
@@ -647,7 +918,7 @@ namespace BlackHorizon.Tests
                 Danger danger = me.Battle.Danger;
                 if (danger.warning > 0)
                 {
-                    int index = me.Battle.Fighters.Attacker;
+                    int index = Attacker(me.Battle);
                     warned += Frame;
                     Assert.That(danger.incoming, Is.False);
                     Assert.That(me.Battle.Warning(me.Battle.Foes.OfFighter(index)), Is.EqualTo(danger.warning));

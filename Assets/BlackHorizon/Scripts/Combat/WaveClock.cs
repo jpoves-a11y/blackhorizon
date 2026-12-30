@@ -30,13 +30,14 @@ namespace BlackHorizon.Combat
         /// <summary>Nobody comes now, and not right after it either.</summary>
         public void Hold() => _wait = Math.Max(_wait, _config.firstSeconds);
 
-        /// <param name="most">Never more than this at once, for the level of difficulty.</param>
+        /// <param name="least">Never fewer than this, for the level of difficulty.</param>
+        /// <param name="most">Never more than this at once.</param>
         /// <param name="room">So many places are free. A wave waits until there is one for each of it.</param>
         /// <returns>How many come in this frame. Nearly always none.</returns>
-        public int Update(int most, int room, double dt)
+        public int Update(int least, int most, int room, double dt)
         {
             _wait = Math.Max(0, _wait - dt);
-            int size = Math.Min(most, _config.sizes[Math.Min(Number, _config.sizes.Length - 1)]);
+            int size = Math.Max(least, Math.Min(most, _config.sizes[Math.Min(Number, _config.sizes.Length - 1)]));
             if (_wait > 0 || size > room)
             {
                 return 0;

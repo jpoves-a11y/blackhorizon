@@ -469,7 +469,15 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
-            Combat?.Update(Fighting, Controls.Touch.CannonHeld || input.hardware.cannon, Guide.Teaching, Controls.GearDown, dt);
+            Combat?.Update(new PlayerState
+            {
+                flying = Fighting,
+                cannon = Controls.Touch.CannonHeld || input.hardware.cannon,
+                peaceful = Guide.Teaching,
+                landing = Controls.GearDown,
+                braking = Controls.Braking,
+                falling = Controls.Arcade.Falling,
+            }, dt);
             Camera.Update(Subject(), dt);
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             FlightTelemetry t = Aircraft.Telemetry;
