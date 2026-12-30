@@ -42,6 +42,9 @@ namespace BlackHorizon.Gameplay
         /// <summary>0..1, how much what has just happened shakes the camera.</summary>
         public double Shake { get; private set; }
 
+        /// <summary>What the display says at the moment about something that has just happened.</summary>
+        public CombatNotice Says => _noticeAge < NoticeSeconds ? _notice : CombatNotice.None;
+
         internal CombatDirector(FlightSession session, WeaponsConfig weapons)
         {
             _session = session;
@@ -81,7 +84,8 @@ namespace BlackHorizon.Gameplay
             _time += dt;
             _sinceShot += dt;
             _sinceComplaint += dt;
-            _noticeAge += dt;
+            // "It flies past: shoot!" stays until it has flown past.
+            _noticeAge += _notice == CombatNotice.ShakenOff && Battle.Fighters.OneRushesPast ? 0 : dt;
             Shake *= Math.Exp(-ShakeFades * dt);
             player.position = _session.Position;
             player.velocity = _session.Aircraft.State.velocity;

@@ -19,7 +19,7 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 1.123 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 1.126 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |

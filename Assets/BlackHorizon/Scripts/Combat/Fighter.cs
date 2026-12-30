@@ -67,6 +67,8 @@ namespace BlackHorizon.Combat
         public bool behind;
         public double sits;
         public double shaken;
+        /// <summary>Shaken off and on its way past the player, but not ahead yet.</summary>
+        public bool rushes;
         /// <summary>It has just flown past or turned away, and means to get behind the player next.</summary>
         public bool eager;
         /// <summary>Seconds in which it leaves the player alone.</summary>

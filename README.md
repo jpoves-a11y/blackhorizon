@@ -18,7 +18,7 @@ fighters on the way, in English or Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 1,123 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 1,126 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
 | **Later milestones** | Other aircraft to fly, wingmen, the campaign, the walkable base, the living open world |

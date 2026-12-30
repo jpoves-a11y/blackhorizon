@@ -106,6 +106,23 @@ namespace BlackHorizon.Combat
             }
         }
 
+        /// <summary>One that was shaken off is on its way past the player, so there will be something to shoot at in a moment.</summary>
+        public bool OneRushesPast
+        {
+            get
+            {
+                foreach (Fighter f in _fighters)
+                {
+                    if (f.mood == FighterMood.Overtaking && f.rushes)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>How many more there is a place for. Whoever burns and falls still needs one.</summary>
         public int Room
         {
@@ -252,6 +269,7 @@ namespace BlackHorizon.Combat
             }
 
             Turn(index, FighterMood.Overtaking, AheadSeconds);
+            f.rushes = true;
             f.behind = false;
             f.nerves = -Dazed;
             f.peace = PeaceSeconds;
@@ -353,7 +371,7 @@ namespace BlackHorizon.Combat
                     speed = pace * 1.25;
                     break;
                 case FighterMood.Overtaking:
-                    bool rushes = front < WellAhead && f.clock < RushSeconds;
+                    bool rushes = f.rushes = front < WellAhead && f.clock < RushSeconds;
                     double lane = front < 0.5 * WellAhead ? Aside * (Vec3d.Dot(off, right) < 0 ? -1 : 1) : 0;
                     goal = player.position + along * (front + (rushes ? 900 : 500)) + right * lane + new Vec3d(0, 0, -Above);
                     speed = rushes ? Math.Max(1.9 * pace, pace + 110) : pace * SimMath.Clamp(1 + (InFront - front) / 700, 0.75, 1.4);

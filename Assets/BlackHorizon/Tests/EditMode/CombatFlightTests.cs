@@ -519,6 +519,36 @@ namespace BlackHorizon.Tests
             Assert.That(Heard(SessionCue.Dodged), Is.GreaterThan(0));
         }
 
+        // Whoever has shaken one off reads "it flies past: shoot!" until there is something to shoot at, and a moment longer.
+        [Test]
+        public void The_words_about_one_that_flies_past_stay_until_it_is_ahead([Values(1, 2, 3)] int flight)
+        {
+            Create(fighters: true);
+            for (int i = 0; i < flight; i++)
+            {
+                Begin();
+            }
+
+            Battle.Difficulty = Difficulty.Normal;
+            _session.Aircraft.ResetInFlight(new Vec3d(9000, -9000, -2200), 0, 190, 0, 0.6, gearDown: false);
+            _session.Controls.Reset(_session.Aircraft.State, _session.Aircraft.Telemetry, false);
+            void Straight() => _pilot.HoldPath(0, 0);
+            double Ahead(int fighter) => Vec3d.Dot(Battle.Fighters[fighter].position - _session.Position, _session.Aircraft.State.velocity.Normalized);
+            Assert.That(_pilot.FlyUntil(() => Battle.Danger.hunted, 150, Straight), Is.True);
+            int hunter = Battle.Fighters.Hunter;
+            _pilot.HoldBrake();
+            Assert.That(_pilot.FlyUntil(() => _session.Combat.Says == CombatNotice.ShakenOff, 5, Straight), Is.True);
+            _pilot.ReleaseBrake();
+            Assert.That(Ahead(hunter), Is.LessThan(0), "it is still behind");
+            double since = _pilot.Seconds;
+            Assert.That(_pilot.FlyUntil(() => Ahead(hunter) > 200 || _session.Combat.Says != CombatNotice.ShakenOff, 9, Straight), Is.True);
+            TestContext.WriteLine($"ahead after {_pilot.Seconds - since:F1} s");
+            _pilot.FlyUntil(() => false, 1, Straight);
+            Assert.That(_session.Combat.Says, Is.EqualTo(CombatNotice.ShakenOff), "there it is");
+            _pilot.FlyUntil(() => false, 3, Straight);
+            Assert.That(_session.Combat.Says, Is.Not.EqualTo(CombatNotice.ShakenOff), "and then it is no news any more");
+        }
+
         [Test]
         public void No_fighter_comes_while_the_wheels_are_down()
         {

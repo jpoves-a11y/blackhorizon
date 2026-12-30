@@ -73,7 +73,7 @@ All on Linux, 28 to 30 December 2026.
 
 | Test | Result |
 | --- | --- |
-| Automated tests without Unity | **1,123 of 1,123 pass** |
+| Automated tests without Unity | **1,126 of 1,126 pass** |
 | Careless flying in the arcade scheme with **Keep clear of the ground** switched on: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point. With the stronger brake 609 more, half of them with weapons, the view of the bomb and fighters whose hits do no harm | No aircraft lost. With the switch on it never falls either, and never came lower than 105 ft in the last ones |
 | A wing tip torn off in flight, 16 different cases | With the right reaction all 16 can be flown on; without any, none |
 | Letting go in the arcade scheme: 892 approaches from random places after random manoeuvres, with protection from the ground | In 608 the game said that it would land by itself, and it landed in all of them, at most 181 ft/min and 0.9 m from the centreline. The others flew on, because the runway was out of reach |
@@ -214,7 +214,7 @@ resolution leaves its highest step. The profiler shows every pass under its own 
 
 ## 8. Next development tasks
 
-1. Open the project in Unity 6000.3.31f1, correct what appears, run the 1,129 tests there, commit the files Unity creates.
+1. Open the project in Unity 6000.3.31f1, correct what appears, run the 1,132 tests there, commit the files Unity creates.
 2. Install it on an iPhone 11 and an iPhone 13 Pro or newer. Measure frame rate, memory over 20 minutes and heat; correct the table of devices.
 3. Check tilt, thumb reach, legibility and vibration with real hands, first with people who have never flown a simulator.
 4. Record on a device which shaders a flight uses and prepare them while loading.
