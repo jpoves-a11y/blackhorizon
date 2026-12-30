@@ -43,7 +43,7 @@ namespace BlackHorizon.Game.Rendering
             {
                 ref readonly ModelPlace p = ref _shown.Places[i];
                 Vector4 at = Axes.ToUnity(p.position);
-                at.w = 1;
+                at.w = (float)p.size;
                 _list[i] = new SceneryView.Place
                 {
                     Position = at,

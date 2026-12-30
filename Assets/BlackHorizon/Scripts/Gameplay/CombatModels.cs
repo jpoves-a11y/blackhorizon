@@ -36,6 +36,8 @@ namespace BlackHorizon.Gameplay
         public double heading;
         public double pitch;
         public double roll;
+        /// <summary>Times its real size.</summary>
+        public double size;
     }
 
     /// <summary>What of the fight has to be drawn as a solid thing: targets, fighters, missiles and bombs, sorted by model.</summary>
@@ -50,6 +52,9 @@ namespace BlackHorizon.Gameplay
         /// <summary>The nose of a fighter stands this much above its path, radians, and more in a turn.</summary>
         private const double NoseUp = 0.05;
         private const double NoseUpTurning = 0.35;
+        /// <summary>Up to this distance a fighter is drawn as big as it is, metres, and never more than so many times as big.</summary>
+        private const double AsItIs = 120;
+        private const double Largest = 2.6;
 
         private readonly ModelPlace[] _found = new ModelPlace[Most];
         private readonly int[] _counts = new int[Kinds];
@@ -64,7 +69,14 @@ namespace BlackHorizon.Gameplay
         public static bool Stands(CombatModel model)
             => model >= CombatModel.Radar && model <= CombatModel.DepotWreck && model != CombatModel.Boat;
 
-        internal void Update(Battle battle)
+        /// <summary>
+        /// How many times its size a fighter is drawn at this distance from the player. Where one fights it, it would be a dot on the screen of a
+        /// phone. It still gets smaller the farther away it is, only not as fast. The rules know nothing of this.
+        /// </summary>
+        public static double Enlarged(double away) => SimMath.Clamp(Math.Sqrt(away / AsItIs), 1, Largest);
+
+        /// <param name="player">Where the player is, or was last.</param>
+        internal void Update(Battle battle, in Vec3d player)
         {
             Count = 0;
             Array.Clear(_counts, 0, Kinds);
@@ -78,14 +90,15 @@ namespace BlackHorizon.Gameplay
             for (int i = 0; i < FighterSet.Most; i++)
             {
                 Fighter f = battle.Fighters[i];
+                double size = Enlarged(Vec3d.Distance(f.position, player));
                 if (f.Flies)
                 {
-                    Add(CombatModel.Fighter, f.position, f.heading, f.climb + NoseUp + NoseUpTurning * Math.Abs(f.turning), f.bank);
+                    Add(CombatModel.Fighter, f.position, f.heading, f.climb + NoseUp + NoseUpTurning * Math.Abs(f.turning), f.bank, size);
                 }
                 else if (f.There)
                 {
-                    Add(CombatModel.FighterWreck, f.position, f.heading, f.climb, f.bank);
-                    AddWing(f);
+                    Add(CombatModel.FighterWreck, f.position, f.heading, f.climb, f.bank, size);
+                    AddWing(f, size);
                 }
             }
 
@@ -119,25 +132,25 @@ namespace BlackHorizon.Gameplay
         }
 
         // Where the wing is by now follows from when it came off: it loses its speed, sinks and turns over.
-        private void AddWing(in Fighter f)
+        private void AddWing(in Fighter f, double size)
         {
             double t = f.clock;
             if (t < WingSeen)
             {
                 var left = new Vec3d(Math.Sin(f.heading), -Math.Cos(f.heading), 0);
-                Vec3d at = f.torn + left * WingAside + (f.tornSpeed + left * 9) * ((1 - Math.Exp(-0.5 * t)) / 0.5) + new Vec3d(0, 0, 3.6 * t * t);
-                Add(CombatModel.FighterWing, at, f.heading + 1.3 * t, 2.1 * t, 4.7 * t);
+                Vec3d at = f.torn + left * (WingAside * size) + (f.tornSpeed + left * 9) * ((1 - Math.Exp(-0.5 * t)) / 0.5) + new Vec3d(0, 0, 3.6 * t * t);
+                Add(CombatModel.FighterWing, at, f.heading + 1.3 * t, 2.1 * t, 4.7 * t, size);
             }
         }
 
         private void Along(CombatModel model, in Vec3d position, in Vec3d heading)
             => Add(model, position, Math.Atan2(heading.y, heading.x), Math.Asin(SimMath.Clamp(-heading.z, -1, 1)), 0);
 
-        private void Add(CombatModel model, in Vec3d position, double heading, double pitch, double roll)
+        private void Add(CombatModel model, in Vec3d position, double heading, double pitch, double roll, double size = 1)
         {
             if (Count < Most)
             {
-                _found[Count++] = new ModelPlace { model = model, position = position, heading = heading, pitch = pitch, roll = roll };
+                _found[Count++] = new ModelPlace { model = model, position = position, heading = heading, pitch = pitch, roll = roll, size = size };
                 _counts[(int)model]++;
             }
         }

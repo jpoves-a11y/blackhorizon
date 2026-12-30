@@ -322,14 +322,99 @@ namespace BlackHorizon.Tests
             Assert.That(t.rammed, Is.LessThanOrEqualTo(1));
         }
 
-        [Test]
-        public void A_harder_level_costs_more_and_takes_longer()
+        /// <summary>Somebody flies straight on and does nothing about whole waves. How often do they attack, and what does it cost?</summary>
+        private static (double attacks, double share) Suffer(Difficulty difficulty)
         {
-            Tally easy = Fight(Difficulty.Easy, Style.Straight), normal = Fight(Difficulty.Normal, Style.Straight), hard = Fight(Difficulty.Hard, Style.Straight);
+            const int flights = 20;
+            int attacks = 0;
+            double share = 0;
+            for (ulong seed = 1; seed <= flights; seed++)
+            {
+                WeaponsConfig config = TestData.LoadWeapons();
+                config.waves.sizes = new[] { FighterSet.Most };
+                Flyer me = OverFlatGround(difficulty, seed, config);
+                for (int last = -1; me.Seconds < 110;)
+                {
+                    me.Step();
+                    int now = me.Battle.Fighters.Attacker;
+                    attacks += now >= 0 && now != last ? 1 : 0;
+                    last = now;
+                }
+
+                share += me.Events.Where(e => e.kind == BattleEventKind.PlayerHit).Sum(e => e.share);
+            }
+
+            return (attacks / (double)flights, share / flights);
+        }
+
+        [Test]
+        public void A_harder_level_attacks_more_often_and_costs_more()
+        {
+            (double attacks, double share) easy = Suffer(Difficulty.Easy), normal = Suffer(Difficulty.Normal), hard = Suffer(Difficulty.Hard);
+            TestContext.WriteLine($"{easy.attacks:F1}, {normal.attacks:F1} and {hard.attacks:F1} attacks that cost {easy.share:F2}, {normal.share:F2} and {hard.share:F2}");
+            Assert.That(normal.attacks, Is.GreaterThan(easy.attacks));
+            Assert.That(hard.attacks, Is.GreaterThan(normal.attacks));
             Assert.That(normal.share, Is.GreaterThan(1.5 * easy.share));
             Assert.That(hard.share, Is.GreaterThan(1.5 * normal.share));
-            Assert.That(normal.missiles, Is.GreaterThan(easy.missiles));
-            Assert.That(hard.missiles, Is.GreaterThan(normal.missiles));
+            double middle = Fight(Difficulty.Normal, Style.Wild).share;
+            Assert.That(middle, Is.GreaterThan(1.5 * Fight(Difficulty.Easy, Style.Wild).share), "and the same for whoever turns all the time");
+            Assert.That(Fight(Difficulty.Hard, Style.Wild).share, Is.GreaterThan(1.5 * middle));
+        }
+
+        // They come from behind. Without this rule the first attack came from there as well, and whoever flew straight on never saw who it was.
+        [Test]
+        public void Nobody_attacks_before_it_was_ahead_where_one_can_see_it([Values] Difficulty difficulty)
+        {
+            WeaponsConfig config = TestData.LoadWeapons();
+            double turn = config.fighters.showSeconds * config.Level(difficulty).rest;
+            int early = 0;
+            for (ulong seed = 1; seed <= 10; seed++)
+            {
+                Flyer me = OverFlatGround(difficulty, seed);
+                Assert.That(me.StepUntil(BattleEventKind.FightersComing, 60), Is.True);
+                var seen = new double[FighterSet.Most];
+                double since = me.Seconds, first = -1;
+                for (int last = -1; me.Seconds < 100;)
+                {
+                    for (int i = 0; i < seen.Length; i++)
+                    {
+                        Vec3d off = me.Battle.Fighters[i].position - me.State.position;
+                        bool ahead = me.Battle.Fighters[i].Flies && Vec3d.Dot(off, me.State.velocity) > 0.7 * off.Magnitude * me.State.velocity.Magnitude;
+                        seen[i] += ahead ? Frame : 0;
+                        first = first < 0 && ahead ? me.Seconds - since : first;
+                    }
+
+                    me.Step();
+                    int now = me.Battle.Fighters.Attacker;
+                    if (now >= 0 && now != last)
+                    {
+                        early += seen[now] < turn - 2 * Frame ? 1 : 0;
+                        seen[now] = 0;
+                    }
+
+                    last = now;
+                }
+
+                Assert.That(first, Is.InRange(0, 13), "seconds until one sees the first one");
+            }
+
+            Assert.That(early, Is.Zero);
+        }
+
+        [Test]
+        public void Whoever_never_looks_at_them_is_attacked_all_the_same()
+        {
+            WeaponsConfig config = TestData.LoadWeapons();
+            config.fighters.showSeconds = 1e9;
+            Flyer me = OverFlatGround(Difficulty.Normal, 1, config);
+            me.StepUntil(BattleEventKind.FightersComing, 60);
+            double since = me.Seconds;
+            while (me.Battle.Fighters.Attacker < 0 && me.Seconds < 100)
+            {
+                me.Step();
+            }
+
+            Assert.That(me.Seconds - since, Is.InRange(15, 25));
         }
 
         [Test]

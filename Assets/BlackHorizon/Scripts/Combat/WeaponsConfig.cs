@@ -109,7 +109,7 @@ namespace BlackHorizon.Combat
                 : !(fighters.health > 0 && fighters.size > 0 && fighters.ringReach > 0 && fighters.slowest > 0 && fighters.fastest > fighters.slowest && fighters.ahead > 0
                     && fighters.turnDeg > 0 && fighters.hardDeg >= fighters.turnDeg && fighters.climbDeg > 0 && fighters.lowest > 0
                     && fighters.highest > fighters.lowest && fighters.noseDeg > 0 && fighters.gunReach > 0
-                    && fighters.missileReach > fighters.gunReach && IsChance(fighters.missileChance) && fighters.warnSeconds > 0 && fighters.restSeconds > 0
+                    && fighters.missileReach > fighters.gunReach && IsChance(fighters.missileChance) && fighters.warnSeconds > 0 && fighters.restSeconds > 0 && fighters.showSeconds > 0
                     && fighters.attackSeconds > fighters.warnSeconds && fighters.nerveSeconds > 0 && fighters.breakSeconds > 0
                     && fighters.crashShare > 0) ? "the fighters are incomplete"
                 : !(waves.sizes.Length > 0 && waves.firstSeconds > 0 && waves.pauseSeconds > 0 && waves.staySeconds > 0
@@ -273,6 +273,8 @@ namespace BlackHorizon.Combat
         public double warnSeconds;
         /// <summary>For so long nobody attacks after an attack.</summary>
         public double restSeconds;
+        /// <summary>The player has a turn as well: before a fighter attacks, it has been ahead of the player for so long, where one can see it.</summary>
+        public double showSeconds;
         /// <summary>An attack that comes to nothing ends after this time.</summary>
         public double attackSeconds;
         /// <summary>After so long in the circle of the player it turns away hard, and for how long.</summary>
@@ -310,7 +312,7 @@ namespace BlackHorizon.Combat
         public double tough;
         /// <summary>Times what a hit on the player takes.</summary>
         public double hurt;
-        /// <summary>Times the chance that a burst hits.</summary>
+        /// <summary>The luck of the opponents: times the chance that a burst hits, and times how far one has to turn to dodge a missile.</summary>
         public double luck;
         /// <summary>Times the pauses between attacks and between waves.</summary>
         public double rest;

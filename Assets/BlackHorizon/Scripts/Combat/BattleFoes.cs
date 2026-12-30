@@ -5,7 +5,8 @@ namespace BlackHorizon.Combat
 {
     /// <summary>
     /// The side of the opponents. Guns and fighters shoot in bursts with a dice at the end. Launchers and fighters aim for a while, which
-    /// the player sees, and then send a missile with a clock. Fighters come in waves, and only one of them attacks at a time.
+    /// the player sees, and then send a missile with a clock. Fighters come in waves, and only one of them attacks at a time, after the player
+    /// has had a turn: it was ahead for a moment, where one can aim at it.
     /// </summary>
     public sealed partial class Battle
     {
@@ -24,6 +25,8 @@ namespace BlackHorizon.Combat
         private const double Touch = 13;
         /// <summary>After a wave has come its fighters look around for so long before the first one attacks.</summary>
         private const double LookAround = 5;
+        /// <summary>Whoever always turns away from them does not have peace for that. After so long they attack from anywhere.</summary>
+        private const double Patience = 14;
         /// <summary>The good news waits until the last one has been seen to burn.</summary>
         private const double NewsAfter = 1.8;
         /// <summary>Two of a wave appear this far apart, metres.</summary>
@@ -48,8 +51,10 @@ namespace BlackHorizon.Combat
         private LevelConfig _level;
         /// <summary>The player in the last frame.</summary>
         private PlayerState _player;
-        /// <summary>Seconds until a fighter may attack.</summary>
+        /// <summary>Seconds until a fighter may attack. Below zero they wait for one of them to have been seen.</summary>
         private double _quiet;
+        /// <summary>How far the player has to turn in the last seconds to dodge a missile.</summary>
+        private double DodgeDeg => Config.launchers.dodgeDeg * _level.luck;
         private double _waveAge;
         private int _shotDown;
         private double _news;
@@ -308,7 +313,7 @@ namespace BlackHorizon.Combat
                     danger.position = r.position;
                     danger.secondsLeft = r.Left;
                     danger.dodge = r.Left < Config.launchers.dodgeSeconds && !r.gentle;
-                    danger.dodged = SimMath.Clamp01(r.turned / Config.launchers.dodgeDeg);
+                    danger.dodged = SimMath.Clamp01(r.turned / DodgeDeg);
                 }
             }
 
@@ -376,12 +381,16 @@ namespace BlackHorizon.Combat
 
             if (index < 0)
             {
-                _quiet = Math.Max(0, _quiet - dt);
+                _quiet -= dt;
                 if (fair && _quiet <= 0 && !underWay)
                 {
                     int watched = Aim.Target >= 0 && Foes.InTheAir(Aim.Target) ? Foes.Fighter(Aim.Target) : -1;
-                    Fighters.Attack(player.position, _dice.NextDouble() < Config.fighters.missileChance, watched);
-                    _quiet = 0.5 * Config.fighters.restSeconds * _level.rest;
+                    int next = Fighters.Next(player.position, watched, _quiet > -Patience ? Config.fighters.showSeconds * _level.rest : 0);
+                    if (next >= 0)
+                    {
+                        Fighters.Attack(next, player.position, _dice.NextDouble() < Config.fighters.missileChance);
+                        _quiet = 0.5 * Config.fighters.restSeconds * _level.rest;
+                    }
                 }
 
                 return;
@@ -496,7 +505,7 @@ namespace BlackHorizon.Combat
                 r.turned += _turnRate * dt;
             }
 
-            if (!player.flying || r.Left < Settled && (r.gentle || r.turned >= rules.dodgeDeg))
+            if (!player.flying || r.Left < Settled && (r.gentle || r.turned >= DodgeDeg))
             {
                 double pace = Vec3d.Distance(r.curve.from, player.position) / r.seconds;
                 SendPast(ref r, RocketFate.Dodged, r.position + r.heading * (Math.Max(250, pace) * PastSeconds), PastSeconds);

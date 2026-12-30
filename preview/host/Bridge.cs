@@ -460,7 +460,7 @@ namespace BlackHorizon.Preview
                 ref readonly ModelPlace p = ref fight.Models.Places[k];
                 int at = k * ModelSize;
                 Turn(FightModels, at, p.position);
-                FightModels[at + 3] = 1;
+                FightModels[at + 3] = (float)p.size;
                 FightModels[at + 4] = (float)Math.Sin(p.heading);
                 FightModels[at + 5] = (float)Math.Cos(p.heading);
                 FightModels[at + 6] = (float)-p.pitch;

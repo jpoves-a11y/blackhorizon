@@ -27,7 +27,8 @@ namespace BlackHorizon.Gameplay
 
         /// <param name="sinceShot">Seconds since the last shot of the cannon.</param>
         /// <param name="muzzle">Where that shot left the aircraft.</param>
-        public void Update(Battle battle, double time, double sinceShot, in Vec3d muzzle)
+        /// <param name="player">Where the player is. Fighters far from there are drawn bigger than they are, and their lights with them.</param>
+        public void Update(Battle battle, double time, double sinceShot, in Vec3d muzzle, in Vec3d player)
         {
             Count = 0;
             for (int i = 0; i < battle.Rockets.Length; i++)
@@ -65,7 +66,7 @@ namespace BlackHorizon.Gameplay
 
             for (int i = 0; i < FighterSet.Most; i++)
             {
-                Shine(battle, i, time);
+                Shine(battle, i, time, player);
             }
 
             for (int i = 0, heads = 0; i < battle.Streaks.Length && heads < MostHeads; i++)
@@ -80,7 +81,7 @@ namespace BlackHorizon.Gameplay
         }
 
         // Two engines that glow, a red light on the nose while it aims, and fire once it has been shot down.
-        private void Shine(Battle battle, int index, double time)
+        private void Shine(Battle battle, int index, double time, in Vec3d player)
         {
             Fighter f = battle.Fighters[index];
             if (!f.There)
@@ -88,18 +89,21 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
-            double flicker = 0.85 + 0.15 * Math.Sin(time * 61 + 2 * index);
+            double flicker = 0.85 + 0.15 * Math.Sin(time * 61 + 2 * index), size = CombatModels.Enlarged(Vec3d.Distance(f.position, player));
             if (!f.Flies)
             {
-                Add(f.position, 2.4, 52 * flicker, 22 * flicker, 6 * flicker);
+                Add(f.position, 2.4 * size, 52 * flicker, 22 * flicker, 6 * flicker);
                 return;
             }
 
-            Add(f.At(-NozzleBack, -NozzleSide, NozzleDown), 0.62, 34 * flicker, 15 * flicker, 6 * flicker);
-            Add(f.At(-NozzleBack, NozzleSide, NozzleDown), 0.62, 34 * flicker, 15 * flicker, 6 * flicker);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Add(f.At(-NozzleBack * size, side * NozzleSide * size, NozzleDown * size), 0.62 * size, 34 * flicker, 15 * flicker, 6 * flicker);
+            }
+
             if (battle.Warning(battle.Foes.OfFighter(index)) > 0 && time * 3.5 % 1 < 0.5)
             {
-                Add(f.At(9, 0, 0), 1, 70, 5, 2);
+                Add(f.At(9 * size, 0, 0), size, 70, 5, 2);
             }
         }
 

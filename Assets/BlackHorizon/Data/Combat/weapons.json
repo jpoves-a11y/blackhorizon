@@ -86,6 +86,7 @@
     "missileChance": 0.5,
     "warnSeconds": 2.5,
     "restSeconds": 9,
+    "showSeconds": 4,
     "attackSeconds": 22,
     "nerveSeconds": 2.2,
     "breakSeconds": 2.6,

@@ -106,8 +106,9 @@ namespace BlackHorizon.Gameplay
 
         private void Show(double dt)
         {
-            Lights.Update(Battle, _time, _sinceShot, _muzzle);
-            Models.Update(Battle);
+            Vec3d player = _session.Position;
+            Lights.Update(Battle, _time, _sinceShot, _muzzle, player);
+            Models.Update(Battle, player);
             TouchControls touch = _session.Controls.Touch;
             Stock(touch, WidgetId.Cannon, Battle.Cannon, Battle.Cannon.Share, Battle.Aim.CannonReaches);
             Stock(touch, WidgetId.Missile, Battle.Missiles, Battle.Missiles.Refill, Battle.Aim.Full);

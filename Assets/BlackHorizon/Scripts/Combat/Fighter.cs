@@ -47,6 +47,8 @@ namespace BlackHorizon.Combat
         public double until;
         /// <summary>Seconds it has been in the circle of the player. Below zero it does not mind yet.</summary>
         public double nerves;
+        /// <summary>Seconds it has been ahead of the player, in the picture, since it came or attacked last.</summary>
+        public double shown;
         /// <summary>The side of the player it prefers, 1 for right and -1 for left, and where it is in its weaving, radians.</summary>
         public int side;
         public double weave;

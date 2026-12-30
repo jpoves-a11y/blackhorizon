@@ -210,21 +210,24 @@ namespace BlackHorizon.Tests
         }
 
         /// <summary>Circles within reach of the launcher until its missile comes, then does something about it.</summary>
-        private void Provoke(double turn)
+        /// <param name="late">Seconds from the sign on the screen until the thumb moves.</param>
+        private void Provoke(double turn, Difficulty difficulty = Difficulty.Easy, double late = 0)
         {
             Create();
             Begin();
+            Battle.Difficulty = difficulty;
+            double dodge = TestData.LoadWeapons().launchers.dodgeSeconds - late;
             Approach(1, 3500, 900, 20);
             _pilot.FlyUntil(() => Battle.Rockets.Any(r => r.Live && r.atPlayer), 30, () => _pilot.HoldPath(0, 0.15));
             Assert.That(Heard(SessionCue.Targeted), Is.GreaterThan(1), "one hears it coming");
-            _pilot.FlyUntil(() => !Battle.Rockets.Any(r => r.Live && r.atPlayer), 14, () => _pilot.HoldPath(0, Battle.Danger.dodge ? turn : 0));
+            _pilot.FlyUntil(() => !Battle.Rockets.Any(r => r.Live && r.atPlayer), 14, () => _pilot.HoldPath(0, Battle.Danger.dodge && Battle.Danger.secondsLeft < dodge ? turn : 0));
             Assert.That(Heard(SessionCue.MissileComing), Is.GreaterThan(8));
         }
 
         [Test]
-        public void Full_joystick_dodges_a_missile()
+        public void Full_joystick_dodges_a_missile([Values] Difficulty difficulty)
         {
-            Provoke(3);
+            Provoke(3, difficulty, 0.7);
             Assert.That(Heard(SessionCue.Dodged), Is.EqualTo(1));
             Assert.That(_events.Any(e => e.cue == SessionCue.AircraftHit && e.value >= 1), Is.False);
             Assert.That(_session.Log.missilesBeaten, Is.EqualTo(1));
@@ -434,6 +437,42 @@ namespace BlackHorizon.Tests
             }
         }
 
+        // On the screen of a phone a fighter 600 metres away would be a dot. The rules know nothing of the bigger picture.
+        [Test]
+        public void A_fighter_far_away_is_drawn_bigger_but_still_gets_smaller_with_the_distance()
+        {
+            Assert.That(CombatModels.Enlarged(0), Is.EqualTo(1));
+            Assert.That(CombatModels.Enlarged(100), Is.EqualTo(1), "side by side it is as big as it is");
+            Assert.That(CombatModels.Enlarged(600), Is.InRange(1.8, 2.6));
+            double seen = double.MaxValue;
+            for (double away = 20; away < 8000; away += 20)
+            {
+                Assert.That(CombatModels.Enlarged(away) / away, Is.LessThan(seen));
+                seen = CombatModels.Enlarged(away) / away;
+            }
+        }
+
+        [Test]
+        public void The_lights_of_a_fighter_sit_at_its_engines_however_big_it_is_drawn()
+        {
+            Create(fighters: true);
+            Begin();
+            _pilot.FlyUntil(() => Battle.Fighters.Flying > 0, 20, () => _pilot.HoldPath(0, 0));
+            int seen = 0;
+            _pilot.FlyUntil(() => false, 14, () =>
+            {
+                CombatModels models = _session.Combat.Models;
+                ModelPlace place = models.Places.Take(models.Count).First(p => p.model == CombatModel.Fighter);
+                Assert.That(models.Places.Take(models.Count).Where(p => p.model < CombatModel.Fighter).All(p => p.size == 1), Is.True);
+                Fighter f = Battle.Fighters[0];
+                Vec3d nozzle = f.At(-8.3 * place.size, 1.95 * place.size, 0.15 * place.size);
+                CombatLights lights = _session.Combat.Lights;
+                Assert.That(lights.Lamps.Take(lights.Count).Any(l => Math.Abs(l.x - nozzle.y) + Math.Abs(l.y + nozzle.z) + Math.Abs(l.z - nozzle.x) < 0.05), Is.True);
+                seen += place.size > 1.5 ? 1 : 0;
+            });
+            Assert.That(seen, Is.GreaterThan(60), "it was far enough away for this to matter");
+        }
+
         [Test]
         public void The_first_fighter_is_shot_down_with_joystick_and_button()
         {
@@ -614,7 +653,8 @@ namespace BlackHorizon.Tests
 
                 FollowTheLesson();
             });
-            TestContext.WriteLine($"{_pilot.Seconds:F0} s: " + string.Join(", ", steps.Zip(begun, (s, at) => $"{s} {at:F0}")));
+            TestContext.WriteLine($"{_pilot.Seconds:F0} s: " + string.Join(", ", steps.Zip(begun, (s, at) => $"{s} {at:F0}"))
+                + $"; {_session.LastLanding.grade} {_session.LastLanding.score}, sink {_session.LastLanding.sinkFpm:F0} fpm");
             Assert.That(landed, Is.True, $"stuck at {_session.Guide.Step}, {_session.Position}, {_session.CrashCause}");
             GuideStep[] lesson =
             {

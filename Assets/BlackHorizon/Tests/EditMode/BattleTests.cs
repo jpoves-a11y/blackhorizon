@@ -303,6 +303,19 @@ namespace BlackHorizon.Tests
             Assert.That(Heard(BattleEventKind.PlayerHit), Is.GreaterThan(0));
         }
 
+        [Test]
+        public void The_harder_the_level_the_farther_one_has_to_turn([Values] Difficulty difficulty, [Values(0.85, 1.15)] double share)
+        {
+            WeaponsConfig config = TestData.LoadWeapons();
+            double dodge = config.launchers.dodgeSeconds, needed = config.launchers.dodgeDeg * config.Level(difficulty).luck;
+            RocketFate fate = Attack(3, r =>
+            {
+                _battle.Difficulty = difficulty;
+                _player.velocity = Turned(r.Left < dodge && r.fate == RocketFate.OnItsWay ? share * needed / (dodge - 0.4) : 0);
+            });
+            Assert.That(fate, Is.EqualTo(share < 1 ? RocketFate.OnItsWay : RocketFate.Dodged));
+        }
+
         private Vec3d Turned(double degPerSecond)
             => Quatd.FromAxisAngle(new Vec3d(0, 0, 1), degPerSecond * SimMath.Deg2Rad * Frame).Rotate(_player.velocity);
 
