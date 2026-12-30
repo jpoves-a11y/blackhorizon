@@ -15,8 +15,9 @@ namespace BlackHorizon.Combat
         private const double Loyalty = 0.35;
         /// <summary>A fighter counts as this much closer to the middle: it can shoot back, and it does not wait.</summary>
         private const double FighterFirst = 0.3;
-        /// <summary>The ring empties this many times faster than it fills.</summary>
+        /// <summary>The ring empties this many times faster than it fills, and with a useless nose it fills so much slower.</summary>
         private const double Emptying = 2;
+        private const double Dazed = 0.55;
         /// <summary>Metres. More than any distance.</summary>
         private const double Always = 1e6;
 
@@ -62,7 +63,7 @@ namespace BlackHorizon.Combat
             Pick(player, ahead, expected);
             bool fills = missiles && Inside && expected[Target] < _foes.Health(Target)
                 && Distance < (_foes.InTheAir(Target) ? _config.fighters.ringReach : _config.missile.reach);
-            Ring = SimMath.Clamp01(Ring + (fills ? dt : -Emptying * dt) / _config.missile.fillSeconds);
+            Ring = SimMath.Clamp01(Ring + (fills ? dt * (1 - Dazed * player.dazed) : -Emptying * dt) / _config.missile.fillSeconds);
         }
 
         private void Pick(in PlayerState player, in Vec3d ahead, double[] expected)

@@ -42,8 +42,10 @@ namespace BlackHorizon.Effects
         private const double StumpCools = 24;
         private const double FlamesPerSecond = 70;
         private const double FumesPerSecond = 30;
-        /// <summary>Closer to the middle line than this, metres, there is less smoke: it would hide the aircraft from the camera behind it.</summary>
+        /// <summary>Closer to the middle line than this, metres, there is less smoke and fire: they would hide the aircraft from the camera behind it.</summary>
         private const double Aside = 0.9;
+        private const double LessSmoke = 0.25;
+        private const double LessFire = 0.75;
         /// <summary>Share of the speed of the aircraft that smoke and flames start with.</summary>
         private const double Carried = 0.94;
 
@@ -131,10 +133,11 @@ namespace BlackHorizon.Effects
                 _smoke[i].Update(at, 0.8 * smoke, f.wind, dt);
                 // The puffs move on before anybody sees them.
                 at -= f.velocity * (Carried * dt);
-                double thick = SimMath.SmoothStep(0.1, 0.75, smoke) * (Math.Abs(w.place.y) > Aside ? 1 : 0.25);
+                bool middle = Math.Abs(w.place.y) <= Aside;
+                double thick = SimMath.SmoothStep(0.1, 0.75, smoke) * (middle ? LessSmoke : 1);
                 // Fire turns into smoke some way behind the place where it burns.
                 Emit(ref _fumeClock[i], puffs, PuffKind.Fume, at - f.attitude.Rotate(new Vec3d(3.5 * fire, 0, 0)), f.velocity, thick, FumesPerSecond, dt);
-                Emit(ref _flameClock[i], puffs, PuffKind.Flame, at, f.velocity, fire, FlamesPerSecond, dt);
+                Emit(ref _flameClock[i], puffs, PuffKind.Flame, at, f.velocity, fire, middle ? LessFire * FlamesPerSecond : FlamesPerSecond, dt);
             }
         }
 

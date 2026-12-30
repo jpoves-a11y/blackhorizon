@@ -51,8 +51,11 @@ namespace BlackHorizon.Tests
             var words = new HudWords(TestData.Texts(language));
             foreach (FieldInfo field in typeof(HudWords).GetFields(BindingFlags.Instance | BindingFlags.Public))
             {
-                string word = (string)field.GetValue(words);
-                Assert.That(word, Does.Not.Contain("."), "missing in the table: " + field.Name);
+                object value = field.GetValue(words);
+                foreach (string word in value as string[] ?? new[] { (string)value })
+                {
+                    Assert.That(word, Does.Not.Contain("."), "missing in the table: " + field.Name);
+                }
             }
 
             // Inside a button of 27 points radius, beside a number in the status line, on a cockpit page of 100 units.

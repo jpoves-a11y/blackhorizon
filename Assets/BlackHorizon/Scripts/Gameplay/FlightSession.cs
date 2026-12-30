@@ -131,6 +131,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>Standing still for this long repairs the aircraft.</summary>
         private const double RepairSeconds = 1.5;
         private const double NoticeSeconds = 4;
+        /// <summary>The word about one damaged zone, before the next one takes its place. The fight has its news there as well.</summary>
+        private const double ZoneSeconds = 3;
         /// <summary>Closer than this nobody needs a sign that says where the base is, metres.</summary>
         private const double HomeInSight = 2500;
         /// <summary>A blow like this, m/s, leaves no part on another.</summary>
@@ -179,6 +181,8 @@ namespace BlackHorizon.Gameplay
         private double _standing;
         private HudNotice _notice;
         private double _noticeAge;
+        /// <summary>One bit for every zone whose damage the player has been told about.</summary>
+        private uint _zonesTold;
         private double _lastThud;
 
         public AircraftSimulation Aircraft { get; }
@@ -210,6 +214,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>It is lost, and there was time enough to see what happened.</summary>
         public bool Over => Phase == SessionPhase.Crashed ? SinceCrash > (_loss.resting ? RestShown : WreckShown) : _lost && _sinceLost > LongestFall;
         public LossReport Loss => _loss;
+        /// <summary>What the display says about the aircraft now.</summary>
+        public HudNotice Says => _noticeAge < (_notice < HudNotice.LeftWing ? NoticeSeconds : ZoneSeconds) ? _notice : HudNotice.None;
         /// <summary>Seconds since the crash, for the front end's timing.</summary>
         public double SinceCrash { get; private set; }
         public RunwayGuide Runway => _runways.Active;
@@ -383,6 +389,7 @@ namespace BlackHorizon.Gameplay
             _lost = false;
             _wreck = 0;
             _notice = HudNotice.None;
+            _zonesTold = 0;
             Camera.Restart();
             Aircraft.GetInterpolatedPose(out Vec3d position, out Quatd attitude);
             Position = position;
@@ -615,6 +622,7 @@ namespace BlackHorizon.Gameplay
             }
 
             Repair(t, pilot, dt);
+            FeelDamage();
             bool falling = Controls.ArcadeActive && Controls.Arcade.Falling;
             _lastFall = falling ? _time : _lastFall;
             bool guarded = Aiming || Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
@@ -669,6 +677,30 @@ namespace BlackHorizon.Gameplay
                 {
                     Raise(SessionCue.Rearmed);
                 }
+            }
+        }
+
+        // Once a zone is damaged so much that one feels it, a word says what it does. Of several the worst.
+        private void FeelDamage()
+        {
+            AirframeDamage damage = Aircraft.Damage;
+            int worst = -1;
+            for (int i = 0; i < AirframeDamage.ZoneCount; i++)
+            {
+                double felt = damage.Felt((AirframeZone)i);
+                if (felt <= AirframeDamage.Noticed)
+                {
+                    _zonesTold &= ~(1u << i);
+                    continue;
+                }
+
+                worst = (_zonesTold & 1u << i) == 0 && (worst < 0 || felt > damage.Felt((AirframeZone)worst)) ? i : worst;
+            }
+
+            if (worst >= 0 && Says < HudNotice.LeftWing)
+            {
+                _zonesTold |= 1u << worst;
+                Notice(HudNotice.LeftWing + worst);
             }
         }
 
@@ -1063,7 +1095,7 @@ namespace BlackHorizon.Gameplay
                 combiner = _glass,
                 warnings = Warnings.Active,
                 braking = Controls.Braking,
-                notice = _noticeAge < NoticeSeconds ? _notice : HudNotice.None,
+                notice = Says,
                 damage = Aircraft.Damage,
                 runway = _runways.Active,
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,

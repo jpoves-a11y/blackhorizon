@@ -32,6 +32,22 @@ namespace BlackHorizon.FlightPhysics
         RightBrake,
     }
 
+    /// <summary>The aircraft as whoever sits in it knows it. Damage to each zone is felt in a way of its own.</summary>
+    public enum AirframeZone
+    {
+        /// <summary>It pulls to this side, and is slower.</summary>
+        LeftWing,
+        RightWing,
+        /// <summary>Less power.</summary>
+        Engine,
+        /// <summary>The nose follows slowly, and sinks if nobody holds it up.</summary>
+        Tail,
+        /// <summary>It sways from side to side.</summary>
+        Rudder,
+        /// <summary>The sight takes longer.</summary>
+        Nose,
+    }
+
     /// <summary>
     /// Which parts an aircraft still has, how strong they are and what flying without the others feels like. It only keeps the
     /// books: <see cref="AircraftSimulation"/> decides what a contact does, and weapons decide what a hit does.
@@ -43,9 +59,33 @@ namespace BlackHorizon.FlightPhysics
         public const int Structural = (int)AirframePart.RightGear + 1;
         /// <summary>One bit per panel, for whoever wants to leave them out.</summary>
         public const uint Panels = ((1u << PartCount) - 1) & ~((1u << Structural) - 1);
+        public const int ZoneCount = (int)AirframeZone.Nose + 1;
 
-        /// <summary>A part that is still there but full of holes counts for this share of its loss.</summary>
-        private const double Holes = 0.35;
+        /// <summary>
+        /// A part can lose this share of its strength, and nobody notices: more than a single burst takes. From there on it is felt
+        /// more and more, and with the second share gone it is as good as useless.
+        /// </summary>
+        private const double Unnoticed = 0.16;
+        private const double Useless = 0.72;
+        /// <summary>A zone whose damage is felt this much is worth a word.</summary>
+        public const double Noticed = 0.09;
+        /// <summary>A useless part that is still there counts for this share of its loss.</summary>
+        private const double Holes = 0.55;
+        /// <summary>What the tip of a wing counts for beside the wing, and one half of the tail beside the other when that one is worse.</summary>
+        private const double TipShare = 0.7;
+        private const double OtherHalf = 0.3;
+        /// <summary>How hard one useless wing pulls, and what a missing half of the tail adds.</summary>
+        private const double WingPull = 0.34;
+        private const double TailPull = 0.12;
+        /// <summary>What the worse wing, the other one, the engine, the tail, the nose and the fuselage take from the speed, and how much always stays.</summary>
+        private const double SlowWing = 0.36;
+        private const double SlowOther = 0.16;
+        private const double SlowEngine = 0.42;
+        private const double SlowRest = 0.08;
+        private const double SlowBody = 0.2;
+        private const double LeastPace = 0.35;
+        /// <summary>What a useless engine that still runs gives.</summary>
+        private const double WeakEngine = 0.45;
         /// <summary>Roll damping of the whole aircraft, and what one wing and one tip contribute to it.</summary>
         private const double RollDamping = 0.38;
         private const double WingDamping = 0.24;
@@ -61,6 +101,7 @@ namespace BlackHorizon.FlightPhysics
         private readonly PartConfig[] _parts = new PartConfig[PartCount];
         private readonly int[] _on = new int[PartCount];
         private readonly double[] _health = new double[PartCount];
+        private readonly double[] _felt = new double[ZoneCount];
         private readonly GeometryConfig _geometry;
 
         private double _liftLost;
@@ -85,8 +126,12 @@ namespace BlackHorizon.FlightPhysics
         public double Pull { get; private set; }
         /// <summary>0..1: how much it wanders from side to side without the tail to keep it straight.</summary>
         public double Wander { get; private set; }
-        /// <summary>Share of the thrust that the engine still gives.</summary>
+        /// <summary>0..1: how much the nose sinks by itself.</summary>
+        public double Droop => _felt[(int)AirframeZone.Tail];
+        /// <summary>Share of the thrust that is left. Holes anywhere cost some of it, and those in the engine most.</summary>
         public double Thrust { get; private set; } = 1;
+        /// <summary>Share of the speed that it still makes with the same throttle.</summary>
+        public double Pace { get; private set; } = 1;
         /// <summary>Share of its strength that the weaker wing still has.</summary>
         public double WingStrength { get; private set; } = 1;
         public bool Destroyed => _health[0] <= 0;
@@ -130,6 +175,34 @@ namespace BlackHorizon.FlightPhysics
 
         /// <summary>1 whole, 0 gone.</summary>
         public double Health(AirframePart part) => Has(part) ? _health[(int)part] : 0;
+
+        /// <summary>0..1: how much of the damage to a zone is felt in flight. Nothing as long as it is only a burst, all of it once it is useless.</summary>
+        public double Felt(AirframeZone zone) => _felt[(int)zone];
+
+        /// <summary>The zone that a part belongs to, or nothing for the fuselage and whatever hangs under it.</summary>
+        public static AirframeZone? ZoneOf(AirframePart part)
+        {
+            switch (part)
+            {
+                case AirframePart.LeftWing:
+                case AirframePart.LeftTip:
+                case AirframePart.LeftFlap:
+                case AirframePart.LeftSlat: return AirframeZone.LeftWing;
+                case AirframePart.RightWing:
+                case AirframePart.RightTip:
+                case AirframePart.RightFlap:
+                case AirframePart.RightSlat: return AirframeZone.RightWing;
+                case AirframePart.Engine:
+                case AirframePart.LeftBrake:
+                case AirframePart.RightBrake: return AirframeZone.Engine;
+                case AirframePart.LeftTail:
+                case AirframePart.RightTail: return AirframeZone.Tail;
+                case AirframePart.Fin:
+                case AirframePart.Rudder: return AirframeZone.Rudder;
+                case AirframePart.Nose: return AirframeZone.Nose;
+                default: return null;
+            }
+        }
 
         public void Repair()
         {
@@ -187,9 +260,16 @@ namespace BlackHorizon.FlightPhysics
         }
 
         // 1 for a part that is gone, a little for one with holes.
-        private double Gone(AirframePart part) => _parts[(int)part] == null ? 0 : !Has(part) ? 1 : Holes * (1 - _health[(int)part]);
+        private double Gone(AirframePart part) => _parts[(int)part] == null ? 0 : !Has(part) ? 1 : Holes * Serious(1 - _health[(int)part]);
 
         private double Lost(AirframePart part) => _parts[(int)part] != null && !Has(part) ? 1 : 0;
+
+        // What a part has lost of its strength.
+        private double Lack(AirframePart part) => _parts[(int)part] == null ? 0 : 1 - Health(part);
+
+        private static double Serious(double lack) => SimMath.SmoothStep(Unnoticed, Useless, lack);
+
+        private void Feel(AirframeZone zone, double lack) => _felt[(int)zone] = Serious(lack);
 
         private void Refresh()
         {
@@ -225,11 +305,23 @@ namespace BlackHorizon.FlightPhysics
             double hurt = 0.20 * (leftTip + rightTip) + 0.30 * (leftWing + rightWing) + 0.22 * (leftTail + rightTail) + 0.30 * _finLost
                 + 0.10 * Gone(AirframePart.Nose);
             Authority = Controllable ? Math.Max(0.3, 1 - hurt) : 0;
-            Pull = SimMath.Clamp(0.34 * (rightTip - leftTip) + 0.45 * (rightWing - leftWing) + 0.12 * (rightTail - leftTail), -0.6, 0.6);
-            Wander = 0.5 * _finLost + 0.35 * _tailLost;
-            double engine = _health[(int)AirframePart.Engine];
-            Thrust = _parts[(int)AirframePart.Engine] == null ? 1 : engine <= 0 ? 0 : SimMath.Lerp(0.45, 1, SimMath.SmoothStep(0, 0.6, engine));
             WingStrength = Math.Min(_health[(int)AirframePart.LeftWing], _health[(int)AirframePart.RightWing]);
+
+            double tailLeft = Lack(AirframePart.LeftTail), tailRight = Lack(AirframePart.RightTail);
+            Feel(AirframeZone.LeftWing, Lack(AirframePart.LeftWing) + TipShare * Lack(AirframePart.LeftTip));
+            Feel(AirframeZone.RightWing, Lack(AirframePart.RightWing) + TipShare * Lack(AirframePart.RightTip));
+            Feel(AirframeZone.Engine, Lack(AirframePart.Engine));
+            Feel(AirframeZone.Tail, Math.Max(tailLeft, tailRight) + OtherHalf * Math.Min(tailLeft, tailRight));
+            Feel(AirframeZone.Rudder, Lack(AirframePart.Fin));
+            Feel(AirframeZone.Nose, Lack(AirframePart.Nose));
+
+            double left = Felt(AirframeZone.LeftWing), right = Felt(AirframeZone.RightWing), engine = Felt(AirframeZone.Engine), tail = Felt(AirframeZone.Tail);
+            Pull = SimMath.Clamp(WingPull * (right - left) + TailPull * (rightTail - leftTail), -0.6, 0.6);
+            Wander = 0.5 * Felt(AirframeZone.Rudder) + 0.18 * tail;
+            Pace = Math.Max(LeastPace, 1 - SlowWing * Math.Max(left, right) - SlowOther * Math.Min(left, right) - SlowEngine * engine
+                - SlowRest * (tail + Felt(AirframeZone.Nose)) - SlowBody * Serious(Lack(AirframePart.Fuselage)));
+            bool dead = _parts[(int)AirframePart.Engine] != null && _health[(int)AirframePart.Engine] <= 0;
+            Thrust = dead ? 0 : Math.Min(Pace, SimMath.Lerp(1, WeakEngine, engine));
         }
 
         /// <summary>What the air does to an aircraft that is no longer whole: added to the coefficients of the whole one.</summary>

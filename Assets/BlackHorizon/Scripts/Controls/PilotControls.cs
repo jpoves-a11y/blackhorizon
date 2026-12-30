@@ -49,6 +49,13 @@ namespace BlackHorizon.Controls
         private const double AwayKnots = 230;
         /// <summary>Seconds until the joystick steers with full strength again after it has pushed the mark of the bomb about.</summary>
         private const double BackInHand = 0.6;
+        /// <summary>
+        /// What a useless tail does to the stick, and what a missing fin does. Below this height, feet, the aircraft steadies, or nobody
+        /// could land it. The arcade scheme has rules of its own for that.
+        /// </summary>
+        private const double NoseSinks = 0.045;
+        private const double Sways = 0.3;
+        private const double SteadyFeet = 200;
 
         private readonly ControlSettings _settings;
         private readonly CruiseControl _cruise;
@@ -59,6 +66,7 @@ namespace BlackHorizon.Controls
         private bool _stopping;
         private bool _wasAiming;
         private double _inHand = 1;
+        private double _swaying;
 
         public ControlSettings Settings => _settings;
         public TouchControls Touch { get; }
@@ -113,7 +121,7 @@ namespace BlackHorizon.Controls
             _wasArcade = ArcadeActive;
             _wasAiming = false;
             _inHand = 1;
-            PushAhead = PushRight = 0;
+            _swaying = PushAhead = PushRight = 0;
             _onGround = t.weightOnWheels;
             Last = new PilotInput { throttle = t.throttle, gearDown = gearDown };
         }
@@ -162,6 +170,7 @@ namespace BlackHorizon.Controls
             else
             {
                 Steer(f, onGround, ref input);
+                Suffer(f, onGround, ref input, dt);
                 double hand = SimMath.SmoothStep(0, 1, _inHand);
                 input.pitch *= hand;
                 input.roll *= hand;
@@ -249,11 +258,25 @@ namespace BlackHorizon.Controls
             {
                 demand.braking = Touch.BrakeHeld || f.hardware.brake;
                 demand.acceleration = _cruise.Update(t, Touch.Throttle, leverHeld, wheels, _settings.landingHelp ? Landing.ToGo : null,
-                    demand.braking, _settings.groundGuard, Arcade.Falling, f.damage?.Thrust ?? 1, dt, out input.throttle);
+                    demand.braking, _settings.groundGuard, Arcade.Falling, f.damage?.Thrust ?? 1, f.damage?.Pace ?? 1, dt, out input.throttle);
                 _stopping = _cruise.Landing;
             }
 
             Arcade.Update(f, Landing, demand, _settings.groundGuard || f.aiming, ref input, dt);
+        }
+
+        // Without a whole tail the nose sinks, and without a fin the aircraft sways. The wings see to the rest themselves, see AirframeDamage.
+        private void Suffer(in ControlFrame f, bool onGround, ref PilotInput input, double dt)
+        {
+            if (onGround || f.damage == null || !f.damage.Any)
+            {
+                return;
+            }
+
+            _swaying += dt;
+            double steady = SimMath.SmoothStep(0, SteadyFeet, f.telemetry.radarAltitudeFt);
+            input.pitch = SimMath.Clamp(input.pitch - NoseSinks * f.damage.Droop, -1, 1);
+            input.roll = SimMath.Clamp(input.roll + Sways * steady * f.damage.Wander * Math.Cos(1.9 * _swaying), -1, 1);
         }
 
         private void Steer(in ControlFrame f, bool onGround, ref PilotInput input)

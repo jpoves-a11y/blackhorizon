@@ -94,6 +94,7 @@ namespace BlackHorizon.Gameplay
             player.aiming = Bombing.Open;
             player.pushAhead = Bombing.Hand * _session.Controls.PushAhead;
             player.pushRight = Bombing.Hand * _session.Controls.PushRight;
+            player.dazed = _session.Aircraft.Damage.Felt(AirframeZone.Nose);
             Battle.Update(player, dt);
             for (int i = 0; i < Battle.EventCount; i++)
             {

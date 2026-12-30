@@ -102,9 +102,10 @@ namespace BlackHorizon.Controls
         /// <param name="toGo">Metres to the runway when it may look after the landing speed by itself, or nothing.</param>
         /// <param name="kept">Somebody looks after the aircraft: it always keeps enough speed to fly.</param>
         /// <param name="falling">Weight does the rest, so this is only what the engine and the air do, along the nose.</param>
-        /// <param name="engine">0..1, what a damaged engine still gives.</param>
+        /// <param name="engine">0..1, the thrust that a damaged aircraft still has.</param>
+        /// <param name="pace">0..1, how much of the speed a damaged aircraft still makes with the same throttle. It is always enough to fly.</param>
         public double Update(in FlightTelemetry t, ThrottleLever lever, bool leverHeld, bool wheels, double? toGo, bool brake,
-            bool kept, bool falling, double engine, double dt, out double power)
+            bool kept, bool falling, double engine, double pace, double dt, out double power)
         {
             double knots = Math.Max(80, t.calibratedKnots), gate = lever.Gate;
             double approach = ApproachKnots * Math.Sqrt((_emptyMass + t.fuelKg) / ApproachMass);
@@ -118,7 +119,9 @@ namespace BlackHorizon.Controls
             }
             else
             {
-                Wanted = wheels ? SimMath.Lerp(approach, WheelsOut, Math.Min(1, lever.Value / gate)) : Knots(lever.Value, gate);
+                double whole = Knots(lever.Value, gate);
+                Wanted = wheels ? SimMath.Lerp(approach, WheelsOut, Math.Min(1, lever.Value / gate))
+                    : whole > Slowest ? Math.Max(Slowest, pace * whole) : whole;
             }
 
             bool burning = lever.Value > gate, helped = wheels || kept;

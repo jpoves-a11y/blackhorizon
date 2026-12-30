@@ -32,6 +32,7 @@ namespace BlackHorizon.Tests
         private double _stickX;
         private double _stickY;
         private double _steepness;
+        private double _against;
 
         public double Seconds => _frame * Frame;
         public FlightTelemetry See => _session.Aircraft.Telemetry;
@@ -119,7 +120,7 @@ namespace BlackHorizon.Tests
         /// <summary>Takes both thumbs off the glass.</summary>
         public void LetGo()
         {
-            _steepness = 0;
+            _steepness = _against = 0;
             if (_steering)
             {
                 Glass.TouchUp(SteeringThumb);
@@ -229,17 +230,20 @@ namespace BlackHorizon.Tests
             FlightTelemetry t = See;
             if (Scheme == ControlScheme.Arcade)
             {
+                // An aircraft that pulls to one side wants a thumb that holds against it.
                 double missing = gamma - t.gamma;
+                _against = SimMath.Clamp(_against + 0.35 * SimMath.Clamp(trackError, -0.3, 0.3) * Frame, -0.6, 0.6);
+                double turn = 1.2 * trackError + _against;
                 if (!_session.Controls.Landing.Descending)
                 {
                     // The joystick moves where the aircraft points, up and down as well as sideways.
-                    Stick(missing * (t.gearHandleDown ? 9 : 4), trackError * 1.2);
+                    Stick(missing * (t.gearHandleDown ? 9 : 4), turn);
                     return;
                 }
 
                 // Around the way down to the runway it says how steep. The thumb feels for the place where the path is right.
                 _steepness = SimMath.Clamp(_steepness + 5 * missing * Frame, -1, 1);
-                Stick(_steepness + 2 * missing, trackError * 1.2);
+                Stick(_steepness + 2 * missing, turn);
                 return;
             }
 

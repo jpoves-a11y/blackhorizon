@@ -487,7 +487,7 @@ namespace BlackHorizon.Hud
         // What has just happened, under the readings, where it hides neither the aircraft nor the target.
         private void DrawNotice(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
         {
-            if (c.notice == CombatNotice.None || c.noticeStrength <= 0)
+            if (c.notice == CombatNotice.None || c.noticeStrength <= 0 || f.TellsZone)
             {
                 return;
             }

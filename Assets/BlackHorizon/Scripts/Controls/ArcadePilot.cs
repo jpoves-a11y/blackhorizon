@@ -117,9 +117,14 @@ namespace BlackHorizon.Controls
         /// <summary>Wings and tail are kept off the ground below this height, metres: always with the guard, a little without.</summary>
         private const double GuardedRoom = 45;
         private const double TipRoom = 2.2;
-        /// <summary>How far a wounded aircraft sinks below the path it is asked for, and how it wanders about it, radians.</summary>
-        private const double Sag = 3 * SimMath.Deg2Rad;
+        /// <summary>
+        /// With a useless tail: how fast the nose sinks while nobody holds it up, radians per second, and how far below level. And how far
+        /// an aircraft without a fin wanders about its path, radians. Below this height, metres, it steadies, or nobody could land it.
+        /// </summary>
+        private const double Sinking = 1.5 * SimMath.Deg2Rad;
+        private const double Sunk = 12 * SimMath.Deg2Rad;
         private const double Wandering = 5 * SimMath.Deg2Rad;
+        private const double Steadier = 60;
 
         private readonly ControlConfigView _limits;
         private readonly PathGuard _guard = new PathGuard();
@@ -232,14 +237,15 @@ namespace BlackHorizon.Controls
             room = guarded ? room : SimMath.Lerp(SimMath.SmoothStep(0.5, TipRoom, height), room, landing.Share);
             double pull = Math.Min(PullRate * quick, MostBend / speed), push = Math.Min(PushRate * quick, MostBend / speed);
 
-            // An aircraft that has lost something answers less, leans to that side by itself and does not fly quite straight.
+            // A damaged aircraft answers less, turns to that side by itself, does not fly quite straight and lets its nose sink.
             _time += dt;
             AirframeDamage damage = f.damage;
-            double able = damage?.Authority ?? 1, drift = 0, sag = 0;
+            double able = damage?.Authority ?? 1, drift = 0, sway = 0, droop = 0;
             if (damage != null && damage.Any)
             {
                 drift = damage.Pull + damage.Wander * 0.5 * Math.Sin(1.9 * _time);
-                sag = Sag * (1 - able) + damage.Wander * Wandering * Math.Sin(2.7 * _time + 1);
+                sway = damage.Wander * Wandering * Math.Sin(2.7 * _time + 1) * SimMath.SmoothStep(0, Steadier, height);
+                droop = damage.Droop;
             }
 
             // Sideways: the joystick sets the turn, and the wings lean over as a turn like that wants to look.
@@ -265,6 +271,7 @@ namespace BlackHorizon.Controls
 
             // Up and down: the joystick moves the nose.
             Point(demand, t, landing, able * pull, push, able);
+            _steep = Math.Max(_steep - Sinking * droop * dt, Math.Min(_steep, -Sunk * droop));
             _guard.Update(state, t, ground, f.runway, _turning, pull * speed, landing.Share, guarded || landing.Active, Math.Max(0, -demand.climb));
             if (demand.climb >= 0 && !landing.Descending)
             {
@@ -273,7 +280,7 @@ namespace BlackHorizon.Controls
                 _steep = ends ? 0 : Math.Max(_steep, Math.Min(_guard.Lowest, 0));
             }
 
-            double wanted = _steep - (landing.Active ? 0 : sag), gamma = SimMath.Clamp(wanted, _guard.Lowest, _guard.Highest);
+            double wanted = _steep + (landing.Active ? 0 : sway), gamma = SimMath.Clamp(wanted, _guard.Lowest, _guard.Highest);
             AvoidingTerrain = _guard.ForTerrain && _guard.Lowest > wanted + 0.02;
             Target = Direction(_course, gamma);
 

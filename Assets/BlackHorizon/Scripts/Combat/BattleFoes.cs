@@ -42,10 +42,38 @@ namespace BlackHorizon.Combat
         private const double TameBehind = 600;
         private const double TameBeside = 130;
 
-        private static readonly AirframePart[] Hittable =
+        /// <summary>
+        /// How much more often a hit finds what faces it, how little what faces away, how many times a little to one side counts as that
+        /// side, and how much more often it finds the part that was hit last: one zone suffers, and not a bit of everything.
+        /// </summary>
+        private const double Facing = 2;
+        private const double Hidden = 0.15;
+        private const double Aside = 3;
+        private const double Again = 3;
+
+        /// <summary>A part that can be hit.</summary>
+        private readonly struct Spot
         {
-            AirframePart.LeftTip, AirframePart.RightTip, AirframePart.LeftWing, AirframePart.RightWing, AirframePart.LeftTail,
-            AirframePart.RightTail, AirframePart.Fin, AirframePart.Engine, AirframePart.Nose,
+            public readonly AirframePart part;
+            /// <summary>How large it is beside the others.</summary>
+            public readonly double size;
+            /// <summary>On which side of the aircraft it sits: forward, right and down.</summary>
+            public readonly Vec3d side;
+
+            public Spot(AirframePart part, double size, double forward, double right, double down)
+            {
+                this.part = part;
+                this.size = size;
+                side = new Vec3d(forward, right, down);
+            }
+        }
+
+        private static readonly Spot[] Spots =
+        {
+            new Spot(AirframePart.LeftTip, 1, 0, -1, 0), new Spot(AirframePart.RightTip, 1, 0, 1, 0),
+            new Spot(AirframePart.LeftWing, 2, 0, -1, 0), new Spot(AirframePart.RightWing, 2, 0, 1, 0),
+            new Spot(AirframePart.LeftTail, 1, -0.7, -0.7, 0), new Spot(AirframePart.RightTail, 1, -0.7, 0.7, 0),
+            new Spot(AirframePart.Fin, 1, -0.8, 0, -0.6), new Spot(AirframePart.Engine, 1.6, -1, 0, 0), new Spot(AirframePart.Nose, 1, 1, 0, 0),
         };
 
         // One for every foe: how far its warning has run, how long it rests, how long its burst has lasted.
@@ -64,6 +92,7 @@ namespace BlackHorizon.Combat
         private double _waveAge;
         private int _shotDown;
         private double _news;
+        private AirframePart _hitLast;
 
         /// <summary>How hard the opponents make it. It can change at any time.</summary>
         public Difficulty Difficulty
@@ -95,6 +124,7 @@ namespace BlackHorizon.Combat
 
             _quiet = _waveAge = _news = 0;
             _shotDown = 0;
+            _hitLast = AirframePart.Fuselage;
         }
 
         // --- Waves --------------------------------------------------------------------------------------------------------
@@ -286,7 +316,7 @@ namespace BlackHorizon.Combat
             {
                 int foe = Foes.OfFighter(index);
                 Damage(foe, double.MaxValue);
-                HitPlayer(player, HitBy.Fighter, Config.fighters.crashShare, foe);
+                HitPlayer(player, HitBy.Fighter, Config.fighters.crashShare, Fighters[index].position, foe);
             }
         }
 
@@ -593,7 +623,7 @@ namespace BlackHorizon.Combat
             double chance = fighter ? turns ? Config.fighters.turning : Config.fighters.steady : turns ? rules.turning : rules.steady;
             if (_dice.NextDouble() < chance * _level.luck)
             {
-                HitPlayer(player, fighter ? HitBy.FighterGun : HitBy.Gun, fighter ? Config.fighters.share : rules.share, foe);
+                HitPlayer(player, fighter ? HitBy.FighterGun : HitBy.Gun, fighter ? Config.fighters.share : rules.share, from, foe);
             }
 
             return true;
@@ -624,9 +654,37 @@ namespace BlackHorizon.Combat
             }
         }
 
-        private void HitPlayer(in PlayerState player, HitBy by, double share, int foe)
+        // The side that the hit comes from suffers most.
+        private AirframePart HitWhere(in PlayerState player, in Vec3d from)
         {
-            AirframePart part = Hittable[(int)(_dice.NextDouble() * Hittable.Length)];
+            Vec3d to = player.attitude.InverseRotate(from - player.position);
+            to.y *= Aside;
+            to = to.SqrMagnitude > 1 ? to.Normalized : Vec3d.Zero;
+            double all = 0;
+            foreach (Spot spot in Spots)
+            {
+                all += Chance(spot, to);
+            }
+
+            double pick = _dice.NextDouble() * all;
+            foreach (Spot spot in Spots)
+            {
+                pick -= Chance(spot, to);
+                if (pick < 0)
+                {
+                    return spot.part;
+                }
+            }
+
+            return AirframePart.Nose;
+        }
+
+        private double Chance(in Spot spot, in Vec3d from)
+            => spot.size * Math.Max(Hidden, 1 + Facing * Vec3d.Dot(spot.side, from)) * (spot.part == _hitLast ? Again : 1);
+
+        private void HitPlayer(in PlayerState player, HitBy by, double share, in Vec3d from, int foe)
+        {
+            AirframePart part = _hitLast = HitWhere(player, from);
             bool heavy = by == HitBy.Missile || by == HitBy.Fighter;
             RaiseHit(player, by, part, share * _level.hurt, heavy, foe);
             if (heavy)

@@ -684,9 +684,14 @@ namespace BlackHorizon.Hud
             w = _fuelSince >= 0 && f.time - _fuelSince > FuelCall ? w & ~Fuel : w;
             // They are declared in order of urgency. The easy display says one thing at a time.
             w = f.full ? w : (Warning)((int)w & -(int)w);
+            if ((w & Warning.PullUp) == 0 && f.TellsZone)
+            {
+                DrawZone(canvas, f, f.notice - HudNotice.LeftWing);
+            }
+
             if (w == Warning.None)
             {
-                if (f.notice != HudNotice.None)
+                if (f.notice != HudNotice.None && !f.TellsZone)
                 {
                     bool good = f.notice == HudNotice.Repaired;
                     canvas.Width = 1.9;
@@ -729,6 +734,18 @@ namespace BlackHorizon.Hud
             Message(canvas, w, Warning.FuelLow, Words.FuelLow, HudPalette.Caution, blink, cx, ref y);
             Message(canvas, w, Warning.Bingo, Words.Bingo, HudPalette.Caution, true, cx, ref y);
             canvas.Width = 1.4;
+        }
+
+        // What is damaged and what that does, under the readings, where a moment ago it said that something has hit.
+        private void DrawZone(VectorCanvas canvas, in HudFrame f, int zone)
+        {
+            double x = f.layout.CentreX, y = f.free.readings - 44;
+            canvas.Width = 1.8;
+            canvas.Color = VectorCanvas.WithAlpha(HudPalette.Danger, _solid);
+            canvas.Text(Words.Zones[zone], x, y, 13, TextAlign.Centre);
+            canvas.Width = 1.4;
+            canvas.Color = VectorCanvas.WithAlpha(HudPalette.Overlay, _solid);
+            canvas.Text(Words.ZoneNotes[zone], x, y - 17, 9.5, TextAlign.Centre);
         }
 
         private static void Message(VectorCanvas canvas, Warning active, Warning which, string text, uint color, bool visible,

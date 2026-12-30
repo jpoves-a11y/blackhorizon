@@ -37,6 +37,8 @@ namespace BlackHorizon.Combat
         /// <summary>-1..1, how it pushes: onward and to the right.</summary>
         public double pushAhead;
         public double pushRight;
+        /// <summary>0..1, how badly the nose is damaged. The ring then takes longer to fill.</summary>
+        public double dazed;
     }
 
     public enum BattleEventKind
@@ -695,7 +697,7 @@ namespace BlackHorizon.Combat
 
             if (r.atPlayer)
             {
-                HitPlayer(player, HitBy.Missile, Config.launchers.share, r.target);
+                HitPlayer(player, HitBy.Missile, Config.launchers.share, player.position - r.heading * 100, r.target);
             }
             else if (r.target >= 0)
             {

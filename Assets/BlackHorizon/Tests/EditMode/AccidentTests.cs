@@ -149,7 +149,15 @@ namespace BlackHorizon.Tests
         [Test]
         public void Without_a_small_part_one_can_come_back_and_land(
             [Values(AirframePart.LeftTip, AirframePart.RightTip, AirframePart.RightTail, AirframePart.Fin, AirframePart.Nose)] AirframePart part,
-            [Values] bool byHand)
+            [Values] bool byHand) => ComeBackAndLand(part, 1, byHand);
+
+        // The same with any part shot to pieces that is still there.
+        [Test]
+        public void Shot_up_one_can_come_back_and_land(
+            [Values(AirframePart.LeftWing, AirframePart.RightWing, AirframePart.LeftTail, AirframePart.Fin, AirframePart.Engine)] AirframePart part,
+            [Values] bool byHand) => ComeBackAndLand(part, 0.8, byHand);
+
+        private void ComeBackAndLand(AirframePart part, double lost, bool byHand)
         {
             (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.Approach);
             session.Controls.Settings.landingHelp = !byHand;
@@ -157,7 +165,8 @@ namespace BlackHorizon.Tests
             Vec3d start = runway.AimPoint - runway.direction * 9000 - new Vec3d(0, 0, 620);
             Place(session, start.x, start.y, -start.z, Math.Atan2(runway.direction.y, runway.direction.x) * SimMath.Rad2Deg + 25, 260);
             pilot.FlyUntil(() => false, 1, null);
-            Tear(session, part);
+            RigidState s = session.Aircraft.State;
+            session.Aircraft.Hit(part, lost, CrashCause.Gunfire, s.position + s.attitude.Rotate(session.Aircraft.Damage.Config(part).to));
             Assert.That(session.Lost, Is.False);
             Vec3d gate = runway.AimPoint - runway.direction * 5000 - new Vec3d(0, 0, 330);
             pilot.FlyUntil(() => Vec3d.Dot(gate - session.Position, runway.direction) < 0, 60, () => pilot.HeadFor(gate));
@@ -182,7 +191,7 @@ namespace BlackHorizon.Tests
             Assert.That(landed, Is.True, $"{session.Phase} {session.CrashCause} at {session.Position}, {session.Aircraft.Damage.Missing:X}");
             TestContext.WriteLine($"{session.LastLanding.grade} {session.LastLanding.score}, {session.LastLanding.sinkFpm:F0} fpm, "
                 + $"{session.LastLanding.centrelineOffset:F1} m beside the centreline");
-            Assert.That(session.Aircraft.Damage.Has(part), Is.False, "nothing is mended before it stands");
+            Assert.That(session.Aircraft.Damage.Health(part), Is.LessThan(0.3), "nothing is mended before it stands");
             bool repaired = pilot.FlyUntil(() => Heard(SessionCue.Repaired), 10, null);
             Assert.That(repaired, Is.True);
             Assert.That(session.Aircraft.Damage.Any, Is.False);

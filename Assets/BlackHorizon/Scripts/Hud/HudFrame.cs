@@ -29,6 +29,13 @@ namespace BlackHorizon.Hud
         None,
         Damaged,
         Repaired,
+        /// <summary>From here on the damage to one zone, in the order of <see cref="AirframeZone"/>: what it is, and what it does.</summary>
+        LeftWing,
+        RightWing,
+        Engine,
+        Tail,
+        Rudder,
+        Nose,
     }
 
     /// <summary>Everything the flight display shows in one frame.</summary>
@@ -77,6 +84,9 @@ namespace BlackHorizon.Hud
         public double opacity;
         /// <summary>0..1, how solid everything is that is no warning.</summary>
         public double clarity;
+
+        /// <summary>The notice is about one zone of the aircraft. It stands where the fight has its news.</summary>
+        public bool TellsZone => notice >= HudNotice.LeftWing;
 
         /// <summary>The same for thin lines and letters. They stay a little stronger, otherwise nobody could read them.</summary>
         public double Ink => InkOf(clarity);

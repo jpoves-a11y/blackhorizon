@@ -8,7 +8,7 @@ namespace BlackHorizon.Hud
     {
         /// <summary>Points on the screen for one metre.</summary>
         private const double Scale = 3.1;
-        /// <summary>A part with less of its strength than this shows that it has been hit, and with less than that how badly.</summary>
+        /// <summary>A part with less of its strength than this shows that it has been hit. It turns red once one feels it, and the fuselage below that.</summary>
         private const double Hit = 0.98;
         private const double Badly = 0.6;
 
@@ -31,7 +31,9 @@ namespace BlackHorizon.Hud
                     continue;
                 }
 
-                uint color = health < Badly ? HudPalette.Danger : health < Hit ? HudPalette.Caution : HudPalette.Muted;
+                AirframeZone? zone = AirframeDamage.ZoneOf(part);
+                bool bad = zone.HasValue ? damage.Felt(zone.Value) > AirframeDamage.Noticed || !there : health < Badly;
+                uint color = health >= Hit ? HudPalette.Muted : bad ? HudPalette.Danger : HudPalette.Caution;
                 canvas.Color = VectorCanvas.WithAlpha(color, alpha * (there ? 0.8 : 1));
                 double dx = p.to.y - p.from.y, dy = p.to.x - p.from.x, length = Math.Sqrt(dx * dx + dy * dy);
                 double thick = part == AirframePart.Fin ? 0.22 : p.halfWidth;

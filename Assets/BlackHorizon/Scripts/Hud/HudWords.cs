@@ -12,6 +12,8 @@ namespace BlackHorizon.Hud
         public readonly string Fuel, Gear, Brakes, SpeedBrake, AutoPower;
         public readonly string PullUp, Stall, BrakeOff, EngineOut, GearUp, SinkRate, Overspeed, GearSpeed, OverG, FuelLow, Bingo;
         public readonly string Damaged, Repaired;
+        /// <summary>For every <see cref="FlightPhysics.AirframeZone"/>: that it is damaged, and what that does.</summary>
+        public readonly string[] Zones, ZoneNotes;
         public readonly string GearButton, BrakeButton, WheelButton, SpeedBrakeButton;
         public readonly string CannonButton, MissileButton, BombButton, FlaresButton;
         public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget, FighterTarget;
@@ -51,6 +53,15 @@ namespace BlackHorizon.Hud
             Bingo = texts["hud.bingo"];
             Damaged = texts["hud.damaged"];
             Repaired = texts["hud.repaired"];
+            Zones = new string[FlightPhysics.AirframeDamage.ZoneCount];
+            ZoneNotes = new string[Zones.Length];
+            for (int i = 0; i < Zones.Length; i++)
+            {
+                string key = $"hud.zone.{(FlightPhysics.AirframeZone)i}";
+                Zones[i] = texts[key];
+                ZoneNotes[i] = texts[key + ".note"];
+            }
+
             GearButton = texts["button.gear"];
             BrakeButton = texts["button.brake"];
             WheelButton = texts["button.wheelBrake"];
