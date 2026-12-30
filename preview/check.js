@@ -103,9 +103,18 @@ class Phone {
     }, [pictures, number]);
   }
 
-  /** Flies to the nearest target of these kinds, faster than the clock and with the axes of a gamepad, until a button says "now". */
+  /** Flies to the nearest target of these kinds until a button says "now". */
   hunt(button, kinds = ON_THE_GROUND) {
-    return this.page.evaluate(([bit, kinds]) => {
+    return this.fly({ button, kinds });
+  }
+
+  /**
+   * Flies faster than the clock, with the axes of a gamepad: to the nearest model of some kinds, this much above it, or to a place (east, up,
+   * north), or just on. Or nobody steers. It ends when a button says "now", when the lesson has come to this step, this near the place, or
+   * once it is as slow as this, in knots.
+   */
+  fly({ kinds = [], above = 0, place = null, loose = false, button = -1, step = 99, near = 0, slow = -1 }) {
+    return this.page.evaluate(([kinds, above, place, loose, bit, step, near, slow]) => {
       const { game, AT } = window.preview, s = game.state, NUMBERS = 8;
       const nearest = (east, north) => {
         let first = 0, best = null, least = Infinity;
@@ -120,21 +129,33 @@ class Phone {
       };
       for (let frame = 0; frame < 9000; frame++) {
         const [east, up, north] = [0, 1, 2].map(i => s[AT.eye + i] + s[AT.body + i] + (i === 0 ? s[AT.originEast] : i === 2 ? s[AT.originNorth] : 0));
-        const [fx, fy, fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), goal = nearest(east, north) ?? [east + 1000 * fx, up, north + 1000 * fz];
-        const turn = Math.atan2(goal[0] - east, goal[2] - north) - Math.atan2(fx, fz), slope = Math.atan2(goal[1] - up, Math.hypot(goal[0] - east, goal[2] - north));
-        const limit = v => Math.max(-1, Math.min(1, v));
-        game.bridge.Frame(1 / 60, 0, 0, 0, limit((Math.max(-0.3, slope) - Math.asin(fy)) * 2), limit(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.6), 0, 0, false, false);
-        if (game.bridge.Fight()[6] >> bit & 1) return true;
+        const [fx, fy, fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), model = nearest(east, north);
+        const goal = place ?? (model ? [model[0], model[1] + above, model[2]] : [east + 1000 * fx, up, north + 1000 * fz]);
+        const turn = Math.atan2(goal[0] - east, goal[2] - north) - Math.atan2(fx, fz), far = Math.hypot(goal[0] - east, goal[2] - north);
+        const limit = v => Math.max(-1, Math.min(1, v)), slope = Math.max(-0.3, Math.min(0.3, Math.atan2(goal[1] - up, far)));
+        const climb = loose ? 0 : limit((slope - Math.asin(fy)) * 2), side = loose ? 0 : limit(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.6);
+        if (s[AT.step] >= step || far < near || s[AT.knots] < slow) return true;
+        game.bridge.Frame(1 / 60, 0, 0, 0, climb, side, 0, 0, false, false);
+        if (bit >= 0 && game.bridge.Fight()[6] >> bit & 1) return true;
       }
       return false;
-    }, [button, kinds]);
+    }, [kinds, above, place, loose, button, step, near, slow]);
+  }
+
+  /** Step of the guided flight, as in GuideStep. */
+  lesson() {
+    return this.page.evaluate(() => window.preview.game.state[window.preview.AT.step]);
   }
 }
 
 const expect = (what, holds) => { if (!holds) throw new Error(what); };
 const [CANNON, MISSILE, BOMB, FLARES] = [0, 1, 2, 3], [STANDING, COMING, DOWN] = [5, 7, 8], IN_THE_AIR = 2;
 /** Places in the list of models that the core counts: what can be aimed at. */
-const ON_THE_GROUND = [2, 3, 4, 5, 6], FIGHTER = 12;
+const ON_THE_GROUND = [2, 3, 4, 5, 6], DEPOT = 5, FIGHTER = 12;
+/** Steps of the guided flight, as in GuideStep. */
+const STEP = { raiseGear: 4, steer: 5, cannon: 7, missile: 8, flares: 9, bomb: 10, home: 11, lowerGear: 13, final: 14, brake: 15 };
+/** East, up, north: beside the lighthouse, west of the runway in line with it, and its far end. */
+const LIGHTHOUSE = [-8250, 420, 2900], IN_LINE = [-9500, 500, 0], RUNWAY = [1500, 60, 0];
 
 const CHECKS = {
   async 'the pause button stops the flight, and it goes on'(phone) {
@@ -218,6 +239,42 @@ const CHECKS = {
       await phone.wait(240, DOWN);
     }
     expect('no fighter was shot down', (await phone.fight())[DOWN] > 0);
+  },
+
+  async 'the first flight teaches every weapon and ends with the card of a landing'(phone) {
+    const reach = async (what, how) => expect(`${what}, at step ${await phone.lesson()} of the lesson`, await phone.fly(how));
+    await phone.page.evaluate(() => window.preview.menu());
+    await phone.page.locator('#go-first').tap();
+    await phone.until(() => window.preview.screen === 'flight', 'flight');
+    await phone.down(1, 'Throttle');
+    await phone.drag(1, 'Throttle', 0, 160);
+    await phone.up(1);
+    await reach('it does not take off', { step: STEP.raiseGear });
+    await phone.tap('Gear');
+    await reach('the wheels stay down', { step: STEP.steer });
+    await reach('no lesson after the lighthouse', { place: LIGHTHOUSE, step: STEP.cannon });
+    await reach('no fighter for the cannon', { kinds: [FIGHTER], button: CANNON });
+    await phone.down(2, 'Cannon');
+    await reach('the cannon does not bring it down', { kinds: [FIGHTER], step: STEP.missile });
+    await phone.up(2);
+    await reach('no fighter for the missile', { kinds: [FIGHTER], button: MISSILE });
+    await phone.tap('Missile');
+    await reach('the missile does not bring it down', { kinds: [FIGHTER], step: STEP.flares });
+    expect('two fighters should be down', (await phone.fight())[DOWN] === 2);
+    await reach('no missile comes', { button: FLARES });
+    await phone.tap('Flares');
+    await reach('the flares do not help', { step: STEP.bomb });
+    const standing = (await phone.fight())[STANDING];
+    await reach('no depot for the bomb', { kinds: [DEPOT], above: 400, button: BOMB });
+    await phone.tap('Bomb');
+    await reach('the bomb does not end the lesson', { kinds: [DEPOT], above: 400, step: STEP.home });
+    expect('the depot still stands', (await phone.fight())[STANDING] === standing - 1);
+    await phone.fly({ place: IN_LINE, near: 1200 });
+    await reach('the runway is not found', { place: RUNWAY, step: STEP.lowerGear });
+    await phone.tap('Gear');
+    await reach('it does not touch down', { loose: true, step: STEP.brake });
+    await reach('it does not brake', { loose: true, slow: 30 });
+    await phone.until(() => window.preview.screen === 'landed', 'card of the landing', 20000);
   },
 
   async 'the messages of the guided flight cover no button'(phone) {
