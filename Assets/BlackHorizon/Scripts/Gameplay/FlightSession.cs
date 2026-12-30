@@ -144,6 +144,9 @@ namespace BlackHorizon.Gameplay
         private const double AfterFall = 5;
         /// <summary>Seconds between the sounds of pieces that come down; closer together they only make noise.</summary>
         private const double BetweenThuds = 0.09;
+        /// <summary>The player may want to look down on the mark of the bomb once it is this close to a target, and from about this high, metres.</summary>
+        private const double MarkMatters = 1800;
+        private const double MarkSeenFrom = 300;
 
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
@@ -419,7 +422,18 @@ namespace BlackHorizon.Gameplay
         public void SetPaused(bool paused)
         {
             Paused = paused;
+            Release();
+        }
+
+        /// <summary>Forgets every finger and key, for example when another app comes to the front. A bomb that was only aimed does not drop.</summary>
+        public void Release()
+        {
             Controls.Touch.CancelAll();
+            Combat?.Bombing.Cancel(said: false);
+            if (Camera.Mode == CameraMode.Bomb)
+            {
+                Camera.Return();
+            }
         }
 
         /// <summary>Same flight again. After losing the aircraft on approach, straight back to the approach.</summary>
@@ -450,6 +464,7 @@ namespace BlackHorizon.Gameplay
             _time += dt;
             _noticeAge += dt;
             _sinceLost += _lost ? dt : 0;
+            Combat?.Bombing.Read(input.hardware.bomb, MayAim, dt);
             if (Phase == SessionPhase.Flying)
             {
                 Fly(input, dt);
@@ -478,6 +493,18 @@ namespace BlackHorizon.Gameplay
                 braking = Controls.Braking,
                 falling = Controls.Arcade.Falling,
             }, dt);
+            if (Camera.InFlight && Aiming != (Camera.Mode == CameraMode.Bomb))
+            {
+                if (Aiming)
+                {
+                    Camera.SetMode(CameraMode.Bomb);
+                }
+                else
+                {
+                    Camera.Return();
+                }
+            }
+
             Camera.Update(Subject(), dt);
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             FlightTelemetry t = Aircraft.Telemetry;
@@ -498,12 +525,51 @@ namespace BlackHorizon.Gameplay
             Sky.Update(dt);
             Lamps.Update(Position, Attitude, Effects.Strobe, t.gear, Sky.State.lamps, Phase == SessionPhase.Crashed ? uint.MaxValue : Aircraft.Damage.Missing);
             Listen(t, dt);
-            bool show = HudVisible && Phase == SessionPhase.Flying && Camera.Mode < CameraMode.Orbit;
+            bool show = HudVisible && Phase == SessionPhase.Flying && Camera.InFlight;
             _hudOpacity = SimMath.Damp(_hudOpacity, show ? 1 : 0, HudFade, dt);
         }
 
         /// <summary>In the air and in one piece: nobody fights on the runway.</summary>
         private bool Fighting => Phase == SessionPhase.Flying && !_lost && !Aircraft.Telemetry.weightOnWheels;
+
+        /// <summary>The player looks down on the mark of the bomb, and the aircraft flies by itself.</summary>
+        private bool Aiming => Combat != null && Combat.Bombing.Open;
+
+        /// <summary>Whoever is about to land or falls out of the sky has other worries.</summary>
+        private bool MayAim => Fighting && !Controls.GearDown && !Controls.GearWaiting && !(Controls.ArcadeActive && Controls.Arcade.Falling);
+
+        /// <summary>
+        /// Where the player hears from: where the view is, or with the aircraft while the view is down on the mark of the bomb. Nobody
+        /// leaves the engine behind, not even on the way back.
+        /// </summary>
+        internal Vec3d Ear => Camera.Mode == CameraMode.Bomb ? Position + Attitude.Rotate(new Vec3d(-15, 0, -3)) : Camera.Goal.position;
+
+        private double BetweenTheThumbs()
+        {
+            FreeSpace free = Free;
+            return (0.5 * (free.messageLeft + free.messageRight) - _layout.CentreX) / (0.5 * _layout.height);
+        }
+
+        /// <summary>
+        /// A second place, besides the one the view is at, where ground and trees should be ready: the aircraft while the view is down on
+        /// the mark, and the mark as soon as it has come near a target. False when there is none.
+        /// </summary>
+        public bool AlsoNear(out Vec3d place)
+        {
+            place = Position;
+            if (Camera.Mode == CameraMode.Bomb)
+            {
+                return true;
+            }
+
+            if (Combat == null || !Fighting || !Combat.Battle.Mark.Shown || !Combat.Battle.Targets.AnyWithin(Combat.Battle.Mark.Place, MarkMatters))
+            {
+                return false;
+            }
+
+            place = Combat.Battle.Mark.Place + new Vec3d(0, 0, -MarkSeenFrom);
+            return true;
+        }
 
         private void Fly(in SessionInput input, double dt)
         {
@@ -518,6 +584,8 @@ namespace BlackHorizon.Gameplay
                 damage = Aircraft.Damage,
                 gravity = input.gravity,
                 hardware = input.hardware,
+                aiming = Aiming,
+                aimTurn = Aiming ? Combat.Bombing.Turn : 0,
             };
             bool wheels = Controls.GearDown;
             PilotInput pilot = Controls.Update(frame, dt);
@@ -549,7 +617,7 @@ namespace BlackHorizon.Gameplay
             Repair(t, pilot, dt);
             bool falling = Controls.ArcadeActive && Controls.Arcade.Falling;
             _lastFall = falling ? _time : _lastFall;
-            bool guarded = Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
+            bool guarded = Aiming || Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
             Warnings.Update(Aircraft.State, t, guarded ? null : Ground, Controls.ArcadeActive, falling, dt);
             Warning raised = Warnings.Active & ~_lastWarnings;
             _lastWarnings = Warnings.Active;
@@ -638,6 +706,8 @@ namespace BlackHorizon.Gameplay
                 turning = Controls.ArcadeActive ? Controls.Arcade.Turning : 0,
                 falling = Phase == SessionPhase.Flying && t.radarAltitudeFt > 250,
                 wind = FieldWind,
+                mark = Aiming && Combat.Battle.Mark.Held ? Combat.Battle.Mark.Chosen : Position,
+                markRight = Aiming ? BetweenTheThumbs() : 0,
                 ground = Ground,
             };
         }
@@ -650,7 +720,7 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
-            Vec3d camera = Camera.Pose.position;
+            Vec3d camera = Ear;
             if (Camera.Cut || dt <= 0)
             {
                 _cameraVelocity = Camera.Mode == CameraMode.Flyby ? Vec3d.Zero : Aircraft.State.velocity;
@@ -685,7 +755,10 @@ namespace BlackHorizon.Gameplay
                     ToggleGear();
                     break;
                 case ControlCommand.NextCamera:
-                    Camera.Next();
+                    NextView();
+                    break;
+                case ControlCommand.CancelBomb:
+                    Combat?.Bombing.Cancel(said: true);
                     break;
                 case ControlCommand.RecentreGyro:
                     Controls.Gyro.Recentre();
@@ -696,6 +769,19 @@ namespace BlackHorizon.Gameplay
                 default:
                     Use(command);
                     break;
+            }
+        }
+
+        /// <summary>The next of the views in flight. Whoever is aiming a bomb leaves that view instead, without a bomb.</summary>
+        public void NextView()
+        {
+            if (Aiming)
+            {
+                Combat.Bombing.Cancel(said: true);
+            }
+            else
+            {
+                Camera.Next();
             }
         }
 
@@ -938,10 +1024,10 @@ namespace BlackHorizon.Gameplay
                 case SessionCue.Touchdown: return Math.Min(1, 0.35 + 0.2 * value);
                 case SessionCue.Scrape: return Math.Min(1, 0.3 + 0.1 * value);
                 case SessionCue.PartLost: return (parts & ~AirframeDamage.Panels) == 0 ? 0.4 : Math.Min(1, 0.6 + 0.02 * value);
-                case SessionCue.Debris: return Math.Min(0.9, 0.09 * value) * 45 / Math.Max(45, Vec3d.Distance(position, Camera.Pose.position));
-                case SessionCue.Explosion: return Math.Min(1, 0.7 * value) * Math.Sqrt(300 / Math.Max(300, Vec3d.Distance(position, Camera.Pose.position)));
+                case SessionCue.Debris: return Math.Min(0.9, 0.09 * value) * 45 / Math.Max(45, Vec3d.Distance(position, Ear));
+                case SessionCue.Explosion: return Math.Min(1, 0.7 * value) * Math.Sqrt(300 / Math.Max(300, Vec3d.Distance(position, Ear)));
                 case SessionCue.AircraftHit: return Math.Min(1, 0.4 + 0.6 * value);
-                case SessionCue.FlyBy: return 90 / Math.Max(90, Vec3d.Distance(position, Camera.Pose.position));
+                case SessionCue.FlyBy: return 90 / Math.Max(90, Vec3d.Distance(position, Ear));
                 default: return 1;
             }
         }
@@ -973,6 +1059,7 @@ namespace BlackHorizon.Gameplay
                 free = Free,
                 full = !easy,
                 cockpit = Camera.Mode == CameraMode.Cockpit,
+                down = Camera.Mode == CameraMode.Bomb,
                 combiner = _glass,
                 warnings = Warnings.Active,
                 braking = Controls.Braking,
@@ -998,7 +1085,7 @@ namespace BlackHorizon.Gameplay
             _display.Draw(canvas, frame);
             if (Combat != null)
             {
-                _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching || Controls.GearDown));
+                _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching || Controls.GearDown, Guide.Teaching));
             }
 
             var throttle = new ThrottleReading
@@ -1006,7 +1093,7 @@ namespace BlackHorizon.Gameplay
                 enginePower = t.enginePower, burning = t.afterburner > 0.01, wantedKnots = Controls.CruiseKnots, knots = t.calibratedKnots,
                 easy = easy,
             };
-            _controlsView.Draw(canvas, Controls.Touch, throttle, Guide.Control, _time, _hudOpacity, clarity);
+            _controlsView.Draw(canvas, Controls.Touch, throttle, Guide.Control, _time, _hudOpacity, clarity, Aiming);
         }
 
         public enum CockpitScreen

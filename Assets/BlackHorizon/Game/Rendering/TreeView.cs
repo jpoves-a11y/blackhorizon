@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BlackHorizon.Cameras;
+using BlackHorizon.FlightPhysics;
 using BlackHorizon.World;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -59,13 +60,15 @@ namespace BlackHorizon.Game.Rendering
         /// <summary>Tiles with trees that are ready. The wide shadow map is redrawn when it changes.</summary>
         public int Count => _streamer.Visible.Count;
 
-        public void Update(in CameraPose viewer, float range, int uploads)
+        /// <param name="also">A second place that wants trees around it, or nothing.</param>
+        public void Update(in CameraPose viewer, Vec3d? also, float range, int uploads)
         {
             if (range != _range)
             {
                 Reserve(range);
             }
 
+            _streamer.Also = also;
             _streamer.Update(viewer.position.x, viewer.position.y);
             while (uploads-- > 0 && _free.Count > 0 && _builder.TryCollect(out TreeTile tile))
             {
@@ -116,14 +119,15 @@ namespace BlackHorizon.Game.Rendering
             CoreUtils.Destroy(_material);
         }
 
-        // The buffer has room for every tile the streamer may keep at this range.
+        // The buffer has room for every tile the streamer may keep at this range: two circles full, with a tile of slack each.
         private void Reserve(float range)
         {
             _range = range;
             _streamer.Clear();
             _streamer.Range = range;
             _trees?.Dispose();
-            int reach = Mathf.CeilToInt(range / (float)Side) + 1, tiles = (2 * reach + 1) * (2 * reach + 1);
+            float reach = range / (float)Side + 1.71f;
+            int tiles = Mathf.CeilToInt(2 * Mathf.PI * reach * reach);
             _trees = new GraphicsBuffer(GraphicsBuffer.Target.Structured, tiles * SceneryScatter.MostTrees, 16);
             _free.Clear();
             for (int i = tiles - 1; i >= 0; i--)

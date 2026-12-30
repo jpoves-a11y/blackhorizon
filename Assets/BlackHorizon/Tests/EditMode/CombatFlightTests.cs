@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BlackHorizon.Cameras;
 using BlackHorizon.Combat;
 using BlackHorizon.Controls;
 using BlackHorizon.Effects;
@@ -191,7 +192,7 @@ namespace BlackHorizon.Tests
             Battle.Targets.Hit(1, 1e6);
             Approach(3, 4500, 600, 90);
             Vec3d depot = Battle.Targets[3].position;
-            bool marked = _pilot.FlyUntil(() => Battle.Aim.MarkOn == 3, 30, () =>
+            bool marked = _pilot.FlyUntil(() => Battle.Mark.On == 3, 30, () =>
             {
                 Vec3d to = depot - _session.Position;
                 _pilot.HoldPath(0, SimMath.WrapPi(Math.Atan2(to.y, to.x) - _pilot.See.track));
@@ -395,7 +396,7 @@ namespace BlackHorizon.Tests
 
                 picked |= Battle.Aim.Target >= 0;
                 incoming |= Battle.Danger.incoming;
-                marked |= Battle.Aim.HasMark;
+                marked |= Battle.Mark.Shown;
                 _session.DrawOverlay(canvas);
                 for (int i = 0; i < canvas.VertexCount; i++)
                 {
@@ -559,10 +560,11 @@ namespace BlackHorizon.Tests
         // --- The guided first flight --------------------------------------------------------------------------------------
 
         /// <summary>What somebody does who reads the lesson and follows it with a joystick and buttons.</summary>
-        private void FollowTheLesson()
+        /// <param name="tapper">Never holds the button of the bomb, only taps it when the mark is on the target.</param>
+        private void FollowTheLesson(bool tapper)
         {
             GuideStep step = _session.Guide.Step;
-            if (step != GuideStep.Cannon || !Battle.Aim.CannonReaches)
+            if (step != GuideStep.Bomb && (step != GuideStep.Cannon || !Battle.Aim.CannonReaches))
             {
                 LetGo();
             }
@@ -612,10 +614,28 @@ namespace BlackHorizon.Tests
                 case GuideStep.Bomb:
                     // Somebody who wants to pass right over it steers harder than somebody on the way to a lighthouse.
                     Vec3d to = _session.Guide.Waypoint - _session.Position;
+                    bool fresh = Battle.Bombs.Left == Battle.Bombs.Most, on = Battle.Mark.On >= 0;
+                    if (_session.Camera.Mode == CameraMode.Bomb)
+                    {
+                        Vec3d push = _session.Guide.Waypoint - Battle.Mark.Chosen;
+                        double track = _pilot.See.track, hard = 1 / Math.Max(250, push.Magnitude);
+                        _pilot.Stick(-hard * (push.x * Math.Cos(track) + push.y * Math.Sin(track)), hard * (push.y * Math.Cos(track) - push.x * Math.Sin(track)));
+                        if (on)
+                        {
+                            LetGo();
+                        }
+
+                        break;
+                    }
+
                     _pilot.HoldPath(SimMath.Clamp((420 + _session.Position.z) / 900, -0.2, 0.2), 5 * SimMath.WrapPi(Math.Atan2(to.y, to.x) - _pilot.See.track));
-                    if (Battle.Aim.MarkOn >= 0 && Battle.Bombs.Left == Battle.Bombs.Most)
+                    if (tapper && fresh && on)
                     {
                         Tap(WidgetId.Bomb);
+                    }
+                    else if (!tapper && fresh && !Glass.BombHeld && to.Magnitude < 2600)
+                    {
+                        Hold(WidgetId.Bomb);
                     }
 
                     break;
@@ -630,12 +650,13 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void The_first_flight_teaches_every_weapon_and_ends_at_home()
+        public void The_first_flight_teaches_every_weapon_and_ends_at_home([Values] bool tapper)
         {
             Create(fighters: true);
             Begin(StartPoint.Runway, guided: true);
             var steps = new List<GuideStep>();
             var begun = new List<double>();
+            bool aimed = false;
             bool landed = _pilot.FlyUntil(() => Heard(SessionCue.Landed) > 0, 600, () =>
             {
                 GuideStep step = _session.Guide.Step;
@@ -651,7 +672,8 @@ namespace BlackHorizon.Tests
                     Assert.That(Glass.Find(_session.Guide.Control).Visible, Is.True);
                 }
 
-                FollowTheLesson();
+                aimed |= _session.Camera.Mode == CameraMode.Bomb;
+                FollowTheLesson(tapper);
             });
             TestContext.WriteLine($"{_pilot.Seconds:F0} s: " + string.Join(", ", steps.Zip(begun, (s, at) => $"{s} {at:F0}"))
                 + $"; {_session.LastLanding.grade} {_session.LastLanding.score}, sink {_session.LastLanding.sinkFpm:F0} fpm");
@@ -663,6 +685,7 @@ namespace BlackHorizon.Tests
             Assert.That(steps.Where(lesson.Contains), Is.EqualTo(lesson), "each once, in this order");
             Assert.That(Battle.FightersDown, Is.EqualTo(2));
             Assert.That(Battle.MissilesFooled, Is.EqualTo(1));
+            Assert.That(aimed, Is.Not.EqualTo(tapper));
             Assert.That(Enumerable.Range(0, Battle.Targets.Count).Any(i => Battle.Targets[i].destroyed && Battle.Targets[i].kind == TargetKind.Depot), Is.True);
             Assert.That(Heard(SessionCue.AircraftHit), Is.Zero, "nobody hurts a beginner");
             Assert.That(Heard(SessionCue.FightersComing), Is.Zero, "and no wave comes before the first landing");
@@ -757,7 +780,7 @@ namespace BlackHorizon.Tests
             foreach (string word in new[]
             {
                 words.Destroyed, words.AllDestroyed, words.Dodged, words.Fooled, words.NotReady, words.NoTarget, words.Empty, words.Hit, words.Loaded, words.Warned,
-                words.FighterComing, words.FightersComing, words.FighterDown, words.TheirFlares, words.SkyClear,
+                words.FighterComing, words.FightersComing, words.FighterDown, words.TheirFlares, words.SkyClear, words.TooLow, words.Cancelled, words.LetGoTurn,
             })
             {
                 Assert.That(StrokeFont.Measure(word, 14), Is.LessThan(330), word);
@@ -770,6 +793,10 @@ namespace BlackHorizon.Tests
 
             Assert.That(StrokeFont.Measure(words.FighterTarget, 9), Is.LessThan(80));
             Assert.That(StrokeFont.Measure(words.Turn, 22), Is.LessThan(140));
+            Assert.That(StrokeFont.Measure(words.LetGo, 17), Is.LessThan(140));
+            Assert.That(StrokeFont.Measure(words.MoveMark, 10), Is.LessThan(250));
+            Assert.That(StrokeFont.Measure(words.TiltMark, 10), Is.LessThan(300));
+            Assert.That(StrokeFont.Measure(words.ToDrop, 10), Is.LessThan(250));
         }
     }
 }

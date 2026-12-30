@@ -97,7 +97,8 @@ namespace BlackHorizon.Combat
                     && cannon.pace > 0) ? "the cannon is incomplete"
                 : !(missile.count > 0 && missile.backSeconds > 0 && missile.fillSeconds > 0 && missile.reach > 0 && missile.damage > 0
                     && missile.pace > 0 && missile.shortest > 0 && missile.longest >= missile.shortest) ? "the missile is incomplete"
-                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.ahead >= 0 && bomb.circle > 0 && bomb.damage > 0)
+                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.ahead >= 0 && bomb.circle > 0 && bomb.damage > 0
+                    && bomb.holdSeconds > 0 && bomb.near > 0 && bomb.far > bomb.near && bomb.wide > 0 && bomb.pushPace > 0)
                     ? "the bomb is incomplete"
                 : !(flares.count > 0 && flares.backSeconds > 0 && flares.sparks > 0 && flares.seconds > 0 && IsChance(flares.chance))
                     ? "the flares are incomplete"
@@ -177,6 +178,17 @@ namespace BlackHorizon.Combat
         /// <summary>A mark this close to a target jumps onto it.</summary>
         public double magnet;
         public double damage;
+        /// <summary>Holding the button for this long opens the view of the bomb. A shorter tap drops at once.</summary>
+        public double holdSeconds;
+        /// <summary>
+        /// The field in which the player pushes the mark about, in shares of how far ahead it runs by itself: from here to there, and so
+        /// far to each side.
+        /// </summary>
+        public double near;
+        public double far;
+        public double wide;
+        /// <summary>How much of that distance the thumb moves it in a second.</summary>
+        public double pushPace;
     }
 
     [Serializable]

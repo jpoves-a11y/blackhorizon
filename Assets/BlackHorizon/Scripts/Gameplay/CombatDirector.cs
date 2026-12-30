@@ -15,8 +15,6 @@ namespace BlackHorizon.Gameplay
     {
         private const double NoticeSeconds = 2.6;
         private const double NoticeFades = 0.5;
-        /// <summary>For so long after a drop the mark stays, wherever it is.</summary>
-        private const double MarkSeconds = 6;
         /// <summary>A held button that has nothing left complains this often, not with every shot.</summary>
         private const double BetweenComplaints = 0.7;
         private const double BombSize = 1.7;
@@ -29,7 +27,6 @@ namespace BlackHorizon.Gameplay
         private readonly CombatEffects _effects;
         private double _time;
         private double _sinceShot;
-        private double _sinceBomb;
         private double _sinceComplaint;
         private double _beep;
         private Vec3d _muzzle;
@@ -39,6 +36,7 @@ namespace BlackHorizon.Gameplay
         private ulong _flights;
 
         public Battle Battle { get; }
+        public BombAim Bombing { get; }
         public CombatLights Lights { get; } = new CombatLights();
         public CombatModels Models { get; } = new CombatModels();
         /// <summary>0..1, how much what has just happened shakes the camera.</summary>
@@ -48,6 +46,7 @@ namespace BlackHorizon.Gameplay
         {
             _session = session;
             Battle = new Battle(weapons, TargetSites.CalderCoast, session.Ground) { Difficulty = Difficulty.Easy };
+            Bombing = new BombAim(session, Battle);
             _effects = session.Trails.Combat = new CombatEffects(session.Trails.Puffs, Battle);
             session.Controls.Touch.Armed = true;
             Begin();
@@ -56,7 +55,8 @@ namespace BlackHorizon.Gameplay
         internal void Begin()
         {
             Battle.Reset(20340611 + _flights++);
-            _sinceShot = _sinceBomb = _sinceComplaint = 1000;
+            Bombing.Reset();
+            _sinceShot = _sinceComplaint = 1000;
             _beep = Shake = 0;
             _notice = CombatNotice.None;
             Show(0);
@@ -80,7 +80,6 @@ namespace BlackHorizon.Gameplay
         {
             _time += dt;
             _sinceShot += dt;
-            _sinceBomb += dt;
             _sinceComplaint += dt;
             _noticeAge += dt;
             Shake *= Math.Exp(-ShakeFades * dt);
@@ -88,12 +87,16 @@ namespace BlackHorizon.Gameplay
             player.velocity = _session.Aircraft.State.velocity;
             player.attitude = _session.Attitude;
             player.height = -player.position.z - _session.Ground.Elevation(player.position.x, player.position.y);
+            player.aiming = Bombing.Open;
+            player.pushAhead = Bombing.Hand * _session.Controls.PushAhead;
+            player.pushRight = Bombing.Hand * _session.Controls.PushRight;
             Battle.Update(player, dt);
             for (int i = 0; i < Battle.EventCount; i++)
             {
                 React(Battle.Event(i));
             }
 
+            Bombing.Settle();
             Beep(dt);
             Show(dt);
         }
@@ -106,7 +109,7 @@ namespace BlackHorizon.Gameplay
             TouchControls touch = _session.Controls.Touch;
             Stock(touch, WidgetId.Cannon, Battle.Cannon, Battle.Cannon.Share, Battle.Aim.CannonReaches);
             Stock(touch, WidgetId.Missile, Battle.Missiles, Battle.Missiles.Refill, Battle.Aim.Full);
-            Stock(touch, WidgetId.Bomb, Battle.Bombs, Battle.Bombs.Refill, Battle.Aim.MarkOn >= 0);
+            Stock(touch, WidgetId.Bomb, Battle.Bombs, Battle.Bombs.Refill, Battle.Mark.On >= 0);
             Stock(touch, WidgetId.Flares, Battle.Flares, Battle.Flares.Refill, Battle.Danger.incoming);
         }
 
@@ -129,13 +132,13 @@ namespace BlackHorizon.Gameplay
                     _session.Raise(SessionCue.MissileAway);
                     break;
                 case BattleEventKind.BombAway:
-                    _sinceBomb = 0;
                     _session.Raise(SessionCue.BombAway);
                     break;
                 case BattleEventKind.FlaresAway:
                     _session.Raise(SessionCue.FlaresAway);
                     break;
-                case BattleEventKind.RingFull:
+                case BattleEventKind.RingFull when !Bombing.Open:
+                    // Down at the mark the same sound says that the bomb has a target.
                     _session.Raise(SessionCue.LockedOn);
                     break;
                 case BattleEventKind.NotReady:
@@ -143,6 +146,9 @@ namespace BlackHorizon.Gameplay
                     break;
                 case BattleEventKind.Empty:
                     Complain(CombatNotice.Empty);
+                    break;
+                case BattleEventKind.TooLow:
+                    Complain(CombatNotice.TooLow);
                     break;
                 case BattleEventKind.ShotLanded:
                     _effects.Land(e.position, e.target >= 0, OnWater(e.position));
@@ -234,7 +240,7 @@ namespace BlackHorizon.Gameplay
         private void Explode(in Vec3d at, double size)
         {
             _effects.Boom(at, size, OnWater(at));
-            double away = Vec3d.Distance(at, _session.Camera.Pose.position);
+            double away = Vec3d.Distance(at, _session.Ear);
             Shake = Math.Max(Shake, SimMath.Clamp(size * 90 / Math.Max(60, away), 0, 0.8));
             _session.Raise(SessionCue.Explosion, size, at);
         }
@@ -257,7 +263,7 @@ namespace BlackHorizon.Gameplay
             _session.Raise(SessionCue.WeaponRefused);
         }
 
-        private void Notice(CombatNotice notice, int points = 0)
+        internal void Notice(CombatNotice notice, int points = 0)
         {
             _notice = notice;
             _points = points;
@@ -282,13 +288,17 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        internal CombatFrame Frame(bool flying, bool landing)
+        internal CombatFrame Frame(bool flying, bool landing, bool teaching)
         {
             return new CombatFrame
             {
                 battle = Battle,
+                ground = _session.Ground,
                 flying = flying,
-                mark = _sinceBomb < MarkSeconds,
+                aiming = Bombing.Open,
+                // The lesson has words of its own.
+                explain = !teaching && Bombing.New,
+                tilt = _session.Controls.Settings.scheme == ControlScheme.Gyroscope,
                 seek = !landing,
                 notice = _notice,
                 noticeStrength = SimMath.Clamp01((NoticeSeconds - _noticeAge) / NoticeFades),

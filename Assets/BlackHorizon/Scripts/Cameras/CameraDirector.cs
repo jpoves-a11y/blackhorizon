@@ -12,6 +12,8 @@ namespace BlackHorizon.Cameras
         Orbit,
         /// <summary>After losing the aircraft.</summary>
         Wreck,
+        /// <summary>Down on the mark of the bomb, for as long as the player aims. Never chosen, and never remembered.</summary>
+        Bomb,
     }
 
     /// <summary>Owns the rigs, the active mode and the player's look-around.</summary>
@@ -19,20 +21,32 @@ namespace BlackHorizon.Cameras
     {
         private const double RadiansPerPoint = 0.0062;
         private const double ReturnDelay = 1.1;
+        /// <summary>
+        /// Seconds from the view in flight down to the mark of the bomb, and back. It is a glide and no cut: that way one knows where the
+        /// place is.
+        /// </summary>
+        public const double GlideSeconds = 0.38;
 
         private readonly ChaseCamera _chase = new ChaseCamera();
         private readonly CockpitCamera _cockpit = new CockpitCamera();
         private readonly FlybyCamera _flyby = new FlybyCamera();
         private readonly OrbitCamera _orbit = new OrbitCamera();
         private readonly WreckCamera _wreck = new WreckCamera();
+        private readonly BombCamera _bomb = new BombCamera();
         private CameraMode _inFlight = CameraMode.Chase;
         private ICameraRig _rig;
         private LookOffset _look;
         private double _sinceLook = 10;
         private bool _needsReset = true;
+        private CameraPose _from;
+        private double _glide;
 
         public CameraMode Mode { get; private set; } = CameraMode.Chase;
         public CameraPose Pose { get; private set; }
+        /// <summary>Where the view will be after the glide, so that ground and trees can get ready there. Without one the same as <see cref="Pose"/>.</summary>
+        public CameraPose Goal { get; private set; }
+        /// <summary>One of the views in which the player flies, or the one in which a bomb is aimed.</summary>
+        public bool InFlight => Mode < CameraMode.Orbit || Mode == CameraMode.Bomb;
         public OrbitCamera Orbit => _orbit;
         public CockpitCamera Cockpit => _cockpit;
         /// <summary>True for one frame when the view jumps, so motion effects can be skipped.</summary>
@@ -50,6 +64,10 @@ namespace BlackHorizon.Cameras
                 return;
             }
 
+            bool aimed = Mode == CameraMode.Bomb, seen = Pose.fovDeg > 0;
+            // Nobody glides in through the canopy: back into the cockpit it is a cut. Whoever turns back halfway has only half the way.
+            _glide = seen && (mode == CameraMode.Bomb || aimed && (mode == CameraMode.Chase || mode == CameraMode.Flyby)) ? GlideSeconds - _glide : 0;
+            _from = Pose;
             Mode = mode;
             _look = default;
             _needsReset = true;
@@ -61,9 +79,11 @@ namespace BlackHorizon.Cameras
             switch (mode)
             {
                 case CameraMode.Wreck:
-                    _wreck.From = Pose;
+                    // From the mark of a bomb it would be a long way to the wreck.
+                    _wreck.From = aimed ? default : Pose;
                     _rig = _wreck;
                     break;
+                case CameraMode.Bomb: _rig = _bomb; break;
                 case CameraMode.Cockpit: _rig = _cockpit; break;
                 case CameraMode.Flyby: _rig = _flyby; break;
                 case CameraMode.Orbit: _rig = _orbit; break;
@@ -88,7 +108,11 @@ namespace BlackHorizon.Cameras
             SetMode(_inFlight);
             _needsReset = true;
             _look = default;
+            _glide = 0;
         }
+
+        /// <summary>From the mark of the bomb back to the view the player flies with.</summary>
+        public void Return() => SetMode(_inFlight);
 
         /// <summary>Finger travel in points. Dragging right looks right.</summary>
         public void Look(double dx, double dy, bool held)
@@ -122,7 +146,23 @@ namespace BlackHorizon.Cameras
                 _rig.Reset(subject);
             }
 
-            Pose = _rig.Update(subject, _look, dt);
+            Goal = _rig.Update(subject, _look, dt);
+            Pose = _glide > 0 ? Glide(subject, dt) : Goal;
+        }
+
+        // The place it comes from flies on with the aircraft, or the first step would go backwards.
+        private CameraPose Glide(in CameraSubject subject, double dt)
+        {
+            _glide = Math.Max(0, _glide - dt);
+            _from.position += subject.velocity * dt;
+            double s = 1 - _glide / GlideSeconds;
+            s = s * s * (3 - 2 * s);
+            return new CameraPose
+            {
+                position = ChaseCamera.AboveGround(Vec3d.Lerp(_from.position, Goal.position, s), subject.ground, 2),
+                attitude = Quatd.Slerp(_from.attitude, Goal.attitude, s),
+                fovDeg = SimMath.Lerp(_from.fovDeg, Goal.fovDeg, s),
+            };
         }
     }
 }

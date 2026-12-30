@@ -13,6 +13,8 @@ namespace BlackHorizon.Controls
         LaunchMissile,
         DropBomb,
         DropFlares,
+        /// <summary>The finger on the button of the bomb has slid away: no bomb after all.</summary>
+        CancelBomb,
     }
 
     public enum HapticCue
@@ -34,6 +36,8 @@ namespace BlackHorizon.Controls
         private const double StickSlop = 20;
         /// <summary>How far the joystick comes to meet a thumb that lands beside its middle, as a share of its radius.</summary>
         private const double StickGive = 0.35;
+        /// <summary>A finger this far outside the button of the bomb, in points, has slid away from it. A thumb that only rolls stays inside.</summary>
+        private const double SlideAway = 42;
 
         private readonly ControlSettings _settings;
         private readonly List<ControlWidget> _widgets = new List<ControlWidget>();
@@ -82,6 +86,11 @@ namespace BlackHorizon.Controls
         public bool WheelBrakeHeld => _wheelBrake.Pressed;
         public bool ThrottleHeld => _throttle.Pressed;
         public bool CannonHeld => _cannon.Pressed;
+        public bool BombHeld => _bomb.Pressed;
+        /// <summary>0..1, how far the finger on the button of the bomb is on its way to where it would have slid away.</summary>
+        public double BombSlide { get; private set; }
+        /// <summary>Where that is, from the middle of the button.</summary>
+        public double BombReach => 0.5 * _bomb.Width + SlideAway;
 
         /// <summary>The aircraft carries weapons. The buttons of an unarmed one are nowhere, not even while arranging.</summary>
         public bool Armed { get; set; }
@@ -305,9 +314,29 @@ namespace BlackHorizon.Controls
                 _rudder.ValueX = v;
                 RudderPedal = SimMath.Expo(SimMath.DeadZone(v, 0.05), 0.4);
             }
+            else if (id == _bomb.Touch)
+            {
+                BombSlide = SimMath.Clamp01(_bomb.DistanceTo(x, y) / SlideAway);
+                if (BombSlide >= 1)
+                {
+                    ReleaseWidget(_bomb);
+                    Raise(ControlCommand.CancelBomb);
+                }
+            }
         }
 
         public void TouchUp(int id)
+        {
+            bool bomb = id == _bomb.Touch;
+            TouchLost(id);
+            if (bomb)
+            {
+                Raise(ControlCommand.DropBomb);
+            }
+        }
+
+        /// <summary>The system has taken a finger away, for a gesture or a message of its own. The player has not let go of anything.</summary>
+        public void TouchLost(int id)
         {
             if (id == _dragTouch)
             {
@@ -328,6 +357,9 @@ namespace BlackHorizon.Controls
                 }
             }
         }
+
+        /// <summary>Takes the finger off the button of the bomb without a bomb. It has to be pressed anew.</summary>
+        public void ForgetBomb() => ReleaseWidget(_bomb);
 
         /// <summary>Drops every finger. Needed when a call, a notification or the pause screen interrupts.</summary>
         public void CancelAll()
@@ -445,9 +477,6 @@ namespace BlackHorizon.Controls
                 case WidgetId.Missile:
                     Raise(ControlCommand.LaunchMissile);
                     break;
-                case WidgetId.Bomb:
-                    Raise(ControlCommand.DropBomb);
-                    break;
                 case WidgetId.Flares:
                     Raise(ControlCommand.DropFlares);
                     break;
@@ -526,6 +555,9 @@ namespace BlackHorizon.Controls
                     break;
                 case WidgetId.Throttle:
                     Throttle.Release();
+                    break;
+                case WidgetId.Bomb:
+                    BombSlide = 0;
                     break;
             }
         }

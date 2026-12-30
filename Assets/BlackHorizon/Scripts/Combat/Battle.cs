@@ -32,6 +32,11 @@ namespace BlackHorizon.Combat
         public bool braking;
         /// <summary>It has run out of speed. Nobody shoots at someone who has trouble enough.</summary>
         public bool falling;
+        /// <summary>The view of the bomb is open: the thumb pushes the mark over the ground instead of steering.</summary>
+        public bool aiming;
+        /// <summary>-1..1, how it pushes: onward and to the right.</summary>
+        public double pushAhead;
+        public double pushRight;
     }
 
     public enum BattleEventKind
@@ -71,6 +76,8 @@ namespace BlackHorizon.Combat
         SkyClear,
         /// <summary>The fighter behind the player could not follow any longer and flies past.</summary>
         ShakenOff,
+        /// <summary>A bomb was wanted too close to the ground.</summary>
+        TooLow,
     }
 
     /// <summary>What hit the player.</summary>
@@ -157,6 +164,24 @@ namespace BlackHorizon.Combat
         public FighterSet Fighters { get; }
         public FoeList Foes { get; }
         public AimCircle Aim { get; }
+        /// <summary>Where the next bomb lands.</summary>
+        public BombMark Mark { get; }
+        /// <summary>One is on its way.</summary>
+        public bool BombFalls
+        {
+            get
+            {
+                foreach (Drop d in Drops)
+                {
+                    if (d.Live)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
         public WeaponStock Cannon { get; }
         public WeaponStock Missiles { get; }
         public WeaponStock Bombs { get; }
@@ -183,6 +208,7 @@ namespace BlackHorizon.Combat
             Fighters = new FighterSet(config.fighters, ground);
             Foes = new FoeList(Targets, Fighters, config.fighters);
             Aim = new AimCircle(config, Foes, ground);
+            Mark = new BombMark(config.bomb, Targets, ground);
             Cannon = new WeaponStock(config.cannon.shots, 1 / config.cannon.backPerSecond);
             Missiles = new WeaponStock(config.missile.count, config.missile.backSeconds);
             Bombs = new WeaponStock(config.bomb.count, config.bomb.backSeconds);
@@ -205,6 +231,7 @@ namespace BlackHorizon.Combat
             _dice = new DeterministicRandom(seed);
             Targets.Reset(_ground);
             Aim.Reset();
+            Mark.Reset();
             FillUp();
             Score = FightersDown = MissilesFooled = BombsLanded = EventCount = 0;
             Danger = default;
@@ -258,7 +285,8 @@ namespace BlackHorizon.Combat
             Bombs.Update(dt);
             Flares.Update(dt);
             CountExpected();
-            Aim.Update(player, _ahead, _expected, Missiles.Left > 0, Bombs.Left > 0, dt);
+            Aim.Update(player, _ahead, _expected, Missiles.Left > 0, dt);
+            Mark.Update(player, _along, Bombs.Left > 0, dt);
             if (Aim.Full && !_wasFull)
             {
                 Raise(BattleEventKind.RingFull, Foes.Middle(Aim.Target), Weapon.Missile, Aim.Target);
@@ -361,16 +389,22 @@ namespace BlackHorizon.Combat
                 return;
             }
 
+            if (!Mark.Shown)
+            {
+                Raise(BattleEventKind.TooLow, player.position, Weapon.Bomb);
+                return;
+            }
+
             for (int i = 0; i < Drops.Length; i++)
             {
-                if (Drops[i].Live || !Aim.HasMark)
+                if (Drops[i].Live)
                 {
                     continue;
                 }
 
                 Bombs.Take();
                 Vec3d from = player.position + player.attitude.Rotate(new Vec3d(0, 0, 1.2));
-                Drops[i] = new Drop { from = from, to = Aim.Mark, sinking = player.velocity.z, seconds = Aim.MarkSeconds, target = Aim.MarkOn };
+                Drops[i] = new Drop { from = from, to = Mark.Place, sinking = player.velocity.z, seconds = Mark.Seconds, target = Mark.On };
                 Raise(BattleEventKind.BombAway, from, Weapon.Bomb);
                 return;
             }

@@ -98,9 +98,10 @@ namespace BlackHorizon.Game.Rendering
             float resolution = level.PixelsPerPoint * scale;
             _points = points;
             f.Gather(session, level, _terrainShape, Steps(points.x * resolution), Steps(points.y * resolution), points.x / points.y, time);
-            CameraPose viewer = session.View.Pose;
-            _terrain.Update(viewer, level.TerrainDetail, loading ? 64 : 3);
-            _trees.Update(viewer, level.TreeRange, loading ? 16 : 1);
+            CameraPose viewer = session.Camera.Goal;
+            Vec3d? also = session.AlsoNear(out Vec3d place) ? place : (Vec3d?)null;
+            _terrain.Update(viewer, also, level.TerrainDetail, loading ? 64 : 3);
+            _trees.Update(viewer, also, level.TreeRange, loading ? 16 : 1);
             _scenery.Update(f);
             _fight.Update(f);
             _aircraft.Update(f);

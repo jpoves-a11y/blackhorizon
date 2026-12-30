@@ -84,6 +84,7 @@ const fingers = new Fingers(canvas, {
   up: n => {
     if (steering()) bridge.TouchUp(n);
   },
+  lost: n => bridge?.TouchLost(n),
 });
 for (const type of ['gesturestart', 'contextmenu', 'dblclick']) stage.addEventListener(type, e => e.preventDefault());
 // A phone lets a page start its sound when a finger lifts, not when it lands.
@@ -266,7 +267,7 @@ function command(name) {
     else if (screenName === 'arrange') doneArranging();
     else if (!['menu', 'lost', 'landed'].includes(screenName)) goBack();
   } else if (screenName === 'flight') {
-    bridge.Command({ gear: 0, camera: 1, recentre: 2, missile: 3, bomb: 4, flares: 5 }[name]);
+    bridge.Command({ gear: 0, camera: 1, recentre: 2, missile: 3, flares: 5 }[name]);
   }
 }
 
@@ -402,6 +403,8 @@ function wire() {
     if (document.hidden && screenName === 'flight') pause();
     last = 0;
   });
+  // Whoever goes to another window lets go of every key, and that must not drop a bomb that was only aimed.
+  addEventListener('blur', () => bridge.Release());
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); failed(new Error(t('loading.contextLost'))); });
 }
 
@@ -449,7 +452,7 @@ function tick(now) {
   input.active = flying;
   if (stage.classList.contains('menu') && !fingers.count) bridge.Look(-dt * 7, 0);
   const events = bridge.Frame(dt, ...(tilting ? input.gravity : [0, 0, 0]), flying ? keys.pitch * flip : 0, flying ? keys.roll : 0, flying ? keys.yaw : 0,
-    flying ? keys.throttle : 0, flying && keys.brake, flying && keys.cannon);
+    flying ? keys.throttle : 0, flying && keys.brake, flying && keys.cannon, flying && keys.bomb);
   if (events) game.events(events).forEach(react);
   if (game.state[AT.lost]) {
     due = null;
@@ -524,7 +527,7 @@ async function boot(kept = {}) {
     wire();
     setLanguage(settings.language);
     backdrop(0);
-    bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false, false);
+    bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false, false, false);
     for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
     window.claude?.hot?.snapshot?.(() => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), plan, flying: screenName === 'flight' || screenName === 'pause' }));
     window.preview = { game, renderer, sound, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.

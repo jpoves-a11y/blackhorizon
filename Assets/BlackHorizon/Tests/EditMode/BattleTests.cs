@@ -206,8 +206,8 @@ namespace BlackHorizon.Tests
             double climb = climbDeg * SimMath.Deg2Rad;
             _player.velocity = new Vec3d(Math.Cos(climb), 0, -Math.Sin(climb)) * 220;
             Step();
-            Assert.That(_battle.Aim.HasMark, Is.True);
-            Vec3d mark = _battle.Aim.Mark;
+            Assert.That(_battle.Mark.Shown, Is.True);
+            Vec3d mark = _battle.Mark.Place;
             _battle.PressBomb();
             Step();
             Assert.That(Heard(BattleEventKind.BombAway), Is.EqualTo(1));
@@ -234,9 +234,9 @@ namespace BlackHorizon.Tests
         public void A_mark_close_to_a_target_jumps_onto_it_and_the_bomb_destroys_it()
         {
             Begin(At(TargetKind.Depot, 3000));
-            bool on = RunUntil(() => _battle.Aim.MarkOn == 0, 8);
+            bool on = RunUntil(() => _battle.Mark.On == 0, 8);
             Assert.That(on, Is.True);
-            Assert.That(_battle.Aim.Mark, Is.EqualTo(_battle.Targets[0].position));
+            Assert.That(_battle.Mark.Place, Is.EqualTo(_battle.Targets[0].position));
             _battle.PressBomb();
             Assert.That(RunUntil(() => Heard(BattleEventKind.TargetDestroyed) > 0, 12), Is.True);
         }

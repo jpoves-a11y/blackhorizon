@@ -320,7 +320,7 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void The_cannon_works_while_it_is_held_and_the_other_weapons_once_per_press()
+        public void The_cannon_works_while_it_is_held_the_bomb_when_it_is_let_go_and_the_others_at_once()
         {
             TouchControls touch = Arm(ControlScheme.Arcade);
             var raised = new List<ControlCommand>();
@@ -332,18 +332,69 @@ namespace BlackHorizon.Tests
                 Assert.That(button.Pressed, Is.True, $"{Weapons[i]}");
             }
 
-            Assert.That(touch.CannonHeld, Is.True);
-            Assert.That(raised, Is.EqualTo(new[] { ControlCommand.LaunchMissile, ControlCommand.DropBomb, ControlCommand.DropFlares }));
+            Assert.That(touch.CannonHeld && touch.BombHeld, Is.True);
+            Assert.That(raised, Is.EqualTo(new[] { ControlCommand.LaunchMissile, ControlCommand.DropFlares }));
             touch.TouchMove(0, 500, 300);
             Assert.That(touch.CannonHeld, Is.True, "a thumb that slips keeps hold of it");
             touch.TouchUp(0);
             Assert.That(touch.CannonHeld, Is.False);
-            Assert.That(raised.Count, Is.EqualTo(3));
+            Assert.That(raised.Count, Is.EqualTo(2));
+            touch.TouchUp(2);
+            Assert.That(touch.BombHeld, Is.False);
+            Assert.That(raised.Skip(2), Is.EqualTo(new[] { ControlCommand.DropBomb }));
             Assert.That(touch.StickHeld || touch.LookHeld, Is.False);
 
             touch.TouchDown(7, touch.Find(WidgetId.Cannon).X, touch.Find(WidgetId.Cannon).Y);
             touch.CancelAll();
             Assert.That(touch.CannonHeld, Is.False, "an incoming call lets go of it");
+        }
+
+        [Test]
+        public void A_finger_that_slides_away_from_the_bomb_has_changed_its_mind()
+        {
+            TouchControls touch = Arm(ControlScheme.Arcade);
+            var raised = new List<ControlCommand>();
+            touch.CommandRaised += raised.Add;
+            ControlWidget bomb = touch.Find(WidgetId.Bomb);
+            touch.TouchDown(5, bomb.X, bomb.Y);
+            touch.TouchMove(5, bomb.X - 0.9 * touch.BombReach, bomb.Y);
+            Assert.That(touch.BombHeld, Is.True);
+            Assert.That(touch.BombSlide, Is.InRange(0.5, 0.99));
+            touch.TouchMove(5, bomb.X, bomb.Y + 5);
+            Assert.That(touch.BombSlide, Is.Zero, "back on the button, and nothing has happened");
+            touch.TouchMove(5, bomb.X, bomb.Y + touch.BombReach + 1);
+            Assert.That(raised, Is.EqualTo(new[] { ControlCommand.CancelBomb }));
+            Assert.That(touch.BombHeld, Is.False);
+            touch.TouchMove(5, bomb.X, bomb.Y);
+            touch.TouchUp(5);
+            Assert.That(raised.Count, Is.EqualTo(1), "coming back does not help");
+            touch.TouchDown(6, bomb.X, bomb.Y);
+            Assert.That(touch.BombSlide, Is.Zero);
+            touch.TouchUp(6);
+            Assert.That(raised.Last(), Is.EqualTo(ControlCommand.DropBomb));
+        }
+
+        [Test]
+        public void Only_a_finger_that_is_lifted_drops_a_bomb()
+        {
+            TouchControls touch = Arm(ControlScheme.Arcade);
+            ControlWidget bomb = touch.Find(WidgetId.Bomb);
+            int raised = 0;
+            touch.CommandRaised += _ => raised++;
+            foreach (Action taken in new Action[]
+            {
+                touch.CancelAll, touch.ForgetBomb, () => touch.TouchLost(5), () => touch.SetContext(onGround: true, gearDown: true), touch.BeginEditing,
+            })
+            {
+                touch.EndEditing();
+                touch.SetContext(onGround: false, gearDown: false);
+                touch.TouchDown(5, bomb.X, bomb.Y);
+                Assert.That(touch.BombHeld, Is.True);
+                taken();
+                Assert.That(touch.BombHeld, Is.False);
+                touch.TouchUp(5);
+                Assert.That(raised, Is.Zero);
+            }
         }
 
         [Test]

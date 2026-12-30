@@ -23,6 +23,20 @@ namespace BlackHorizon.Combat
 
         public TargetConfig Config(int index) => _configs[index];
 
+        /// <summary>Whether one that still stands is this close to a place, metres.</summary>
+        public bool AnyWithin(in Vec3d place, double metres)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                if (!_targets[i].destroyed && Vec3d.Distance(_targets[i].position, place) < metres)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Goes up whenever one of them changes its shape.</summary>
         public int Revision { get; private set; }
 

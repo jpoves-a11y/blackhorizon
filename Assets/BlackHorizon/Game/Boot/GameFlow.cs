@@ -171,11 +171,10 @@ namespace BlackHorizon.Game.Boot
                 switch (command)
                 {
                     case KeyCommand.Gear: _session.ToggleGear(); break;
-                    case KeyCommand.View: _session.Camera.Next(); break;
+                    case KeyCommand.View: _session.NextView(); break;
                     case KeyCommand.Recentre: _session.Controls.Gyro.Recentre(); break;
                     case KeyCommand.Pause: Pause(); break;
                     case KeyCommand.Missile: _session.Use(ControlCommand.LaunchMissile); break;
-                    case KeyCommand.Bomb: _session.Use(ControlCommand.DropBomb); break;
                     case KeyCommand.Flares: _session.Use(ControlCommand.DropFlares); break;
                 }
             }

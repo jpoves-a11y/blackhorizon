@@ -17,7 +17,6 @@ namespace BlackHorizon.Game.Controls
         Pause,
         Recentre,
         Missile,
-        Bomb,
         Flares,
     }
 
@@ -79,7 +78,7 @@ namespace BlackHorizon.Game.Controls
         public void Release()
         {
             _held.Clear();
-            _session.Controls.Touch.CancelAll();
+            _session.Release();
         }
 
         public void Dispose()
@@ -96,7 +95,7 @@ namespace BlackHorizon.Game.Controls
 
         private void OnFingerMove(Finger finger) => Move(finger.index, finger.screenPosition);
 
-        private void OnFingerUp(Finger finger) => Up(finger.index);
+        private void OnFingerUp(Finger finger) => Up(finger.index, finger.lastTouch.phase == UnityEngine.InputSystem.TouchPhase.Canceled);
 
         private void ReadMouse()
         {
@@ -117,7 +116,7 @@ namespace BlackHorizon.Game.Controls
             }
             else
             {
-                Up(MouseId);
+                Up(MouseId, lost: false);
             }
         }
 
@@ -160,9 +159,19 @@ namespace BlackHorizon.Game.Controls
             }
         }
 
-        private void Up(int id)
+        /// <param name="lost">The system has taken the finger away.</param>
+        private void Up(int id, bool lost)
         {
-            if (_held.Remove(id))
+            if (!_held.Remove(id))
+            {
+                return;
+            }
+
+            if (lost)
+            {
+                _session.Controls.Touch.TouchLost(id);
+            }
+            else
             {
                 _session.Controls.Touch.TouchUp(id);
             }
@@ -211,7 +220,6 @@ namespace BlackHorizon.Game.Controls
             Report(k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame, KeyCommand.Pause);
             Report(k.rKey.wasPressedThisFrame, KeyCommand.Recentre);
             Report(k.vKey.wasPressedThisFrame, KeyCommand.Missile);
-            Report(k.xKey.wasPressedThisFrame, KeyCommand.Bomb);
             Report(k.tKey.wasPressedThisFrame, KeyCommand.Flares);
 
             // Keys move the stick gradually, so that a tap is a small correction.
@@ -226,6 +234,7 @@ namespace BlackHorizon.Game.Controls
                 throttleRate = Axis(k.zKey.isPressed, k.shiftKey.isPressed),
                 brake = k.spaceKey.isPressed || k.bKey.isPressed,
                 cannon = k.fKey.isPressed,
+                bomb = k.xKey.isPressed,
             };
         }
 
@@ -241,7 +250,6 @@ namespace BlackHorizon.Game.Controls
             Report(pad.buttonNorth.wasPressedThisFrame, KeyCommand.View);
             Report(pad.startButton.wasPressedThisFrame, KeyCommand.Pause);
             Report(pad.rightStickButton.wasPressedThisFrame, KeyCommand.Missile);
-            Report(pad.dpad.down.wasPressedThisFrame, KeyCommand.Bomb);
             Report(pad.leftStickButton.wasPressedThisFrame, KeyCommand.Flares);
             Vector2 stick = pad.leftStick.ReadValue();
             if (stick != Vector2.zero)
@@ -254,6 +262,7 @@ namespace BlackHorizon.Game.Controls
             h.throttleRate = h.throttleRate != 0 ? h.throttleRate : pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
             h.brake |= pad.buttonEast.isPressed;
             h.cannon |= pad.buttonWest.isPressed;
+            h.bomb |= pad.dpad.down.isPressed;
         }
 
         private void Report(bool pressed, KeyCommand command)

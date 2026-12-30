@@ -5,7 +5,7 @@ namespace BlackHorizon.Combat
 {
     /// <summary>
     /// The circle around the flight path marker. It picks the target ahead, on the ground or in the air, says whether that one is
-    /// inside, and fills the ring that a missile needs. Below the aircraft it keeps the mark on which a bomb would land.
+    /// inside, and fills the ring that a missile needs.
     /// </summary>
     public sealed class AimCircle
     {
@@ -19,8 +19,6 @@ namespace BlackHorizon.Combat
         private const double Emptying = 2;
         /// <summary>Metres. More than any distance.</summary>
         private const double Always = 1e6;
-        /// <summary>No mark below this height, metres: a bomb needs a little room.</summary>
-        private const double LowestDrop = 25;
 
         private readonly WeaponsConfig _config;
         private readonly FoeList _foes;
@@ -40,12 +38,6 @@ namespace BlackHorizon.Combat
         /// <summary>The nearest fighter that wants to fight, or else the nearest target that still stands, wherever it is, or -1.</summary>
         public int Nearest { get; private set; } = -1;
 
-        /// <summary>Where a bomb would land, how long it would take, and the target it would land on, or -1.</summary>
-        public bool HasMark { get; private set; }
-        public Vec3d Mark { get; private set; }
-        public double MarkSeconds { get; private set; }
-        public int MarkOn { get; private set; } = -1;
-
         public AimCircle(WeaponsConfig config, FoeList foes, IGroundModel ground)
         {
             _config = config;
@@ -55,8 +47,8 @@ namespace BlackHorizon.Combat
 
         public void Reset()
         {
-            Target = Nearest = MarkOn = -1;
-            Inside = HasMark = false;
+            Target = Nearest = -1;
+            Inside = false;
             Ring = 0;
         }
 
@@ -65,13 +57,12 @@ namespace BlackHorizon.Combat
 
         /// <param name="ahead">Where the aircraft is going, a direction of length 1.</param>
         /// <param name="expected">Damage that is already on its way to each target. One that will not survive it needs no more.</param>
-        public void Update(in PlayerState player, in Vec3d ahead, double[] expected, bool missiles, bool bombs, double dt)
+        public void Update(in PlayerState player, in Vec3d ahead, double[] expected, bool missiles, double dt)
         {
             Pick(player, ahead, expected);
             bool fills = missiles && Inside && expected[Target] < _foes.Health(Target)
                 && Distance < (_foes.InTheAir(Target) ? _config.fighters.ringReach : _config.missile.reach);
             Ring = SimMath.Clamp01(Ring + (fills ? dt : -Emptying * dt) / _config.missile.fillSeconds);
-            PlaceMark(player, bombs);
         }
 
         private void Pick(in PlayerState player, in Vec3d ahead, double[] expected)
@@ -142,43 +133,6 @@ namespace BlackHorizon.Combat
             }
 
             return true;
-        }
-
-        // The mark runs ahead of the aircraft by as much as the drop takes. The ground is looked up where it lands.
-        private void PlaceMark(in PlayerState player, bool bombs)
-        {
-            HasMark = bombs && player.flying && player.height > LowestDrop;
-            MarkOn = -1;
-            if (!HasMark)
-            {
-                return;
-            }
-
-            double down = 100 / (_config.bomb.fallSeconds * _config.bomb.fallSeconds), sinking = player.velocity.z;
-            Vec3d mark = player.position, thrown = player.velocity + player.velocity.Normalized * _config.bomb.ahead;
-            double seconds = 0, floor = _ground.Elevation(mark.x, mark.y);
-            for (int i = 0; i < 4; i++)
-            {
-                double height = Math.Max(1, -player.position.z - floor);
-                seconds = (Math.Sqrt(sinking * sinking + 4 * down * height) - sinking) / (2 * down);
-                mark = player.position + thrown * seconds;
-                floor = _ground.Elevation(mark.x, mark.y);
-            }
-
-            mark.z = -floor;
-            double closest = _config.bomb.magnet;
-            for (int i = 0; i < _foes.Ground.Count; i++)
-            {
-                double dn = _foes.Ground[i].position.x - mark.x, de = _foes.Ground[i].position.y - mark.y, away = Math.Sqrt(dn * dn + de * de);
-                if (!_foes.Ground[i].destroyed && away < closest)
-                {
-                    closest = away;
-                    MarkOn = i;
-                }
-            }
-
-            Mark = MarkOn >= 0 ? _foes.Ground[MarkOn].position : mark;
-            MarkSeconds = seconds;
         }
     }
 }

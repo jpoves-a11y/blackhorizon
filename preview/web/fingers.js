@@ -8,9 +8,12 @@
 export class Fingers {
   #held = new Map();              // The browser's name of a finger, to our number and its last place.
 
-  /** `place` turns an event or a touch into a point of the picture. `down(n, p)`, `move(n, p, from)` and `up(n)` hear about each finger. */
-  constructor(element, { place, down, move, up }) {
-    Object.assign(this, { place, down, move, up });
+  /**
+   * `place` turns an event or a touch into a point of the picture. `down(n, p)`, `move(n, p, from)` and `up(n)` hear about each finger, and
+   * `lost(n)` instead of `up(n)` when the browser or the system has taken it away: then nobody has let go of anything on purpose.
+   */
+  constructor(element, { place, down, move, up, lost }) {
+    Object.assign(this, { place, down, move, up, lost });
     const touching = 'ontouchstart' in window, on = (type, act) => element.addEventListener(type, act, { passive: false });
     on('touchstart', e => {
       if (e.cancelable) e.preventDefault();
@@ -23,7 +26,7 @@ export class Fingers {
     });
     for (const type of ['touchend', 'touchcancel']) on(type, e => {
       if (e.cancelable) e.preventDefault();
-      for (const t of e.changedTouches) this.#release(t.identifier);
+      for (const t of e.changedTouches) this.#release(t.identifier, type === 'touchcancel');
       this.#keep(e.touches);
     });
     // The mouse, and fingers in a browser without touch events. Elsewhere a finger sends both kinds and must not count twice.
@@ -35,13 +38,13 @@ export class Fingers {
       this.#press(name(e), e);
     });
     on('pointermove', e => this.#shift(name(e), e));
-    for (const type of ['pointerup', 'pointercancel']) on(type, e => this.#release(name(e)));
+    for (const type of ['pointerup', 'pointercancel']) on(type, e => this.#release(name(e), type === 'pointercancel'));
   }
 
   get count() { return this.#held.size; }
 
   #press(key, e) {
-    this.#release(key);
+    this.#release(key, true);
     const taken = new Set([...this.#held.values()].map(f => f.number));
     let number = 0;
     while (taken.has(number)) number++;
@@ -58,16 +61,17 @@ export class Fingers {
     this.move(finger.number, finger.at, from);
   }
 
-  #release(key) {
+  #release(key, lost) {
     const finger = this.#held.get(key);
     if (!finger) return;
     this.#held.delete(key);
-    this.up(finger.number);
+    if (lost) this.lost(finger.number);
+    else this.up(finger.number);
   }
 
   /** Lets go of every finger that is not on the glass any more. */
   #keep(touches) {
     const there = new Set(Array.from(touches, t => t.identifier));
-    for (const key of [...this.#held.keys()]) if (typeof key === 'number' && !there.has(key)) this.#release(key);
+    for (const key of [...this.#held.keys()]) if (typeof key === 'number' && !there.has(key)) this.#release(key, true);
   }
 }

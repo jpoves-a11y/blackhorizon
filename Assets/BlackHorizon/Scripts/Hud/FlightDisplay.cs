@@ -57,7 +57,7 @@ namespace BlackHorizon.Hud
                 PlaceOnScreen(f);
             }
 
-            if (visible)
+            if (visible && !f.down)
             {
                 DrawOutside(canvas, f);
                 canvas.ClearClip();
@@ -73,8 +73,17 @@ namespace BlackHorizon.Hud
                 DrawStatus(canvas, f);
             }
 
-            DrawWaypoint(canvas, f);
-            DrawTarget(canvas, f);
+            if (f.down && f.full)
+            {
+                DrawSpeed(canvas, f);
+                DrawAltitude(canvas, f);
+            }
+            else if (!f.down)
+            {
+                DrawWaypoint(canvas, f);
+                DrawTarget(canvas, f);
+            }
+
             DrawCorner(canvas, f);
             DrawWarnings(canvas, f);
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BlackHorizon.FlightPhysics;
 
 namespace BlackHorizon.World
 {
@@ -13,8 +14,12 @@ namespace BlackHorizon.World
         private readonly HashSet<(int x, int z)> _requested = new HashSet<(int x, int z)>();
         private readonly List<TreeTile> _visible = new List<TreeTile>();
         private readonly List<(int x, int z)> _expired = new List<(int x, int z)>();
-        private int _centreX = int.MinValue;
+        private const int Nowhere = int.MinValue;
+
+        private int _centreX = Nowhere;
         private int _centreZ;
+        private int _alsoX = Nowhere;
+        private int _alsoZ;
         private bool _changed = true;
         private double _range = 2300;
 
@@ -29,6 +34,9 @@ namespace BlackHorizon.World
             }
         }
 
+        /// <summary>A second place that wants trees around it, or nothing. Its tiles come after those around the viewer.</summary>
+        public Vec3d? Also { get; set; }
+
         /// <summary>Tiles that are ready and contain trees.</summary>
         public IReadOnlyList<TreeTile> Visible => _visible;
 
@@ -37,14 +45,16 @@ namespace BlackHorizon.World
 
         public void Update(double north, double east)
         {
-            int x = (int)Math.Floor(east / SceneryScatter.TileSize), z = (int)Math.Floor(north / SceneryScatter.TileSize);
-            if (x == _centreX && z == _centreZ && !_changed)
+            int x = Tile(east), z = Tile(north), alsoX = Also is Vec3d p ? Tile(p.y) : Nowhere, alsoZ = Also is Vec3d q ? Tile(q.x) : 0;
+            if (x == _centreX && z == _centreZ && alsoX == _alsoX && alsoZ == _alsoZ && !_changed)
             {
                 return;
             }
 
             _centreX = x;
             _centreZ = z;
+            _alsoX = alsoX;
+            _alsoZ = alsoZ;
             _changed = false;
             _expired.Clear();
             foreach (KeyValuePair<(int x, int z), TreeTile> pair in _tiles)
@@ -67,20 +77,24 @@ namespace BlackHorizon.World
 
         /// <summary>The nearest tile that still has to be built.</summary>
         public bool TryTakeRequest(out int x, out int z)
+            => (Missing(_centreX, _centreZ, out x, out z) || Missing(_alsoX, _alsoZ, out x, out z)) && _requested.Add((x, z));
+
+        // The nearest one around a tile that is neither there nor on its way.
+        private bool Missing(int centreX, int centreZ, out int x, out int z)
         {
             int reach = (int)Math.Ceiling(_range / SceneryScatter.TileSize);
             double best = double.MaxValue;
             x = z = 0;
-            if (_centreX == int.MinValue)
+            if (centreX == Nowhere)
             {
                 return false;
             }
 
-            for (int j = _centreZ - reach; j <= _centreZ + reach; j++)
+            for (int j = centreZ - reach; j <= centreZ + reach; j++)
             {
-                for (int i = _centreX - reach; i <= _centreX + reach; i++)
+                for (int i = centreX - reach; i <= centreX + reach; i++)
                 {
-                    double d = Distance(i, j);
+                    double d = Distance(i, j, centreX, centreZ);
                     if (d < best && d <= _range && !_tiles.ContainsKey((i, j)) && !_requested.Contains((i, j)))
                     {
                         best = d;
@@ -90,7 +104,7 @@ namespace BlackHorizon.World
                 }
             }
 
-            return best < double.MaxValue && _requested.Add((x, z));
+            return best < double.MaxValue;
         }
 
         public void Submit(TreeTile tile)
@@ -112,9 +126,17 @@ namespace BlackHorizon.World
             _changed = true;
         }
 
+        private static int Tile(double metres) => (int)Math.Floor(metres / SceneryScatter.TileSize);
+
         private double Distance(int x, int z)
         {
-            double dx = x - _centreX, dz = z - _centreZ;
+            double distance = Distance(x, z, _centreX, _centreZ);
+            return _alsoX == Nowhere ? distance : Math.Min(distance, Distance(x, z, _alsoX, _alsoZ));
+        }
+
+        private static double Distance(int x, int z, int centreX, int centreZ)
+        {
+            double dx = x - centreX, dz = z - centreZ;
             return Math.Sqrt(dx * dx + dz * dz) * SceneryScatter.TileSize;
         }
 

@@ -45,6 +45,8 @@ namespace BlackHorizon.Hud
         public bool full;
         /// <summary>True inside the cockpit: symbols are green and clipped to the combiner glass.</summary>
         public bool cockpit;
+        /// <summary>The view is down on the mark of a bomb. What stands for the world ahead of the aircraft has no place in it.</summary>
+        public bool down;
         /// <summary>Corners of the glass in aircraft axes, counter-clockwise as the pilot sees them.</summary>
         public Vec3d[] combiner;
         public Warning warnings;

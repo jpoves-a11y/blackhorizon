@@ -293,8 +293,12 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static void TouchUp(int id) => _session.Controls.Touch.TouchUp(id);
 
+        /// <summary>The browser has taken the finger away.</summary>
         [JSExport]
-        internal static void ReleaseTouches() => _session.Controls.Touch.CancelAll();
+        internal static void TouchLost(int id) => _session.Controls.Touch.TouchLost(id);
+
+        [JSExport]
+        internal static void Release() => _session.Release();
 
         /// <summary>Where a control lies, for preview/check.js: its middle from the bottom left, then its size, in points. Empty while hidden.</summary>
         [JSExport]
@@ -310,10 +314,9 @@ namespace BlackHorizon.Preview
             switch (command)
             {
                 case 0: _session.ToggleGear(); break;
-                case 1: _session.Camera.Next(); break;
+                case 1: _session.NextView(); break;
                 case 2: _session.Controls.Gyro.Recentre(); break;
                 case 3: _session.Use(ControlCommand.LaunchMissile); break;
-                case 4: _session.Use(ControlCommand.DropBomb); break;
                 case 5: _session.Use(ControlCommand.DropFlares); break;
             }
         }
@@ -339,15 +342,27 @@ namespace BlackHorizon.Preview
             return new double[] { b.Cannon.Left, b.Missiles.Left, b.Bombs.Left, b.Flares.Left, b.Score, b.Targets.Standing, now, b.Fighters.Flying, b.FightersDown };
         }
 
+        /// <summary>
+        /// For preview/check.js: where the mark of the bomb lies, or where the player has pushed it, as east, up and north, and then the target
+        /// that it sticks to, or -1. Empty while there is no mark.
+        /// </summary>
+        [JSExport]
+        internal static double[] Mark()
+        {
+            BombMark m = _session.Combat.Battle.Mark;
+            Vec3d at = m.Held ? m.Chosen : m.Place;
+            return m.Shown ? new[] { at.y, -at.z, at.x, m.On } : Array.Empty<double>();
+        }
+
         /// <summary>Advances the flight by one displayed frame and fills the state block. Returns the number of events.</summary>
         [JSExport]
         internal static int Frame(double dt, double gravityX, double gravityY, double gravityZ,
-            double pitch, double roll, double yaw, double throttle, bool brake, bool cannon)
+            double pitch, double roll, double yaw, double throttle, bool brake, bool cannon, bool bomb)
         {
             _session.Update(new SessionInput
             {
                 gravity = new Vec3d(gravityX, gravityY, gravityZ),
-                hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake, cannon = cannon },
+                hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake, cannon = cannon, bomb = bomb },
             }, dt);
             bool moved = Origin.Follow(_session.Position);
             WriteState(moved);
@@ -583,7 +598,8 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static void Stream(double detail, double treeRange)
         {
-            Vec3d eye = _session.View.Pose.position;
+            Vec3d eye = _session.Camera.Goal.position;
+            Chunks.Also = Trees.Also = _session.AlsoNear(out Vec3d place) ? place : (Vec3d?)null;
             Chunks.DetailFactor = detail;
             Chunks.Update(eye.x, eye.y, -eye.z);
             Trees.Range = treeRange;

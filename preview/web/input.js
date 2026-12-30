@@ -3,10 +3,10 @@
 const HELD = {
   ArrowUp: ['pitch', -1], KeyW: ['pitch', -1], ArrowDown: ['pitch', 1], KeyS: ['pitch', 1], ArrowLeft: ['roll', -1], KeyA: ['roll', -1],
   ArrowRight: ['roll', 1], KeyD: ['roll', 1], KeyQ: ['yaw', -1], KeyE: ['yaw', 1], ShiftLeft: ['throttle', 1], ShiftRight: ['throttle', 1],
-  KeyZ: ['throttle', -1], Space: ['brake', 1], KeyB: ['brake', 1], KeyF: ['cannon', 1],
+  KeyZ: ['throttle', -1], Space: ['brake', 1], KeyB: ['brake', 1], KeyF: ['cannon', 1], KeyX: ['bomb', 1],
 };
-const PRESSED = { KeyG: 'gear', KeyC: 'camera', Escape: 'pause', KeyP: 'pause', KeyR: 'recentre', KeyV: 'missile', KeyX: 'bomb', KeyT: 'flares' };
-const PAD = { 0: 'gear', 3: 'camera', 9: 'pause', 10: 'flares', 11: 'missile', 13: 'bomb' };
+const PRESSED = { KeyG: 'gear', KeyC: 'camera', Escape: 'pause', KeyP: 'pause', KeyR: 'recentre', KeyV: 'missile', KeyT: 'flares' };
+const PAD = { 0: 'gear', 3: 'camera', 9: 'pause', 10: 'flares', 11: 'missile' };
 
 export class Input {
   constructor(onCommand) {
@@ -71,13 +71,13 @@ export class Input {
 
   /** Keys move the stick gradually, so that a tap is a small correction. */
   frame(dt) {
-    const raw = { pitch: 0, roll: 0, yaw: 0, throttle: 0, brake: 0, cannon: 0 };
+    const raw = { pitch: 0, roll: 0, yaw: 0, throttle: 0, brake: 0, cannon: 0, bomb: 0 };
     for (const code of this.down) raw[HELD[code][0]] += HELD[code][1];
     for (const axis of ['pitch', 'roll', 'yaw']) {
       const to = Math.max(-1, Math.min(1, raw[axis])), rate = (to ? 3.2 : 7) * dt;
       this.smooth[axis] += Math.max(-rate, Math.min(rate, to - this.smooth[axis]));
     }
-    const out = { ...this.smooth, throttle: Math.max(-1, Math.min(1, raw.throttle)), brake: raw.brake > 0, cannon: raw.cannon > 0 };
+    const out = { ...this.smooth, throttle: Math.max(-1, Math.min(1, raw.throttle)), brake: raw.brake > 0, cannon: raw.cannon > 0, bomb: raw.bomb > 0 };
     for (const pad of navigator.getGamepads?.() ?? []) {
       if (!pad?.connected || pad.mapping !== 'standard') continue;
       const axis = v => Math.abs(v) < 0.09 ? 0 : v, value = i => pad.buttons[i]?.value ?? 0;
@@ -86,6 +86,7 @@ export class Input {
       out.throttle = out.throttle || value(7) - value(6);
       out.brake ||= value(1) > 0.5;
       out.cannon ||= value(2) > 0.5;
+      out.bomb ||= value(13) > 0.5;
       for (const [i, command] of Object.entries(PAD)) {
         const pressed = value(i) > 0.5;
         if (pressed && !this.padDown[i]) this.onCommand(command);

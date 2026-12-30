@@ -32,8 +32,9 @@ namespace BlackHorizon.Hud
 
         /// <param name="attention">The control the lesson is talking about; it gets a pulsing frame.</param>
         /// <param name="clarity">0..1, how solid a control is that nobody holds and that is not waiting to be pressed.</param>
+        /// <param name="aiming">A bomb is aimed. The finger on its button sees how far away it would have to slide.</param>
         public void Draw(VectorCanvas canvas, TouchControls controls, in ThrottleReading reading, WidgetId attention, double time,
-            double opacity, double clarity = 1)
+            double opacity, double clarity = 1, bool aiming = false)
         {
             canvas.ClearClip();
             clarity = controls.Editing ? 1 : clarity;
@@ -62,6 +63,11 @@ namespace BlackHorizon.Hud
                     default: Button(canvas, w, a, ground, opacity); break;
                 }
 
+                if (w.Id == WidgetId.Bomb && w.Pressed && aiming)
+                {
+                    WayOut(canvas, controls, w, opacity);
+                }
+
                 if (w.Id == attention && !w.Pressed && !controls.Editing)
                 {
                     Attention(canvas, w, controls.Throttle, time, opacity);
@@ -84,6 +90,43 @@ namespace BlackHorizon.Hud
             // The throttle is long. What the player has to take hold of is its handle.
             double y = w.Y + w.Height * 0.86 * (lever.Value - 0.5);
             c.Rect(w.X - 22 - gap, y - 9 - gap, 44 + 2 * gap, 18 + 2 * gap);
+        }
+
+        // A broken ring around the button, where no other button is: past it there is no bomb. It turns red while the finger comes nearer.
+        private void WayOut(VectorCanvas c, TouchControls controls, ControlWidget bomb, double opacity)
+        {
+            const int Pieces = 16;
+            const double Long = 0.24;
+            double slide = controls.BombSlide, reach = controls.BombReach;
+            c.Color = VectorCanvas.WithAlpha(slide > 0.35 ? HudPalette.Danger : HudPalette.Overlay, opacity * SimMath.Lerp(0.6, 1, slide));
+            c.Width = 1.6 + 1.2 * slide;
+            for (int i = 0; i < Pieces; i++)
+            {
+                double from = 2 * Math.PI * i / Pieces, middle = from + 0.5 * Long;
+                if (!Covered(controls, bomb, bomb.X + reach * Math.Cos(middle), bomb.Y + reach * Math.Sin(middle)))
+                {
+                    c.Arc(bomb.X, bomb.Y, reach, from, from + Long);
+                }
+            }
+
+            // Written on the side of the other thumb, where nothing else is.
+            int side = controls.Find(WidgetId.Stick).X < bomb.X ? -1 : 1;
+            c.Width = 1.4;
+            c.Text(Words.Cancel, bomb.X + side * (reach + 7), bomb.Y - 4, 8.5, side < 0 ? TextAlign.Right : TextAlign.Left);
+        }
+
+        private static bool Covered(TouchControls controls, ControlWidget but, double x, double y)
+        {
+            for (int i = 0; i < controls.Widgets.Count; i++)
+            {
+                ControlWidget w = controls.Widgets[i];
+                if (w != but && w.Visible && Math.Abs(x - w.X) < 0.5 * w.Width + 8 && Math.Abs(y - w.Y) < 0.5 * w.Height + 8)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static uint Ink(double alpha) => VectorCanvas.WithAlpha(HudPalette.Overlay, alpha);

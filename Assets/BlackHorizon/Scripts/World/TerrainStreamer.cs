@@ -32,6 +32,8 @@ namespace BlackHorizon.World
 
         /// <summary>Chunk size times this is the distance at which it splits. Larger means more detail.</summary>
         public double DetailFactor { get; set; } = 1.7;
+        /// <summary>A second place that wants as much detail as the viewer, or nothing: where the view will be next, or where it returns to.</summary>
+        public Vec3d? Also { get; set; }
         public IReadOnlyList<ChunkMesh> Visible => _visible;
         public int LoadedCount => _nodes.Count;
 
@@ -174,9 +176,15 @@ namespace BlackHorizon.World
 
         private double Distance(ChunkKey key)
         {
-            double de = Math.Max(Math.Max(key.East - _east, _east - key.East - key.Size), 0);
-            double dn = Math.Max(Math.Max(key.North - _north, _north - key.North - key.Size), 0);
-            double up = Math.Max(0, _altitude - 300) * 0.8;
+            double distance = Distance(key, _north, _east, _altitude);
+            return Also is Vec3d p ? Math.Min(distance, Distance(key, p.x, p.y, -p.z)) : distance;
+        }
+
+        private static double Distance(ChunkKey key, double north, double east, double altitude)
+        {
+            double de = Math.Max(Math.Max(key.East - east, east - key.East - key.Size), 0);
+            double dn = Math.Max(Math.Max(key.North - north, north - key.North - key.Size), 0);
+            double up = Math.Max(0, altitude - 300) * 0.8;
             return Math.Sqrt(de * de + dn * dn + up * up);
         }
 

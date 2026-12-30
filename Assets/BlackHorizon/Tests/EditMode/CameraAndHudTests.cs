@@ -56,6 +56,7 @@ namespace BlackHorizon.Tests
                     velocity = attitude.Rotate(new Vec3d(180, 0, 0)),
                     loadFactor = 5, axialG = -1, shake = 1,
                     pilotEye = new Vec3d(3.95, 0, -1.18),
+                    mark = new Vec3d(i * 3 + 700, 40, -100),
                     ground = ground,
                 };
                 director.Look(3, -2, i % 200 < 100);

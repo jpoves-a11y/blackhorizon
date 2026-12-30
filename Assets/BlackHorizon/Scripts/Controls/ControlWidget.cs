@@ -16,9 +16,10 @@ namespace BlackHorizon.Controls
         Camera,
         Pause,
         Recentre,
-        /// <summary>Works for as long as it is held. The three after it work once per press.</summary>
+        /// <summary>Works for as long as it is held. Missile and flares work once per press.</summary>
         Cannon,
         Missile,
+        /// <summary>Works when it is let go. A finger that slides away from it first has changed its mind.</summary>
         Bomb,
         Flares,
     }

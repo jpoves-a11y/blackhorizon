@@ -69,7 +69,8 @@ namespace BlackHorizon.Hud
             double m = Math.Max(1e-6, Math.Sqrt(dx * dx / (limitX * limitX) + dy * dy / (limitY * limitY)));
             double length = Math.Max(1e-6, Math.Sqrt(dx * dx + dy * dy)), ux = dx / length, uy = dy / length;
             x = cx + dx / m;
-            y = Math.Max(cy + dy / m, Lowest(f) + 8);
+            // Down at the mark of a bomb two lines of text stand at the lower edge.
+            y = Math.Max(cy + dy / m, f.down ? f.free.messageBottom + 48 : Lowest(f) + 8);
             double side = ux > 0.3 ? -1 : ux < -0.3 ? 1 : 0;
             // The arrow and its words move together, out from under the thumbs.
             bool said = name != null || distance;
@@ -100,8 +101,8 @@ namespace BlackHorizon.Hud
             }
         }
 
-        // Longer than wide and with a notch, so that nobody has to guess which corner is the tip.
-        private static void Arrow(VectorCanvas canvas, double x, double y, double ux, double uy)
+        /// <summary>With its tip at the place. Longer than wide and with a notch, so that nobody has to guess which corner is the tip.</summary>
+        public static void Arrow(VectorCanvas canvas, double x, double y, double ux, double uy)
         {
             const double Long = 18, Half = 8, Notch = 13;
             double backX = x - ux * Long, backY = y - uy * Long, notchX = x - ux * Notch, notchY = y - uy * Notch;

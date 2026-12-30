@@ -137,6 +137,31 @@ namespace BlackHorizon.Tests
             Assert.That(near, Is.Not.Empty.And.All.Zero);
         }
 
+        [Test]
+        public void A_second_place_gets_the_same_detail_as_the_viewer()
+        {
+            var streamer = new TerrainStreamer { Also = new Vec3d(0, 0, -60) };
+            var mesher = new TerrainMesher(Terrain);
+            int frame = 0;
+            do
+            {
+                Assert.That(++frame, Is.LessThan(30), "loading ends");
+                streamer.Update(9000, 2500, 200);
+                while (streamer.TryTakeRequest(out ChunkKey key))
+                {
+                    streamer.Submit(mesher.Build(key));
+                }
+            }
+            while (streamer.PendingCount > 0);
+
+            int[] Near() => streamer.Visible.Where(c => Math.Abs(c.Key.North - 1280) < 300 && Math.Abs(c.Key.East) < 600).Select(c => c.Key.Level).ToArray();
+            Assert.That(Near(), Is.Not.Empty.And.All.Zero);
+            AssertCoverage(streamer);
+            streamer.Also = null;
+            streamer.Update(9000, 2500, 200);
+            Assert.That(Near(), Has.None.Zero, "and no longer than somebody looks there");
+        }
+
         private static void AssertCoverage(TerrainStreamer streamer)
         {
             const double Cell = TerrainMesher.FinestSize;
@@ -294,6 +319,31 @@ namespace BlackHorizon.Tests
             Assert.That(most, Is.InRange(25, 60), "about pi * 3 * 3 tiles, plus slack");
             Assert.That(streamer.TryTakeRequest(out _, out _), Is.False, "keeps up");
             Assert.That(streamer.Visible, Has.All.Matches<TreeTile>(t => Math.Abs(t.X - 5) <= 4 && Math.Abs(t.Z - 23) <= 4));
+        }
+
+        [Test]
+        public void Trees_grow_around_a_second_place_after_those_around_the_viewer()
+        {
+            var streamer = new TreeStreamer { Range = 1500, Also = new Vec3d(9000, 3000, 0) };
+            int alive = 0;
+            streamer.Removed += _ => alive--;
+            streamer.Update(0, 3000);
+            var order = new List<int>();
+            while (streamer.TryTakeRequest(out int x, out int z))
+            {
+                streamer.Submit(new TreeTile { X = x, Z = z, ConiferCount = 1 });
+                alive++;
+                order.Add(z);
+            }
+
+            int half = order.Count / 2;
+            Assert.That(order.Take(half), Has.All.LessThan(6), "those one can see come first");
+            Assert.That(order.Skip(half), Has.All.GreaterThan(12));
+            streamer.Update(0, 3000);
+            Assert.That(alive, Is.EqualTo(order.Count).And.InRange(40, 120));
+            streamer.Also = null;
+            streamer.Update(0, 3000);
+            Assert.That(alive, Is.EqualTo(half));
         }
 
         [Test]

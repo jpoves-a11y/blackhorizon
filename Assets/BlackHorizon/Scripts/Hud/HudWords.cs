@@ -15,8 +15,8 @@ namespace BlackHorizon.Hud
         public readonly string GearButton, BrakeButton, WheelButton, SpeedBrakeButton;
         public readonly string CannonButton, MissileButton, BombButton, FlaresButton;
         public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget, FighterTarget;
-        public readonly string Targets, LastTarget, Fighters, Points, Fire, Drop, Warned, Incoming, Turn, Behind, ShakeOff;
-        public readonly string Destroyed, AllDestroyed, ShakenOff, Dodged, Fooled, NotReady, NoTarget, Empty, Hit, Loaded;
+        public readonly string Targets, LastTarget, Fighters, Points, Fire, Drop, LetGo, LetGoTurn, MoveMark, TiltMark, ToDrop, Cancel, Warned, Incoming, Turn, Behind, ShakeOff;
+        public readonly string Destroyed, AllDestroyed, ShakenOff, Dodged, Fooled, NotReady, NoTarget, Empty, TooLow, Cancelled, Hit, Loaded;
         public readonly string FighterComing, FightersComing, FighterDown, TheirFlares, SkyClear;
         public readonly string Flow, Nozzle, Temperature, Flaps, SpeedBrakeShort, Home, North, East, South, West;
 
@@ -71,6 +71,12 @@ namespace BlackHorizon.Hud
             Points = texts["hud.points"];
             Fire = texts["hud.fire"];
             Drop = texts["hud.drop"];
+            LetGo = texts["hud.letGo"];
+            LetGoTurn = texts["hud.letGoTurn"];
+            MoveMark = texts["hud.moveMark"];
+            TiltMark = texts["hud.tiltMark"];
+            ToDrop = texts["hud.toDrop"];
+            Cancel = texts["hud.cancel"];
             Warned = texts["hud.warned"];
             Incoming = texts["hud.incoming"];
             Turn = texts["hud.turn"];
@@ -84,6 +90,8 @@ namespace BlackHorizon.Hud
             NotReady = texts["hud.notReady"];
             NoTarget = texts["hud.noTarget"];
             Empty = texts["hud.empty"];
+            TooLow = texts["hud.tooLow"];
+            Cancelled = texts["hud.cancelled"];
             Hit = texts["hud.hit"];
             Loaded = texts["hud.loaded"];
             FighterComing = texts["hud.fighterComing"];

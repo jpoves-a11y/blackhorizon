@@ -13,6 +13,8 @@ namespace BlackHorizon.Controls
         public double throttleRate;
         public bool brake;
         public bool cannon;
+        /// <summary>Like the button on the glass it works when it is let go.</summary>
+        public bool bomb;
 
         public bool Steering => Math.Abs(pitch) > 0.02 || Math.Abs(roll) > 0.02 || Math.Abs(yaw) > 0.02;
     }
@@ -29,6 +31,10 @@ namespace BlackHorizon.Controls
         /// <summary>Gravity in the screen frame, or zero without a motion sensor.</summary>
         public Vec3d gravity;
         public HardwareInput hardware;
+        /// <summary>The player looks down through the view of the bomb. Meanwhile the aircraft flies on level by itself, in every scheme.</summary>
+        public bool aiming;
+        /// <summary>-1..1, where it turns meanwhile.</summary>
+        public double aimTurn;
     }
 
     /// <summary>
@@ -41,6 +47,8 @@ namespace BlackHorizon.Controls
         private const double WheelsSlow = 260;
         /// <summary>The least speed to fly away with once the wheels are up again, knots.</summary>
         private const double AwayKnots = 230;
+        /// <summary>Seconds until the joystick steers with full strength again after it has pushed the mark of the bomb about.</summary>
+        private const double BackInHand = 0.6;
 
         private readonly ControlSettings _settings;
         private readonly CruiseControl _cruise;
@@ -49,6 +57,8 @@ namespace BlackHorizon.Controls
         private bool _hadWheels;
         private bool _onGround;
         private bool _stopping;
+        private bool _wasAiming;
+        private double _inHand = 1;
 
         public ControlSettings Settings => _settings;
         public TouchControls Touch { get; }
@@ -64,6 +74,9 @@ namespace BlackHorizon.Controls
         public bool ArcadeActive => _settings.scheme == ControlScheme.Arcade;
         /// <summary>The player holds the brake.</summary>
         public bool Braking { get; private set; }
+        /// <summary>-1..1, onward and to the right: how joystick, keys or tilt push something over a map with the way ahead at the top.</summary>
+        public double PushAhead { get; private set; }
+        public double PushRight { get; private set; }
         /// <summary>The landing speed is looked after, until the player takes hold of the throttle.</summary>
         public bool AutomaticPower => ApproachPower.Active || ArcadeActive && _cruise.Landing;
         /// <summary>Left alone from here, the aircraft lands and comes to a stop by itself.</summary>
@@ -98,6 +111,9 @@ namespace BlackHorizon.Controls
             ApproachPower.Reset();
             _cruise.Reset(t.throttle);
             _wasArcade = ArcadeActive;
+            _wasAiming = false;
+            _inHand = 1;
+            PushAhead = PushRight = 0;
             _onGround = t.weightOnWheels;
             Last = new PilotInput { throttle = t.throttle, gearDown = gearDown };
         }
@@ -109,6 +125,8 @@ namespace BlackHorizon.Controls
             bool near = f.runway.valid && Vec3d.Distance(f.runway.aim, f.state.position) < WheelsNear;
             Touch.SetContext(onGround, GearDown || GearWaiting, near || t.calibratedKnots < WheelsSlow);
             Gyro.Update(f.gravity, _settings, dt);
+            ReadPush(f.hardware);
+            _inHand = f.aiming ? 0 : Math.Min(1, _inHand + dt / BackInHand);
 
             if (f.hardware.throttleRate != 0)
             {
@@ -131,16 +149,47 @@ namespace BlackHorizon.Controls
             {
                 FlyArcade(f, leverHeld, ref input, dt);
             }
+            else if (f.aiming)
+            {
+                if (!_wasAiming)
+                {
+                    Arcade.Hold(f.state, onGround);
+                    Landing.Reset();
+                }
+
+                Arcade.Update(f, Landing, Onward(f), guarded: true, ref input, dt);
+            }
             else
             {
                 Steer(f, onGround, ref input);
+                double hand = SimMath.SmoothStep(0, 1, _inHand);
+                input.pitch *= hand;
+                input.roll *= hand;
             }
 
             _wasArcade = ArcadeActive;
+            _wasAiming = f.aiming;
             Brakes(f, onGround, ref input);
             Last = input;
             return input;
         }
+
+        // The thumb up the glass, the key for "nose down" and the far edge of the phone tilted away all mean onward.
+        private void ReadPush(in HardwareInput h)
+        {
+            int flip = _settings.invertPitch ? -1 : 1;
+            bool tilt = _settings.scheme == ControlScheme.Gyroscope;
+            double right = h.Steering ? SimMath.Clamp(h.roll + h.yaw, -1, 1) : tilt ? Gyro.Roll : Touch.ThumbRight;
+            double ahead = -flip * (h.Steering ? h.pitch : tilt ? Gyro.Pitch : Touch.ThumbPull);
+            double far = Math.Sqrt(right * right + ahead * ahead);
+            // The way is free in every direction, so only how far out the thumb is gets shaped.
+            double shaped = far < 1e-6 ? 0 : tilt && !h.Steering ? 1
+                : SimMath.Expo(SimMath.DeadZone(Math.Min(1, far), _settings.stickDeadZone), _settings.stickCurve) / far;
+            PushAhead = ahead * shaped;
+            PushRight = right * shaped;
+        }
+
+        private static ArcadeDemand Onward(in ControlFrame f) => new ArcadeDemand { turn = f.aimTurn, agility = 1 };
 
         private void FlyArcade(in ControlFrame f, bool leverHeld, ref PilotInput input, double dt)
         {
@@ -159,9 +208,16 @@ namespace BlackHorizon.Controls
             }
 
             // Whichever joystick the player holds, on the glass or in the hand, says the same thing.
-            ArcadeDemand demand = f.hardware.Steering
+            ArcadeDemand demand = f.aiming ? Onward(f) : f.hardware.Steering
                 ? ArcadeDemand.From(SimMath.Clamp(f.hardware.roll + f.hardware.yaw, -1, 1), f.hardware.pitch, _settings, Landing.Share)
                 : ArcadeDemand.From(Touch.ThumbRight, Touch.ThumbPull, _settings, Landing.Share);
+            if (!f.aiming)
+            {
+                double hand = SimMath.SmoothStep(0, 1, _inHand);
+                demand.turn *= hand;
+                demand.climb *= hand;
+            }
+
             bool wheels = GearDown || GearWaiting;
             if (_hadWheels && !wheels && !leverHeld && Touch.Throttle.Value < CruiseControl.Lever(AwayKnots, Touch.Throttle.Gate))
             {
@@ -197,7 +253,7 @@ namespace BlackHorizon.Controls
                 _stopping = _cruise.Landing;
             }
 
-            Arcade.Update(f, Landing, demand, _settings.groundGuard, ref input, dt);
+            Arcade.Update(f, Landing, demand, _settings.groundGuard || f.aiming, ref input, dt);
         }
 
         private void Steer(in ControlFrame f, bool onGround, ref PilotInput input)

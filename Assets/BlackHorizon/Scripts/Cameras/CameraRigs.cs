@@ -23,6 +23,10 @@ namespace BlackHorizon.Cameras
         public bool falling;
         /// <summary>Metres per second, as it blows near the ground.</summary>
         public Vec3d wind;
+        /// <summary>The place on the ground that the view of the bomb shows.</summary>
+        public Vec3d mark;
+        /// <summary>How far to the right of the middle it shall appear, in halves of the height of the picture: where no thumb is in the way.</summary>
+        public double markRight;
         public IGroundModel ground;
     }
 
@@ -337,6 +341,72 @@ namespace BlackHorizon.Cameras
             Vec3d position = ChaseCamera.AboveGround(s.position + from * Distance, s.ground, 0.7);
             Quatd attitude = Quatd.FromAxisAngle(new Vec3d(0, 0, 1), -Aside) * FlybyCamera.LookAlong(s.position - position);
             return new CameraPose { position = position, attitude = attitude, fovDeg = 40 };
+        }
+    }
+
+    /// <summary>
+    /// Hangs in the air behind the mark of the bomb and looks down on it, with the way the aircraft flies up the screen. The mark runs
+    /// a little ahead of the view when the player pushes it, so that one sees it move.
+    /// </summary>
+    public sealed class BombCamera : ICameraRig
+    {
+        /// <summary>How steeply it looks down, radians. Where a hill is in the way it goes higher.</summary>
+        private const double Down = 0.82;
+        private const double Steepest = 1.35;
+        private const double OverHills = 0.12;
+        /// <summary>It hangs so far away, compared with how far the aircraft is, but always close enough to recognise a target.</summary>
+        private const double Share = 0.16;
+        private const double Nearest = 200;
+        private const double Farthest = 380;
+        /// <summary>It looks this far past the mark, as a share of its distance: what comes is worth more room than what has gone by.</summary>
+        private const double Beyond = 0.1;
+        private const double View = 48;
+        private const double Follow = 6;
+
+        private Vec3d _mark;
+        private double _heading;
+        private double _distance;
+        private double _down;
+
+        public void Reset(in CameraSubject s)
+        {
+            _mark = s.mark;
+            _heading = Heading(s, 0);
+            _distance = Distance(s);
+            _down = Clear(s, _mark);
+        }
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            _mark = Vec3d.Lerp(_mark, s.mark, 1 - Math.Exp(-Follow * dt));
+            _heading += SimMath.WrapPi(Heading(s, _heading) - _heading) * (1 - Math.Exp(-3 * dt));
+            _distance = SimMath.Damp(_distance, Distance(s), 2, dt);
+            _down = SimMath.Damp(_down, Clear(s, _mark), 5, dt);
+            var ahead = new Vec3d(Math.Cos(_heading), Math.Sin(_heading), 0);
+            Vec3d position = _mark - ahead * (_distance * Math.Cos(_down)) + new Vec3d(0, 0, -_distance * Math.Sin(_down));
+            position = ChaseCamera.AboveGround(position, s.ground, 15);
+            Quatd aside = Quatd.FromAxisAngle(new Vec3d(0, 0, 1), -Math.Atan(s.markRight * Math.Tan(0.5 * View * SimMath.Deg2Rad)));
+            return new CameraPose { position = position, attitude = FlybyCamera.LookAlong(_mark + ahead * (Beyond * _distance) - position) * aside, fovDeg = View };
+        }
+
+        private static double Heading(in CameraSubject s, double before)
+            => s.velocity.x * s.velocity.x + s.velocity.y * s.velocity.y > 1 ? Math.Atan2(s.velocity.y, s.velocity.x) : before;
+
+        private static double Distance(in CameraSubject s) => SimMath.Clamp(Share * Vec3d.Distance(s.position, s.mark), Nearest, Farthest);
+
+        // As steep as it takes to look over the hills behind the mark.
+        private double Clear(in CameraSubject s, in Vec3d mark)
+        {
+            double down = Down;
+            const int Looks = 8;
+            for (int i = 1; i <= Looks && s.ground != null; i++)
+            {
+                double back = _distance * i / Looks;
+                double rise = s.ground.Elevation(mark.x - back * Math.Cos(_heading), mark.y - back * Math.Sin(_heading)) + mark.z;
+                down = Math.Max(down, Math.Atan2(rise, back) + OverHills);
+            }
+
+            return Math.Min(down, Steepest);
         }
     }
 

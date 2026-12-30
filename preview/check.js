@@ -101,7 +101,7 @@ class Phone {
       const { bridge } = window.preview.game;
       for (let i = 0; i < pictures; i++) {
         if (bridge.Fight()[number] > 0) return true;
-        bridge.Frame(1 / 60, 0, 0, 0, 0.1, 0, 0, 0, false, false);
+        bridge.Frame(1 / 60, 0, 0, 0, 0.1, 0, 0, 0, false, false, false);
       }
       return false;
     }, [pictures, number]);
@@ -139,11 +139,34 @@ class Phone {
         const limit = v => Math.max(-1, Math.min(1, v)), slope = Math.max(-0.3, Math.min(0.3, Math.atan2(goal[1] - up, far)));
         const climb = loose ? 0 : limit((slope - Math.asin(fy)) * 2), side = loose ? 0 : limit(Math.atan2(Math.sin(turn), Math.cos(turn)) * 1.6);
         if (s[AT.step] >= step || far < near || s[AT.knots] < slow) return true;
-        game.bridge.Frame(1 / 60, 0, 0, 0, climb, side, 0, 0, false, false);
+        game.bridge.Frame(1 / 60, 0, 0, 0, climb, side, 0, 0, false, false, false);
         if (bit >= 0 && game.bridge.Fight()[6] >> bit & 1) return true;
       }
       return false;
     }, [kinds, above, place, loose, button, step, near, slow]);
+  }
+
+  /** Waits until the picture comes from this camera, as in CAMERA of the page. */
+  async view(camera, what) {
+    await this.page.waitForFunction(wanted => window.preview.game.state[window.preview.AT.camera] === wanted, camera, { timeout: 5000 })
+      .catch(() => { throw new Error(`no ${what}`); });
+  }
+
+  /** With the button of the bomb held: pushes its mark towards the nearest model of a kind until it sticks to a target. Faster than the clock. */
+  aim(kind) {
+    return this.page.evaluate(kind => {
+      const { game, AT } = window.preview, s = game.state, first = [...game.fightCounts].slice(0, kind).reduce((a, b) => a + b, 0);
+      for (let frame = 0; frame < 1200; frame++) {
+        const [east, , north, on] = game.bridge.Mark();
+        if (on >= 0) return true;
+        const all = Array.from({ length: game.fightCounts[kind] }, (_, i) => game.fightModels.subarray((first + i) * 8, (first + i) * 8 + 3));
+        const [de, dn] = all.map(m => [m[0] - east, m[2] - north]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
+        const [fx, , fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), flat = Math.hypot(fx, fz), hard = 1 / Math.max(200, Math.hypot(de, dn));
+        const ahead = (de * fx + dn * fz) / flat * hard, right = (de * fz - dn * fx) / flat * hard;
+        game.bridge.Frame(1 / 60, 0, 0, 0, -ahead, right, 0, 0, false, false, false);
+      }
+      return false;
+    }, kind);
   }
 
   /** Step of the guided flight, as in GuideStep. */
@@ -156,6 +179,8 @@ const expect = (what, holds) => { if (!holds) throw new Error(what); };
 const [CANNON, MISSILE, BOMB, FLARES] = [0, 1, 2, 3], [STANDING, COMING, DOWN] = [5, 7, 8], IN_THE_AIR = 2;
 /** Places in the list of models that the core counts: what can be aimed at. */
 const ON_THE_GROUND = [2, 3, 4, 5, 6], DEPOT = 5, FIGHTER = 12;
+/** Views, as in CameraMode. */
+const CHASE = 0, FROM_THE_BOMB = 5;
 /** Steps of the guided flight, as in GuideStep. */
 const STEP = { raiseGear: 4, steer: 5, cannon: 7, missile: 8, flares: 9, bomb: 10, home: 11, lowerGear: 13, final: 14, brake: 15 };
 /** East, up, north: beside the lighthouse, west of the runway in line with it, and its far end. */
@@ -241,6 +266,28 @@ const CHECKS = {
       await wait(250);
       expect(`${name}: ${before} before, ${(await phone.fight())[weapon]} after`, (await phone.fight())[weapon] === before - 1);
     }
+  },
+
+  async 'holding the bomb shows the ground below, sliding away cancels it, and letting go drops it on the mark'(phone) {
+    await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
+    const [, , before, , , standing] = await phone.fight();
+    await phone.down(3, 'Bomb');
+    await phone.view(FROM_THE_BOMB, 'view of the bomb');
+    await phone.drag(3, 'Bomb', -110, 0);
+    await phone.view(CHASE, 'way back after sliding away');
+    await phone.up(3);
+    await wait(300);
+    expect('a bomb fell although the finger slid away', (await phone.fight())[BOMB] === before);
+    expect('no depot found', await phone.fly({ kinds: [DEPOT], above: 450, near: 3000 }));
+    await phone.down(3, 'Bomb');
+    await phone.view(FROM_THE_BOMB, 'view of the bomb');
+    expect('a bomb fell although the button was held', (await phone.fight())[BOMB] === before);
+    expect('the mark does not reach the depot', await phone.aim(DEPOT));
+    await phone.up(3);
+    await phone.view(CHASE, 'way back after letting go');
+    expect('no bomb fell', (await phone.fight())[BOMB] === before - 1);
+    for (let i = 0; i < 90 && (await phone.fight())[STANDING] === standing; i++) await phone.wait(10);
+    expect('the depot still stands', (await phone.fight())[STANDING] < standing);
   },
 
   async 'the missile leaves once its button is green, and destroys something'(phone) {

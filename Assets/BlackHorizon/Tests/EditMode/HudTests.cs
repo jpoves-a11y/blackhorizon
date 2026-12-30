@@ -219,6 +219,59 @@ namespace BlackHorizon.Tests
             Assert.That(warned, hostile ? Is.GreaterThan(72) : Is.EqualTo(0), "times that it aimed at the player");
         }
 
+        // How the view of the bomb works, in two lines: on the glass, on no control, and never across the words that say to dodge.
+        [Test]
+        public void Lines_about_the_bomb_keep_clear_of_everything_else([Values] ControlScheme scheme, [Values] bool leftHanded, [Range(0, 5)] int screen, [Values] bool hostile)
+        {
+            ScreenLayout layout = Screens[screen];
+            TouchControls touch = Glass(layout, scheme, leftHanded);
+            HudFrame frame = Frame(layout, touch.Widgets);
+            var ground = new FlatGround();
+            var battle = new Battle(TestData.LoadWeapons(), new[] { new TargetSite(TargetKind.Launcher, 1500, 0, 0) }, ground);
+            for (int i = 0; i < 20; i++)
+            {
+                battle.Update(new PlayerState
+                {
+                    position = frame.position, velocity = frame.velocity, attitude = frame.attitude, height = 900, flying = true, peaceful = !hostile, aiming = true,
+                }, 1 / 60.0);
+            }
+
+            Assert.That(battle.Danger.Any, Is.EqualTo(hostile));
+            foreach (string language in new[] { "en", "es" })
+            {
+                var display = new CombatDisplay { Words = new HudWords(TestData.Texts(language)) };
+                CanvasVertex[] Picture(bool explain)
+                {
+                    var canvas = new VectorCanvas(16384);
+                    display.Draw(canvas, frame, new CombatFrame
+                    {
+                        battle = battle, ground = ground, flying = true, aiming = true, explain = explain, tilt = scheme == ControlScheme.Gyroscope,
+                    });
+                    return Vertices(canvas).ToArray();
+                }
+
+                CanvasVertex[] without = Picture(false), with = Picture(true);
+                int from = 0;
+                while (from < without.Length && with[from].x == without[from].x && with[from].y == without[from].y)
+                {
+                    from++;
+                }
+
+                CanvasVertex[] lines = with.Skip(from).Take(with.Length - without.Length).ToArray();
+                if (!hostile || scheme != ControlScheme.Advanced)
+                {
+                    Assert.That(lines, Is.Not.Empty, "only between the advanced controls there is no room for both");
+                }
+
+                foreach (CanvasVertex v in lines)
+                {
+                    Assert.That(touch.Widgets.Where(w => Under(w, v.x, v.y)), Is.Empty, $"{v.x:0} {v.y:0}");
+                    Assert.That(v.x, Is.InRange(layout.Left, layout.Right));
+                    Assert.That(v.y, hostile ? Is.LessThan(layout.CentreY + 0.235 * layout.height - 30) : Is.LessThan(frame.free.readings - 40));
+                }
+            }
+        }
+
         [Test]
         public void Figures_follow_the_display()
         {

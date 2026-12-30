@@ -14,7 +14,7 @@ export const AT = {
   beam: 120, beamFrom: 121, beamDirection: 124, targets: 127, ownLamps: 128, wounds: 400, bones: 512,
 };
 
-export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4 };
+export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4, bomb: 5 };
 
 export const CUES = ['click', 'throttleGate', 'throttleGateThrough', 'gearMoving', 'gearLocked', 'gearBlocked', 'liftoff', 'touchdown', 'scrape', 'overStress',
   'crash', 'landed', 'guideStep', 'pauseRequested', 'warning', 'partLost', 'debris', 'repaired', 'cannonShot', 'missileAway', 'bombAway', 'flaresAway', 'lockedOn',

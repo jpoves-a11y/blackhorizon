@@ -588,7 +588,8 @@ namespace BlackHorizon.Combat
             }
 
             _burst[foe] = 0;
-            bool fighter = Foes.InTheAir(foe), turns = _turnRate > Turning;
+            // Whoever aims a bomb cannot swerve, so the turrets take it as if one did.
+            bool fighter = Foes.InTheAir(foe), turns = _turnRate > Turning || player.aiming && !fighter;
             double chance = fighter ? turns ? Config.fighters.turning : Config.fighters.steady : turns ? rules.turning : rules.steady;
             if (_dice.NextDouble() < chance * _level.luck)
             {

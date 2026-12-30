@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BlackHorizon.Cameras;
+using BlackHorizon.FlightPhysics;
 using BlackHorizon.World;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -35,10 +36,12 @@ namespace BlackHorizon.Game.Rendering
         /// <summary>Share of the ground around the viewer that is there. Exactly one when nothing is missing, not even detail.</summary>
         public float Loaded => _streamer.PendingCount == 0 ? 1 : Mathf.Min(0.99f, _streamer.LoadedCount / UsualCount);
 
+        /// <param name="also">A second place that wants the same detail, or nothing.</param>
         /// <param name="uploads">How many finished chunks may be handed to the graphics chip in this frame.</param>
-        public void Update(in CameraPose viewer, double detail, int uploads)
+        public void Update(in CameraPose viewer, Vec3d? also, double detail, int uploads)
         {
             _streamer.DetailFactor = detail;
+            _streamer.Also = also;
             _streamer.Update(viewer.position.x, viewer.position.y, -viewer.position.z);
             while (uploads-- > 0 && _builder.TryCollect(out ChunkMesh chunk))
             {
