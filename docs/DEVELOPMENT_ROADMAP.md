@@ -8,8 +8,8 @@ Current position: **Milestone 1.** Its code and content are written and tested a
 and without a phone. It is finished once the criteria that need both are met. The state of each one is in
 [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md).
 
-In progress next to it: the three steps of the third report from the log. Step 1 (accidents) and step 2 (weapons and targets on the
-ground) are done; step 3, opponents in the air, is planned under [Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
+Done next to it: the three steps of the third report from the log, which are accidents (step 1), weapons and targets on the ground (step 2)
+and enemy fighters (step 3). What was built and what is still open stands under [Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
 
 ## Rules for every milestone
 
@@ -38,21 +38,22 @@ One aircraft, one airfield, one stretch of coast. Take off, fly, land.
 
 ## Milestone 2: aircraft and combat
 
-First task: split `FlightSession` into a `Theatre` that owns all aircraft and a session that is one pilot's view of it.
+First task: split `FlightSession` into a `Theatre` that owns all aircraft and a session that is one pilot's view of it. Wingmen need it. The
+enemy fighters do without: they belong to the arcade fight and follow simple rules of their own.
 
 | Part | Exit criterion |
 | --- | --- |
 | Aircraft systems | Component damage changes handling (airframe: done); five emergencies can be flown to a landing |
-| Second and third aircraft | Levanter and Korshun pass their own test cards and feel different in a blind test |
+| Second and third aircraft | Levanter and Korshun pass their own test cards and feel different in a blind test. The Korshun exists as an opponent, not yet as an aircraft to fly |
 | Cockpit | Gear, lights, autopilot, radio and display pages work by touching them |
-| Combat | Cannon, missile, bomb and flares with the simple rules of an arcade game. Against targets on the ground: done. Against opponents in the air |
-| Opponents | Recruit and Regular tiers; a player who manages energy beats one who does not |
+| Combat | Cannon, missile, bomb and flares with the simple rules of an arcade game, against targets on the ground and fighters in the air: done |
+| Opponents | Waves of fighters on three levels, Easy, Normal and Hard: done. Whoever dodges well survives on Easy: done |
 | Wingman | Formation, four orders, survives without help |
 | Interface | Combat display and damage display: done. Hangar with loadout |
 | Training | Four lessons with grading |
 
-**Main risk:** opponents that cheat or look foolish. Mitigation: opponents fly the same flight model through the same control
-inputs as the player, and are tested in headless tournaments before anyone sees them.
+**Main risk:** opponents that cheat or look foolish. Mitigation: they keep to limits of speed, turn and climb that the player's aircraft beats,
+they take turns and show what they are about to do, and hundreds of whole fights run as a test before anyone sees them.
 
 ### Steps 2 and 3 of the third report: weapons and opponents
 
@@ -79,7 +80,7 @@ Agreed with the player on 2026-12-29, after step 1. The handling stays as it is:
 | **Flares:** three times out of four a missile goes for them instead | `Combat/Battle.cs` |
 | Everything comes back by itself in flight, and at once when the aircraft stands at the base | `Combat/WeaponStock.cs`, `FlightSession` |
 | **Thirteen targets** on the two islands without a village and at sea: two radars, two launchers, three gun turrets, three depots and three boats that drive in circles. They have health, burn when they are destroyed and leave wrecks. One can fly into them | `Combat/Targets.cs`, `Combat/TargetSet.cs`, `Gameplay/FlightObstacles.cs`, `tools/art/combat_kit.py` |
-| **They answer.** A launcher aims for three seconds, twice as long once the radar of its island is gone. Then one missile comes, never two at a time. A turn of 30 degrees within its last three seconds dodges it. Turrets fire in bursts and hit someone who turns five times less often. Nobody shoots during the guided flight | `Combat/Battle.cs` |
+| **They answer.** A launcher aims for three seconds, twice as long once the radar of its island is gone. Then one missile comes, never two at a time. A turn of 30 degrees within its last three seconds dodges it, 18 on Easy and 45 on Hard. Turrets fire in bursts and hit someone who turns five times less often. Nobody shoots during the guided flight | `Combat/Battle.cs` |
 | Warnings of one or two words, an arrow towards what comes, beeps that get faster | `Hud/CombatDisplay.cs`, `Gameplay/CombatDirector.cs` |
 | Points in flight; targets destroyed and missiles dodged in the record; a loss card that says what brought the aircraft down | `PilotLog`, `LossReport` |
 | An easy flight display as the default: speed, height and direction in a row, in km/h and metres, then only what matters at the moment, and nothing under a thumb. The transparency can be set. The display of before is called "Full" in the settings | `Hud/EasyReadouts.cs`, `Hud/FreeSpace.cs`, `Hud/DisplaySettings.cs` |
@@ -89,22 +90,39 @@ rate and shells with a path of their own. What was built is simpler: circles, cl
 a drawn curve. It is easier to play, easier to tune and the same at every frame rate.
 
 Still open: nobody has played it on a phone, so every number is a first guess. The sounds are placeholders that were measured and never heard.
-The guided flight does not teach the weapons yet; that is part of step 3.
 
-**Step 3: opponent fighters**
+**Step 3: enemy fighters. Done.**
 
-| What the player gets | How |
+| What the player gets | Where it is |
 | --- | --- |
-| The VK-27 Korshun: two engines far apart, two tall square fins, colours of its own, smoke that gives it away. It breaks by parts like the Kestrel | `tools/art/build_korshun.py`, reusing `meshkit.py` and `kestrel_airframe.Foil`; `tools/data/build_korshun_config.py` with every estimate marked as one, breakable parts included |
-| Waves in every flight: the first one alone once the player is in the air, then pairs, with pauses, never more than three at once. None during take-off and landing, none behind the menus | `Gameplay/WaveDirector.cs` |
-| They patrol, chase, fire cannon and missiles with the rules of step 2, drop flares, and can be collided with | New assembly `Scripts/Pilots`: they fly the same `AircraftSimulation` with the same `ArcadePilot` as the player, ground guard on |
-| Guided first flight: after the lighthouse, cannon, missile, flares and bomb against real opponents, then back to base | New steps in `FlightGuide.cs` between `Lighthouse` and `ReturnToBase`; adjust `GUIDE_DONE` in `preview/web/main.js` and every comparison with `GuideStep` |
-| Difficulty in the settings: Easy (the default), Normal, Hard. On Easy the first hit does not bring the player down | A settings field with a default |
-| The loss card and the record also count the opponents downed | A `PilotLog` field with a default |
+| **The VK-27 Korshun:** two engines far apart, two tall square fins, dark blue-grey with orange marks, and a band of smoke that gives it away. Shot down, it loses a wing, burns, tumbles and hits the ground | `tools/art/korshun.py`, `Gameplay/CombatModels.cs`, `Gameplay/CombatLights.cs`, `Effects/CombatEffects.cs` |
+| **Waves in every flight.** The first fighter comes alone, twelve seconds after the wheels are up. Then they come in pairs, on Hard also in threes, with a pause after each wave. None comes during take-off and landing or behind the menus | `Combat/WaveClock.cs`, `Combat/BattleFoes.cs` |
+| **They are easy to find.** They overtake the player and then stay ahead, fast when they are behind and slow when they are in front. They lean into their turns, turn away when they have been in the circle for too long, fly over every hill, and go home after 100 seconds. Far away they are drawn up to 2.6 times as big as they are, because on a phone they would be dots | `Combat/FighterSet.cs`, `Combat/Fighter.cs`, `Gameplay/CombatModels.cs` |
+| **Nothing new to learn.** Circle, ring, cannon and missile work as they do against targets on the ground. While fighters are about, the arrow shows the way to the nearest of them, and targets on the ground count only inside the circle | `Combat/AimCircle.cs`, `Combat/FoeList.cs` |
+| **They take turns with the player.** Before each attack a fighter has been ahead for some seconds, where one can aim at it; only somebody who always turns away from them is attacked without that. One of them attacks at a time, with a burst from close by, or with a missile after a warning of 2.5 seconds. A turn dodges it and flares catch it, as with the missiles of the launchers. A fighter turns away from the player's missile, and sometimes its own flares catch it. One can fly into them | `Combat/BattleFoes.cs` |
+| **Three levels** in the settings: Easy at the start, Normal, Hard. They change what a hit costs, how often a burst hits, how tough the fighters are, how tightly they turn, how often their flares help, how long they rest, how many come, and how far one has to turn to dodge a missile. The warnings are the same on all three | `Data/Combat/weapons.json`, `Gameplay/GameSettings.cs` |
+| **The guided flight teaches every weapon** after the lighthouse. A fighter that does no harm leads towards a depot, for cannon and missile. Then comes a missile that never hits, for the flares, and the depot, for the bomb. The button of the lesson lights up, the message stands between the thumbs, and a step that nobody does ends by itself | `Gameplay/FlightGuide.cs`, `Hud/FreeSpace.cs` |
+| Fighters shot down in the record and on the card of the loss | `PilotLog`, `LossReport` |
+| Three sounds: fighters are coming, one flies past, the sky is clear again | `tools/audio/build_sounds.py` |
 
-Code: `Gameplay/Theatre.cs` owns all aircraft, weapons, targets and pieces, and `FlightSession` stays the player's view of it, the first
-task of this milestone. `renderer.js` and `AirframeView.cs` learn to draw several skinned aircraft, and `DebrisField` to tell which model
-a piece belongs to.
+This is simpler than first planned, like step 2. The plan had opponents that fly the player's flight model with an autopilot, with a data file for the
+aircraft and a `Theatre` above it all. What was built are actors: each has a mood, flies to a goal that fits it, and keeps to limits of speed, turn and
+climb. They cannot lose control, and a few numbers tune them. With three of them the rules of the whole game take about a tenth of a millisecond per
+picture in the preview, no more than without.
+
+What was checked at the end:
+
+| Check | Result |
+| --- | --- |
+| 360 simulated fights of two minutes with a player who flies straight on, one who flies wildly and one who fights: 270 over the islands on all three levels, 90 between the mountains on Normal | No fighter flew into the ground, and two of them were never closer to each other than 57 m |
+| The player who fights | Shoots down 146 of 150 fighters on Easy, 150 of 166 on Normal, 170 of 219 on Hard. The first one of a wave falls after 9 to 11 seconds |
+| A player who flies straight on and does nothing about full waves | Is attacked 4 times in 100 seconds on Easy, 5 times on Normal, 6 times on Hard, and the hits cost 0.5, 1.2 and 2.3 times the strength of a part. Nobody attacks before it has been ahead, in the picture |
+| A player on Easy who only dodges | Is not hit once in three flights of four minutes |
+| Letting go for a landing with the ground guard off: 1,500 approaches after random manoeuvres, half of them with fighters about | In 736 the game said that it would land by itself, and it landed in 735. In the last one a wing was about to touch a hill already |
+| The whole guided flight from the menu to the card of the landing, a missile against a fighter of a wave, the place of every message in both languages, the choice of the level, all with real touches on the buttons and on three sizes of phone | `preview/check.js`, 33 checks |
+| Garbage in flight | None |
+
+Still open: the same as for step 2. Nobody has played against them on a phone or heard them, so the levels are a first guess.
 
 **For every step**
 
@@ -117,7 +135,7 @@ a piece belongs to.
 - Checks: tests for every weapon and target; hundreds of simulated fights in which no opponent crashes by itself; a player who dodges
   well survives on Easy; the letting-go check of the milestone 1 report again with the ground guard off; frame time with three
   opponents; touches on the joystick and a weapon at the same time; buttons that do not overlap on small screens; the whole first flight
-  with opponents. After step 2, `preview/check.js` presses every new button on three sizes of phone.
+  with opponents. `preview/check.js` presses every new button on three sizes of phone.
 
 ## Milestone 3: world and airbase
 
@@ -215,3 +233,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | Report: the pause button of the preview did nothing in flight. It never had: at the start of a frame the page emptied the list of events, and with it everything that touches had raised since the last frame. Corrected, and `preview/check.js` now presses the buttons in a browser on three sizes of phone |
 | 2026-12-29 | **Step 2 is done:** weapons and targets on the ground, in Unity and in the preview. The rules are those of an arcade game, circles, clocks and chances, and simpler than first planned |
 | 2026-12-29 | Report: the display should be easier, simpler, intuitive and a little more transparent. A new easy display is the default, in km/h and metres, one thing at a time and nothing under a thumb. The one of before is "Full" in the settings, next to a slider for the transparency |
+| 2026-12-29 | **Step 3 is done:** enemy fighters in waves, on three levels, in Unity and in the preview, and a guided flight that teaches the weapons. Simpler than first planned: the fighters are actors with moods and do not fly the player's flight model. Pictures of it showed two faults, both corrected: the first fighter attacked from behind before one had ever seen it, and at 500 metres it was a dot |

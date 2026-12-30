@@ -38,7 +38,7 @@ where the aircraft is physically different: rotors, propeller wash, thrust vecto
 | **AF-7 Kestrel** | Light single-engine fighter | AERIS | M1 | Flying |
 | AF-9 Levanter | Twin-engine delta-canard fighter | AERIS | M2 | Target |
 | AN-11 Stormpetrel | Twin-engine carrier fighter | AERIS | M2 | Target |
-| VK-27 Korshun | Twin-engine light fighter | VARKOS | M2 | Target |
+| VK-27 Korshun | Twin-engine light fighter | VARKOS | M2 | An opponent to fight against, with a model and the simple rules of the [arcade fight](GAME_DESIGN_DOCUMENT.md#enemy-fighters). As an aircraft to fly: target |
 | ATL-4 Drover | Four-propeller tactical transport | AERIS, CIVITAS | M3 | Target |
 | AUH-6 Shepherd | Utility helicopter | AERIS, CIVITAS | M3 | Target |
 | AE-3 Lantern | Early-warning aircraft | AERIS | M3, AI only at first | Target |
@@ -127,7 +127,7 @@ water less, and a blow that is shared by several parts counts less for each.
 | Flaps | Automatic with gear | Damage, asymmetric failure |
 | Speed brake | Yes | |
 | Flight display | An easy form in km/h and metres, a full one with all instruments, marks for the fight | |
-| Weapons | Cannon with 240 shots, four missiles, four bombs, six flares. All of them come back in flight. Rules of an arcade game, see the [design document](GAME_DESIGN_DOCUMENT.md#7-combat) | Against opponents in the air: M2 |
+| Weapons | Cannon with 240 shots, four missiles, four bombs, six flares. All of them come back in flight. Rules of an arcade game, see the [design document](GAME_DESIGN_DOCUMENT.md#7-combat) | More kinds of missile and bomb, chosen in the hangar |
 | Cockpit | Working displays, animated stick and throttle | Touchable switches, damage |
 
 ### Cockpit
@@ -148,7 +148,7 @@ handling column.
 | --- | --- | --- | --- | --- | --- |
 | **AF-9 Levanter** | 15.9 × 10.9 m | 11,000 kg | 2 × 60/90 kN | Mach 2.0 | Best climb in the game, very high turn rate, bleeds speed quickly if forced |
 | **AN-11 Stormpetrel** | 17.1 × 12.0 m | 11,500 kg | 2 × 49/79 kN | Mach 1.7 | Controllable at 35° angle of attack, precise at 130 kt, weak above Mach 1.2 |
-| **VK-27 Korshun** | 17.3 × 11.4 m | 11,000 kg | 2 × 50/81 kN | Mach 2.2 | Strong first turn, short range, smoky engines that give it away |
+| **VK-27 Korshun** | 17.5 × 11.4 m | 11,000 kg | 2 × 50/81 kN | Mach 2.2 | Strong first turn, short range, smoky engines that give it away |
 | **VK-35 Zimorodok** | 21.9 × 15.3 m | 18,400 kg | 2 × 86/142 kN | Mach 2.2 | Heavy but able to point its nose at zero speed; loses energy when it does |
 | **VK-33 Baklan** | 21.2 × 14.7 m | 19,600 kg | 2 × 75/125 kN | Mach 1.9 | Long range, slow roll |
 | **AF-21 Merrow** | 15.7 × 10.7 m | 13,300 kg | 1 × 125/190 kN | Mach 1.6 | Average agility, excellent sensors, fights best unseen |
@@ -168,7 +168,7 @@ Engine figures are dry/maximum thrust per engine. "Mach 0.75" and similar are op
 | Kestrel | Chin intake with a splitter, cropped wing blended into the body, single fin, two small ventral fins |
 | Levanter | Foreplanes level with the canopy, curved twin belly intake, leading edge with a single notch |
 | Stormpetrel | Long leading-edge extensions, twin fins canted 20° and placed forward of the tailplanes, folding wings |
-| Korshun | Two widely separated engine nacelles, intakes under the wing root, tall square fins |
+| Korshun | Two widely separated engine nacelles, intakes under the wing root, tall square fins, orange marks |
 | Zimorodok | Drooped nose, very large wing, long tail boom between the engines |
 | Merrow | Faceted chines, trapezoidal wing, no straight right angles |
 | Halcyon | Forward-swept outer wing, single dorsal intake, bare composite panels and orange test markings |

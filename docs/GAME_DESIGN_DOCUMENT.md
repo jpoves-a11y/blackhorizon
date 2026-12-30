@@ -44,6 +44,7 @@ The identity that is ours: information is the enemy's weapon. Displays can lie, 
 | 0 | Opens the game. The aircraft is on the runway in the evening sun, engine running. One prompt: push the throttle | There is no menu between them and flying |
 | 1 | Pushes the throttle up; the aircraft takes off | Throttle, gear |
 | 3 | Flies along the coast to a lighthouse, low | Roll, camera, speed |
+| 4 | Tries the cannon and a missile on a fighter that does no harm, flares on a missile that never hits, a bomb on a depot | What is in the circle can be hit. One button at a time |
 | 6 | Turns to the runway, taps the gear, lets go and is brought down | How a landing looks. Doing it by hand comes later |
 | 9 | Chooses name, callsign, control scheme and helmet | Who they are |
 | 12 | Walks through the squadron building | Where missions, people and aircraft are |
@@ -178,8 +179,8 @@ moved them. Warnings and what should be pressed now are never transparent.
 This is an arcade game: weapons are simple game mechanics in an invented world, with numbers chosen for fun. They imitate no real equipment or
 tactics.
 
-**What can be played today**, against thirteen targets on two islands and at sea. A circle around the flight path is all the aiming there is; the
-game picks the target.
+**What can be played today**, against thirteen targets on two islands and at sea, and against enemy fighters in the air. A circle around the flight
+path is all the aiming there is; the game picks the target.
 
 | Button | What it does | What the player has to do |
 | --- | --- | --- |
@@ -193,8 +194,29 @@ wrecks. A launcher shows three seconds before that it aims, and a hard turn just
 far less often than someone who flies straight on. A radar that is gone makes the launcher of its island slower. The first hit never brings the
 aircraft down.
 
-**Planned:** the same weapons against opponents in the air, as the next step. Later ones are variations made of the same few pieces, circle, ring,
-clock and chance, so that nobody has to learn anything new to use them:
+### Enemy fighters
+
+They come in every flight, the first one alone, then two, and on Hard three, with a pause after each wave. During take-off and landing nobody comes.
+They seek the fight, so that nobody has to search for them: they overtake the player, stay ahead where the circle can catch them, and leave a band of
+smoke. The farther away they are, the more the picture enlarges them, up to 2.6 times, so that one sees on a phone what one shoots at. The four
+buttons do to them what they do to everything else.
+
+It is a game of turns. First a fighter is ahead for some seconds, and the player can aim at it. Then it may attack. Whoever always turns away from
+them does not get out of it that way: after a while they attack from anywhere.
+
+| What they do | What the player sees | What helps |
+| --- | --- | --- |
+| Turn away after a moment in the circle | They lean over and leave to one side | Turn after them; they come back ahead by themselves |
+| Fire a burst from close by | Tracers | Turning. Whoever turns is hit five times less often |
+| Aim with a missile for 2.5 seconds | A word, an arrow, a beep that gets faster | The same as against a launcher: a hard turn at the end, or flares |
+| Turn away from the player's missile, sometimes with flares | A bang beside them instead of on them | The next missile, or the cannon |
+
+Only one of them attacks at a time, and never while a missile is still on its way. After 100 seconds they fly home. They are actors and no simulated
+aircraft: each has a mood and a goal, and keeps to limits that the player's aircraft beats.
+
+### Later weapons
+
+Variations made of the same few pieces, circle, ring, clock and chance, so that nobody has to learn anything new to use them:
 
 | System | Design |
 | --- | --- |
@@ -224,9 +246,26 @@ broke. Whoever brings a damaged aircraft back and stops gets it repaired on the 
 
 Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences.
 
-### Skill curve
+### How hard it is
 
-Difficulty changes opponents' judgement and coordination first, their reaction time second, and their hit points never.
+Three levels in the settings, for fighters and for what shoots from the ground. The level can be changed at any time, in flight as well.
+
+| | Easy, the start | Normal | Hard |
+| --- | --- | --- | --- |
+| Fighters at once | 2 | 2 | 3 |
+| A fighter falls after | 1 missile, or 1.2 s of cannon | 2 missiles, or 1.7 s | 3 missiles, or 2.6 s |
+| Its flares catch a missile | 15% | 35% | 55% |
+| Its turns, compared with Normal | 80% | 100% | 125% |
+| A burst hits somebody who flies straight on | 18% | 30% | 45% |
+| A hit costs, compared with Normal | 60% | 100% | 150% |
+| Pauses, compared with Normal | 150% | 100% | 50% |
+| Seconds a fighter is ahead before it attacks | 6 | 4 | 2 |
+| Turn that dodges a missile | 18° | 30° | 45° |
+
+The warnings are the same on every level, and so is the way to dodge, a turn in the last three seconds: what one has learned stays true. The joystick
+all the way to one side is enough on each of them, even for somebody who needs a moment to notice.
+
+**Planned for the campaign:** pilots who differ by what they know and not by numbers.
 
 | Tier | Behaviour |
 | --- | --- |

@@ -4,12 +4,12 @@
 
 A military flight game for iPhone, made with Unity 6.3: a story campaign and an open world around the fictional Asteria Sea in
 the year 2034. The whole game is designed in [`docs`](docs). What can be played today is **milestone 1, the flight
-prototype**: one fighter, one airbase and 65 by 65 kilometres of coast and islands, from take-off to a graded landing, with targets to hit on
-the way, in English or Spanish.
+prototype**: one fighter, one airbase and 65 by 65 kilometres of coast and islands, from take-off to a graded landing, with targets and enemy
+fighters on the way, in English or Spanish.
 
 ![Take-off with afterburner towards the setting sun](docs/pictures/takeoff.jpg)
 
-| ![Cockpit in a steep turn over the coast](docs/pictures/cockpit.jpg) | ![A missile on its way to a depot, the ring already full for the next one](docs/pictures/fight.jpg) |
+| ![Cannon fire at an enemy fighter, seen from the cockpit above the coast](docs/pictures/cockpit.jpg) | ![Two enemy fighters over the sea in the evening, the ring full and the buttons green](docs/pictures/fight.jpg) |
 | --- | --- |
 
 *Pictures from the [browser preview](preview/README.md), which runs the game's own flight code, models and shading.*
@@ -18,10 +18,10 @@ the way, in English or Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea that shoot back, a simple flight display and a full one, cockpit displays, three cameras, day and night, wind, wet runway, guided first flight, two languages. Checked by 784 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, a simple flight display and a full one, cockpit displays, three cameras, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 904 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
-| **Later milestones** | Opponents in the air, other aircraft, wingmen, the campaign, the walkable base, the living open world |
+| **Later milestones** | Other aircraft to fly, wingmen, the campaign, the walkable base, the living open world |
 
 Details are in the [milestone report](docs/MILESTONE_1_REPORT.md).
 
@@ -60,7 +60,7 @@ On a build server: `Unity -batchmode -quit -projectPath . -buildTarget iOS -exec
 
 ## How to play
 
-**First flight** explains itself step by step. **Free flight** lets you choose the start, the time of day and the weather. Switch the
+**First flight** explains itself step by step, the weapons as well. **Free flight** lets you choose the start, the time of day and the weather. Switch the
 language at the top of the main menu or in **Settings**.
 
 | Steering | How |
@@ -89,11 +89,15 @@ turns green when now is the moment:
 Thirteen targets wait on two islands and at sea, and an arrow shows the way to the nearest. What you use comes back by itself, and at once when you
 stand at the base.
 
+**Enemy fighters** come in every flight, first one, then two, with pauses between them, and never while you take off or land. You do not have to search:
+they overtake you and stay ahead, and the arrow points to them. The weapons work on them in the same way. Turn when one shoots at you. **Settings >
+Enemy fighters** chooses between **Easy**, **Normal** and **Hard**, where up to three come at once.
+
 **Everything solid can be hit.** Touch the ground, the sea, a tree or a building, and what breaks depends on what touched it: without a wing tip or a
 part of the tail the aircraft flies crooked and can be brought home, without a wing it falls. Land it, stop, and it is repaired. Whoever would rather
 not crash switches **Keep clear of the ground** on.
 
-**Settings** has the **Flight display**, simple with km/h and metres or full with every instrument, and its **Transparency**. It also has the size,
+**Settings** also has the **Flight display**, simple with km/h and metres or full with every instrument, and its **Transparency**, the size,
 the sensitivity and the direction of the joystick and a left-handed layout; **Arrange the controls** moves each of them to where your thumbs want
 it. The steering can be changed in flight from the pause screen.
 

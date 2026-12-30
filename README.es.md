@@ -4,12 +4,12 @@
 
 Un juego de aviación militar para iPhone, hecho con Unity 6.3: una campaña con historia y un mundo abierto en torno al ficticio mar de
 Asteria, en el año 2034. El juego completo está diseñado en [`docs`](docs). Lo que se puede jugar hoy es el **hito 1, el prototipo de
-vuelo**: un caza, una base aérea y 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota y con objetivos que
-atacar por el camino, en español o en inglés.
+vuelo**: un caza, una base aérea y 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota, con objetivos y cazas
+enemigos por el camino, en español o en inglés.
 
 ![Despegue con poscombustión hacia la puesta de sol](docs/pictures/takeoff.jpg)
 
-| ![Cabina en un viraje cerrado sobre la costa](docs/pictures/cockpit.jpg) | ![Un misil de camino a un depósito, con el anillo ya completo para el siguiente](docs/pictures/fight.jpg) |
+| ![El cañón contra un caza enemigo, visto desde la cabina sobre la costa](docs/pictures/cockpit.jpg) | ![Dos cazas enemigos sobre el mar al atardecer, con el anillo completo y los botones en verde](docs/pictures/fight.jpg) |
 | --- | --- |
 
 *Imágenes de la [vista previa para el navegador](preview/README.md), que usa el mismo código de vuelo, los mismos modelos y el mismo sombreado
@@ -19,10 +19,10 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar que responden, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, primer vuelo guiado, dos idiomas. Comprobado con 784 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 904 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
-| **Hitos posteriores** | Enemigos en el aire, otros aviones, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
+| **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
 
 Los detalles están en el [informe del hito](docs/MILESTONE_1_REPORT.md). Los documentos de `docs` están en inglés.
 
@@ -61,7 +61,7 @@ En un servidor: `Unity -batchmode -quit -projectPath . -buildTarget iOS -execute
 
 ## Cómo se juega
 
-**Primer vuelo** se explica solo, paso a paso. **Vuelo libre** permite elegir el inicio, la hora del día y la meteorología. El idioma se
+**Primer vuelo** se explica solo, paso a paso, armas incluidas. **Vuelo libre** permite elegir el inicio, la hora del día y la meteorología. El idioma se
 cambia en la parte superior del menú principal o en **Ajustes**.
 
 | Pilotaje | Cómo funciona |
@@ -90,12 +90,17 @@ y un botón se pone verde cuando es el momento:
 Hay trece objetivos en dos islas y en el mar, y una flecha indica el camino al más cercano. Lo que gastas vuelve solo, y de golpe si te paras en la
 base.
 
+Los **cazas enemigos** llegan en todos los vuelos, primero uno y después de dos en dos, con pausas entre oleadas y nunca mientras despegas o aterrizas.
+No hay que buscarlos: te adelantan, se quedan delante y la flecha los señala. Las armas funcionan igual con ellos. Gira cuando uno te dispare. En
+**Ajustes > Cazas enemigos** eliges entre **Fácil**, **Normal** y **Difícil**, donde vienen hasta tres a la vez.
+
 **Contra todo lo sólido se puede chocar.** Si tocas el suelo, el mar, un árbol o un edificio, lo que se rompe depende de con qué te das: sin una punta del
 ala o parte de la cola el avión vuela torcido y puedes volver a casa; sin un ala, cae. Aterriza, párate y se repara. Si prefieres no estrellarte, activa
 **Protección contra el suelo**.
 
-En **Ajustes** está la **Pantalla de vuelo**, sencilla con km/h y metros o completa con todos los instrumentos, y su **Transparencia**. También el
-tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares. La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
+En **Ajustes** están también la **Pantalla de vuelo**, sencilla con km/h y metros o completa con todos los instrumentos, y su **Transparencia**, el
+tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares.
+La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 
 | | Teclado | Mando |
 | --- | --- | --- |

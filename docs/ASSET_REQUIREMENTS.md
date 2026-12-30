@@ -33,7 +33,7 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Kestrel cockpit | `tools/art`, by script | Prototype | Modelled switches and harness, readable labels, seat materials |
 | Pilot | `tools/art`, by script | Placeholder | A character with helmet, visor, suit and mask variants; idle and load animation |
 | Airbase buildings and vehicles | `tools/art`, by script | Prototype | Modular kit with damage states, interiors for hangar, tower and briefing room |
-| Targets, their wrecks, missile, bomb | `tools/art/combat_kit.py`, by script | Prototype | An artist's models with the same names and sizes |
+| Targets, enemy fighter, their wrecks, missile, bomb | `tools/art/combat_kit.py`, `korshun.py`, by script | Prototype | An artist's models with the same names and sizes; for the fighter also a cockpit, moving surfaces and textures of its own |
 | Trees | `tools/art`, by script | Placeholder | Five or six species, seasons, a painted stand-in for the distance |
 | Ground surfaces | Poly Haven scans, CC0, recoloured | Final for this region | More layers for snow, desert and city regions |
 | Region and airfield maps | `tools/dotnet/WorldBake`, from the game's own terrain function | Final by construction | Rebaked when the terrain changes |
@@ -51,7 +51,7 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Asset | Needed in |
 | --- | --- |
 | Radio static and voice effects, pilot voices | M2 for wingmen, M4 for the story |
-| AF-9 Levanter, VK-27 Korshun; pylons and what hangs under the wings | M2 |
+| AF-9 Levanter; the VK-27 Korshun as an aircraft to fly, which so far is only an opponent; pylons and what hangs under the wings | M2 |
 | Airport and environment ambience, rain, thunder, snow, sea | M3 |
 | Civil aircraft and ships; interiors of Calder Point; ground crew | M3 |
 | Characters: Voss, Mercer, Cross, Sokolov, Kessler, player | M3 portraits, M4 models |
@@ -135,18 +135,19 @@ like the entries of `PropKind`. They share one material: vertex colour RGB tints
 
 Limit for new ones: 1,500 per building, 3,000 for a landmark, 1,500 per vehicle.
 
-**Targets, missile and bomb** (`Art/Combat/CombatKit.fbx`), front towards +z, in the material of the buildings and with the same meaning of the vertex
-colours. Targets have their origin on the ground, the missile and the bomb in the middle. One mesh per entry of `CombatModel`; a target `X` has a
-wreck `XWreck`. Length, width and height of each target also stand in `Data/Combat/weapons.json`, because one can fly into them, and a test compares
-the two.
+**Targets, fighter, missile and bomb** (`Art/Combat/CombatKit.fbx`), front towards +z, in the material of the buildings and with the same meaning of the
+vertex colours. Targets have their origin on the ground, everything that flies in its middle. One mesh per entry of `CombatModel`; a model `X` has a
+wreck `XWreck`. The wreck of the fighter has no left wing, and `FighterWing` is that wing. Length, width and height of each target also stand in
+`Data/Combat/weapons.json`, because one can fly into them, and so does the size of the fighter; tests compare them.
 
 | Model | Triangles, whole / wreck | Model | Triangles, whole / wreck |
 | --- | --- | --- | --- |
 | Radar | 836 / 944 | Depot | 390 / 558 |
 | Launcher | 1,332 / 1,440 | Boat | 740 / 740 |
 | Gun | 402 / 510 | Missile, Bomb | 176, 232 |
+| Fighter | 2,470 / 2,224 | FighterWing | 324 |
 
-Limit for new ones: 1,500, and 800 for what flies.
+Limit for new ones: 1,500, 800 for a missile or a bomb, and for a fighter the row *Aircraft flown only by the computer* in section 4.
 
 **Trees** (`Art/Environment/Vegetation/Trees.fbx`): one metre tall, `Conifer_LOD0/1` with 100 / 16 triangles, `Broadleaf_LOD0/1` with 150 / 26.
 Solid shapes without cut-out textures, which are slow on phone chips. Vertex colour RGB is the leaf colour, A how far the wind moves the vertex.
@@ -176,8 +177,8 @@ stream the music.
 | Textures in memory | 150 MB | 200 MB | 250 MB | 300 MB |
 | Sounds in memory | 20 MB | 30 MB | 30 MB | 30 MB |
 
-Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 4.5 MB of sounds. The first two were
-counted with the real renderer, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
+Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 5 MB of sounds. The first two were
+counted with the real renderer before the fight was added, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
 maps of the region, so those are the first place to save if a phone needs it.
 
 | New asset | Triangles, nearest level | Textures |
@@ -220,7 +221,8 @@ hits the ground) · `Crash` · `Splash` · `Repaired` (ground crew at work) · `
 
 For the fight: `Cannon` (a single shot, played twelve times a second) · `MissileLaunch` · `BombRelease` · `Flares` · `LockOn` (the ring is full) ·
 `Explosion` · `TargetDestroyed` (musical) · `Targeted` (a beep, repeats every 0.7 s) · `MissileComing` (a beep, repeats faster and faster, every 0.46 to
-0.17 s) · `Dodged` (musical) · `AircraftHit`
+0.17 s) · `Dodged` (musical) · `AircraftHit` · `FightersComing` (two notes of a horn, 2.4 s) · `FlyBy` (a jet rushes past close by, 1.8 s) · `SkyClear`
+(musical: the last fighter of a wave is down)
 
 ### Not in the game yet
 

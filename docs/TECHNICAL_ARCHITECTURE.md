@@ -80,8 +80,9 @@ The names in the first column are those of the project brief.
 | **SaveSystem** | `Scripts/Saving`, `Game/Boot/Profile` | Settings and pilot's record. Saving in mid-flight: M4 |
 | **ProgressionSystem** | `PilotLog` in `Gameplay/GameSettings.cs` | A record of flights. Ranks and qualifications: M5 |
 | **MissionSystem** | `FlightGuide` and `LandingJudge` in `Gameplay` | One guided lesson and landing grades. Missions: M2 (training), M4 |
-| **CombatSystem** | `Scripts/Combat`, `Gameplay/CombatDirector` | Cannon, missile, bomb and flares against thirteen targets that answer. Opponents in the air: M2 |
-| **EnemyAI**, **SquadronAI** | planned: `Scripts/Pilots` | M2 |
+| **CombatSystem** | `Scripts/Combat`, `Gameplay/CombatDirector` | Cannon, missile, bomb and flares against thirteen targets and waves of fighters, all of which answer |
+| **EnemyAI** | `Combat/FighterSet.cs`, `WaveClock.cs`, `BattleFoes.cs` | Enemy fighters on three levels, as actors with moods |
+| **SquadronAI** | planned: `Scripts/Pilots` | M2 |
 | **CampaignSystem**, **NarrativeSystem** | planned: `Scripts/Campaign`, `Scripts/Narrative` | M4 |
 | **EconomySystem** | planned: `Scripts/Career` | M5 |
 
@@ -132,10 +133,20 @@ nothing: it is a game of circles, clocks and chances.
   while it stays inside; a clock runs until something arrives; a stock says what is left; a chance is drawn from a seeded series, so that the
   same flight always goes the same way.
 - **What is seen** is a picture of that. Missiles, bombs and tracers move along drawn curves (`Pictures.cs`) and end where and when the rules say.
+  Fighters far away are drawn up to 2.6 times as big as they are (`CombatModels.Enlarged`), with their lights, and the rules do not know it.
 - **Numbers** stand in `Data/Combat/weapons.json`. `WeaponsConfig` says what each one means and notices when one is missing.
 - **`CombatDirector`** connects it with the flight. Buttons go in; smoke, sounds, damage through `AircraftSimulation.Hit`, words for the display
   and the shaking of the camera come out. `CombatModels` and `CombatLights` list what has to be drawn, for both front ends.
 - **Targets** are obstacles as well (`FlightObstacles`), so one can fly into them. No tree grows where one stands.
+- **Fighters** (`FighterSet`) are actors and no simulated aircraft. Each has a mood, roaming, attacking, passing, breaking, leaving or falling, and
+  every mood is a goal to fly to and a clock. It turns towards the goal, no tighter than the data allows, and leans into the turn. Before it moves it
+  looks at the ground up to nine seconds ahead and climbs in time. `WaveClock` says when the next ones come. `BattleFoes.cs` lets one of them attack
+  at a time, and only one that the player has seen ahead for a while (`Fighter.shown`). When none was for a long time, any of them may.
+- **One list of foes.** `FoeList` numbers targets and fighters together, so circle, ring, cannon and missile need no second rule. While fighters are
+  about, targets on the ground count only inside the circle.
+- **Levels.** `Battle.Difficulty` picks a row of factors from the data file. It can change in flight.
+- **The lesson** uses the same fight: `SendTame` sends a fighter that leads the player to a place and does no harm, `SendGentle` a missile that never
+  hits.
 
 ### Axes and units
 
@@ -356,18 +367,18 @@ for ground and trees; meshes and buffers are reused; large uploads are spread ov
 
 **Counted per frame** at High, with the real renderer and content (see the report for how): 150 to 200 draw calls and 380,000 to
 580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. That was before the fight,
-which adds up to 13 draw calls and 9,000 triangles to each view, the picture and the mirror image. **Calculated
+which adds up to 16 draw calls and 18,000 triangles to each view, the picture and the mirror image. **Calculated
 memory** for textures on the phone: about 87 MB. Speed on a phone has not been measured.
 
 ## 13. How the planned modules connect
 
-Today `FlightSession` holds exactly one aircraft. The first task of milestone 2 is to split it: a `Theatre` that owns all aircraft,
-weapons and the clock, and the session as the view of one pilot on it. The parts below attach to the `Theatre`.
+Today `FlightSession` holds exactly one simulated aircraft; the enemy fighters are part of the fight. The first task of milestone 2 is to split it: a
+`Theatre` that owns all aircraft, weapons and the clock, and the session as the view of one pilot on it. The parts below attach to the `Theatre`.
 
 | Module | Data | Input | Output | Tested by |
 | --- | --- | --- | --- | --- |
-| **Pilots** (enemy and squadron) | Skill, habits, personality per pilot | What sensors and eyes report, orders | `PilotInput`, the same structure a player produces | Tournaments between pilots, headless |
-| **Combat** (against targets on the ground: done, see section 4) | `weapons.json` | Buttons, places | Events, hits by component | Battles without a flight around them, and flights with simulated fingers |
+| **Pilots** (squadron, and named opponents of the campaign) | Skill, habits, personality per pilot | What sensors and eyes report, orders | `PilotInput`, the same structure a player produces | Tournaments between pilots, headless |
+| **Combat** (against targets and waves of fighters: done, see section 4) | `weapons.json` | Buttons, places | Events, hits by component | Battles without a flight around them, and flights with simulated fingers |
 | **Damage** (airframe: done, see section 4) | Component list per aircraft | Hits, overstress, fire | Changes to aerodynamics, engine, controls | Landing with each failure possible |
 | **Missions** | Mission asset: stages, triggers, goals, spawn lists | Theatre events | Goals, radio lines, result | Scripted pilots that fly every branch |
 | **Narrative** | Dialogue and facts, keyed text | Mission results, decisions | Lines to play, facts such as `respect.sokolov` | A search that proves every branch can be reached |
@@ -382,18 +393,19 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 784 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 904 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
 | The preview played with touches on three sizes of phone | `node preview/check.js` | Playwright with its Chromium |
 
-The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless
-thumbs loose on the arcade one, hold its landing help to its promises, fly into every kind of thing that can be hit, bring aircraft home
-without a wing tip or a tailplane, hit every kind of target with every weapon, dodge what comes back and take what they do not dodge, look
-for words and marks under every button of six screens, compare the flight model with a published check case, verify
-that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a save half-way.
+The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless thumbs
+loose on the arcade one, hold its landing help to its promises, fly into every kind of thing that can be hit, bring aircraft home without a
+wing tip or a tailplane, hit every kind of target with every weapon, dodge what comes back and take what they do not dodge, let fighters and
+three kinds of player meet in 360 whole fights, look for words, marks and messages under every button of six screens, compare the flight
+model with a published check case, verify that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a
+save half-way.
 
 ## 15. Decisions
 
@@ -406,6 +418,7 @@ that the model's wheels, control surfaces and displays agree with the simulation
 | Ground as a function | Height map tiles | No storage, no seams, physics and picture always agree. Regions with hand-made shapes will combine both |
 | Own frame inside URP | Standard URP path with post-processing | One light model for everything, fewer passes, shared with the preview |
 | A fight of circles, clocks and chances | Simulated shells and missiles that steer | Easy to play and to tune, the same at every frame rate, and nothing can miss at high speed by accident. What flies only has to look right |
+| Enemy fighters are actors with a mood, a goal and limits | The player's flight model with an autopilot | They stay where the fight is fun, cannot lose control, cost next to nothing and are tuned with a few numbers. Wingmen, whom one watches from close by, will fly the real model |
 | An easy flight display, the full one as a choice | One display for everybody | A pilot's display takes practice. Speed, height, direction and one word at the right time do not |
 | Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |
 | A part is hidden by shrinking its bones | Separate models of broken aircraft | Every combination of missing parts works, pieces fit where they broke, and nothing more has to be drawn by an artist |
@@ -415,7 +428,10 @@ that the model's wheels, control surfaces and displays agree with the simulation
 
 ## 16. Known limits
 
-- One region, one aircraft, nobody else in the air. Broken pieces do not touch each other or anything but ground and sea.
+- One region and one aircraft to fly. Besides the enemy fighters nobody else is in the air.
+- Fighters keep clear of the ground, of each other and of the player, but not of masts and buildings. One that was shot down is gone where it hits the
+  ground and leaves only smoke.
+- Broken pieces do not touch each other or anything but ground and sea.
 - Standard URP materials are not drawn until the pass described in section 7 exists.
 - Requires reversed depth and structured buffers in vertex shaders: Metal, Direct3D 11/12 or Vulkan. OpenGL is not supported.
 - The picture of the Scene view in the Editor is empty; the game is visible in the Game view while playing.

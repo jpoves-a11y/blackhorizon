@@ -17,7 +17,7 @@ phone. Nobody has opened it in the Unity Editor or installed it on an iPhone yet
 | Steering by touch does nothing | Corrected. The iPhone's browsers number fingers with huge and often negative numbers, and the game took a negative number for "no finger" |
 | A joystick would be welcome | Added |
 | Handling should be more like an arcade game, steered with the joystick only, easier to turn and to fly | New default scheme, **Arcade**: quick, level turns, a throttle that sets the speed, protection from the ground everywhere, and landings by itself. Pointing at the picture is gone. The old handling is still there as Simulation |
-| The handling is right. Now real accidents, with wings and parts that break off depending on what is hit; weapons, opponents and targets | Accidents, weapons and targets on the ground are done. Opponents in the air follow |
+| The handling is right. Now real accidents, with wings and parts that break off depending on what is hit; weapons, opponents and targets | All done: accidents, four weapons, targets on the ground, and enemy fighters that come in waves on three levels |
 | The pause button of the preview does nothing in flight | Corrected. It never had worked: the page threw away what a touch had raised between two frames. A script now presses the buttons in a real browser after every change |
 | The display should be easier, simpler, intuitive and a little more transparent | New default display with speed, height and direction in km/h and metres, and one thing at a time. The old one is a choice in the settings, next to a slider for the transparency |
 
@@ -36,15 +36,15 @@ confirmed on that phone.
 | **Assistance** | Arcade: turns of 30° per second up to 430 knots, without losing speed; levels itself, takes off, slows down for the gear, lines up, lands and brakes by itself. In Simulation and Tilt: runway steering and automatic approach speed |
 | **Views** | Chase, cockpit, fly-by; looking around |
 | **Displays** | A simple flight display and a full one with navigation and landing symbols, transparency as the player likes, warnings; three working cockpit displays |
-| **Fight** | Cannon, missile, bomb and flares with the rules of an arcade game, thirteen targets on two islands and at sea that shoot back, burn and leave wrecks. This belongs to milestone 2 and is described in the [roadmap](DEVELOPMENT_ROADMAP.md) |
+| **Fight** | Cannon, missile, bomb and flares with the rules of an arcade game; thirteen targets on two islands and at sea that shoot back, burn and leave wrecks; enemy fighters in waves, on three levels. This belongs to milestone 2 and is described in the [roadmap](DEVELOPMENT_ROADMAP.md) |
 | **World** | Calder Point with runway lights and approach lights, coast, islands, fjord, sea, forests, fields, villages, lighthouse; free choice of the time of day; three kinds of weather |
 | **Picture** | Instancing, sun with shadows, rigged model, PBR materials, planar reflections on water and wet runway, bloom, light shafts, colour grading, clouds with shadows, burner, smoke, spray, wingtip vapour |
-| **Game** | Guided first flight, free flight, landing grade with advice, pilot record, settings, saves with backup |
+| **Game** | Guided first flight that teaches flying, every weapon and the landing; free flight, landing grade with advice, pilot record, settings, saves with backup |
 | **Sound** | Engine that follows power, speed and position; wind, tyres, cabin, warnings, weapons, explosions, menu theme. All placeholders |
 | **Languages** | English and Spanish everywhere, following the phone or chosen by the player at any time |
 | **iPhone** | Quality levels by model, automatic resolution, reaction to heat and Low Power Mode, safe areas, vibration, Xcode project from the menu |
 
-Not part of this milestone: failures of systems, other aircraft, other pilots, campaign, walkable base, touchable cockpit switches.
+Not part of this milestone: failures of systems, other aircraft to fly, wingmen, campaign, walkable base, touchable cockpit switches.
 
 ## 2. Exit criteria
 
@@ -67,19 +67,21 @@ All on Linux, 28 and 29 December 2026.
 
 | Test | Result |
 | --- | --- |
-| Automated tests without Unity | **784 of 784 pass** |
+| Automated tests without Unity | **904 of 904 pass** |
 | Careless flying in the arcade scheme with **Keep clear of the ground** switched on: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point | No aircraft lost |
 | A wing tip torn off in flight, 16 different cases | With the right reaction all 16 can be flown on; without any, none |
 | Letting go in the arcade scheme: 1,500 approaches from random places after random manoeuvres | In 1,028 the game said that it would land by itself, and it landed in all of them, at most 182 ft/min and 2.1 m from the centreline. The other 472 flew on, because the runway was out of reach |
+| The same again without protection from the ground and with weapons in the game, half of them after up to 30 seconds more in which fighters may come | In 736 the game said that it would land by itself, and it landed in 735, at most 181 ft/min and 1.4 m from the centreline. The last one was let go 2 m above a hill in a steep turn and touched it. 84 had flown into something before, the others flew on |
+| 360 whole fights of two minutes against fighters: players who fly straight on, wildly, or fight; three levels; islands and mountains | No fighter hit the ground or another one. Whoever fights shoots down 97 of 100 on Easy, 90 on Normal and 78 on Hard |
 | Careless steering on the ground: 1,500 take-off runs and landing rolls in the arcade scheme | No aircraft lost |
 | The same in the others, 300 each | Simulation and Tilt lost 120 aircraft, Advanced 157 |
 | Preview with touches numbered like an iPhone's, upright and sideways: joystick in every direction, thumb beside it, both thumbs, a finger that rests, taps or slides elsewhere, forgotten and cancelled fingers; also with the browser's own touches and with a mouse | The joystick steers, everything else only looks around |
-| Guided first flight in the preview from the menu to standstill, with touches only | Every step appears; landing with 100 points |
-| `preview/check.js`: a browser with touches on three sizes of phone presses pause, fires the cannon with one thumb while the other steers, drops a bomb, lights flares, launches a missile when its button is green, and changes the display in the settings | All 21 checks pass |
+| Guided first flight in the preview from the menu to standstill, with touches only. Before the lessons about weapons were added | Every step appears; landing with 100 points |
+| `preview/check.js`: a browser with touches on three sizes of phone presses pause, fires the cannon with one thumb while the other steers, drops a bomb, lights flares, launches a missile when its button is green, waits for a fighter and shoots it down, flies the whole guided flight with all its lessons (there the axes of a gamepad steer), looks for buttons under its messages in both languages, and changes the display and the level in the settings | All 33 checks pass. The guided flight ends with 100 points |
 | Compiling all C# against the assemblies of Unity 6000.3.31f1 and its packages, for the Editor on two systems and for the iPhone, every assembly with only the references its definition names | No errors |
 | Compiling all 62 shader stages with Microsoft's HLSL compiler: for Metal after every change, for Direct3D 11 and Vulkan before the fight was added | No errors. This is the first step of Unity's own path to Metal; the second one runs only inside Unity |
 | Drawing with a stand-in for Unity's graphics interface: the game's real renderer and shaders on a software graphics driver, over 30 situations, four quality levels. Before the fight was added | Correct pictures, no errors. Not a test of Unity itself |
-| Reading the FBX files back and comparing all 45 meshes with the preview's: places, normals, texture and colour of every corner | Identical, except the normals of four triangles in the Kestrel that have no area |
+| Reading the FBX files back and comparing all 48 meshes with the preview's: places, normals, texture and colour of every corner | Identical, except the normals of four triangles in the Kestrel that have no area |
 | Every asset identity used in settings and assembly files | Exists |
 | Menus: every style property against Unity's own validator; layout drawn in a browser in both languages | No errors |
 | Preview in Chromium with software rendering: first flight, free flight, all menus, both languages | Works |
@@ -109,7 +111,7 @@ The tests operate the game through simulated fingers and tilt, not through short
 | Simulation | 539 ft/min at 139 kt | Good, 80 |
 | Advanced | 488 ft/min at 140 kt | Good, 85 |
 | Tilt | 453 ft/min at 138 kt | Good, 88 |
-| Guided first flight, arcade, all 10 steps in 176 s | 186 ft/min | Superb, 100 |
+| Guided first flight, arcade, 10 steps without weapons in 176 s | 186 ft/min | Superb, 100 |
 | The same without landing help, steered down by the joystick | 191 ft/min | Superb, 100 |
 
 ### Aircraft performance
@@ -134,22 +136,22 @@ The published check case for the NASA data is reproduced to rounding, except rol
 - A real tilt sensor, a real game controller, vibration
 - How the arcade handling feels in the hand. Only its numbers are measured
 - Sounds by ear. They were checked by their spectrum and loudness only
-- The numbers of the fight: whether it is easy, hard or fun. Simulated thumbs win it, dodge and lose it
+- The numbers of the fight and the three levels: whether they are easy, hard or fun. Simulated thumbs win, dodge and lose
 - Play by people who did not make the game
 
 ## 4. Files
 
 | Folder | Files | Content |
 | --- | --- | --- |
-| `Assets/BlackHorizon/Scripts` | 116 | The game without Unity: 104 C# files, 18,500 lines, in 12 assemblies |
-| `Assets/BlackHorizon/Game` | 51 | Unity side: 43 C# files, 5,200 lines; menus in UXML and USS |
+| `Assets/BlackHorizon/Scripts` | 121 | The game without Unity: 109 C# files, 20,200 lines, in 12 assemblies |
+| `Assets/BlackHorizon/Game` | 51 | Unity side: 43 C# files, 5,300 lines; menus in UXML and USS |
 | `Assets/BlackHorizon/Shaders` | 32 | 15 shaders of the renderer and the library shared with the preview, 2,600 lines |
-| `Assets/BlackHorizon/Tests` | 27 | 6,100 lines |
+| `Assets/BlackHorizon/Tests` | 30 | 7,400 lines |
 | `Assets/BlackHorizon/Data` | 4 | Flight model, rig, numbers of the fight, texts |
-| `Assets/BlackHorizon/Art`, `Audio` | 71 | Models, textures, fonts, 37 sounds |
+| `Assets/BlackHorizon/Art`, `Audio` | 74 | Models, textures, fonts, 40 sounds |
 | `Assets/BlackHorizon/Settings`, `ProjectSettings`, `Packages` | 15 | Pipeline, input, player and quality settings |
 | `preview` | 21 | Browser preview |
-| `tools` | 32 | Generators and test programmes: 5,900 lines of Python, 800 of C# |
+| `tools` | 33 | Generators and test programmes: 6,100 lines of Python, 800 of C# |
 | `docs` | 7 and 3 pictures | This report and the six project documents |
 
 ## 5. Known bugs and limits
@@ -185,17 +187,18 @@ in [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md).
 | Triangles per frame at High / Low | 380,000 to 580,000 / 200,000 | Counted with the stand-in |
 | Textures | 87 MB | Calculated from the import rules |
 | Picture buffers on an iPhone 13 Pro at High | 47 MB, plus 42 MB if the chip has to store the samples of edge smoothing | Calculated |
-| Sounds | 4.5 MB | Calculated |
+| Sounds | 5 MB | Calculated |
 
 What to look at first on a device: the Scene and Mirror Image passes, the time of the first use of each shader, and how often the automatic
 resolution leaves its highest step. The profiler shows every pass under its own name.
 
 ## 8. Next development tasks
 
-1. Open the project in Unity 6000.3.31f1, correct what appears, run the 790 tests there, commit the files Unity creates.
+1. Open the project in Unity 6000.3.31f1, correct what appears, run the 910 tests there, commit the files Unity creates.
 2. Install it on an iPhone 11 and an iPhone 13 Pro or newer. Measure frame rate, memory over 20 minutes and heat; correct the table of devices.
 3. Check tilt, thumb reach, legibility and vibration with real hands, first with people who have never flown a simulator.
 4. Record on a device which shaders a flight uses and prepare them while loading.
 5. Draw coarser ground in the mirror image.
 6. Replace the engine and wind loops.
-7. Begin milestone 2: split the session so that several aircraft share one world, then the second aircraft.
+7. Let people play against the fighters and set the three levels by what they say.
+8. Go on with milestone 2: split the session so that several simulated aircraft share one world, then a wingman or the second aircraft.

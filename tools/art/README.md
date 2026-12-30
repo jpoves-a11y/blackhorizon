@@ -51,6 +51,9 @@ Units are metres from the centre of gravity: x forward, y right, h up.
 | `paint.py`, `paint_kestrel.py` | Panel lines, rivets, camouflage, markings and wear, painted in metres on the model |
 | `bake_ao.py` | Ambient occlusion with Cycles |
 
+The enemy fighter is a single mesh without moving parts, `korshun.py`, and belongs to `CombatKit.fbx` like the targets of `combat_kit.py`. Both use the
+surfaces of the buildings.
+
 `RigTests` in the Unity project checks that wheels, control surfaces and displays of the exported rig agree with the simulation.
 
 ## Replacing a model
