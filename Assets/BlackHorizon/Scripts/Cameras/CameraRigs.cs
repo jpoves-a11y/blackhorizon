@@ -366,7 +366,7 @@ namespace BlackHorizon.Cameras
         public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
         {
             _time += dt;
-            const double Settles = 26;
+            const double Settles = 20;
             double gone = Drift * Settles * (1 - Math.Exp(-_time / Settles));
             Vec3d to = At - From, right = Vec3d.Cross(new Vec3d(0, 0, 1), to).Normalized;
             Vec3d position = ChaseCamera.AboveGround(From + right * gone, s.ground, Lowest);

@@ -8,7 +8,13 @@ const SHOTS = {
   cannonShot: 'Cannon', missileAway: 'MissileLaunch', bombAway: 'BombRelease', flaresAway: 'Flares', lockedOn: 'LockOn', weaponRefused: 'GearBlocked',
   explosion: 'Explosion', targetDestroyed: 'TargetDestroyed', targeted: 'Targeted', missileComing: 'MissileComing', dodged: 'Dodged', aircraftHit: 'AircraftHit',
   rearmed: 'Repaired', fightersComing: 'FightersComing', flyBy: 'FlyBy', skyClear: 'SkyClear',
+  radio: 'Radio', vanished: 'Vanished', photo: 'Photo', signal: 'Signal', parcelLanded: 'Touchdown',
 };
+/** What a page of the story may ask for. */
+const PAGES = { title: 'PageTitle', card: 'PageCard', meet: 'PageMeet', proof: 'PageProof', remember: 'PageRemember', dark: 'PageDark' };
+/** The music of the story and how long one round of it is, seconds. A file has a little more at both ends, so that no decoder can leave a gap. */
+const SONGS = { calm: ['SongCalm', 1], dark: ['SongDark', 1], sad: ['SongSad', 1], hope: ['SongHope', 1] };
+const LEAD = 0.25;
 const PULL_UP = 1, WATER = 2;   // Bits of Warning.PullUp and value of CrashCause.Water in the C# core.
 const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -29,12 +35,17 @@ export class Sound {
     this.volumes = { master: 0.8, engine: 1, effects: 1 };
     this.data = {};
     this.buffers = {};
+    this.packed = {};             // Music stays packed until it is wanted: all of it together would fill a phone.
     this.nextWhoop = 0;
+    this.song = '';
   }
 
   async load(files) {
-    const names = [...LOOPS, ...Object.values(SHOTS), 'Splash', 'PullUp'];
-    await Promise.all([...names.map(n => `${n}.wav`), 'Theme.mp3'].map(async f => { this.data[f.split('.')[0]] = await files.binary(`sound/${f}`); }));
+    const names = [...new Set([...LOOPS, ...Object.values(SHOTS), ...Object.values(PAGES), 'Splash', 'PullUp'])], there = files.names('sound/');
+    await Promise.all([
+      ...names.filter(n => there.has(n)).map(async n => { this.data[n] = await files.binary(`sound/${n}.wav`); }),
+      ...['Theme', ...Object.values(SONGS).map(s => s[0])].filter(n => there.has(n)).map(async n => { this.packed[n] = await files.binary(`sound/${n}.mp3`); }),
+    ]);
     this.loaded = true;
   }
 
@@ -73,12 +84,8 @@ export class Sound {
       source.start();
       return { source, filter, gain };
     });
-    const theme = c.createBufferSource();
-    theme.buffer = this.buffers.Theme;
-    theme.loop = true;
-    theme.connect(this.music);
-    theme.start();
     this.setVolumes(this.volumes);
+    this.#change();
   }
 
   setVolumes(volumes) {
@@ -87,18 +94,45 @@ export class Sound {
     const { master, engine, effects } = this.volumes, now = this.context.currentTime;
     this.engine.gain.setTargetAtTime(master * engine, now, 0.05);
     this.effects.gain.setTargetAtTime(master * effects, now, 0.05);
-    this.fadeMusic();
+    this.music.gain.setTargetAtTime(master * 0.5, now, 0.05);
     this.#speaker();
-  }
-
-  fadeMusic() {
-    if (this.layers) this.music.gain.setTargetAtTime(this.inMenu ? this.volumes.master * 0.5 : 0, this.context.currentTime, this.inMenu ? 0.8 : 0.4);
   }
 
   setMenu(inMenu) {
     this.inMenu = inMenu;
-    this.fadeMusic();
+    this.#change();
   }
+
+  /** The music that the story asks for, or none. */
+  setSong(name) {
+    this.song = name;
+    this.#change();
+  }
+
+  /** One piece at a time: the last one fades out while the next one begins. */
+  async #change() {
+    if (!this.layers) return;
+    const c = this.context, [name, round] = this.inMenu ? ['Theme', 0] : SONGS[this.song] ?? ['', 0], last = this.playing;
+    if (name === (last?.name ?? '')) return;
+    last?.gain.gain.setTargetAtTime(0, c.currentTime, 0.45);
+    last?.source?.stop(c.currentTime + 3);
+    this.playing = null;
+    if (!this.packed[name]) return;
+    const mine = this.playing = { name, gain: c.createGain(), source: null };
+    const buffer = await new Promise((done, failed) => c.decodeAudioData(this.packed[name].slice(0), done, failed)).catch(() => null);
+    if (!buffer || this.playing !== mine) return;
+    const source = mine.source = c.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    if (round) [source.loopStart, source.loopEnd] = [LEAD, LEAD + round];
+    mine.gain.gain.value = 0;
+    mine.gain.gain.setTargetAtTime(1, c.currentTime, this.inMenu ? 0.8 : 0.3);
+    source.connect(mine.gain).connect(this.music);
+    source.start(0, round ? LEAD : 0);
+  }
+
+  /** The sound of a page. */
+  page(name) { this.shot(PAGES[name], 0.9); }
 
   /** Values: gain, pitch and cutoff of every loop, as the core writes them. */
   update(values, silent, warnings) {

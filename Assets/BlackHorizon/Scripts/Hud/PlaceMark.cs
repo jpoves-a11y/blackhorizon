@@ -9,8 +9,6 @@ namespace BlackHorizon.Hud
         /// <summary>In the cockpit the picture ends here above the panel, as a share of the height, counted from the middle.</summary>
         private const double Panel = 0.13;
         private const double Letters = 9;
-        /// <summary>What has just happened stands so far below the readings.</summary>
-        private const double News = 47;
         /// <summary>From the tip of an arrow to the end of what is written beside it.</summary>
         private const double ArrowWidth = 72;
 
@@ -19,7 +17,7 @@ namespace BlackHorizon.Hud
 
         /// <summary>Whether something of this size can be marked at a place of the screen: not under a thumb, a reading or the panel.</summary>
         public static bool Fits(in HudFrame f, double x, double y, double radius)
-            => Math.Abs(x - f.layout.CentreX) < 0.42 * f.layout.width && y < f.free.readings - 46 && y > Lowest(f) + 14
+            => Math.Abs(x - f.layout.CentreX) < 0.42 * f.layout.width && y < f.free.news - 2 && y > Lowest(f) + 14
                 && f.free.Clear(x, y, radius, radius);
 
         /// <summary>A line of text that belongs to a mark: centred on it, or a little beside, so that it ends before the buttons.</summary>
@@ -49,7 +47,7 @@ namespace BlackHorizon.Hud
                 if (name != null)
                 {
                     // Over it, or below everything else where the news stand.
-                    Label(canvas, f, name, x, y + 13 + Letters < f.free.readings - News ? y + 13 : distance ? y - 34 : y - 21, Letters);
+                    Label(canvas, f, name, x, y + 13 + Letters < f.free.news - 3 ? y + 13 : distance ? y - 34 : y - 21, Letters);
                 }
 
                 if (distance)

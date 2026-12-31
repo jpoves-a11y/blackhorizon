@@ -130,6 +130,7 @@ namespace BlackHorizon.Gameplay
         public List<Step> Briefing { get; } = new List<Step>();
 
         public string Goal => Text(_goal);
+        public bool HasGoal => _goal != null;
         public string Hint => Text(_hint);
         public string Extra => Text(_extra);
         /// <summary>Who is on the radio, or nothing while nobody speaks or while only the narrator does.</summary>

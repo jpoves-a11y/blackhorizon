@@ -18,6 +18,9 @@ namespace BlackHorizon.Hud
         private const double Smallest = 0.85;
         private const double Row = 58;
         private const double Inset = 12;
+        /// <summary>What has just happened stands so far below the readings, and lower by this much while there is something to do in a flight of the story.</summary>
+        private const double News = 44;
+        private const double Wish = 50;
         private const double CornerWidth = 118;
         /// <summary>A message stands this share of the screen above the lower edge, and needs so many points of height and width.</summary>
         private const double MessageShare = 0.13;
@@ -28,6 +31,8 @@ namespace BlackHorizon.Hud
         public double readings;
         /// <summary>1 where there is room enough for them.</summary>
         public double size;
+        /// <summary>Baseline of the news: what has just happened.</summary>
+        public double news;
         /// <summary>The corner begins here and runs to the right (1) or to the left (-1).</summary>
         public double cornerX;
         public double cornerY;
@@ -79,10 +84,17 @@ namespace BlackHorizon.Hud
                 _middle = layout.CentreX,
                 _widgets = widgets,
             };
+            space.news = space.readings - News;
             space.cornerX = space.side > 0 ? layout.Left + Inset : layout.Right - Inset;
             space.FindMessage(layout);
             return space;
         }
+
+        /// <summary>Right below the readings: here begins what one has to do in a flight of the story.</summary>
+        public double Wishes => readings - 25 * size;
+
+        /// <summary>Makes room for it.</summary>
+        public void Wishing() => news = readings - News - Wish;
 
         // Low between the thumbs, or above them when it is too narrow there.
         private void FindMessage(in ScreenLayout layout)

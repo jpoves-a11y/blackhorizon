@@ -28,6 +28,15 @@ namespace BlackHorizon.Gameplay
         End,
     }
 
+    /// <summary>A place on the map: metres east and north of the base.</summary>
+    [Serializable]
+    public sealed class StoryMark
+    {
+        public string name = "";
+        public double east;
+        public double north;
+    }
+
     /// <summary>
     /// One page of the story as a screen shows it, in the language of the player: plain texts that both front ends only have to put in their place.
     /// Whatever a page does not have is empty.
@@ -64,6 +73,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>aeris, varkos, spectre or civitas: whose colour it is.</summary>
         public string side = "";
         public string mood = "";
+        /// <summary>Which of the helmets the player has taken: the player has no other face.</summary>
+        public int helmet;
         /// <summary>What has happened so far, or what came of the chapter.</summary>
         public string[] lines = Array.Empty<string>();
         /// <summary>What people will remember.</summary>
@@ -73,6 +84,9 @@ namespace BlackHorizon.Gameplay
         public bool hurry;
         /// <summary>The last page before something begins: a flight after the briefing, or the next chapter.</summary>
         public bool last;
+        /// <summary>Before a flight: where it begins, and the places that it is about, in the order in which they come up.</summary>
+        public StoryMark start = new StoryMark();
+        public StoryMark[] marks = Array.Empty<StoryMark>();
         /// <summary>The player may do without this flight.</summary>
         public bool skip;
         /// <summary>In flight: what to do, how, and what one may do as well.</summary>
@@ -103,8 +117,9 @@ namespace BlackHorizon.Gameplay
             /// <summary>The player has been there, and can go back.</summary>
             public bool seen;
             public bool now;
-            /// <summary>What people remember from it.</summary>
+            /// <summary>What people remember from it, and where it took place.</summary>
             public string[] changed = Array.Empty<string>();
+            public StoryMark[] marks = Array.Empty<StoryMark>();
         }
 
         [Serializable]
@@ -143,6 +158,10 @@ namespace BlackHorizon.Gameplay
         public bool finished;
         public string chapter = "";
         public string title = "";
+        /// <summary>What has happened until then, in a few lines.</summary>
+        public string[] soFar = Array.Empty<string>();
+        /// <summary>Which of the helmets the player has taken.</summary>
+        public int helmet;
         public Chapter[] chapters = Array.Empty<Chapter>();
         public Person[] people = Array.Empty<Person>();
         public Proof[] proofs = Array.Empty<Proof>();

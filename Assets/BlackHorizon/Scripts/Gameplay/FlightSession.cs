@@ -555,7 +555,7 @@ namespace BlackHorizon.Gameplay
             }
 
             double real = dt;
-            if (Story.State == MissionState.Ready)
+            if (StandsStill)
             {
                 Wait(dt);
                 return;
@@ -640,7 +640,10 @@ namespace BlackHorizon.Gameplay
             _hudOpacity = SimMath.Damp(_hudOpacity, show ? 1 : 0, HudFade, dt);
         }
 
-        // Before a flight of the story everything stands still but the sky, the sea and the camera.
+        /// <summary>In a scene of the story, and before a flight of it, the aircraft stands or hangs where it is, and nothing is heard of it.</summary>
+        public bool StandsStill => Story.State == MissionState.Ready || Story.State == MissionState.None && Plan.story && Plan.start == StartPoint.Apron;
+
+        // Everything stands still but the sky, the sea and the camera.
         private void Wait(double dt)
         {
             _time += dt;
@@ -1199,6 +1202,12 @@ namespace BlackHorizon.Gameplay
             Vec3d toRunway = _runways.Active.threshold - Position;
             bool near = toRunway.Magnitude < 18000, easy = Display.detail == HudDetail.Simple;
             double clarity = 1 - Display.transparency;
+            FreeSpace free = Free;
+            if (story && Story.HasGoal)
+            {
+                free.Wishing();
+            }
+
             var frame = new HudFrame
             {
                 telemetry = t,
@@ -1207,7 +1216,7 @@ namespace BlackHorizon.Gameplay
                 velocity = Aircraft.State.velocity,
                 view = View,
                 layout = _layout,
-                free = Free,
+                free = free,
                 full = !easy,
                 cockpit = Camera.Mode == CameraMode.Cockpit,
                 down = Camera.Mode == CameraMode.Bomb,

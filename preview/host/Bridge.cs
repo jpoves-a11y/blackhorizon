@@ -16,6 +16,7 @@ using BlackHorizon.FlightPhysics;
 using BlackHorizon.Gameplay;
 using BlackHorizon.Hud;
 using BlackHorizon.Localisation;
+using BlackHorizon.Story;
 using BlackHorizon.World;
 
 [assembly: SupportedOSPlatform("browser")]
@@ -29,6 +30,9 @@ namespace BlackHorizon.Preview
     [JsonSerializable(typeof(PilotLog))]
     [JsonSerializable(typeof(TextFile))]
     [JsonSerializable(typeof(WeaponsConfig))]
+    [JsonSerializable(typeof(CampaignSave))]
+    [JsonSerializable(typeof(StoryPage))]
+    [JsonSerializable(typeof(StoryBook))]
     internal partial class Json : JsonSerializerContext
     {
     }
@@ -43,6 +47,7 @@ namespace BlackHorizon.Preview
         private const int BonesAt = 512;
         private const int WoundsAt = 400;
         private const int OwnLampsAt = 128;
+        private const int StoryAt = 992;
         private const int EventStride = 8;
         // A piece of an aircraft: id, parts, soot, place from the eye, three axes; then its bones like those of the aircraft.
         private const int PieceHead = 16;
@@ -87,6 +92,8 @@ namespace BlackHorizon.Preview
         private static FlightSession _session;
         private static AirframeRig _rig;
         private static TreeTile _tile;
+        private static Campaign _campaign;
+        private static int _storySaves;
 
         public static void Main()
         {
@@ -149,6 +156,45 @@ namespace BlackHorizon.Preview
             }
         }
 
+        /// <summary>Reads the story, after the language is known. Returns what is wrong with it, for whoever writes one.</summary>
+        [JSExport]
+        internal static string LoadStory(string[] names, string[] texts, string save)
+        {
+            Screenplay play = ScreenplayReader.Read(names, texts, out string[] problems);
+            _campaign = new Campaign(_session, play, Read(save, Json.Default.CampaignSave) ?? new CampaignSave(), _words);
+            _campaign.Saved += () => _storySaves++;
+            return string.Join("\n", problems);
+        }
+
+        /// <summary>What the player wants of the story: a word, and for some of them which answer or which chapter.</summary>
+        [JSExport]
+        internal static void Tell(string wish, string what)
+        {
+            switch (wish)
+            {
+                case "begin": _campaign.Begin(); break;
+                case "continue": _campaign.Continue(); break;
+                case "back": _campaign.GoBack(what); break;
+                case "leave": _campaign.Leave(); break;
+                case "next": _campaign.Next(); break;
+                case "choose": _campaign.Choose(int.Parse(what)); break;
+                case "retry": _campaign.Retry(); break;
+                case "skip": _campaign.Skip(); break;
+                case "hurry": _campaign.Hurry(); break;
+            }
+
+            WriteStory();
+        }
+
+        [JSExport]
+        internal static string StoryPageJson() => JsonSerializer.Serialize(_campaign.Show(), Json.Default.StoryPage);
+
+        [JSExport]
+        internal static string StoryBookJson() => JsonSerializer.Serialize(_campaign.Look(), Json.Default.StoryBook);
+
+        [JSExport]
+        internal static string StorySaveJson() => JsonSerializer.Serialize(_campaign.Save, Json.Default.CampaignSave);
+
         // A damaged or outdated save must never keep the game from starting.
         private static T Read<T>(string json, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type) where T : class
         {
@@ -169,6 +215,11 @@ namespace BlackHorizon.Preview
             _settings.language = (LanguageChoice)choice;
             string language = TextTable.Choose(_settings.language, device);
             _session.Texts = _words = new TextTable(_texts, language);
+            if (_campaign != null)
+            {
+                _campaign.Texts = _words;
+            }
+
             return language;
         }
 
@@ -326,6 +377,10 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static void Harm(int part, double share) => _session.Aircraft.Hit((AirframePart)part, share, CrashCause.Gunfire, _session.Position);
 
+        /// <summary>For pictures: one view of the screenplay, by its name.</summary>
+        [JSExport]
+        internal static void Shoot(string shot, double hour, int weather) => _session.ShowScene(_campaign.Play.View(shot), hour, (WeatherKind)weather);
+
         /// <summary>
         /// For preview/check.js: what is left of cannon, missiles, bombs and flares, the points, how many targets still stand, which of
         /// the four buttons say "now", one bit each, and how many fighters are in the air and have been shot down.
@@ -365,6 +420,11 @@ namespace BlackHorizon.Preview
                 gravity = new Vec3d(gravityX, gravityY, gravityZ),
                 hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake, cannon = cannon, bomb = bomb },
             }, dt);
+            if (!_session.Paused)
+            {
+                _campaign?.Update(dt);
+            }
+
             bool moved = Origin.Follow(_session.Position);
             WriteState(moved);
             // The page reads them before anything else runs. What a finger raises after that, such as a pause, belongs to the next frame.
@@ -468,6 +528,23 @@ namespace BlackHorizon.Preview
             MemoryMarshal.Cast<LampInstance, float>(s.Lamps.Lamps).CopyTo(State.AsSpan(OwnLampsAt));
             State[106] = WriteFight(s.Combat);
             State[109] = s.LampGroups.Revision;
+            WriteStory();
+        }
+
+        private static void WriteStory()
+        {
+            if (_campaign != null)
+            {
+                Mission m = _session.Story;
+                State[StoryAt] = (int)_campaign.Page;
+                State[StoryAt + 1] = _campaign.Revision;
+                State[StoryAt + 2] = (float)_campaign.ShareToChoose;
+                State[StoryAt + 3] = (float)m.Dark;
+                State[StoryAt + 4] = (int)m.Gauge;
+                State[StoryAt + 5] = (float)m.GaugeValue;
+                State[StoryAt + 6] = m.Frozen ? 1 : 0;
+                State[StoryAt + 7] = _storySaves;
+            }
         }
 
         // From the airfield, as the buildings are. Returns the number of lights.
@@ -767,12 +844,12 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static string GuideMessage() => _session.Guide.Message;
 
-        /// <summary>Where a message can stand: from where to where, and how far above the lower edge.</summary>
+        /// <summary>Where a message can stand: from where to where, and how far above the lower edge. Then where the goal of a flight begins, below the readings.</summary>
         [JSExport]
         internal static double[] MessagePlace()
         {
             FreeSpace free = _session.Free;
-            return new[] { free.messageLeft, free.messageRight, free.messageBottom };
+            return new[] { free.messageLeft, free.messageRight, free.messageBottom, free.Wishes };
         }
 
         [JSExport]

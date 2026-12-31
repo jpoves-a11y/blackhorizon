@@ -739,7 +739,7 @@ namespace BlackHorizon.Hud
         // What is damaged and what that does, under the readings, where a moment ago it said that something has hit.
         private void DrawZone(VectorCanvas canvas, in HudFrame f, int zone)
         {
-            double x = f.layout.CentreX, y = f.free.readings - 44;
+            double x = f.layout.CentreX, y = f.free.news;
             canvas.Width = 1.8;
             canvas.Color = VectorCanvas.WithAlpha(HudPalette.Danger, _solid);
             canvas.Text(Words.Zones[zone], x, y, 13, TextAlign.Centre);

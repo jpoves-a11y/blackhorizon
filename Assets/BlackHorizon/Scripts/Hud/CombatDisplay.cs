@@ -214,7 +214,7 @@ namespace BlackHorizon.Hud
             // Name and distance stand above it, except where the flight path marker is or the news under the readings.
             double word = ready ? 13 : 9;
             bool below = f.view.ProjectDirection(f.velocity, out double mx, out double my) && my > y && my < y + ring + 44 && Math.Abs(mx - x) < 60
-                || y + ring + 20 + word > f.free.readings - 48;
+                || y + ring + 20 + word > f.free.news - 4;
             double nameY = below ? y - ring - 6 - word : y + ring + 20, distanceY = below ? nameY - 15 : y + ring + 6;
             canvas.Width = ready ? 1.8 : 1.3;
             string name = foes.InTheAir(aim.Target) ? Words.FighterTarget : Words.Target(foes.Ground[aim.Target].kind);
@@ -366,7 +366,7 @@ namespace BlackHorizon.Hud
                 // Over the circle, or under it when there is no room below the readings.
                 const double Big = 17, Small = 9, Gap = 9;
                 double name = top + Gap + Big + Gap;
-                bool above = name + Small < f.free.readings - 44;
+                bool above = name + Small < f.free.news;
                 name = above ? name : bottom - Gap - Small;
                 canvas.Width = 2;
                 canvas.Text(Words.LetGo, x, above ? top + Gap : name - Gap - Big, Big, TextAlign.Centre);
@@ -554,7 +554,7 @@ namespace BlackHorizon.Hud
                 return;
             }
 
-            double x = f.layout.CentreX, y = f.free.readings - 44;
+            double x = f.layout.CentreX, y = f.free.news;
             canvas.Width = 1.8;
             canvas.Color = Solid(Color(c.notice), c.noticeStrength);
             string text = Text(c.notice);

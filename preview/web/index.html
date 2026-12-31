@@ -25,7 +25,8 @@
   <main id="menu" hidden>
     <h1>Black Horizon</h1>
     <nav>
-      <button id="go-first" class="lead"></button>
+      <button id="go-story" class="lead"><b data-t="menu.story"></b><small id="standing"></small></button>
+      <button id="go-first"></button>
       <button id="go-free" data-t="menu.free"></button>
       <button id="go-record" data-t="menu.record"></button>
       <button id="go-settings" data-t="menu.settings"></button>
@@ -81,6 +82,22 @@
       <h3 data-t="about.keysHead"></h3><p data-t="about.keys"></p>
       <h3 data-t="menu.credits"></h3><p data-t="about.credits"></p><p data-t="about.runtime"></p>
     </div>
+  </section>
+
+  <!-- The story: story.js fills these with the page that the core tells. -->
+  <div id="telling" hidden>
+    <div id="fade"></div>
+    <div id="wish" role="status" hidden></div>
+    <div id="radio" role="status"></div>
+    <div id="asked"></div>
+    <section id="page" aria-live="polite" hidden></section>
+    <p id="news" role="status"></p>
+    <button id="scenemenu" type="button" data-t="story.menu"></button>
+  </div>
+
+  <section id="book" class="panel" hidden>
+    <header><div id="booktabs" role="group"></div><button class="back" data-back data-t="menu.back"></button></header>
+    <div id="bookbody" class="body"></div>
   </section>
 
   <section id="card" hidden>

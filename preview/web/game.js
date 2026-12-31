@@ -12,6 +12,8 @@ export const AT = {
   camera: 76, phase: 77, paused: 78, sinceCrash: 79, knots: 80, altitude: 81, radarAltitude: 82, load: 83, mach: 84, onGround: 85, step: 86, throttle: 87,
   sound: 88, fightLamps: 106, puffs: 107, trailVertices: 108, lampGroups: 109, low: 110, high: 111, cloudBase: 112, cloudTop: 113, waves: 114, whiteCaps: 115, warnings: 116, message: 117, lost: 118, over: 119,
   beam: 120, beamFrom: 121, beamDirection: 124, targets: 127, ownLamps: 128, wounds: 400, bones: 512,
+  // Kind of the page, its revision, share of the time to answer, darkness, gauge, its value, whether the picture stands still, and how often the story was saved.
+  story: 992,
 };
 
 export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4, bomb: 5, scene: 6 };

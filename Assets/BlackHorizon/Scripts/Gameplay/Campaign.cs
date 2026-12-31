@@ -23,6 +23,7 @@ namespace BlackHorizon.Gameplay
         private const string Told = "told.";
         /// <summary>The person that stands for the player.</summary>
         public const string You = "you";
+        private const string Helmet = "you.helmet";
 
         private readonly FlightSession _session;
         private readonly Mission _mission;
@@ -463,6 +464,18 @@ namespace BlackHorizon.Gameplay
             }
         }
 
+        /// <summary>For whoever knows the scene already: straight to the next decision, flight or chapter.</summary>
+        public void Hurry()
+        {
+            while (Page == PageKind.Talk || Page == PageKind.Card || Page == PageKind.Meet || Page == PageKind.Learn)
+            {
+                GoOn();
+            }
+
+            _sounds.Clear();
+            _revision++;
+        }
+
         public bool MaySkip => _mission.Failures >= SkipAfter;
 
         /// <summary>
@@ -488,6 +501,7 @@ namespace BlackHorizon.Gameplay
             {
                 kind = (int)Page, music = _music, news = Text(_news), sounds = _sounds.ToArray(), where = Text(_where?.Text),
                 chapter = _chapter == null ? "" : Number(_chapter), title = Text(_chapter?.Title), when = Text(_chapter?.When),
+                helmet = Facts[Helmet],
             };
             _sounds.Clear();
             switch (Page)
@@ -518,6 +532,8 @@ namespace BlackHorizon.Gameplay
                 case PageKind.Brief:
                     Say(page, _mission.Briefing[_line]);
                     page.last = _line == _mission.Briefing.Count - 1;
+                    page.start = new StoryMark { east = Math.Round(_session.Position.y), north = Math.Round(_session.Position.x) };
+                    page.marks = Chart(Play.Labels[_flight.Label], _flight.To);
                     break;
                 case PageKind.Flight:
                     ShowFlight(page);
@@ -564,6 +580,33 @@ namespace BlackHorizon.Gameplay
                 Offer(page, _mission.Choice);
             }
         }
+
+        // Every place with a name that somebody has to fly to, stand at or look for between two steps.
+        private StoryMark[] Chart(int from, int to)
+        {
+            var marks = new List<StoryMark>();
+            for (int i = from; i < to; i++)
+            {
+                Step step = Play.Steps[i];
+                if (step.Kind != StepKind.Do || Array.IndexOf(OnTheMap, step.Words[0]) < 0)
+                {
+                    continue;
+                }
+
+                foreach (string word in step.Words)
+                {
+                    Place place = Play.Where(word);
+                    if (place != null && place.Name.En.Length > 0 && marks.Find(m => m.east == place.East && m.north == place.North) == null)
+                    {
+                        marks.Add(new StoryMark { name = Text(place.Name), east = place.East, north = place.North });
+                    }
+                }
+            }
+
+            return marks.ToArray();
+        }
+
+        private static readonly string[] OnTheMap = { "task", "mark", "lead", "route", "add" };
 
         private void Say(StoryPage page, Step step)
         {
@@ -662,15 +705,17 @@ namespace BlackHorizon.Gameplay
             var book = new StoryBook
             {
                 begun = Save.begun, finished = Save.finished, chapter = now == null ? "" : Number(now), title = Text(now?.Title),
+                soFar = now == null ? Array.Empty<string>() : Holding(now.SoFar), helmet = Facts[Helmet],
                 chapters = new StoryBook.Chapter[Play.Chapters.Count], proofs = new StoryBook.Proof[Play.Proofs.Count], endings = new StoryBook.Ending[Play.Endings.Count],
             };
             for (int i = 0; i < book.chapters.Length; i++)
             {
                 Chapter c = Play.Chapters[i];
+                bool seen = Save.Of(c.Id) != null;
                 book.chapters[i] = new StoryBook.Chapter
                 {
-                    id = c.Id, number = Number(c), title = Text(c.Title), when = Text(c.When), act = c.Act, side = c.Side, seen = Save.Of(c.Id) != null,
-                    now = Save.begun && c == now, changed = Remembered(Was, c),
+                    id = c.Id, number = Number(c), title = Text(c.Title), when = Text(c.When), act = c.Act, side = c.Side, seen = seen,
+                    now = Save.begun && c == now, changed = Remembered(Was, c), marks = seen ? Chart(c.Start, c.End) : Array.Empty<StoryMark>(),
                 };
             }
 

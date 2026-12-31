@@ -15,6 +15,9 @@ export class Files {
     return new Files(response.ok ? await response.json() : {}, onProgress);
   }
 
+  /** The files of a folder, without their endings. */
+  names(folder) { return new Set(Object.keys(this.sizes).filter(n => n.startsWith(folder)).map(n => n.slice(folder.length).split('.')[0])); }
+
   /** For files that something else fetches: returns a function that takes the share of them that has arrived. */
   group(prefix) {
     let size = 0, counted = 0;

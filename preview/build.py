@@ -44,6 +44,8 @@ def web():
     folder = fresh("data")
     for f in ["Aircraft/kestrel.json", "Aircraft/kestrel_rig.json", "Combat/weapons.json", "Text/texts.json"]:
         shutil.copy(DATA / f, folder / Path(f).name)
+    story = sorted((DATA / "Story").glob("*.txt"))
+    (folder / "story.json").write_text(json.dumps({"names": [f.name for f in story], "texts": [f.read_text("utf-8") for f in story]}, ensure_ascii=False), "utf-8")
     check_texts()
     folder = fresh("fonts")
     for f in ["Barlow-Regular.ttf", "Barlow-Medium.ttf", "BarlowCondensed-SemiBold.ttf", "Barlow-OFL.txt"]:
@@ -54,8 +56,8 @@ def check_texts():
     """Every key the page asks for must be in the text table."""
     known = {e["key"] for e in json.loads((DATA / "Text/texts.json").read_text("utf-8"))["entries"]}
     asked = set(re.findall(r'data-t="([^"]+)"', (HERE / "web/index.html").read_text("utf-8")))
-    script = (HERE / "web/main.js").read_text("utf-8")
-    asked |= set(re.findall(r"""['"`]((?:menu|free|settings|arrange|record|pause|landing|lost|loading|hint|about)\.[A-Za-z.]+)['"`]""", script))
+    script = "".join((HERE / "web" / f).read_text("utf-8") for f in ["main.js", "story.js"])
+    asked |= set(re.findall(r"""['"`]((?:menu|free|settings|arrange|record|pause|landing|lost|loading|hint|about|story)\.[A-Za-z.]+)['"`]""", script))
     if missing := asked - known:
         sys.exit(f"Missing in texts.json: {sorted(missing)}")
 
@@ -146,6 +148,10 @@ def art():
     volume = slices.reshape(64, 64, 64, 2).transpose(1, 0, 2, 3)[:, ::-1]
     raw("clouds", volume.tobytes())
 
+    shutil.copy(ART / "Story/Map.jpg", folder / "map.jpg")
+    (folder / "faces").mkdir()
+    for f in sorted((ART / "Story/Faces").glob("*.png")):
+        Image.open(f).save(folder / "faces" / f"{f.stem}.webp", quality=84, method=6)
     raw("models", (HERE / "assets/models.bin").read_bytes())
     shutil.copy(HERE / "assets/models.json", folder / "models.json")
     folder = fresh("sound")

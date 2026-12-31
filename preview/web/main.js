@@ -8,6 +8,7 @@ import { Renderer } from './renderer.js';
 import { Sound } from './sound.js';
 import { Input } from './input.js';
 import { Fingers } from './fingers.js';
+import { Story } from './story.js';
 import { useTexts, speak, t, number, language } from './texts.js';
 
 const $ = id => document.getElementById(id);
@@ -24,7 +25,7 @@ const LEVELS = ['easy', 'normal', 'hard'];                       // Difficulty
 const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
 const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer level for each fixed quality.
 
-let bridge, game, renderer, settings;
+let bridge, game, renderer, settings, story;
 let screenName = 'loading', back = null, plan = { start: 0, hour: 17, weather: 0, guided: false };
 let turned = false, unit = 1, size = { w: 0, h: 0 }, box = { left: 0, top: 0 };
 let last = 0, clock = 0, due = null, lesson = 0;
@@ -55,6 +56,7 @@ function layout() {
   if (!game) return;
   bridge.Layout(w / unit, h / unit, safe.l / unit, safe.r / unit, safe.t / unit, safe.b / unit);
   lesson = -1;
+  story?.place(unit, h);
   renderer.resize(w / unit, h / unit, (devicePixelRatio || 1) * unit);
 }
 
@@ -104,8 +106,11 @@ function load() {
   try { return JSON.parse(localStorage.getItem(SAVE)) ?? {}; } catch { return {}; }
 }
 
+/** Everything that has to be there again next time. */
+const all = () => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), story: story ? bridge.StorySaveJson() : '' });
+
 function save() {
-  try { localStorage.setItem(SAVE, JSON.stringify({ settings: bridge.SettingsJson(), log: bridge.LogJson() })); } catch { /* private window: nothing is kept */ }
+  try { localStorage.setItem(SAVE, JSON.stringify(all())); } catch { /* private window: nothing is kept */ }
 }
 
 // --- Language ------------------------------------------------------------------------------------------------------------------
@@ -119,18 +124,24 @@ function setLanguage(choice) {
 
 function repaint() {
   $('go-first').textContent = t(settings.firstFlightDone ? 'menu.again' : 'menu.first');
+  $('standing').textContent = story?.standing() ?? '';
+  if (screenName === 'book') story.book();
   $('full').textContent = t(document.fullscreenElement ? 'menu.leaveFullScreen' : 'menu.fullScreen');
   painters.forEach(paint => paint());
 }
 
 // --- Screens -------------------------------------------------------------------------------------------------------------------
 
-const PANELS = ['menu', 'free', 'settings', 'record', 'about', 'card', 'arrange'];
+const PANELS = ['menu', 'free', 'settings', 'record', 'about', 'card', 'arrange', 'book'];
 
 function show(name, element = name) {
   screenName = name;
   for (const id of PANELS) $(id).hidden = id !== element;
-  stage.classList.toggle('menu', ['menu', 'free', 'record', 'about'].includes(name) || (name === 'settings' && back === 'menu'));
+  stage.classList.toggle('menu', ['menu', 'free', 'record', 'about', 'book'].includes(name) || (name === 'settings' && back === 'menu'));
+  // A page of the story stays where it is behind the card with the menu.
+  $('telling').hidden = !story?.on || !['scene', 'flight', 'pause'].includes(name);
+  $('telling').inert = name === 'pause';
+  stage.classList.toggle('scene', !$('telling').hidden && !story.flying);
   sound.setMenu(stage.classList.contains('menu'));
   if (stage.classList.contains('menu')) frameAircraft();
   ($(element)?.querySelector('.lead') ?? $(element)?.querySelector('button'))?.focus({ preventScroll: true });
@@ -152,10 +163,34 @@ function frameAircraft() {
 
 function menu() {
   back = null;
+  if (story?.on) return story.leave();                    // It says when it has ended.
   plan.start = 0;
   backdrop(0);
   repaint();
   show('menu');
+}
+
+// --- The story -----------------------------------------------------------------------------------------------------------------------
+
+/** What the story wants to be on the screen: a page, a flight, the menu of a scene, or nothing more because it has ended. */
+function tell(screen) {
+  due = null;
+  if (screen === 'menu') pause();
+  else if (screen === 'ended') library();
+  else {
+    if (screen === 'flight') navigator.wakeLock?.request('screen').catch(() => {});
+    show(screen, null);
+  }
+}
+
+/** The book of the story, over the aircraft of the main menu. */
+function library() {
+  plan.start = 0;
+  backdrop(0);
+  repaint();
+  back = 'menu';
+  story.open();
+  show('book');
 }
 
 function fly(start, guided) {
@@ -172,6 +207,7 @@ function fly(start, guided) {
 }
 
 function resume() {
+  if (story.on) return story.resume();
   bridge.Pause(false);
   show('flight', null);
 }
@@ -203,10 +239,13 @@ function rows(list, figures) {
 function pause() {
   bridge.Pause(true);
   save();
-  card({
-    name: 'pause', title: t('pause.title'),
-    buttons: [['pause.resume', resume], ['pause.again', again], ['menu.settings', () => openSettings('pause')], ['settings.arrange', arrange], ['pause.leave', menu]],
-  });
+  const told = story.on, flying = !told || story.flying, buttons = [['pause.resume', resume]];
+  if (flying) buttons.push([told ? 'story.lastPlace' : 'pause.again', again]);
+  else if (story.skippable) buttons.push(['story.skip', () => { story.resume(); story.tell('hurry'); }]);
+  buttons.push(['menu.settings', () => openSettings('pause')]);
+  if (flying) buttons.push(['settings.arrange', arrange]);
+  buttons.push([told ? 'story.leave' : 'pause.leave', menu]);
+  card({ name: 'pause', title: t('pause.title'), buttons });
 }
 
 function arrange() {
@@ -262,10 +301,12 @@ function record() {
 function command(name) {
   if (!game) return;
   if (name === 'pause') {
-    if (screenName === 'flight') pause();
+    if (screenName === 'flight' || screenName === 'scene') pause();
     else if (screenName === 'pause') resume();
     else if (screenName === 'arrange') doneArranging();
     else if (!['menu', 'lost', 'landed'].includes(screenName)) goBack();
+  } else if (screenName === 'scene') {
+    if (name === 'gear') story.tap();                       // The button that says yes on a gamepad.
   } else if (screenName === 'flight') {
     bridge.Command({ gear: 0, camera: 1, recentre: 2, missile: 3, flares: 5 }[name]);
   }
@@ -331,6 +372,7 @@ function openSettings(from) {
 }
 
 function wire() {
+  $('go-story').onclick = () => { back = 'menu'; story.open(); show('book'); };
   $('go-first').onclick = () => { plan = { ...plan, hour: 17, weather: 0 }; $('hour').value = 17; fly(0, true); };
   $('go-free').onclick = () => { back = 'menu'; show('free'); repaint(); };
   $('go-record').onclick = record;
@@ -400,7 +442,7 @@ function wire() {
   }
   document.addEventListener('visibilitychange', () => {
     sound.suspend(document.hidden);
-    if (document.hidden && screenName === 'flight') pause();
+    if (document.hidden && (screenName === 'flight' || screenName === 'scene')) pause();
     last = 0;
   });
   // Whoever goes to another window lets go of every key, and that must not drop a bomb that was only aimed.
@@ -417,7 +459,7 @@ function react(e) {
   sound.play(e);
   if (settings.controls.haptics && BUZZ[e.cue]) navigator.vibrate?.(BUZZ[e.cue]);
   if (e.cue === 'pauseRequested' && screenName === 'flight') pause();
-  else if (e.cue === 'landed') due = { at: clock + 1.1, run: landed };
+  else if (e.cue === 'landed' && !story.on) due = { at: clock + 1.1, run: landed };
   else if (e.cue === 'guideStep' && e.value === GUIDE_DONE) {
     settings.firstFlightDone = true;
     apply();
@@ -454,7 +496,8 @@ function tick(now) {
   const events = bridge.Frame(dt, ...(tilting ? input.gravity : [0, 0, 0]), flying ? keys.pitch * flip : 0, flying ? keys.roll : 0, flying ? keys.yaw : 0,
     flying ? keys.throttle : 0, flying && keys.brake, flying && keys.cannon, flying && keys.bomb);
   if (events) game.events(events).forEach(react);
-  if (game.state[AT.lost]) {
+  story.update(dt);
+  if (game.state[AT.lost] && !story.on) {
     due = null;
     // The core decides when there was time enough to see what happened.
     if (game.state[AT.over] && screenName === 'flight') lost();
@@ -465,7 +508,7 @@ function tick(now) {
     run();
   }
   renderer.stream(flying ? 3 : 8);
-  renderer.draw(clock);
+  if (!story.covered) renderer.draw(clock);
 
   const state = game.state;
   const message = screenName === 'flight' && state[AT.step] ? state[AT.message] : 0;
@@ -473,7 +516,7 @@ function tick(now) {
     lesson = message;
     teach(message ? bridge.GuideMessage() : '');
   }
-  sound.update(state.subarray(AT.sound, AT.sound + 18), state[AT.paused] > 0, flying ? state[AT.warnings] : 0);
+  sound.update(state.subarray(AT.sound, AT.sound + 18), state[AT.paused] > 0 || screenName === 'scene', flying ? state[AT.warnings] : 0);
 }
 
 // --- Start -------------------------------------------------------------------------------------------------------------------------
@@ -506,6 +549,7 @@ async function boot(kept = {}) {
 
     renderer = new Renderer(canvas);
     const started = loadLibrary('shaders/').then(library => G.startPrograms(buildSources(library)));
+    const screenplay = files.json('data/story.json');
     const [aircraft, rig, weapons] = await Promise.all(['kestrel', 'kestrel_rig', 'weapons'].map(name => files.text(`data/${name}.json`)));
     const [textures, models, blob, core] = await Promise.all([
       loadTextures(renderer.gl, files), files.json('art/models.json'), files.raw('art/models.txt'),
@@ -524,13 +568,18 @@ async function boot(kept = {}) {
     renderer.level = renderer.base;
     layout();
     if (kept.plan) plan = kept.plan;
-    wire();
     setLanguage(settings.language);
+    const { names, texts: lines } = await screenplay, wrong = bridge.LoadStory(names, lines, saved.story ?? '');
+    if (wrong) console.error(wrong);
+    story = new Story({ game, sound, faces: files.names('art/faces/'), show: tell, keep: save });
+    story.place(unit, size.h);
+    wire();
+    repaint();
     backdrop(0);
     bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false, false, false);
     for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
-    window.claude?.hot?.snapshot?.(() => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), plan, flying: screenName === 'flight' || screenName === 'pause' }));
-    window.preview = { game, renderer, sound, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
+    window.claude?.hot?.snapshot?.(() => ({ ...all(), plan, flying: !story.on && (screenName === 'flight' || screenName === 'pause') }));
+    window.preview = { game, renderer, sound, story, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
     requestAnimationFrame(tick);
     await frame();
     await frame();
