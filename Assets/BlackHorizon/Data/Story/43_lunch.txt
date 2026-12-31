@@ -13,8 +13,10 @@ look kitchen 13.3 clear
 music off
 where: The kitchen
 = La cocina
+picture stew
 _: A chair is lying on the floor. There is stew on the ceiling.
 = Hay una silla tirada en el suelo. Hay estofado en el techo.
+picture blankets
 _: Behind the door of the laundry the washing machine is running. In front of it sit two military policemen, in blankets.
 = Detrás de la puerta del lavadero, la lavadora está en marcha. Delante están sentados dos policías militares, envueltos en mantas.
 hunter: Excuse me? How long does it take?
@@ -27,6 +29,7 @@ ruth, hard: In a blanket?
 = ¿Con una manta?
 hunter: No, ma'am.
 = No, señora.
+picture kitchenday
 _: And at the table, on the seventh chair, sits Adrian Cross and cannot eat.
 = Y en la mesa, en la séptima silla, está sentado Adrian Cross, y no puede comer.
 title
@@ -38,6 +41,7 @@ look kitchen 12.7 clear
 music calm
 where: The kitchen, twenty to one
 = La cocina, una menos veinte
+picture kitchenday
 _: Lunch. There is a knock at the door. He always knocks.
 = Hora de comer. Llaman a la puerta. Él siempre llama.
 cross: Good afternoon. I have a warrant.
@@ -56,6 +60,7 @@ _: Behind him stand two young military policemen. One of them has been smelling 
 = Detrás de él hay dos policías militares muy jóvenes. Uno lleva oliendo el estofado desde la verja.
 ruth, hard: You too. On the crates over there.
 = Vosotros también. En esas cajas.
+picture cornerday
 _: At the table there is only one chair free. Everybody looks at it. Cross looks at it.
 = En la mesa solo queda una silla libre. Todos la miran. Cross la mira.
 cross, sad: May I?
@@ -107,6 +112,7 @@ cross, sad: I would like to tell you about two of them. Before the coffee.
 scene three
 look kitchen 12.9 clear
 music dark
+picture kitchenday
 _: He lays down his spoon. It lies very straight.
 = Deja la cuchara. La deja muy recta.
 cross: Three. The crew of flight 117 is alive. All fourteen. The four from Lantern as well.
@@ -130,12 +136,14 @@ cross, sad: Four.
 = Cuatro.
 _: He reaches into his coat. Nobody breathes.
 = Mete la mano en el abrigo. No respira nadie.
+picture eleven
 _: It is paper. He puts eleven sheets on the table, one on top of the other, edge to edge.
 = Es papel. Deja once hojas en la mesa, una encima de otra, bien alineadas.
 cross, sad: Your applications, Elena. November 2026. "I request permission to return to Zhelan." Eleven times in three days.
 = Sus solicitudes, Elena. Noviembre de 2026. «Solicito permiso para volver a Zhelan.» Once veces en tres días.
 cross, sad: I refused all of them.
 = Las rechacé todas.
+picture cornerday
 voss, hard: Because he was dead.
 = Porque estaba muerto.
 cross, sad: No.
@@ -172,6 +180,7 @@ ruth, hard: What else can there be?
 = ¿Qué más puede haber?
 cross, sad: The jam. The plum jam. That was me.
 = La mermelada. La de ciruela. Fui yo.
+picture ladle
 _: For about one second it is completely quiet. That is how long a ladle needs to cross a kitchen.
 = Durante un segundo, más o menos, no se oye nada. Es lo que tarda un cucharón en cruzar una cocina.
 ruth, wide: MY JAM!
@@ -180,12 +189,14 @@ _: She misses Cross. She does not miss the ceiling. And she does not miss the tw
 = A Cross no le da. Al techo, sí. Y a los dos policías, también.
 ruth, warm: Oh dear. Take that off, boys. That leaves stains.
 = Ay, por Dios. Quitaos eso, chicos, que eso no sale.
+picture washing
 _: The washing machine starts. Everybody in this room knows what that means, except for two.
 = Arranca la lavadora. En esa cocina todos saben lo que eso significa, menos dos.
 
 scene coffee
 look kitchen 13.2 clear
 music dark
+picture cornerday
 cross: How long does it run?
 = ¿Cuánto dura?
 ruth, warm: Two hours. Once it has started, it has started.
@@ -508,6 +519,7 @@ look kitchen 18.2 clear
 music calm
 where: The kitchen, that evening
 = La cocina, esa tarde
+picture kitchen
 _: The two policemen have their uniforms back. They have become one size smaller.
 = A los dos policías les han devuelto los uniformes. Han encogido una talla.
 cross, hard: Write this down: "The suspect has fled abroad."
@@ -528,6 +540,7 @@ look hut 21.8 clear
 music sad
 where: The alert hut
 = La caseta de guardia
+picture hutnight
 _: There is light in the hut. Voss is sitting at the stove with eleven sheets of paper on her knees.
 = Hay luz en la caseta. Voss está junto a la estufa, con once hojas en las rodillas.
 _: She reads the first one half aloud. Then she reads what it says below: "Refused. Cross."

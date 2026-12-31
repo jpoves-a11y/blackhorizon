@@ -13,10 +13,13 @@ look kitchen 13.1 clear
 music calm
 where: The kitchen, lunchtime
 = La cocina, a la hora de comer
+picture kitchenday
 ruth, hard: Somebody has eaten my plum jam.
 = Alguien se ha comido mi mermelada de ciruela.
+picture jam
 _: On the table stands an empty jar. Ruth has laid it out like a body.
 = En la mesa hay un bote vacío. Ruth lo ha colocado como si fuera el cadáver.
+picture kitchenday
 slate: I saw Match. With the jar in his hand.
 = Yo vi a Cerilla. Con el bote en la mano.
 mercer: I saw Slate. With the spoon.
@@ -37,6 +40,7 @@ ruth, sad: And my jam?
 = ¿Y mi mermelada?
 voss: Is gone.
 = Ya no está.
+picture cornerday
 _: On the television two tapes are running, side by side. Nobody is looking.
 = En la televisión ponen dos cintas, una al lado de la otra. Nadie las mira.
 slate: Why is it called Black Horizon, this operation?
@@ -66,8 +70,10 @@ mercer, warm: Five reasons why I'm not nervous. One: I slept. Two: I ate. Three:
 = Cinco razones por las que no estoy nervioso. Una: he dormido. Dos: he comido. Tres: solo hay que volar recto.
 mercer: Four: my mother did it with a toothache. Five.
 = Cuatro: mi madre lo hizo con dolor de muelas. Y cinco.
+picture matchbox
 _: He opens the matchbox and closes it again. There is no five.
 = Abre la caja de cerillas y la vuelve a cerrar. No hay cinco.
+picture off
 choice
 ask: And you? Are you scared?
 = ¿Y tú? ¿Tienes miedo?
@@ -85,10 +91,12 @@ mercer, warm: Five: {you.call} is scared too.
 ~ He never shows it to anybody.
 = No se la enseña a nadie.
 set trust.mercer += 9
+picture matchbox
 _: He opens the box. The match is a little crooked. He holds it as if it could hear you.
 = Abre la caja. La cerilla está un poco torcida. La sujeta como si os pudiera oír.
 mercer: Thirty years in the air, and she never needed it.
 = Treinta años volando, y a ella nunca le hizo falta.
+picture off
 > You'll be fine.
 = Todo irá bien.
 ~ What people say.
@@ -336,10 +344,12 @@ voss, sad: So that was the only one. Of the whole evening.
 look kitchen 23.2 clear
 where: The kitchen, late
 = La cocina, tarde
+picture kitchen
 mercer, sad: I saw it. I swear to you, I saw it.
 = Lo vi. Te juro que lo vi.
 mercer, sad: Everybody thinks I'm a hero or an idiot. My thumb was scared. That's all it was.
 = Todos creen que soy un héroe o un idiota. Mi pulgar tenía miedo. No fue más que eso.
+picture mercer
 choice
 ask: He is looking at his thumb.
 = Se está mirando el pulgar.
@@ -348,6 +358,7 @@ ask: He is looking at his thumb.
 ~ He is not alone.
 = Que no se quede a solas con eso.
 set trust.mercer += 10
+picture kitchen
 mercer, sad: Thanks. That doesn't help. Thanks.
 = Gracias. No sirve de nada. Gracias.
 > She's alive, Daniel.
@@ -355,6 +366,7 @@ mercer, sad: Thanks. That doesn't help. Thanks.
 ~ It is the only good news there is.
 = Es la única buena noticia que hay.
 set trust.mercer += 8
+picture kitchen
 mercer, sad: One engine. I took one of her engines. I don't even know her name.
 = Un motor. Le quité un motor. Y ni sé cómo se llama.
 > You almost started a war.
@@ -362,6 +374,7 @@ mercer, sad: One engine. I took one of her engines. I don't even know her name.
 ~ True. He knows.
 = Es verdad. Ya lo sabe.
 set trust.mercer -= 8
+picture kitchen
 mercer, sad: Yes.
 = Sí.
 _: He does not make a list.
@@ -378,10 +391,12 @@ mercer, warm: Well, now they've met the lamplighters.
 look kitchen 23.2 clear
 where: The kitchen, late
 = La cocina, tarde
+picture kitchen
 mercer, sad: My thumb was already on it.
 = Yo ya tenía el pulgar encima.
 mercer, sad: That wasn't courage. My thumb was scared. Don't put that on a wall.
 = No era valor. Mi pulgar tenía miedo. Eso no lo cuelgues en ninguna pared.
+picture mercer
 _: He puts the matchbox on the table between you. After a while he takes it back.
 = Deja la caja de cerillas en la mesa, entre los dos. Al rato la recoge.
 end

@@ -17,10 +17,12 @@ where: Beside Mercy
 = Junto a la Misericordia
 _: You can't sleep. You are sitting with your back against the lighthouse and looking across to the town. It is a handful of crumbs.
 = No puedes dormir. Tienes la espalda contra el faro y miras hacia el pueblo. Es un puñado de migas.
+picture crumbs
 _: Then somebody wipes the table.
 = Entonces alguien limpia la mesa.
 _: First the town goes. Then the ships on the line, from south to north, as if somebody were pulling a blanket over them.
 = Primero desaparece el pueblo. Luego, los barcos de la raya, de sur a norte, como si alguien les echara una manta por encima.
+picture off
 if kessler.gone
 sokolov, sad: That is what it looked like. In the winter.
 = Así fue. Aquel invierno.
@@ -66,6 +68,7 @@ mercer, warm: Two hundred and eleven steps. One match. No wind, please.
 = Doscientos once escalones. Una cerilla. Que no haya viento, por favor.
 _: You hear him go up. At fifty he is counting. At a hundred he is talking to somebody. At two hundred he is quiet.
 = Lo oyes subir. A los cincuenta cuenta. A los cien habla con alguien. A los doscientos se calla.
+picture match
 _: A scratch. Nothing.
 = Un roce. Nada.
 _: Nobody breathes.
@@ -73,10 +76,12 @@ _: Nobody breathes.
 _: A scratch. A very small light, a little crooked. It wanders, and then it stands still.
 = Un roce. Una luz muy pequeña, un poco torcida. Tiembla, y luego se queda quieta.
 music hope
+picture mercy
 _: And then Mercy opens her eye.
 = Y entonces la Misericordia abre el ojo.
 mercer, wide: NOW I KNOW WHEN! MUM! I KNOW WHEN!
 = ¡YA SÉ CUÁNDO! ¡MAMÁ! ¡YA SÉ CUÁNDO!
+picture off
 _: Down in the meadow a general of the other side takes off his cap.
 = Abajo, en el prado, un general del otro bando se quita la gorra.
 brenner, warm: I've mended engine two. With a table-tennis bat. What is everybody waiting for?
@@ -235,6 +240,7 @@ look laundry 5.5 clear
 music off
 where: The laundry
 = El lavadero
+picture candle
 _: You run. Nobody has ever run in this building, not even when it was on fire.
 = Corres. En este edificio no ha corrido nunca nadie, ni siquiera cuando se quemó.
 _: A candle. Beside the washing machine stands Adrian Cross, with his sleeves rolled up. He has pushed it to one side, on his own.
@@ -245,12 +251,14 @@ noor, wide: The old wire, {you.call}! 1911! It's in no network, so nobody could 
 = ¡El cable viejo, {you.call}! ¡El de 1911! ¡No está en ninguna red, así que nadie lo ha podido apagar! ¡Llevo todo el rato hablando con los faros!
 noor, warm: And at the other end there is somebody! The cloakroom, in Zhelan! He asked who was calling. I said: the neighbours.
 = ¡Y al otro lado hay alguien! ¡El guardarropa, en Zhelan! Me preguntó quién era. Le dije: los vecinos.
+picture lock
 _: Behind the washing machine is a grey box, and in the box a lock. You take the key out of the matchbox.
 = Detrás de la lavadora hay una caja gris, y en la caja, una cerradura. Sacas la llave de la caja de cerillas.
 _: It turns as easily as if it had been waiting.
 = Gira como si te hubiera estado esperando.
 _: Click.
 = Clic.
+picture kitchendawn
 _: In the kitchen the fridge begins to hum. This time it doesn't abstain.
 = En la cocina arranca la nevera. Esta vez no se abstiene.
 
@@ -324,10 +332,13 @@ look laundry 6 clear
 music dark
 where: The laundry, five to six
 = El lavadero, seis menos cinco
+picture laundrydawn
 noor, sad: It was dark for forty minutes. That was enough for them. They still want to sign. At six.
 = Ha estado oscuro cuarenta minutos. Les ha bastado. Todavía quieren firmar. A las seis.
+picture standing
 _: On the washing machine lies a matchbox. Four people are standing round it, and none of them has a weapon.
 = Encima de la lavadora hay una caja de cerillas. Alrededor hay cuatro personas, y ninguna lleva un arma.
+picture laundrydawn
 cross: I'll take that.
 = Esto me lo quedo yo.
 _: He says it as he has always said it. But this time his hand stays in his pocket.
@@ -344,8 +355,10 @@ cross, hard: Then the next mistake will be made in the light, General. With ever
 = Entonces el próximo error se cometerá con la luz encendida, general. Con todos mirando.
 sokolov: Yes. That is called peace, Mr Cross. One has to keep watching.
 = Sí. Eso se llama paz, señor Cross. Hay que seguir mirando.
+picture standing
 _: Both of them look at Voss. Voss looks at you.
 = Los dos miran a Voss. Voss te mira a ti.
+picture laundrydawn
 voss: {you.call} decides.
 = Decide {you.call}.
 cross, wide: Why?
@@ -396,10 +409,12 @@ end
 scene common
 look kitchen 6 clear
 music hope
+picture halves
 _: The key squeaks when you unscrew it. Two halves. One of them has a blue edge, the other one a grey one.
 = La llave chirría al desenroscarla. Dos mitades. Una tiene el borde azul y la otra, gris.
 _: You put one down in front of the General, and the other one in front of Noor.
 = Dejas una delante del general y la otra delante de Noor.
+picture kitchendawn
 cross: And who decides when?
 = ¿Y quién decide cuándo?
 noor, warm: Nobody. We'd have to ring each other up.
@@ -412,6 +427,7 @@ _: Sokolov looks at his half for a long time.
 = Sokolov mira su mitad un buen rato.
 sokolov, sad: It is only one name, Miss Haddad. It doesn't take long.
 = Solo es un nombre, señorita Haddad. No tardo mucho.
+picture cornerdawn
 _: At one minute to six Noor puts both tapes on the old wire. The same minute, the same path. Two plates in the same place. Eighty ships are listening.
 = A las seis menos un minuto, Noor pone las dos cintas por el cable viejo. El mismo minuto, el mismo camino. Dos platos en el mismo sitio. Escuchan ochenta barcos.
 _: Then it is quiet. Two pens are lying on two tables. And there is a crackling on the line. It comes from Mercy.
@@ -432,15 +448,18 @@ goto after/morning
 scene burn
 look kitchen 6 clear
 music off
+picture kitchendawn
 _: In the kitchen the stove is still warm. You open the little door.
 = En la cocina, el fogón todavía está caliente. Abres la puertecita.
 cross, sad: Please.
 = Por favor.
 _: Nobody in this room has ever heard him say that word.
 = En ese cuarto nadie le había oído nunca decir eso.
+picture burning
 _: A matchbox burns quickly. The key takes a little longer.
 = Una caja de cerillas arde enseguida. La llave tarda un poco más.
 set end.burnt = 1
+picture kitchendawn
 if proofs >= 4
 noor: And now?
 = ¿Y ahora?
@@ -462,6 +481,7 @@ _: Then Noor begins to hum. She always does it when she is frightened. It is the
 _: On eighty ships somebody turns up the loudspeaker. At the fifth gap a voice from the other side joins in.
 = En ochenta barcos alguien sube el altavoz. En el quinto hueco se le une una voz del otro lado.
 end
+picture cornerdawn
 noor: Good morning, everybody. This is Calder. And this is the third of March, 17:38. Twice.
 = Buenos días a todos. Aquí Calder. Y esto es el tres de marzo, 17:38. Dos veces.
 _: Two tapes. The same minute, the same path. Two plates in the same place.
@@ -500,6 +520,7 @@ goto after/morning
 scene somebody
 look kitchen 6 clear
 music calm
+picture kitchendawn
 _: He takes the box. He holds it as one holds a bird.
 = Coge la caja. La sostiene como se sostiene un pájaro.
 _: Then he makes a telephone call. He speaks quietly, for eleven seconds.

@@ -473,8 +473,9 @@ def laundry(hour="day", box_open=False, moved=0.0, line=True, screen=False):
     sky(hour, 3.0, 2.0, ((x0 + x1) / 2, y1 + 1.2, 1.8), sea=.1)
     washer((.35, 1.52, 0), moved=moved)
     put("pipes", join(tube([(-.10, 1.86, 0), (-.10, 1.86, 1.2), (-.10, 1.80, 1.28), (.20, 1.80, 1.28), (.22, 1.80, .9)], .020), tube([(2.0, 1.84, 0), (2.0, 1.84, 2.65)], .035), tube([(.75, 1.86, 1.0), (.75, 1.86, 2.65)], .014)), "#93765a", "metal")
-    put("grey box", soft((.30, .09, .22), (.42, 1.86, .52), power=.10), "#7d878a", "shiny")
-    put("keyhole", join(shift(disc(.026, (0, 0, 0)), (.42, 1.812, .53), rotation(x=90)), ), "#c9b27a", "metal")
+    put("grey box", soft((.22, .09, .50), (.42, 1.86, .81), power=.10), "#7d878a", "shiny")           # it looks out from behind the machine, and everybody takes it for the fuse box
+    put("its door", join(box((.180, .004, .20), (.42, 1.813, .93)), box((.180, .004, .20), (.42, 1.813, .69))), "#8d979a", "shiny", False)
+    put("keyhole", join(shift(disc(.020, (0, 0, 0)), (.42, 1.809, .69), rotation(x=90)), ), "#d8b45a", "metal")
     put("bench", join(box((1.0, .34, .04), (1.55, 1.55, .44)), *(box((.05, .30, .42), (x, 1.55, .21)) for x in (1.12, 1.98))), "#8a6442", "wood", False)
     weave = lathe([(0, .01), (.20, .01), (.27, .26), (.275, .30), (.262, .30), (.25, .27), (.19, .03)], (1.5, .85, 0), None, 40)
     put("basket", weave, "#c49a5e", "cloth")

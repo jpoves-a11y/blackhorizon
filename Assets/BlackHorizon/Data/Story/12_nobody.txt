@@ -13,23 +13,28 @@ look laundry 8.1 afterRain
 music calm
 where: The briefing room. It is also the laundry.
 = La sala de reuniones. También es el lavadero.
+picture drum
 _: The washing machine is running. Everybody waits, standing up, as if it were giving a speech.
 = La lavadora está en marcha. Todos esperan de pie, como si estuviera dando un discurso.
+picture washing
 cross: Could somebody turn it off?
 = ¿Podría alguien pararla?
 ruth, hard: No. Once it has started, it has started. You can pull the plug. Then you need buckets.
 = No. Cuando arranca, arranca. Se puede tirar del enchufe. Luego hacen falta cubos.
+picture laundry
 _: Cross waits. At last the machine shakes twice and is silent.
 = Cross espera. Por fin la máquina da dos sacudidas y se calla.
 cross: Yesterday, 17:38.
 = Ayer, 17:38.
 music dark
+picture radar
 _: A grey screen. Three points of light. One is fat and slow: flight 117. The other two are fast, and they come from the far shore.
 = Una pantalla gris. Tres puntos de luz. Uno es gordo y lento: el vuelo 117. Los otros dos son rápidos, y vienen de la otra orilla.
 _: Then there are only two.
 = Luego solo quedan dos.
 mercer, hard: It was carrying medicine.
 = Llevaba medicinas.
+picture laundry
 cross: VARKOS fighters. The tape is genuine. I have had it checked three times.
 = Cazas de VARKOS. La cinta es auténtica. La he mandado comprobar tres veces.
 voss, hard: And the third time, what were you hoping for, Adrian?
@@ -294,12 +299,15 @@ look kitchen 20.6 afterRain
 music dark
 where: The kitchen, that evening
 = La cocina, esa noche
+picture kitchen
 news: VARKOS has published a recording of its own. It shows flight 117 in the same minute.
 = VARKOS ha publicado su propia grabación. Es del vuelo 117, en el mismo minuto.
+picture radarours
 _: A grey screen. Three points of light. One is fat and slow. The other two are fast, and they come from this side.
 = Una pantalla gris. Tres puntos de luz. Uno es gordo y lento. Los otros dos son rápidos, y vienen de este lado.
 mercer, hard: That's a lie. None of us was even in the air.
 = Es mentira. Ni siquiera teníamos a nadie en el aire.
+picture kitchen
 noor, sad: At 17:38 there were two in the air. I wrote it down.
 = A las 17:38 había dos en el aire. Lo tengo apuntado.
 _: Everybody looks at Voss. Then everybody looks at you.

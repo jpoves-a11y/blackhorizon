@@ -13,6 +13,7 @@ look kitchen 21 clear
 music calm
 where: The kitchen
 = La cocina
+picture kitchen
 _: The cake has twenty-four candles and leans to the left. Noor made it. Nobody mentions the left.
 = La tarta tiene veinticuatro velas y se inclina a la izquierda. La ha hecho Noor. Nadie comenta lo de la izquierda.
 mercer, warm: From me. Open it.
@@ -33,6 +34,7 @@ _: She takes a deep breath.
 = Coge aire.
 music off
 sound dark
+picture cake
 _: And the light goes out. All of it. The lamp, the fridge, the runway, the whole town.
 = Y se va la luz. Toda. La lámpara, la nevera, la pista, el pueblo entero.
 _: Twenty-four candles are left.
@@ -264,6 +266,7 @@ look tower 23.5 clear
 music dark
 where: The tower. One candle
 = La torre. Una vela
+picture printer
 noor, hard: It wasn't a short circuit. My old printer writes down everything that is typed here. Look.
 = No ha sido un cortocircuito. Mi impresora vieja apunta todo lo que se teclea aquí. Mira.
 _: "21:04. Switch off Calder? Yes. Are you sure? Yes, please."
@@ -274,6 +277,7 @@ _: Below it stands the name of whoever did it. The name is Cross, A.
 = Debajo pone el nombre de quien lo ha hecho. El nombre es Cross, A.
 noor: At 21:04 he was standing beside me with a plate of cake.
 = A las 21:04 lo tenía al lado, con un plato de tarta.
+picture tower
 _: There is a knock at the door. He always knocks.
 = Llaman a la puerta. Él siempre llama.
 cross: Good evening. I believe that a printer has printed something.
@@ -314,6 +318,7 @@ look windows 6.2 clear
 music calm
 where: The kitchen, at dawn
 = La cocina, al amanecer
+picture kitchendawn
 _: The electricity comes back at five, without a word, like somebody who has stayed out too long.
 = La luz vuelve a las cinco, sin decir nada, como quien ha llegado demasiado tarde a casa.
 ruth, sad [houses.hit]: My house has no roof. I'll sleep in the hangar. It's nearer anyway.

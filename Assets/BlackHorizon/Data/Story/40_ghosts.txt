@@ -15,6 +15,7 @@ where: Beside the aircraft
 = Junto a los aviones
 _: Ruth is mending a glove. There is nothing to do. That is the worst kind of morning.
 = Ruth está cosiendo un guante. No hay nada que hacer. Son las peores mañanas.
+picture scarecrow
 ruth: My grandfather had a scarecrow. It worked for three years.
 = Mi abuelo tenía un espantapájaros. Le funcionó tres años.
 ruth, warm: Then a crow sat down on its arm. Word gets around, among crows.
@@ -23,12 +24,14 @@ mercer: And?
 = ¿Y?
 ruth, warm: The next morning my grandfather stood in the field himself. Same coat, arms out. For two hours.
 = A la mañana siguiente se puso mi abuelo en el campo. Con el mismo abrigo y los brazos abiertos. Dos horas.
+picture crow
 ruth, wide: The crow came and sat down on his arm.
 = Vino el cuervo y se le sentó en el brazo.
 slate: And then?
 = ¿Y entonces?
 ruth, warm: Then he said good morning.
 = Entonces él dijo buenos días.
+picture off
 _: Ruth bites off the thread.
 = Ruth corta el hilo con los dientes.
 ruth, warm: From that day on, every crow in the valley was afraid of every scarecrow.
@@ -46,6 +49,7 @@ look tower 7.8 clear
 music dark
 where: The tower
 = La torre
+picture towerday
 noor, wide: Contacts. Keeper, I have twelve. Twelve fighters, and they are coming towards us.
 = Contactos. Farera, tengo doce. Doce cazas, y vienen hacia aquí.
 command: All contacts are hostile. Weapons free. Shoot down everything that does not answer.
@@ -292,6 +296,7 @@ look kitchen 21.2 clear
 music off
 where: The kitchen, that evening
 = La cocina, esa noche
+picture radio
 _: The far shore is broadcasting a concert. Noor has found it on the old set.
 = La otra orilla retransmite un concierto. Noor lo ha encontrado en la radio vieja.
 if silent.saved
@@ -300,6 +305,7 @@ news: The orchestra thanks some aircraft whose names it unfortunately could not 
 = La orquesta da las gracias a unos aviones cuyos nombres, por desgracia, no pudo oír.
 _: They are playing something slow. Mercer says nothing for eleven minutes. Ruth lets the potatoes burn.
 = Tocan algo lento. Mercer no dice nada en once minutos. A Ruth se le queman las patatas.
+picture kitchen
 slate: There's no piano in it.
 = No lleva piano.
 noor, sad: They haven't had one since the winter of 2031.
@@ -310,13 +316,16 @@ _: They have not asked anybody to stand in. Where the second horn should come, t
 = No han buscado sustitutos. Donde tendría que entrar la segunda trompa no hay nada. Luego los demás siguen.
 _: It happens five times. Nobody in the kitchen moves.
 = Pasa cinco veces. En la cocina no se mueve nadie.
+picture kitchen
 slate, sad: Number nineteen.
 = Número diecinueve.
 _: She does not say how it goes on.
 = No dice cómo sigue.
 end
+picture doorway
 _: Cross has been standing in the doorway for the whole of the second movement.
 = Cross lleva todo el segundo movimiento de pie en la puerta.
+picture corner
 cross, sad: Miss Falk. The sergeant who wanted to have a look first. His name was Falk too.
 = Señorita Falk. El sargento que quiso mirar antes. También se llamaba Falk.
 _: Slate's pencil stops.

@@ -97,6 +97,7 @@ look kitchen 19.1 clear
 music calm
 where: The kitchen, that evening
 = La cocina, esa noche
+picture kitchen
 if slate.gone
 _: One table. Seven chairs. On the wall two photographs and a list. Beside number twenty-three somebody has stuck a burnt match.
 = Una mesa. Siete sillas. En la pared, dos fotos y una lista. Al lado del número veintitrés alguien ha pegado una cerilla quemada.
@@ -115,8 +116,10 @@ noor, sad: People. They are there because somebody went and looked.
 _: Nobody knows where to look. Ruth starts dealing out plates.
 = Nadie sabe dónde mirar. Ruth se pone a repartir platos.
 if reed.back
+picture chair
 _: Somebody pulls out the seventh chair, and sits down.
 = Alguien aparta la séptima silla y se sienta.
+picture kitchen
 reed, warm: What's for dinner?
 = ¿Qué hay de cenar?
 ruth, warm: Soup.
@@ -130,10 +133,13 @@ _: Everybody looks at the chair. Then everybody looks at Voss.
 = Todos miran la silla. Luego todos miran a Voss.
 voss, warm: Yes. Sit down.
 = Sí. Siéntate.
+watch chair
+picture kitchen
 _: She salts her soup. Once.
 = Le echa sal a la sopa. Una vez.
 end
 music hope
+picture four
 _: Before anybody picks up a spoon, Voss gets up and looks out of the window.
 = Antes de que nadie coja la cuchara, Voss se levanta y mira por la ventana.
 if end.dark
@@ -142,6 +148,7 @@ _: Out there nothing belongs to them any more. But there are four lights that ar
 end
 voss, warm: Four lamps. All four are on.
 = Cuatro faros. Los cuatro encendidos.
+picture kitchen
 _: So they have dinner.
 = Así que cenan.
 if end.common

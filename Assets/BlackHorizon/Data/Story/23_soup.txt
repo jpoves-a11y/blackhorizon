@@ -13,8 +13,10 @@ look seven 8.1 storm
 music calm
 where: Stand seven
 = La plaza siete
+picture broom
 _: It is raining sideways. Ruth is sweeping a parking space. There is no aircraft on it.
 = Llueve de lado. Ruth está barriendo una plaza de aparcamiento. No hay ningún avión en ella.
+picture off
 choice
 ask: She does it every morning.
 = Lo hace todas las mañanas.
@@ -42,6 +44,7 @@ look towerfar 15.8 storm
 music dark
 where: The tower
 = La torre
+picture towerstorm
 noor: I've found the polite voice. It isn't out at sea. It's behind us, in the hills.
 = He encontrado la voz educada. No está en el mar. Está detrás de nosotros, en las colinas.
 voss, hard: There is nothing in the hills.
@@ -135,6 +138,7 @@ look hut 17.2 storm
 music calm
 where: The alert hut at the end of the runway
 = La caseta de guardia, al final de la pista
+picture hut
 _: A stove, two chairs, a pot. Outside you can't even see your own aircraft. It will be two hours before anybody can fetch you.
 = Una estufa, dos sillas, una olla. Fuera no se ve ni tu propio avión. Hasta dentro de dos horas no os puede recoger nadie.
 voss, warm: You didn't scream.
@@ -159,9 +163,11 @@ voss, hard: Two governments. And our operation is called Black Horizon. Who chos
 _: She says it like all her questions: she knows the answer.
 = Lo dice como todo lo que pregunta: sabiendo la respuesta.
 set know.plate = 1
+picture salting
 _: She fills two plates and puts salt in hers.
 = Llena dos platos y le echa sal al suyo.
 music sad
+picture hut
 voss: You've seen the chair in the kitchen. And Ruth's parking space.
 = Has visto la silla de la cocina. Y la plaza de Ruth.
 voss, warm: His name was Jonah Reed. He flew better than anybody I've ever met. He knew it, too, and you forgave him for it.
@@ -170,6 +176,7 @@ voss, sad: The trick with the brake was his.
 = Lo del freno era suyo.
 voss: November 2026, over Zhelan. He was hit. It was very quick. He didn't feel anything.
 = Noviembre de 2026, encima de Zhelan. Le dieron. Fue muy rápido. No se enteró de nada.
+picture salting
 _: She reaches for the salt.
 = Alarga la mano hacia la sal.
 _: She salts her soup a second time.
@@ -185,6 +192,7 @@ set voss.asked = 1
 set trust.voss += 15
 _: She looks at the salt. Then at her hand, as if it belonged to somebody else.
 = Mira la sal. Luego se mira la mano, como si fuera de otra persona.
+picture hut
 voss, wide: Ruth.
 ==
 voss, sad: That's the story I tell. Now ask me for the other one.
@@ -198,6 +206,7 @@ changed: You asked Voss for the true story. She told it to you.
 ~ She will be grateful that you don't ask.
 = Te agradecerá que no preguntes.
 set trust.voss += 4
+picture hut
 voss, sad: Yes. Eat, before it gets cold.
 = Sí. Come, que se enfría.
 _: You eat. Hers must be terribly salty. What she has not told you is this.

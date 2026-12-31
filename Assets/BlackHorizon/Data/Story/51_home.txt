@@ -19,8 +19,10 @@ _: Ruth is giving out sandwiches, as if it were a school trip.
 = Ruth reparte bocadillos, como si fuerais de excursión.
 ruth, hard: One each. Before, not during.
 = Uno por cabeza. Antes, no durante.
+picture tin
 _: One is left over in the tin. There is always one left over. Ruth has been making one too many for seven years.
 = En la lata sobra uno. Siempre sobra uno. Ruth lleva siete años haciendo uno de más.
+picture off
 choice
 ask: Cheese. Nobody says whose it is.
 = De queso. Nadie dice de quién es.
@@ -642,10 +644,12 @@ else
 kessler, warm: Here. I've been carrying things under my shirt for you for long enough.
 = Toma. Ya he llevado bastantes cosas vuestras debajo de la camisa.
 end
+picture key
 _: A key, made of two halves that are screwed together. It is as long as a match.
 = Una llave, hecha de dos mitades enroscadas. Es del tamaño de una cerilla.
 _: You open Mercer's box. It fits.
 = Abres la caja de Mercer. Cabe.
+picture off
 mercer, warm: Of course it fits. I measured it.
 = Claro que cabe. La medí yo.
 if kessler.gone

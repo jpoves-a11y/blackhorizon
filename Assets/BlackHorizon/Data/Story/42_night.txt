@@ -13,6 +13,7 @@ look kitchen 19.4 clear
 music dark
 where: The kitchen
 = La cocina
+picture saltbread
 _: Voss clears the table. She leaves a salt cellar, a loaf of bread and some forks.
 = Voss recoge la mesa. Deja un salero, un pan y unos tenedores.
 voss, hard: The salt is the Exchange. An old telephone cable, a woman on the night shift. It is the last line on which the two governments can talk to each other.
@@ -21,12 +22,15 @@ voss, hard: If it goes, they can only shout.
 = Si la perdemos, solo les queda gritar.
 voss: The bread is the harbour. Two ferries, four hundred people from the islands. They leave at ten.
 = El pan es el puerto. Dos ferris con cuatrocientas personas de las islas. Salen a las diez.
+picture kitchen
 mercer: And the forks?
 = ¿Y los tenedores?
 voss, hard: We're the forks.
 = Los tenedores somos nosotros.
+picture saltbread
 _: There are four of them. There is a lot of table between the salt and the bread.
 = Hay cuatro. Entre la sal y el pan hay mucha mesa.
+picture kitchen
 cross, sad: Command has decided. The salt.
 = El mando ya ha decidido. La sal.
 ruth, hard: And who has decided about the bread?
@@ -37,6 +41,7 @@ slate, hard: Number twenty: if they give you two things to protect, they already
 = Número veinte: si te dan dos cosas para proteger, ya saben cuál les sobra.
 voss: Nobody has to take off tonight.
 = Esta noche no tiene que despegar nadie que no quiera.
+picture forks
 _: Four forks are lying on the table. A moment later the table is empty.
 = En la mesa hay cuatro tenedores. Un momento después, la mesa está vacía.
 
@@ -301,6 +306,7 @@ look kitchen 6.1 clear
 music sad
 where: The kitchen, at dawn
 = La cocina, al amanecer
+picture kitchendawn
 _: Ruth has found the list. It was in her locker, between two jumpers. Twenty-two numbers. The twenty-third is empty.
 = Ruth ha encontrado la lista. Estaba en su taquilla, entre dos jerséis. Veintidós números. El veintitrés está en blanco.
 _: "Twenty-two: if somebody flies beside you, you don't need a lamp."
@@ -309,6 +315,7 @@ _: Nobody knows where to put it. Then Mercer gets up.
 = Nadie sabe dónde ponerla. Entonces se levanta Mercer.
 mercer, sad: She can have my place.
 = Que se quede con mi sitio.
+picture cornerdawn
 _: He holds the list against the wall, beside his mother and his brother. Forty centimetres by thirty.
 = Sujeta la lista contra la pared, al lado de su madre y de su hermano. Cuarenta centímetros por treinta.
 mercer, sad: It fits. I measured it.
@@ -320,6 +327,7 @@ look kitchen 6.1 clear
 music calm
 where: The kitchen, at dawn
 = La cocina, al amanecer
+picture asleep
 _: Slate is asleep with her head on the table, between the salt and the bread. Two fingers of her left hand are still counting.
 = Pizarra duerme con la cabeza en la mesa, entre la sal y el pan. Dos dedos de su mano izquierda todavía cuentan.
 _: On her list there is a new line. "Twenty-two: if somebody flies beside you, you don't need a lamp."
@@ -329,6 +337,7 @@ mercer, warm (whispering | en un susurro): Shall I wake her?
 ruth, hard (whispering | en un susurro): Touch her, and you'll sleep in the oven.
 = Como la toques, duermes en el horno.
 end
+picture cornerdawn
 _: Voss is standing at the window. She has the watch in her hand.
 = Voss está junto a la ventana. Tiene el reloj en la mano.
 voss, sad: He was right. He does know me at such moments.

@@ -191,12 +191,15 @@ fade out 3
 wait 3.4
 end
 
+watch left
 scene report
 look tower 23.4 storm
+picture towerstorm
 _: The report has a single page. The last sentence is already there. It only needs a signature.
 = El informe tiene una sola página. La última frase ya está escrita. Solo falta una firma.
 _: "All aircraft returned. Nobody was left behind."
 = «Regresaron todos los aparatos. No se quedó atrás nadie.»
+picture sign
 _: You sign.
 = Firmas.
 
@@ -206,6 +209,7 @@ music sad
 where: The alert hut, 20 March 2034
 = La caseta de guardia, 20 de marzo de 2034
 set seen.zhelan = 1
+picture hut
 if voss.asked
 voss, sad: There was no boat. On the third day Adrian came in person. He said that they had found him. Dead. That it had been quick.
 = No hubo barco. Al tercer día vino Adrian en persona. Dijo que lo habían encontrado. Muerto. Que había sido rápido.

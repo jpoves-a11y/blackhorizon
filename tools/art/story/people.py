@@ -925,6 +925,7 @@ class Person:
         if fine_:
             rows = PchipInterpolator(np.arange(len(rows)), rows, axis=0)(np.linspace(0, len(rows) - 1, len(rows) * 5 - 4))
         p = rows.reshape(-1, 3)
+        self.open = rows[:, [0, -1]] if gap else None            # the two edges in front, from the inside over the fold to the points
         return self.add(name, p, grid(rows, closed=not gap), rgb(color), mat or ("collar", CLOTH, dict(bump=.2, bump_scale=60.0)), bones=bones or self.weights(p), subdivide=1)
 
     def collar(self, kind="stand", color="#4a5863", gap=26.0, high=0.42, over=False, **how):
@@ -977,16 +978,35 @@ class Person:
                 b, f = ball((0, 0, 0), (.0065, .0065, .004), 8, 16)
                 self.add("star", b @ between(np.array((0, 0, 1.0)), up[4]).T + p[int(t * 8)] + up[4] * .006, f, rgb(band), ("badge", CLOTH, {}))
 
-    def tie(self, color="#7c2f2a", top=1.424, bottom=1.12, width=0.056):
-        z = np.linspace(top - .012, bottom, 9)
+    def tie(self, color="#7c2f2a", top=1.415, bottom=1.12, width=0.056):
+        """Its knot closes the collar that was put on before; from there it hangs down over the shirt."""
+        fold = self.open[self.open[:, 0, 2].argmax()].mean(axis=0)
+        c = fold + (0, -.0015, -.0215)
+        z = np.linspace(top, bottom, 9)
         p, u = self.on_chest([(0, h) for h in z])
         off = np.interp(np.interp(z, *self.lapels), (.012, .030), (-.002, .009)) if hasattr(self, "lapels") else np.full(9, .009)      # it goes under the jacket where that closes
-        p = p + u * off[:, None]
-        self.ribbon(p, u, (width * .50, width * .62, width * .8, width), color, name="tie", thick=.0016)
-        k, u = self.on_chest([(0, top + .002), (0, top - .014)], .012)
-        knot, faces = ball((0, 0, 0), (.0165, .007, .0150), 12, 18, (.55, .7))
-        knot[:, 0] *= np.interp(knot[:, 2], [-.015, .015], [.62, 1.0])
-        self.add("knot", knot + k.mean(axis=0), faces, rgb(color) * 1.05, ("lapel", CLOTH, {}))
+        p = np.concatenate(([c + (0, .001, -.010)], p + u * off[:, None]))
+        self.ribbon(p, np.concatenate(([(0, -1.0, 0)], u)), (width * .46, width * .60, width * .8, width), color, name="tie", thick=.0016)
+        knot, faces = ball((0, 0, 0), (.0190, .0085, .0195), 14, 24, (.55, .7))
+        knot[:, 0] *= np.interp(knot[:, 2], [-.0195, .0195], [.62, 1.0])
+        self.add("knot", knot + c, faces, rgb(color) * 1.05, ("lapel", CLOTH, {}))
+
+    def spill(self, spots, color="#b4501f", beans="#f0a63c"):
+        """Stew on what is worn: `spots` are (x, z, size) on the front of the neutral body. Each is a layer of its own, `spill 0` and so on, so that a film can let them come one after the other."""
+        rng = np.random.default_rng(7)
+        out, a = np.array((0, .35, .7, .9, 1.0)), np.linspace(0, 2 * np.pi, 41)[:-1]
+        for k, (x, z, r) in enumerate(spots):
+            edge = r * (1 + sum(rng.uniform(.04, .13) * np.sin(n * a + rng.uniform(0, 6)) for n in (2, 3, 5, 7)))
+            edge = edge * (1 + 1.1 * rng.uniform(.3, 1) * np.clip(-np.sin(a + rng.uniform(-.25, .25)), 0, 1) ** 14)          # it runs down a little
+            ring = out[:, None] * edge
+            p, u = self.on_chest(np.stack((x + ring * np.cos(a), z + ring * np.sin(a)), axis=-1).reshape(-1, 2))
+            p = p + u * np.repeat(.0012 + .0050 * (1 - out ** 4), len(a))[:, None] * min(1, r / .02)
+            self.add(f"spill {k}", p, grid(p.reshape(len(out), len(a), 3), True), rgb(color), ("spill", CLOTH, dict(gloss=.35)))
+            for n in range(int(r / .009)):
+                b, w = rng.uniform(0, 2 * np.pi), rng.uniform(.15, .62) * r
+                c, u = self.on_chest([(x + w * np.cos(b), z + w * np.sin(b))], .006)
+                q, f = ball((0, 0, 0), (.0070, .0044, .0042), 10, 14)
+                self.add(f"spill {k}", q @ rotation(z=rng.uniform(0, 180)).T @ between(np.array((0, 0, 1.0)), u[0]).T + c[0], f, rgb(beans), ("spill", CLOTH, dict(gloss=.35)))
 
     # .. on the head ..
 

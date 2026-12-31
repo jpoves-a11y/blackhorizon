@@ -63,6 +63,7 @@ voss, hard (very quietly | en voz muy baja): Nobody fires. I said nobo—
 = Que no dispare nadie. He dicho que na—
 cut
 end
+watch thumb
 title
 card: Nine days earlier
 = Nueve días antes

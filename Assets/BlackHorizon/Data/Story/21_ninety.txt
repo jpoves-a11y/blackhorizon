@@ -13,6 +13,7 @@ look kitchen 10.2 breezy
 music calm
 where: The kitchen
 = La cocina
+picture thermos
 _: On the table stands a thermos. Behind it sits a man of sixty-one, as if he were guarding it.
 = En la mesa hay un termo. Detrás está sentado un hombre de sesenta y un años, como si lo vigilara.
 mercer: Coffee.
@@ -21,6 +22,7 @@ slate: Soup.
 = Sopa.
 ruth, warm: Plum spirit. Look at him.
 = Aguardiente de ciruela. Miradlo bien.
+picture kitchenday
 brandt, warm: Everybody asks. I've been carrying it around for three years.
 = Todos preguntan. Llevo tres años con él a cuestas.
 meet brandt
@@ -60,6 +62,7 @@ brandt, sad: My sister still cooks for him.
 voss, sad: Tell them about the winter, Tomas.
 = Cuéntales lo del invierno, Tomas.
 music dark
+picture cornerday
 brandt: There isn't much to tell. Winter of 2031. On the far shore the power goes. Nineteen days, twenty below zero.
 = No hay mucho que contar. Invierno de 2031. En la otra orilla se va la luz. Diecinueve días, a veinte bajo cero.
 brandt, sad: Four thousand one hundred and twelve people. Most of them sitting in an armchair.
@@ -241,11 +244,13 @@ _: Ninety people climb out of a white aircraft. Then two goats. One of them eats
 = De un avión blanco bajan noventa personas. Luego, dos cabras. Una se come los guantes de Mercer.
 brandt, warm: Nobody stays with the slow one. It's a rule of the trade.
 = Con el que va despacio no se queda nadie. Es ley del oficio.
+picture empty
 _: He unscrews the thermos and shows it to you.
 = Desenrosca el termo y te lo enseña.
 _: It is empty.
 = Está vacío.
 music sad
+picture off
 brandt, sad: My wife filled it. On the eleventh day of that winter. "For the way home," she said.
 = Lo llenó mi mujer. El día once de aquel invierno. «Para la vuelta», me dijo.
 brandt, sad: I drank it over the sea. When I came home she was sitting in her armchair.
@@ -275,6 +280,7 @@ look kitchen 20 breezy
 music sad
 where: The kitchen, that evening
 = La cocina, esa noche
+picture flask
 _: On the table stands the thermos. He had left it here so that it wouldn't break.
 = En la mesa está el termo. Lo había dejado aquí para que no se rompiera.
 noor, sad: A fishing boat has picked them up. All ninety. Both goats.
@@ -283,6 +289,7 @@ noor, sad: He held the door until the last one was out.
 = Él sujetó la puerta hasta que salió el último.
 _: Beside the thermos lies a passenger list, written by hand. The last line says: Brandt, T., pilot.
 = Junto al termo hay una lista de pasajeros escrita a mano. En la última línea pone: Brandt, T., piloto.
+picture kitchen
 mercer, sad: And the bet?
 = ¿Y la apuesta?
 ruth, hard: Nobody touches it.
@@ -298,6 +305,7 @@ look tower 21.4 clear
 music calm
 where: The stairs of the tower
 = La escalera de la torre
+picture tower
 slate, sad: Have you got an hour? I need somebody who doesn't laugh.
 = ¿Tienes una hora? Necesito a alguien que no se ría.
 slate, hard: I want to fly at night. On purpose. Behind you.

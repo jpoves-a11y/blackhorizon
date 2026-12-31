@@ -13,6 +13,7 @@ look kitchen 5.9 afterRain
 music calm
 where: The kitchen, six in the morning
 = La cocina, seis de la mañana
+picture kitchendawn
 mercer, warm: One hour without a word. I can do that.
 = Una hora sin decir ni una palabra. Eso lo hago yo.
 ruth, warm: Fifty crowns.
@@ -29,6 +30,7 @@ voss, hard: It isn't a bet, it's an order. Where we're going, somebody is listen
 = No es una apuesta, es una orden. Donde vamos hay alguien escuchando.
 mercer, warm: Then it's an order and fifty crowns.
 = Pues una orden y cincuenta coronas.
+picture cornerdawn
 _: Noor unrolls a map. It has coffee rings on it from three different commanders.
 = Noor desenrolla un mapa. Tiene cercos de café de tres comandantes distintos.
 noor: The mast in the hills is talking to somebody. I've followed it. All the way up the fjord, to the very end.
@@ -51,6 +53,7 @@ voss: And that on Thursdays he never gets up before eight.
 = Y que los jueves no se levanta nunca antes de las ocho.
 _: It is Thursday. For a moment nobody knows what to think of Adrian Cross.
 = Es jueves. Por un momento, nadie sabe qué pensar de Adrian Cross.
+picture kitchendawn
 _: Mercer has written four pieces of paper, so that he can talk after all: HELLO. YES. NO. HUNGRY.
 = Mercer ha escrito cuatro papeles para poder hablar de todas formas: HOLA. SÍ. NO. HAMBRE.
 slate: Only four?
@@ -213,24 +216,28 @@ fade out 2
 wait 2.4
 end
 
+watch brush
 scene line
 look laundry 9.6 clear
 music dark
 where: The laundry. Today it is also the darkroom.
 = El lavadero. Hoy también es el cuarto oscuro.
 if voice.followed
+picture photos
 _: The photographs hang on the washing line, between Ruth's work shirts.
 = Las fotografías cuelgan del tendedero, entre las camisas de trabajo de Ruth.
 mercer, hard: That scratch there. Behind the wing. I know that scratch.
 = Ese arañazo de ahí. Detrás del ala. Yo ese arañazo lo conozco.
 mercer, hard: I made it. On the seventeenth. When they were after the refugees.
 = Se lo hice yo. El diecisiete. Cuando iban a por los refugiados.
+picture laundry
 slate, hard: So that's why they didn't say a word.
 = Por eso no decían ni una palabra.
 voss: What would they have said? In which language?
 = ¿Qué iban a decir? ¿Y en qué idioma?
 learn photos
 else
+picture laundry
 _: On the washing line hangs a photograph. You can see rock on it, and on the rock a closed door.
 = Del tendedero cuelga una fotografía. Se ve una roca y, en la roca, una puerta cerrada.
 mercer, wide: Ours and theirs, side by side! The man had a brush!

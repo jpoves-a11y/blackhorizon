@@ -17,6 +17,7 @@ look kitchen 12 clear
 music calm
 where: The kitchen, noon
 = La cocina, a mediodía
+picture kitchenday
 _: In the doorway stands a fisherman. Behind him stand two people in oilskins that are much too big for them.
 = En la puerta hay un pescador. Detrás de él, dos personas con unos impermeables que les están enormes.
 _: The fisherman wants a signature.
@@ -29,8 +30,10 @@ _: That is the commander of the other side. For five weeks this whole coast has 
 = Es el comandante del otro bando. Toda esta costa lleva cinco semanas teniéndole miedo.
 ruth, hard: Shoes.
 = Los zapatos.
+picture sock
 _: He takes off his shoes. In his left sock there is a hole. Nobody looks. Everybody has seen it.
 = Se quita los zapatos. En el calcetín izquierdo tiene un agujero. No mira nadie. Lo han visto todos.
+picture kitchenday
 ruth, hard: Give me that sock, General. I'll darn it.
 = Deme ese calcetín, general. Lleva un tomate.
 sokolov, wide: There is no need to curse, madam.
@@ -50,6 +53,7 @@ vesna: On the radio you are taller.
 _: For the first time since anybody has known him, Mercer has nothing to say.
 = Por primera vez desde que alguien lo conoce, Mercer no tiene nada que decir.
 end
+picture cornerday
 voss: Sit down, General. There is a chair free.
 = Siéntese, general. Queda una silla libre.
 _: Sokolov looks at the seventh chair for a while. Then he sits down on a crate.
@@ -128,6 +132,7 @@ end
 
 scene guest
 look laundry 12.2 clear
+picture kitchenday
 _: Two telephones hang on the wall of the kitchen. One of them rings.
 = En la pared de la cocina hay dos teléfonos. Suena uno.
 slate, wide [not slate.gone]: The old one?
@@ -136,14 +141,18 @@ noor, wide: No. That one only goes to the lighthouses. A copper wire from 1911. 
 = No. Ese solo llega a los faros. Un cable de cobre de 1911. No ha sonado desde que estoy aquí.
 noor, wide [exchange.gone]: But the other one has been dead since the second of April.
 = Pero el otro lleva muerto desde el dos de abril.
+picture phone
 _: Ruth picks it up and listens. Then she holds the receiver away from her, like something that has gone off.
 = Ruth descuelga y escucha. Luego aparta el auricular, como si oliera mal.
+picture kitchenday
 ruth, hard: Somebody with manners. He'd like to be put on the loudspeaker.
 = Alguien con modales. Pide que lo pongamos por el altavoz.
 music dark
+picture phone
 reave, warm: Good afternoon, everybody. Enjoy your meal.
 = Buenas tardes a todos. Que aproveche.
 meet reave
+picture cornerday
 reave: Ansel Reave. I am the director of SPECTRE. I believe that you have been wanting to talk to me.
 = Ansel Reave, director de SPECTRE. Tengo entendido que querían hablar conmigo.
 noor, wide: How do you know that we're eating?
@@ -205,6 +214,7 @@ voss, hard: And the lock?
 = ¿Y la cerradura?
 reave, warm: There are two. One is in Zhelan, in the cloakroom of the Philharmonic. The other one is with you. Behind the washing machine.
 = Hay dos. Una está en Zhelan, en el guardarropa de la Filarmónica. La otra la tienen ustedes. Detrás de la lavadora.
+picture laundry
 _: Everybody turns round. Through the open door you can see the washing machine, and behind it a grey box. The General's sock is drying on it.
 = Todos se dan la vuelta. Por la puerta se ve la lavadora y, detrás, una caja gris. Encima se está secando el calcetín del general.
 ruth, wide: I thought that was the fuse box.
@@ -213,6 +223,7 @@ reave, warm: Everybody does. Have you never wondered why nobody closes down the 
 = Como todo el mundo. ¿Nunca se han preguntado por qué nadie cierra el escuadrón menos importante de la alianza?
 _: Voss has wondered. For eleven years.
 = Voss sí se lo ha preguntado. Durante once años.
+picture cornerday
 reave: But I'm calling to ask you for something. Do nothing. Stay at your table for two days. Then I'll send you your eighteen people, in clean shirts.
 = Pero yo llamaba para pedirles algo. No hagan nada. Quédense dos días a la mesa. Luego les mando a sus dieciocho, con la camisa planchada.
 reave, warm: You're good at it. Forty minutes along that line, and you did nothing. I have never seen anything so beautiful.
@@ -269,6 +280,7 @@ ruth, hard: I hate that man.
 scene nails
 look kitchen 12.8 clear
 music calm
+picture kitchenday
 _: They eat the fish. It is the best one that anybody at this table has ever eaten. Nobody says so.
 = Se comen el pez. Es el mejor que ha probado nadie en esa mesa. No lo dice nadie.
 if mercer.gone
@@ -282,10 +294,12 @@ sokolov, warm: It belonged to the fish. Now the case is closed.
 end
 kessler: So. He sits out there on Vesper and paints. But a picture has to hang on something.
 = Bueno. Él está en Vesper y pinta. Pero un cuadro tiene que colgar de algo.
+picture nails
 _: On the wall hangs Noor's map, on three nails. Kessler pulls one out. The map hangs crooked.
 = En la pared está el mapa de Noor, con tres clavos. Kessler quita uno. El mapa queda torcido.
 kessler, hard: HORIZON has three masts. Those are the nails. Take one away, and you can still read it.
 = HORIZON tiene tres mástiles. Son los clavos. Si quitas uno, todavía se lee.
+picture cornerday
 _: She pulls out the second one.
 = Quita el segundo.
 kessler: You still can. If you hold your head like this.
@@ -504,6 +518,7 @@ look kitchen 19.6 clear
 music calm
 where: The kitchen, that evening
 = La cocina, esa noche
+picture kitchen
 if mercer.burnt
 _: Mercer's hands are bandaged. Vesna cuts his bread into small pieces.
 = Mercer tiene las manos vendadas. Vesna le corta el pan a trocitos.
@@ -523,6 +538,7 @@ if note.hole
 _: Sokolov is writing eleven names again. He writes slowly, as if each of them were watching him.
 = Sokolov vuelve a escribir once nombres. Despacio, como si cada uno lo estuviera mirando.
 end
+picture darned
 _: Ruth puts something down in front of the General. It is his sock. The sock is grey. The darn is blue.
 = Ruth le deja algo delante al general. Es su calcetín. El calcetín es gris. El zurcido es azul.
 ruth, sad: I only had blue.
@@ -531,6 +547,7 @@ _: He puts it on. He looks at his foot for quite a while.
 = Se lo pone. Se mira el pie un buen rato.
 sokolov, sad: Nobody has done that for me since 2031.
 = Nadie me hacía eso desde 2031.
+look seven 19.7 clear
 _: Outside, Voss is standing at stand seven. Somebody has swept it again.
 = Fuera, Voss está junto a la plaza siete. Alguien la ha vuelto a barrer.
 voss, hard: Tomorrow, before sunset. Vesper.

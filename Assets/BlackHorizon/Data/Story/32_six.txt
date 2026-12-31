@@ -13,6 +13,7 @@ look tower 16.2 clear
 music calm
 where: The tower
 = La torre
+picture towerday
 _: At ten past four the old channel crackles. Noor drops her pencil.
 = A las cuatro y diez cruje el canal viejo. A Noor se le cae el lápiz.
 voice: Good afternoon. I'm leaving my employer tonight. I'd like somebody to see me home.
@@ -158,6 +159,7 @@ look kitchen 20.3 clear
 music calm
 where: The kitchen
 = La cocina
+picture kessler
 _: Kessler is eating her third plate of soup. She eats like somebody who never knows when the next one is coming.
 = Kessler va por el tercer plato de sopa. Come como quien no sabe cuándo llegará el siguiente.
 mercer, wide: He brakes in the middle of the sky. Nobody brakes like that!
@@ -168,6 +170,7 @@ _: That is all she says for the rest of the evening.
 = No dice nada más en toda la noche.
 slate: Six aircraft. I'm writing this down. One?
 = Seis aviones. Esto lo apunto. ¿Uno?
+picture kitchen
 kessler, warm: The left wing stayed with me. The rest had other plans.
 = El ala izquierda se quedó conmigo. Lo demás tenía otros planes.
 slate: Two.
@@ -186,30 +189,37 @@ kessler, hard: Five landed without me. Perfectly, on the middle of the line. I h
 = El cinco aterrizó sin mí. Perfecto, en mitad de la línea. No se lo he perdonado nunca.
 slate: And six?
 = ¿Y el seis?
+picture kessler
 _: Kessler wipes her plate with a piece of bread until it is clean.
 = Kessler rebaña el plato con un trozo de pan hasta que queda limpio.
+picture kitchen
 kessler, sad: There isn't any more soup, is there?
 = No queda sopa, ¿verdad?
 
 scene glasses
 look kitchen 21.1 clear
 music dark
+picture corner
 ruth, hard: Somebody makes a missile that isn't there. How?
 = Alguien fabrica un misil que no existe. ¿Cómo?
+picture glasses
 kessler: Imagine that you all wear glasses. The whole coast, both armies. You can't fly without them.
 = Imaginad que todos lleváis gafas. La costa entera, los dos ejércitos. Sin ellas no podéis volar.
 kessler: Your screens. Those are the glasses.
 = Vuestras pantallas. Esas son las gafas.
 kessler: In 2022 you almost shot down one of their airliners. By mistake. Both governments got a terrible fright.
 = En 2022 estuvisteis a punto de derribar un avión de pasajeros suyo. Por error. Los dos gobiernos se llevaron un susto de muerte.
+picture black
 kessler, hard: So they built a machine together, in secret. If a war starts by mistake, it paints everybody's glasses black. For three days.
 = Así que construyeron juntos una máquina, en secreto. Si empieza una guerra por error, les pinta las gafas de negro a todos. Tres días.
 noor: Whoever can't see can't shoot. That's not even stupid.
 = Quien no ve no dispara. Pues no es ninguna tontería.
 kessler: No. It was a good idea. It was called HORIZON.
 = No. Era una buena idea. Se llamaba HORIZON.
+picture fighters
 kessler, hard: Then somebody noticed something. Whoever can paint black can also paint fighters.
 = Luego alguien se dio cuenta de una cosa. Quien puede pintar de negro también puede pintar cazas.
+picture corner
 mercer, hard: Who?
 = ¿Quién?
 kessler, hard: The company that looks after it. SPECTRE. My employer. Until four o'clock this afternoon.
@@ -222,8 +232,10 @@ slate, wide: But that's what WE are called.
 = Pero si así nos llamamos nosotros.
 cross, sad: That was the second thing.
 = Esa era la segunda cosa.
+picture doorway
 _: He is standing in the doorway. Nobody knows for how long.
 = Está en la puerta. Nadie sabe desde cuándo.
+picture kitchen
 cross, sad: I chose the name of the operation. I put the name of the machine on four thousand sleeves, and I waited for somebody to ask why.
 = El nombre de la operación lo elegí yo. Puse el nombre de la máquina en cuatro mil mangas, y esperé a que alguien preguntara por qué.
 cross, sad: It has been five weeks.
@@ -303,6 +315,7 @@ look tower 0.6 clear
 music sad
 where: The tower, after midnight
 = La torre, pasada la medianoche
+picture tower
 _: Voss is listening to the recording. Again. Again. "I invented it." Again.
 = Voss está escuchando la grabación. Otra vez. Otra vez. «Lo inventé yo.» Otra vez.
 voss, hard: He is dead. Adrian told me so. In person, with his hat in his hand.

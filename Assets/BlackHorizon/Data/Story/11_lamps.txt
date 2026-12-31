@@ -13,11 +13,13 @@ look hangar 16.7 clear
 music calm
 where: In front of the hangar
 = Delante del hangar
+picture hands
 ruth, hard: Show me your hands.
 = Enséñame las manos.
 meet ruth
 ruth: Soft. Good. People with strong hands break things.
 = Suaves. Bien. La gente con manos fuertes rompe cosas.
+picture off
 ruth, hard: That aircraft is mine. You are borrowing it.
 = Ese avión es mío. Tú lo tienes prestado.
 ruth, hard: If you hurt her, you tell her yourself. Out loud. I'll be standing there.
@@ -351,6 +353,7 @@ look kitchen 20.2 clear
 music calm
 where: The kitchen of the squadron
 = La cocina del escuadrón
+picture kitchen
 _: One table. Seven chairs. Two photographs on the wall.
 = Una mesa. Siete sillas. Dos fotografías en la pared.
 _: You want to sit down. Everybody looks at the chair. You take another one.
@@ -399,6 +402,7 @@ set you.call = 5
 end
 mercer, warm: {you.call}. All in favour. The fridge abstains.
 = {you.call}. Votos a favor, todos. La nevera se abstiene.
+picture matchbox
 _: He takes out a matchbox, looks inside, and puts it away again.
 = Saca una caja de cerillas, mira dentro y la vuelve a guardar.
 mercer: One match. My mother gave it to me. "You'll know when," she said.
@@ -406,6 +410,7 @@ mercer: One match. My mother gave it to me. "You'll know when," she said.
 mercer, warm: I was too proud to ask when what.
 = Fui demasiado orgulloso para preguntarle cuándo qué.
 set know.match = 1
+picture kitchen
 _: Voss comes in, takes a plate of soup and puts salt in it.
 = Entra Voss, se sirve un plato de sopa y le echa sal.
 news, hard: Relief flight 117, with fourteen people and nine tonnes of medicine, has not arrived.
@@ -417,6 +422,7 @@ voss, sad: Crews like that turn up. They always turn up.
 _: She puts salt in the soup again.
 = Vuelve a echarle sal a la sopa.
 look windows 21.3 clear
+picture plate
 _: In the town a woman puts a plate in the oven, as she has done for nineteen years.
 = En el pueblo, una mujer mete un plato en el horno, como hace desde hace diecinueve años.
 report: Four lighthouses went out, one after the other. Nobody knows why.

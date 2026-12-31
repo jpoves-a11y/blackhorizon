@@ -13,6 +13,7 @@ look kitchen 9.2 clear
 music calm
 where: The kitchen
 = La cocina
+picture kitchenday
 _: On the table lies a fish. It is large, it comes from the far shore, and it is addressed to Mercer.
 = En la mesa hay un pez. Es grande, viene de la otra orilla y va dirigido a Mercer.
 mercer: A patrol boat gave it to a fisherman. The fisherman wants a signature.
@@ -34,12 +35,14 @@ _: Mercer reads the label four times. He is smiling like an idiot.
 end
 ruth, warm: Out of the way. A fish is a fish.
 = Aparta. Un pez es un pez.
+picture letter
 _: She opens it with a single cut. Inside there is a small bag, and in the bag a sheet of paper, folded twice.
 = Lo abre de un solo corte. Dentro hay una bolsita, y en la bolsita una hoja doblada en cuatro.
 ruth: "Today, at sunset, west of the Widow. One aircraft, please. Bring your tape of the third of March, and I shall bring mine."
 = «Hoy, al atardecer, al oeste de la Viuda. Un solo avión, por favor. Traigan su cinta del tres de marzo. Yo llevaré la mía.»
 ruth, wide: "Yours respectfully, V. Sokolov."
 = «Respetuosamente, V. Sokolov.»
+picture cornerday
 slate, wide: Who writes "respectfully" into a fish?
 = ¿Quién escribe «respetuosamente» dentro de un pez?
 voss: Somebody who means it.
@@ -238,6 +241,7 @@ look kitchen 20.6 clear
 music dark
 where: The kitchen
 = La cocina
+picture kitchen
 if tapes.shared
 learn tape
 _: Two tapes. Slate has pushed the table into the middle of the room and wants two plates.
@@ -248,10 +252,12 @@ _: On the television the two tapes are running again. Slate has pushed the table
 end
 slate: The table is the sea. This glass is flight 117. Our tape says: here, at 17:38 and ten seconds, are two fighters. Theirs.
 = La mesa es el mar. Este vaso es el vuelo 117. Nuestra cinta dice: aquí, a las 17:38 y diez segundos, hay dos cazas. Suyos.
+picture oneplate
 _: She puts a plate on the table.
 = Pone un plato en la mesa.
 slate, hard: Now you, Match. Their tape, the same second. Two fighters. Ours. Where were they?
 = Ahora tú, Cerilla. La cinta de ellos, el mismo segundo. Dos cazas. Nuestros. ¿Dónde estaban?
+picture twoplates
 _: Mercer looks at the paper. He holds the second plate over the table and looks for the place.
 = Mercer mira el papel. Sostiene el segundo plato encima de la mesa y busca el sitio.
 mercer, wide: There's already a plate there.
@@ -264,14 +270,17 @@ slate: No.
 ==
 _: It is so quiet that you can hear the freezer.
 = Hay tanto silencio que se oye el congelador.
+picture corner
 voss, hard: Then there was never a plate there.
 = Entonces ahí no hubo nunca ningún plato.
 slate, wide: Somebody drew two fighters and copied them. Once in their colours, once in ours. He didn't even move them.
 = Alguien dibujó dos cazas y los copió. Una vez con sus colores y otra con los nuestros. No se molestó ni en cambiarlos de sitio.
 cross, sad: That was the first thing.
 = Esa era la primera cosa.
+picture doorway
 _: He is standing in the doorway again. This time Ruth has heard him coming. She has put a plate there for him.
 = Está otra vez en la puerta. Esta vez Ruth lo ha oído venir. Le ha puesto un plato.
+picture corner
 cross, sad: They never existed. I've known it since the first evening. I have two things left.
 = No existieron nunca. Lo sé desde la primera noche. Me quedan dos.
 set learned.one = 1
