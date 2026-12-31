@@ -29,6 +29,10 @@ namespace BlackHorizon.Hud
         TooLow,
         /// <summary>No bomb after all.</summary>
         Cancelled,
+        /// <summary>Nobody may shoot now.</summary>
+        Locked,
+        /// <summary>An opponent has had enough and flies home.</summary>
+        GaveUp,
     }
 
     /// <summary>What the display of the fight needs besides the fight itself.</summary>
@@ -251,7 +255,7 @@ namespace BlackHorizon.Hud
         private void DrawMark(VectorCanvas canvas, in HudFrame f, Battle battle)
         {
             BombMark mark = battle.Mark;
-            if (!mark.Shown || mark.On < 0)
+            if (!mark.Shown || !mark.Ready)
             {
                 return;
             }
@@ -294,7 +298,7 @@ namespace BlackHorizon.Hud
                 }
             }
 
-            uint color = Solid(mark.On >= 0 ? HudPalette.Good : HudPalette.Overlay);
+            uint color = Solid(mark.Ready ? HudPalette.Good : HudPalette.Overlay);
             canvas.Color = color;
             canvas.Width = 2.2;
             canvas.Path(foot, true);
@@ -353,7 +357,7 @@ namespace BlackHorizon.Hud
         {
             BombMark mark = c.battle.Mark;
             TargetSet targets = c.battle.Targets;
-            bool on = mark.On >= 0;
+            bool on = mark.Ready;
             canvas.Color = Solid(on ? HudPalette.Good : HudPalette.Overlay);
             double radius = c.battle.Config.bomb.circle * (on ? 1 + 0.04 * Math.Sin(f.time * 11) : 1);
             bool whole = OnTheGround(canvas, f, c.ground, mark.Place, radius, out double x, out double top, out double bottom);
@@ -366,11 +370,14 @@ namespace BlackHorizon.Hud
                 name = above ? name : bottom - Gap - Small;
                 canvas.Width = 2;
                 canvas.Text(Words.LetGo, x, above ? top + Gap : name - Gap - Big, Big, TextAlign.Centre);
-                canvas.Width = 1.3;
-                canvas.Text(Words.Target(targets[mark.On].kind), x, name, Small, TextAlign.Centre);
+                if (mark.On >= 0)
+                {
+                    canvas.Width = 1.3;
+                    canvas.Text(Words.Target(targets[mark.On].kind), x, name, Small, TextAlign.Centre);
+                }
             }
 
-            int next = on || danger ? -1 : Next(targets, f, mark.Place);
+            int next = on || danger || mark.Wish.HasValue ? -1 : Next(targets, f, mark.Place);
             if (next >= 0)
             {
                 // On it, or at the edge of the picture where it will come in.
@@ -518,15 +525,20 @@ namespace BlackHorizon.Hud
             double x = f.free.cornerX, y = f.free.cornerY;
             int side = f.free.side;
             TextAlign align = side > 0 ? TextAlign.Left : TextAlign.Right;
+            int fighters = battle.Fighters.Flying;
+            int left = fighters > 0 ? fighters : battle.Targets.Standing;
+            if (left == 0 && battle.Scripted)
+            {
+                return;
+            }
+
             canvas.Color = Glass(HudPalette.Caution);
             Wedge(canvas, f, x + side * 6, y + 2);
             canvas.Width = 1.5;
             canvas.Color = Glass(HudPalette.Overlay);
-            int fighters = battle.Fighters.Flying;
-            int left = fighters > 0 ? fighters : battle.Targets.Standing;
             string whom = fighters > 0 ? left == 1 ? Words.FighterTarget : Words.Fighters : left == 1 ? Words.LastTarget : Words.Targets;
             Quantity.Whole(canvas, left, whom, x + side * 17, y, 12, 7, align);
-            if (battle.Score > 0)
+            if (battle.Score > 0 && !battle.Scripted)
             {
                 canvas.Width = 1.2;
                 canvas.Color = Glass(HudPalette.Muted);
@@ -568,6 +580,7 @@ namespace BlackHorizon.Hud
                 case CombatNotice.TheirFlares:
                 case CombatNotice.TooLow:
                 case CombatNotice.Cancelled:
+                case CombatNotice.Locked:
                 case CombatNotice.Empty: return HudPalette.Caution;
                 default: return HudPalette.Good;
             }
@@ -593,6 +606,8 @@ namespace BlackHorizon.Hud
                 case CombatNotice.TheirFlares: return Words.TheirFlares;
                 case CombatNotice.SkyClear: return Words.SkyClear;
                 case CombatNotice.ShakenOff: return Words.ShakenOff;
+                case CombatNotice.Locked: return Words.Locked;
+                case CombatNotice.GaveUp: return Words.GaveUp;
                 default: return Words.Loaded;
             }
         }

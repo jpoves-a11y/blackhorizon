@@ -4,6 +4,7 @@
     "references": [
         "BlackHorizon.FlightPhysics",
         "BlackHorizon.Localisation",
+        "BlackHorizon.Story",
         "BlackHorizon.Controls",
         "BlackHorizon.Cameras",
         "BlackHorizon.AircraftSystems",

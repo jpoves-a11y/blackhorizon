@@ -19,7 +19,7 @@ namespace BlackHorizon.Hud
         public readonly string RadarTarget, LauncherTarget, GunTarget, DepotTarget, BoatTarget, FighterTarget;
         public readonly string Targets, LastTarget, Fighters, Points, Fire, Drop, LetGo, LetGoTurn, MoveMark, TiltMark, ToDrop, Cancel, Warned, Incoming, Turn, Behind, ShakeOff;
         public readonly string Destroyed, AllDestroyed, ShakenOff, Dodged, Fooled, NotReady, NoTarget, Empty, TooLow, Cancelled, Hit, Loaded;
-        public readonly string FighterComing, FightersComing, FighterDown, TheirFlares, SkyClear;
+        public readonly string FighterComing, FightersComing, FighterDown, TheirFlares, SkyClear, Locked, GaveUp;
         public readonly string Flow, Nozzle, Temperature, Flaps, SpeedBrakeShort, Home, North, East, South, West;
 
         /// <summary>What stands before the decimal places.</summary>
@@ -110,6 +110,8 @@ namespace BlackHorizon.Hud
             FighterDown = texts["hud.fighterDown"];
             TheirFlares = texts["hud.theirFlares"];
             SkyClear = texts["hud.skyClear"];
+            Locked = texts["hud.locked"];
+            GaveUp = texts["hud.gaveUp"];
             Flow = texts["mfd.flow"];
             Nozzle = texts["mfd.nozzle"];
             Temperature = texts["mfd.temperature"];

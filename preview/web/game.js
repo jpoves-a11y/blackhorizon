@@ -1,7 +1,7 @@
 // Starts the C# core (compiled to WebAssembly) and gives the page typed views of its memory.
 
 // Sizes of the shared arrays, as in preview/host/Bridge.cs.
-const PUFFS = 512, TRAIL_VERTICES = 4124, TRAILS = 27, FIGHT_MODELS = 32, FIGHT_KINDS = 15, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
+const PUFFS = 512, TRAIL_VERTICES = 4508, TRAILS = 30, FIGHT_MODELS = 48, FIGHT_KINDS = 22, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
 
 /** Where each value sits in the state block that preview/host/Bridge.cs writes once per frame. `body` counts from the eye. */
 export const AT = {
@@ -10,15 +10,16 @@ export const AT = {
   haze: 46, stars: 47, lamps: 48, exposure: 49, saturation: 50, contrast: 51, cover: 52, wetness: 53, driftEast: 54, driftNorth: 55, windEast: 56, windNorth: 57,
   body: 58, bodyRight: 61, bodyUp: 64, bodyForward: 67, burner: 70, heat: 71, vapour: 72, strobe: 73, power: 74, gear: 75,
   camera: 76, phase: 77, paused: 78, sinceCrash: 79, knots: 80, altitude: 81, radarAltitude: 82, load: 83, mach: 84, onGround: 85, step: 86, throttle: 87,
-  sound: 88, fightLamps: 106, puffs: 107, trailVertices: 108, low: 110, high: 111, cloudBase: 112, cloudTop: 113, waves: 114, whiteCaps: 115, warnings: 116, message: 117, lost: 118, over: 119,
+  sound: 88, fightLamps: 106, puffs: 107, trailVertices: 108, lampGroups: 109, low: 110, high: 111, cloudBase: 112, cloudTop: 113, waves: 114, whiteCaps: 115, warnings: 116, message: 117, lost: 118, over: 119,
   beam: 120, beamFrom: 121, beamDirection: 124, targets: 127, ownLamps: 128, wounds: 400, bones: 512,
 };
 
-export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4, bomb: 5 };
+export const CAMERA = { chase: 0, cockpit: 1, flyby: 2, orbit: 3, wreck: 4, bomb: 5, scene: 6 };
 
 export const CUES = ['click', 'throttleGate', 'throttleGateThrough', 'gearMoving', 'gearLocked', 'gearBlocked', 'liftoff', 'touchdown', 'scrape', 'overStress',
   'crash', 'landed', 'guideStep', 'pauseRequested', 'warning', 'partLost', 'debris', 'repaired', 'cannonShot', 'missileAway', 'bombAway', 'flaresAway', 'lockedOn',
-  'weaponRefused', 'explosion', 'targetDestroyed', 'targeted', 'missileComing', 'dodged', 'aircraftHit', 'rearmed', 'fightersComing', 'flyBy', 'skyClear'];
+  'weaponRefused', 'explosion', 'targetDestroyed', 'targeted', 'missileComing', 'dodged', 'aircraftHit', 'rearmed', 'fightersComing', 'flyBy', 'skyClear',
+  'radio', 'vanished', 'photo', 'signal', 'parcelLanded'];
 
 export async function startGame({ aircraft, rig, texts, weapons, settings, log, onProgress }) {
   const { dotnet } = await import('./runtime/dotnet.js');

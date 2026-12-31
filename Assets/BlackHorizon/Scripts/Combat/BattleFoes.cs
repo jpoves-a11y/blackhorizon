@@ -119,12 +119,14 @@ namespace BlackHorizon.Combat
             Array.Clear(_near, 0, _near.Length);
             for (int i = 0; i < _rest.Length; i++)
             {
-                _rest[i] = _dice.Range(0, 1.5);
+                // Those that only a story sends do not touch the dice of a free flight.
+                _rest[i] = i < _rest.Length - FighterSet.Most + FighterSet.MostInWave ? _dice.Range(0, 1.5) : 1;
             }
 
-            _quiet = _waveAge = _news = 0;
+            _quiet = _waveAge = _news = FalseAlarm = 0;
             _shotDown = 0;
             _hitLast = AirframePart.Fuselage;
+            Array.Clear(Wards, 0, Wards.Length);
         }
 
         // --- Waves --------------------------------------------------------------------------------------------------------
@@ -137,6 +139,12 @@ namespace BlackHorizon.Combat
             }
 
             bool wanted = player.flying && !player.peaceful && !player.landing;
+            if (Scripted)
+            {
+                AskNobody(player, dt);
+                return;
+            }
+
             if (Fighters.Flying > 0)
             {
                 _waveAge += dt;
@@ -262,7 +270,7 @@ namespace BlackHorizon.Combat
                     continue;
                 }
 
-                if (!Fighters.Fly(i, player, _ahead, _along, Aim.Target == foe && Aim.Inside, _level, dt))
+                if (!FlyAfter(i, player, Aim.Target == foe && Aim.Inside, dt))
                 {
                     Forget(foe);
                     continue;
@@ -416,6 +424,13 @@ namespace BlackHorizon.Combat
             }
 
             Attack(player, fair, ref danger, underWay, dt);
+            if (FalseAlarm > 0)
+            {
+                danger.incoming = true;
+                danger.position = player.position + _ahead * (300 * FalseAlarm);
+                danger.secondsLeft = FalseAlarm;
+            }
+
             Danger = danger;
         }
 
@@ -493,7 +508,7 @@ namespace BlackHorizon.Combat
             int foe = Foes.OfFighter(index);
             Vec3d to = player.position - f.position, nose = f.At(8, 0, 0.6);
             double far = to.Magnitude;
-            bool sees = fair && Vec3d.Dot(to, f.Forward) > far * Math.Cos(rules.noseDeg * SimMath.Deg2Rad) && Aim.Visible(player.position, f.position);
+            bool sees = fair && !f.harmless && Vec3d.Dot(to, f.Forward) > far * Math.Cos(rules.noseDeg * SimMath.Deg2Rad) && Aim.Visible(player.position, f.position);
             bool done = Shoot(player, foe, nose, sees && !f.missile && far < rules.gunReach, dt);
             bool sent = Warn(player, foe, nose, f.Forward, rules.warnSeconds, rules.warnSeconds, sees && f.missile && !underWay && far < rules.missileReach, dt);
             underWay |= sent;
@@ -525,7 +540,7 @@ namespace BlackHorizon.Combat
                 return;
             }
 
-            bool sees = fair && Aim.Visible(player.position, f.position), aims = f.missile && f.sits > rules.huntMissileSeconds;
+            bool sees = fair && !f.harmless && Aim.Visible(player.position, f.position), aims = f.missile && f.sits > rules.huntMissileSeconds;
             Vec3d nose = f.At(8, 0, 0.6);
             bool shoots = sees && !aims && f.sits > rules.huntWarnSeconds && _rest[foe] <= 0 && Vec3d.Distance(player.position, f.position) < rules.gunReach;
             if (Shoot(player, foe, nose, shoots, dt))

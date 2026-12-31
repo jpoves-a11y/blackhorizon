@@ -402,7 +402,7 @@ namespace BlackHorizon.Preview
             Put(ref i, sky.gradeHighlights);                                // 43..45
             State[i++] = (float)sky.haze;                                   // 46
             State[i++] = (float)sky.stars;
-            State[i++] = (float)sky.lamps;
+            State[i++] = (float)s.LampPower;
             State[i++] = (float)sky.exposure;
             State[i++] = (float)sky.saturation;                             // 50
             State[i++] = (float)sky.contrast;
@@ -467,6 +467,7 @@ namespace BlackHorizon.Preview
             State[127] = s.Combat.Battle.Targets.Revision;
             MemoryMarshal.Cast<LampInstance, float>(s.Lamps.Lamps).CopyTo(State.AsSpan(OwnLampsAt));
             State[106] = WriteFight(s.Combat);
+            State[109] = s.LampGroups.Revision;
         }
 
         // From the airfield, as the buildings are. Returns the number of lights.
@@ -744,7 +745,7 @@ namespace BlackHorizon.Preview
         [JSExport]
         internal static int Lamps()
         {
-            LampInstance[] lamps = LampTable.Build(Terrain);
+            LampInstance[] lamps = LampTable.Build(Terrain, _session?.LampGroups);
             MemoryMarshal.Cast<LampInstance, float>(lamps).CopyTo(_bulk);
             return lamps.Length;
         }

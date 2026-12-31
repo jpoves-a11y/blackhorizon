@@ -181,6 +181,33 @@ namespace BlackHorizon.Effects
             }
         }
 
+        /// <summary>A parcel lands: white smoke that can be seen from afar, and nothing else.</summary>
+        public void Unpack(in Vec3d at, bool water)
+        {
+            for (int i = 0; i < 14; i++)
+            {
+                Vec3d up = _puffs.Scatter(3);
+                up.z = -3 - 0.45 * i;
+                _puffs.Emit(PuffKind.TyreSmoke, at + _puffs.Scatter(0.8), up, 1.6 + 0.12 * i);
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                _puffs.Emit(water ? PuffKind.Splash : PuffKind.Dust, at, _puffs.Scatter(5) + new Vec3d(0, 0, -3), 0.7);
+            }
+        }
+
+        /// <summary>Somebody trails smoke, and flames when it is bad.</summary>
+        /// <param name="how">0..1</param>
+        public void Trail(in Vec3d at, in Vec3d velocity, double how)
+        {
+            _puffs.Emit(PuffKind.Smoke, at + _puffs.Scatter(0.8), velocity * 0.25 + _puffs.Scatter(2), 0.12 + 0.24 * how);
+            if (how > 0.65)
+            {
+                _puffs.Emit(PuffKind.Fire, at + _puffs.Scatter(0.6), velocity * 0.75 + _puffs.Scatter(2), 0.22 * how);
+            }
+        }
+
         /// <summary>A missile or a bomb arrives, or a target blows up.</summary>
         /// <param name="size">1 for a missile.</param>
         public void Boom(in Vec3d at, double size, bool water)

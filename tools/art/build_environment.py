@@ -8,6 +8,7 @@ import numpy as np
 import airbase_kit
 import combat_kit
 import korshun
+import story_kit
 import vegetation
 from meshkit import polygons, to_blender
 
@@ -62,7 +63,7 @@ def grown(make):
 KITS = (
     ("AirbaseKit", "Environment/Buildings", airbase_kit.PROPS, painted, "Buildings"),
     ("Trees", "Environment/Vegetation", vegetation.TREES, grown, "Vegetation"),
-    ("CombatKit", "Combat", {**combat_kit.MODELS, **korshun.MODELS}, painted, "Buildings"),
+    ("CombatKit", "Combat", {**combat_kit.MODELS, **korshun.MODELS, **story_kit.MODELS}, painted, "Buildings"),
 )
 
 

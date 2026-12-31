@@ -24,6 +24,18 @@ namespace BlackHorizon.Gameplay
         /// <summary>One that was shot down, burnt and without its left wing, and that wing.</summary>
         FighterWreck,
         FighterWing,
+        // For the story.
+        /// <summary>One of the player's own side.</summary>
+        Kestrel,
+        /// <summary>The transport of the relief flights.</summary>
+        Drover,
+        /// <summary>The fighter without marks.</summary>
+        Wraith,
+        Drone,
+        Raft,
+        Ferry,
+        /// <summary>An old platform for gas, right on the line.</summary>
+        Vesper,
     }
 
     /// <summary>One model in the world.</summary>
@@ -43,8 +55,8 @@ namespace BlackHorizon.Gameplay
     /// <summary>What of the fight has to be drawn as a solid thing: targets, fighters, missiles and bombs, sorted by model.</summary>
     public sealed class CombatModels
     {
-        public const int Most = 32;
-        public const int Kinds = (int)CombatModel.FighterWing + 1;
+        public const int Most = 48;
+        public const int Kinds = (int)CombatModel.Vesper + 1;
         /// <summary>Seconds that a wing is seen after it has come off. It tumbles and falls faster and faster.</summary>
         private const double WingSeen = 9;
         /// <summary>Where its middle was when it was still on, metres to the left.</summary>
@@ -69,7 +81,7 @@ namespace BlackHorizon.Gameplay
 
         /// <summary>Things that stay where they are, so that their shadows only have to be drawn once.</summary>
         public static bool Stands(CombatModel model)
-            => model >= CombatModel.Radar && model <= CombatModel.DepotWreck && model != CombatModel.Boat;
+            => model >= CombatModel.Radar && model <= CombatModel.DepotWreck && model != CombatModel.Boat || model == CombatModel.Vesper;
 
         /// <summary>
         /// How many times its size a fighter is drawn at this distance from the player. Where one fights it, it would be a dot on the screen of a
@@ -77,8 +89,14 @@ namespace BlackHorizon.Gameplay
         /// </summary>
         public static double Enlarged(double away) => SimMath.Clamp(Math.Sqrt(away / AsItIs), 1, Largest);
 
+        /// <summary>The model of an opponent in one piece.</summary>
+        public static CombatModel Of(FighterLook look)
+            => look == FighterLook.Wraith ? CombatModel.Wraith : look == FighterLook.Drone ? CombatModel.Drone
+                : look == FighterLook.Kestrel ? CombatModel.Kestrel : CombatModel.Fighter;
+
         /// <param name="player">Where the player is, or was last.</param>
-        internal void Update(Battle battle, in Vec3d player)
+        /// <param name="cast">Everybody else in a flight of the story, or nothing.</param>
+        internal void Update(Battle battle, in Vec3d player, MissionCast cast)
         {
             Count = 0;
             Array.Clear(_counts, 0, Kinds);
@@ -93,14 +111,25 @@ namespace BlackHorizon.Gameplay
             {
                 Fighter f = battle.Fighters[i];
                 double size = Enlarged(Vec3d.Distance(f.position, player));
-                if (f.Flies)
+                if (f.Flies || f.There && f.look != FighterLook.Korshun)
                 {
-                    Add(CombatModel.Fighter, f.position, f.heading, f.climb + NoseUp + NoseUpTurning * Math.Abs(f.turning), f.bank, size);
+                    Add(Of(f.look), f.position, f.heading, f.climb + NoseUp + NoseUpTurning * Math.Abs(f.turning), f.bank, size);
                 }
                 else if (f.There)
                 {
                     Add(CombatModel.FighterWreck, f.position, f.heading, f.climb, f.bank, size);
                     AddWing(f, size);
+                }
+            }
+
+            for (int i = 0; cast != null && i < MissionCast.Most; i++)
+            {
+                ref readonly CastMember m = ref cast[i];
+                if (m.there && !m.ghost)
+                {
+                    bool flies = m.Flies || m.order == CastOrder.Fall;
+                    Add(m.model, m.position, m.heading, m.climb + (flies ? NoseUp + NoseUpTurning * Math.Abs(m.turning) : 0), m.bank,
+                        flies || m.model == CombatModel.Raft ? Enlarged(Vec3d.Distance(m.position, player)) : 1);
                 }
             }
 

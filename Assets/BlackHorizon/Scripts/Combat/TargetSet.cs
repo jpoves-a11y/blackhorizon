@@ -17,7 +17,9 @@ namespace BlackHorizon.Combat
         private readonly GroundTarget[] _targets;
         private readonly double[] _round;
 
-        public int Count => _targets.Length;
+        /// <summary>A story may do without them. Takes effect with the next <see cref="Reset"/>.</summary>
+        public bool Wanted { get; set; } = true;
+        public int Count { get; private set; }
         public int Standing { get; private set; }
         public ref readonly GroundTarget this[int index] => ref _targets[index];
 
@@ -46,14 +48,15 @@ namespace BlackHorizon.Combat
             _configs = Array.ConvertAll(sites, s => config.Target(s.kind));
             _targets = new GroundTarget[sites.Length];
             _round = new double[sites.Length];
+            Count = sites.Length;
         }
 
         /// <summary>Everything stands again.</summary>
         public void Reset(IGroundModel ground)
         {
-            Standing = _targets.Length;
+            Standing = Count = Wanted ? _targets.Length : 0;
             Revision++;
-            for (int i = 0; i < _targets.Length; i++)
+            for (int i = 0; i < Count; i++)
             {
                 TargetSite site = _sites[i];
                 TargetConfig config = _configs[i];
@@ -73,7 +76,7 @@ namespace BlackHorizon.Combat
 
         public void Update(double dt)
         {
-            for (int i = 0; i < _targets.Length; i++)
+            for (int i = 0; i < Count; i++)
             {
                 ref GroundTarget t = ref _targets[i];
                 t.since += t.destroyed ? dt : 0;
@@ -124,7 +127,7 @@ namespace BlackHorizon.Combat
         /// <summary>Whether a radar still stands within this distance of a target.</summary>
         public bool RadarStands(int near, double within)
         {
-            for (int i = 0; i < _targets.Length; i++)
+            for (int i = 0; i < Count; i++)
             {
                 if (_targets[i].kind == TargetKind.Radar && !_targets[i].destroyed
                     && Vec3d.Distance(_targets[i].position, _targets[near].position) < within)
@@ -139,7 +142,7 @@ namespace BlackHorizon.Combat
         /// <summary>Adds what an aircraft could fly into around a place.</summary>
         public void Gather(double north, double east, double reach, ObstacleList into)
         {
-            for (int i = 0; i < _targets.Length; i++)
+            for (int i = 0; i < Count; i++)
             {
                 ref readonly GroundTarget t = ref _targets[i];
                 TargetConfig config = _configs[i];

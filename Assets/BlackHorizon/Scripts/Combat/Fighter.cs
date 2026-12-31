@@ -24,6 +24,18 @@ namespace BlackHorizon.Combat
         Hunting,
         /// <summary>Shaken off: it shoots past the player, and then it is right ahead for a moment and minds nothing.</summary>
         Overtaking,
+        /// <summary>It flies to a place and minds nothing else, and there it is gone. A story sends them.</summary>
+        Errand,
+    }
+
+    /// <summary>Which model is drawn. The rules are the same for all of them.</summary>
+    public enum FighterLook
+    {
+        Korshun,
+        Wraith,
+        Drone,
+        /// <summary>One of the player's own side.</summary>
+        Kestrel,
     }
 
     /// <summary>
@@ -82,6 +94,18 @@ namespace BlackHorizon.Combat
         public bool tame;
         public bool leads;
         public Vec3d place;
+        // What a story asks for.
+        /// <summary>Somebody with a name, or nothing. For one on an errand it is whom it wants to reach.</summary>
+        public string name;
+        public FighterLook look;
+        /// <summary>Whom it is after: 0 for the player, or else one of <see cref="Battle.Wards"/>, counted from 1.</summary>
+        public int chases;
+        /// <summary>It only wants to stay behind the player and does not shoot.</summary>
+        public bool harmless;
+        /// <summary>With this share of its health left it flies home instead of being shot down, 0 for never.</summary>
+        public double givesUp;
+        /// <summary>Seconds it has been near the one it is after, without the player minding.</summary>
+        public double raids;
 
         public bool There => mood != FighterMood.Gone;
         /// <summary>It is after the player just now.</summary>

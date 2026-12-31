@@ -51,7 +51,7 @@ namespace BlackHorizon.Game.Rendering
             FromField = -Axes.ToUnity(Origin);
             Cockpit = session.Camera.Mode == CameraMode.Cockpit;
             Flying = session.Phase == SessionPhase.Flying;
-            Lamps = (float)session.Sky.State.lamps;
+            Lamps = (float)session.LampPower;
             LightDirection = Axes.ToUnity(session.Sky.State.lightDirection);
 
             BodyAt = Axes.ToUnity(session.Position - Origin);

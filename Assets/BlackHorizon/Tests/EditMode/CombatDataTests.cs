@@ -54,10 +54,10 @@ namespace BlackHorizon.Tests
             {
                 ("levels", c => c.levels = c.levels.Take(2).ToArray()),
                 ("waves", c => c.waves.sizes = new int[0]),
-                ("waves", c => c.waves.sizes = new[] { 1, FighterSet.Most + 1 }),
+                ("waves", c => c.waves.sizes = new[] { 1, FighterSet.MostInWave + 1 }),
                 ("fighters", c => c.fighters.health = 0),
                 ("most", c => c.levels[0].most = 0),
-                ("most", c => c.levels[2].most = FighterSet.Most + 1),
+                ("most", c => c.levels[2].most = FighterSet.MostInWave + 1),
             })
             {
                 WeaponsConfig config = TestData.LoadWeapons();

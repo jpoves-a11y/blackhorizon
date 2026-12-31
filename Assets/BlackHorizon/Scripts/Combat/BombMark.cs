@@ -33,6 +33,11 @@ namespace BlackHorizon.Combat
         public double Seconds { get; private set; }
         /// <summary>The target on the ground that it sticks to, or -1.</summary>
         public int On { get; private set; } = -1;
+        /// <summary>Somebody down there is waiting for a parcel. The mark sticks to that place as it does to a target.</summary>
+        public Vec3d? Wish { get; set; }
+        public bool OnWish { get; private set; }
+        /// <summary>What falls now will do some good.</summary>
+        public bool Ready => On >= 0 || OnWish;
         /// <summary>The player has it in hand.</summary>
         public bool Held { get; private set; }
         /// <summary>Where the player has pushed it, even while it sticks to a target beside that place.</summary>
@@ -47,8 +52,9 @@ namespace BlackHorizon.Combat
 
         public void Reset()
         {
-            Shown = Held = false;
+            Shown = Held = OnWish = false;
             On = -1;
+            Wish = null;
         }
 
         /// <param name="along">The way the aircraft goes, seen from above, a direction of length 1.</param>
@@ -58,6 +64,7 @@ namespace BlackHorizon.Combat
         {
             int before = On;
             On = -1;
+            OnWish = false;
             Shown = bombs && player.flying && player.height > Lowest;
             if (!Shown)
             {
@@ -90,7 +97,15 @@ namespace BlackHorizon.Combat
                 On = before;
             }
 
-            if (On >= 0)
+            OnWish = On < 0 && Wish.HasValue && Along(Wish.Value - Centre) <= _config.zone
+                && Along(Wish.Value - Chosen) < (player.marking ? _config.magnet : _config.zone);
+            if (OnWish)
+            {
+                Place = Ground(Wish.Value);
+                Vec3d to = Place - Centre;
+                _now = new Vec3d(Vec3d.Dot(to, along), Vec3d.Dot(to, aside), 0);
+            }
+            else if (On >= 0)
             {
                 Place = _targets[On].position;
                 Vec3d to = Place - Centre;

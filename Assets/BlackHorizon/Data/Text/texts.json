@@ -248,6 +248,8 @@
   { "key": "hud.fighterDown", "en": "SHOT DOWN", "es": "DERRIBADO" },
   { "key": "hud.theirFlares", "en": "IT DROPPED FLARES", "es": "SOLTÓ BENGALAS" },
   { "key": "hud.skyClear", "en": "SKY CLEAR", "es": "CIELO LIBRE" },
+  { "key": "hud.locked", "en": "WEAPONS LOCKED", "es": "ARMAS BLOQUEADAS" },
+  { "key": "hud.gaveUp", "en": "THIS ONE GOES HOME", "es": "ESTE SE VA A CASA" },
   { "key": "hud.dodged", "en": "DODGED!", "es": "¡ESQUIVADO!" },
   { "key": "hud.fooled", "en": "IT WENT FOR THE FLARES", "es": "SE FUE A LAS BENGALAS" },
   { "key": "hud.notReady", "en": "KEEP AIMING", "es": "SIGUE APUNTANDO" },
@@ -291,5 +293,18 @@
   { "key": "about.credits", "en": "Barlow and B612 Mono typefaces, SIL Open Font License. Ground textures from Poly Haven scans, CC0. The aerodynamic tables start from NASA TP-1538, public domain; the aircraft is fictional and the simulation is not an engineering tool.", "es": "Tipografías Barlow y B612 Mono, SIL Open Font License. Texturas del terreno a partir de escaneos de Poly Haven, CC0. Las tablas aerodinámicas parten de NASA TP-1538, de dominio público; el avión es ficticio y la simulación no es una herramienta de ingeniería." },
   { "key": "about.runtime", "en": "Runs on the .NET runtime, MIT licence.", "es": "Funciona con el entorno .NET, licencia MIT." },
   { "key": "credits.sound", "en": "Sounds and music in this prototype are synthesised placeholders.", "es": "Los sonidos y la música de este prototipo son provisionales, generados por síntesis." },
-  { "key": "ios.motion", "en": "Tilt steering reads the motion sensor of the device.", "es": "El control por inclinación usa el sensor de movimiento del dispositivo." }
+  { "key": "ios.motion", "en": "Tilt steering reads the motion sensor of the device.", "es": "El control por inclinación usa el sensor de movimiento del dispositivo." },
+  { "key": "story.chapter", "en": "Chapter {0}", "es": "Capítulo {0}" },
+  { "key": "story.prologue", "en": "Prologue", "es": "Prólogo" },
+  { "key": "story.epilogue", "en": "Epilogue", "es": "Epílogo" },
+  { "key": "story.between", "en": "In between", "es": "Entre capítulos" },
+  { "key": "story.numbers", "en": "One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen", "es": "uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis" },
+  { "key": "story.proofs", "en": "{0} of {1} proofs", "es": "{0} de {1} pruebas" },
+  { "key": "story.endings", "en": "{0} of {1} endings seen", "es": "{0} de {1} finales vistos" },
+  { "key": "story.failed", "en": "That is not how it went", "es": "No fue así como pasó" },
+  { "key": "story.feels0", "en": "Does not want to know you", "es": "No quiere saber nada de ti" },
+  { "key": "story.feels1", "en": "Does not trust you", "es": "No se fía de ti" },
+  { "key": "story.feels2", "en": "Does not know what to think of you yet", "es": "Aún no sabe qué pensar de ti" },
+  { "key": "story.feels3", "en": "Likes you", "es": "Le caes bien" },
+  { "key": "story.feels4", "en": "Would follow you anywhere", "es": "Te seguiría a cualquier parte" }
 ] }

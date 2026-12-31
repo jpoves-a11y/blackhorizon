@@ -82,6 +82,12 @@ namespace BlackHorizon.Controls
         public bool ArcadeActive => _settings.scheme == ControlScheme.Arcade;
         /// <summary>The player holds the brake.</summary>
         public bool Braking { get; private set; }
+        /// <summary>The engine is silent, and nothing but height gives speed.</summary>
+        public bool Gliding
+        {
+            get => _cruise.Gliding;
+            set => _cruise.Gliding = value;
+        }
         /// <summary>-1..1, onward and to the right: how joystick, keys or tilt push something over a map with the way ahead at the top.</summary>
         public double PushAhead { get; private set; }
         public double PushRight { get; private set; }
@@ -178,6 +184,7 @@ namespace BlackHorizon.Controls
 
             _wasArcade = ArcadeActive;
             _wasAiming = f.aiming;
+            input.throttle = Gliding ? 0 : input.throttle;
             Brakes(f, onGround, ref input);
             Last = input;
             return input;

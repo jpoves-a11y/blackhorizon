@@ -46,6 +46,14 @@ namespace BlackHorizon.Controls
         private const double Hurry = 45;
         private const double Settle = 7;
         private const double FlareFeet = 30;
+        /// <summary>
+        /// Without an engine the air takes this much, m/s^2, at that speed, knots: with the wheels up and with the wheels out. It is kinder than
+        /// the usual drag, so that a gentle slope is enough to stay in the air.
+        /// </summary>
+        private const double GlideDrag = 0.72;
+        private const double GlideKnots = 225;
+        private const double WheelsDrag = 1.15;
+        private const double WheelsKnots = 150;
         /// <summary>Above this lever position the player wants to climb away.</summary>
         private const double MostLeverToLand = 0.62;
 
@@ -65,6 +73,8 @@ namespace BlackHorizon.Controls
         /// </summary>
         public bool ClimbingAway { get; private set; }
         public double SpeedBrake => _slowing ? 1 : 0;
+        /// <summary>The engine is silent. The aircraft glides, and only height gives it speed.</summary>
+        public bool Gliding { get; set; }
 
         public CruiseControl(AircraftConfig aircraft)
         {
@@ -107,6 +117,11 @@ namespace BlackHorizon.Controls
         public double Update(in FlightTelemetry t, ThrottleLever lever, bool leverHeld, bool wheels, double? toGo, bool brake,
             bool kept, bool falling, double engine, double pace, double dt, out double power)
         {
+            if (Gliding)
+            {
+                return Glide(t, wheels, brake, out power);
+            }
+
             double knots = Math.Max(80, t.calibratedKnots), gate = lever.Gate;
             double approach = ApproachKnots * Math.Sqrt((_emptyMass + t.fuelKg) / ApproachMass), whole = Knots(lever.Value, gate);
             ClimbingAway = wheels && (leverHeld ? lever.Value > MostLeverToLand : ClimbingAway);
@@ -168,6 +183,17 @@ namespace BlackHorizon.Controls
             }
 
             return change;
+        }
+
+        // Height for speed, and nothing else.
+        private double Glide(in FlightTelemetry t, bool wheels, bool brake, out double power)
+        {
+            power = _power = _push = 0;
+            Landing = ClimbingAway = false;
+            _slowing = brake;
+            Wanted = GlideKnots;
+            double fast = t.calibratedKnots / (wheels ? WheelsKnots : GlideKnots);
+            return -G * Math.Sin(t.gamma) - (wheels ? WheelsDrag : GlideDrag) * fast * fast - (brake ? GentleBrake : 0);
         }
 
         // Up to the gate it uses as much of the engine as it needs, and beyond it as much of the afterburner as the player asks for.

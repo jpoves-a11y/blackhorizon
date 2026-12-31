@@ -14,6 +14,8 @@ namespace BlackHorizon.Cameras
         Wreck,
         /// <summary>Down on the fence for the bombs, for as long as the player aims, and on the bomb that lands. Never chosen, and never remembered.</summary>
         Bomb,
+        /// <summary>A scene of the story: the camera stands where the scene wants it.</summary>
+        Scene,
     }
 
     /// <summary>Owns the rigs, the active mode and the player's look-around.</summary>
@@ -33,6 +35,7 @@ namespace BlackHorizon.Cameras
         private readonly OrbitCamera _orbit = new OrbitCamera();
         private readonly WreckCamera _wreck = new WreckCamera();
         private readonly BombCamera _bomb = new BombCamera();
+        private readonly SceneCamera _scene = new SceneCamera();
         private CameraMode _inFlight = CameraMode.Chase;
         private ICameraRig _rig;
         private LookOffset _look;
@@ -84,6 +87,7 @@ namespace BlackHorizon.Cameras
                     _rig = _wreck;
                     break;
                 case CameraMode.Bomb: _rig = _bomb; break;
+                case CameraMode.Scene: _rig = _scene; break;
                 case CameraMode.Cockpit: _rig = _cockpit; break;
                 case CameraMode.Flyby: _rig = _flyby; break;
                 case CameraMode.Orbit: _rig = _orbit; break;
@@ -108,6 +112,19 @@ namespace BlackHorizon.Cameras
             SetMode(_inFlight);
             _needsReset = true;
             _look = default;
+            _glide = 0;
+        }
+
+        /// <summary>Cuts to a view for a scene.</summary>
+        /// <param name="drift">Metres per second to the right.</param>
+        public void Stage(in Vec3d from, in Vec3d at, double fovDeg, double drift)
+        {
+            _scene.From = from;
+            _scene.At = at;
+            _scene.Fov = fovDeg;
+            _scene.Drift = drift;
+            SetMode(CameraMode.Scene);
+            _needsReset = true;
             _glide = 0;
         }
 

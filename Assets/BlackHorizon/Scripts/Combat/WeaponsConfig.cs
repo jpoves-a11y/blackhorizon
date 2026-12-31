@@ -78,7 +78,7 @@ namespace BlackHorizon.Combat
             {
                 LevelConfig l = Level(difficulty);
                 if (l == null || !(l.tough > 0) || !(l.hurt > 0) || !(l.luck > 0) || !(l.rest > 0) || !(l.turn > 0) || !IsChance(l.flares)
-                    || !IsChance(l.wits) || !(l.pause > 0) || l.atOnce < 1 || l.least < 1 || l.most < l.least || l.most > FighterSet.Most)
+                    || !IsChance(l.wits) || !(l.pause > 0) || l.atOnce < 1 || l.least < 1 || l.most < l.least || l.most > FighterSet.MostInWave)
                 {
                     return $"level {difficulty} is missing or incomplete";
                 }
@@ -86,7 +86,7 @@ namespace BlackHorizon.Combat
 
             foreach (int size in waves.sizes)
             {
-                if (size < 1 || size > FighterSet.Most)
+                if (size < 1 || size > FighterSet.MostInWave)
                 {
                     return "a wave has an impossible size";
                 }

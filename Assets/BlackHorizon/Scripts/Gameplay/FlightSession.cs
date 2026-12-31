@@ -18,6 +18,8 @@ namespace BlackHorizon.Gameplay
         Approach,
         OverTheIslands,
         FjordRun,
+        /// <summary>Parked between the hangars. Scenes of the story take place around it; nobody flies from there.</summary>
+        Apron,
     }
 
     public enum SessionPhase
@@ -79,6 +81,15 @@ namespace BlackHorizon.Gameplay
         FlyBy,
         /// <summary>None of them is left.</summary>
         SkyClear,
+        /// <summary>Somebody begins to talk on the radio.</summary>
+        Radio,
+        /// <summary>A mark on the display was nothing but a mark.</summary>
+        Vanished,
+        /// <summary>The camera under the nose has taken a picture.</summary>
+        Photo,
+        /// <summary>One beep of a signal that the player looks for. The value is how strong it is, 0..1.</summary>
+        Signal,
+        ParcelLanded,
     }
 
     public struct SessionEvent
@@ -101,6 +112,17 @@ namespace BlackHorizon.Gameplay
         public double hour;
         public WeatherKind weather;
         public bool guided;
+        /// <summary>A flight of the story: nobody comes unless the story sends them.</summary>
+        public bool story;
+        /// <summary>In the story: there is something on the islands that shoots.</summary>
+        public bool targets;
+        /// <summary>It begins in the air at a place of its own, and not at one of the start points.</summary>
+        public bool placed;
+        public Vec3d position;
+        /// <summary>Radians from north, metres per second, and 0..1 of the tanks.</summary>
+        public double heading;
+        public double speed;
+        public double fuel;
     }
 
     /// <summary>What the platform layer reads from the device each frame.</summary>
@@ -149,11 +171,15 @@ namespace BlackHorizon.Gameplay
         /// <summary>The player may want to look down through the view of the bomb once a target is this close to the fence, and from about this high, metres.</summary>
         private const double FenceMatters = 2500;
         private const double FenceSeenFrom = 680;
+        /// <summary>Where the aircraft stands while people talk: metres north and east of the middle of the runway. Its nose points south.</summary>
+        private const double ApronNorth = 392;
+        private const double ApronEast = 330;
 
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
         private readonly FlightDisplay _display = new FlightDisplay();
         private readonly CombatDisplay _combatDisplay = new CombatDisplay();
+        private readonly CastDisplay _castDisplay = new CastDisplay();
         private readonly TouchControlsView _controlsView = new TouchControlsView();
         private readonly MfdPages _pages = new MfdPages();
         private readonly StandardAtmosphere _atmosphere = new StandardAtmosphere();
@@ -202,6 +228,12 @@ namespace BlackHorizon.Gameplay
         public PilotLog Log { get; }
         /// <summary>The fight with the targets on the ground and the fighters, or nothing when the aircraft carries no weapons.</summary>
         public CombatDirector Combat { get; }
+        /// <summary>The flight of the story, while there is one.</summary>
+        public Mission Story { get; }
+        /// <summary>Which lamps in the region burn.</summary>
+        public LampGroups LampGroups { get; } = new LampGroups();
+        /// <summary>0..1, how strongly windows and lamps stand out. Without power there is no light in any house, whatever the hour.</summary>
+        public double LampPower => LampGroups.Burns(LampGroup.Houses) ? Sky.State.lamps : 0;
 
         public FlightPlan Plan { get; private set; }
         public Weather Weather { get; private set; }
@@ -267,7 +299,9 @@ namespace BlackHorizon.Gameplay
                 _combatDisplay.Words = words;
                 _controlsView.Words = words;
                 _pages.Words = words;
+                _castDisplay.Words = words;
                 Guide.Texts = value;
+                Story.Language = value.Language;
             }
         }
 
@@ -294,6 +328,7 @@ namespace BlackHorizon.Gameplay
             Warnings = new WarningSystem(aircraft);
             Guide.StepReached += step => Raise(SessionCue.GuideStep, (double)step);
             _glass = DefaultGlass(aircraft.geometry.pilotEye);
+            Story = new Mission(this);
             if (weapons != null)
             {
                 Combat = new CombatDirector(this, weapons);
@@ -338,13 +373,25 @@ namespace BlackHorizon.Gameplay
 
         public void Begin(in FlightPlan plan)
         {
+            if (!plan.story)
+            {
+                Story.Close();
+            }
+
             Plan = plan;
             SetConditions(plan.hour, plan.weather);
 
-            bool onGround = plan.start == StartPoint.Runway;
-            bool gearDown = onGround || plan.start == StartPoint.Approach;
+            bool onGround = !plan.placed && (plan.start == StartPoint.Runway || plan.start == StartPoint.Apron);
+            bool gearDown = onGround || !plan.placed && plan.start == StartPoint.Approach;
             switch (plan.start)
             {
+                case var _ when plan.placed:
+                    _runways.Use(Runways.IntoWind(Weather.Wind, Runways.West));
+                    Aircraft.ResetInFlight(plan.position, plan.heading, plan.speed, 0, plan.fuel, gearDown: false);
+                    break;
+                case StartPoint.Apron:
+                    Aircraft.ResetOnGround(ApronNorth, ApronEast, Math.PI, 0.62);
+                    break;
                 case StartPoint.Runway:
                 {
                     RunwayGuide r = Runways.IntoWind(Weather.Wind, Runways.West);
@@ -372,7 +419,7 @@ namespace BlackHorizon.Gameplay
             Controls.Reset(Aircraft.State, Aircraft.Telemetry, gearDown);
             Warnings.Reset();
             Effects.Reset();
-            Combat?.Begin();
+            Combat?.Begin(plan.story, !plan.story || plan.targets);
             Trails.Clear();
             _judge.Reset();
             _lastGear = Aircraft.Telemetry.gear;
@@ -443,9 +490,48 @@ namespace BlackHorizon.Gameplay
             }
         }
 
+        /// <summary>
+        /// A scene of the story. The world goes on as always, the aircraft stands on the apron, and the camera looks at what the scene is about.
+        /// </summary>
+        /// <param name="shot">Where the camera stands, or nothing to walk around the aircraft.</param>
+        public void ShowScene(Story.Shot shot, double hour, WeatherKind weather)
+        {
+            if (!Plan.story || Plan.start != StartPoint.Apron || Plan.placed || Plan.weather != weather)
+            {
+                Begin(new FlightPlan { start = StartPoint.Apron, hour = hour, weather = weather, story = true });
+            }
+
+            SetConditions(hour, weather);
+            if (shot == null)
+            {
+                Camera.SetMode(CameraMode.Orbit);
+                return;
+            }
+
+            Camera.Stage(new Vec3d(shot.From[1], shot.From[0], -shot.From[2]), new Vec3d(shot.At[1], shot.At[0], -shot.At[2]), shot.Fov, shot.Drift);
+        }
+
+        /// <summary>Everything is whole and loaded again, without a landing.</summary>
+        internal void Mend()
+        {
+            if (Aircraft.Damage.Any)
+            {
+                Aircraft.Repair(Controls.Last.throttle);
+                Notice(HudNotice.Repaired);
+            }
+
+            Combat?.Rearm();
+        }
+
         /// <summary>Same flight again. After losing the aircraft on approach, straight back to the approach.</summary>
         public void Restart()
         {
+            if (Story.State != MissionState.None)
+            {
+                Story.Retry();
+                return;
+            }
+
             FlightPlan plan = Plan;
             if (_lost && Aircraft.Telemetry.gearHandleDown && !Aircraft.Telemetry.weightOnWheels
                 && Guide.Step >= GuideStep.ReturnToBase)
@@ -468,6 +554,22 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
+            double real = dt;
+            if (Story.State == MissionState.Ready)
+            {
+                Wait(dt);
+                return;
+            }
+
+            if (Story.Frozen)
+            {
+                Story.Direct(real, 0);
+                Camera.Update(Subject(), 0);
+                View = new CameraView(Camera.Pose, _layout.width, _layout.height);
+                return;
+            }
+
+            dt *= Story.Pace;
             _time += dt;
             _noticeAge += dt;
             _sinceLost += _lost ? dt : 0;
@@ -491,6 +593,7 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
+            Story.Move(dt);
             Combat?.Update(new PlayerState
             {
                 flying = Fighting,
@@ -500,6 +603,7 @@ namespace BlackHorizon.Gameplay
                 braking = Controls.Braking,
                 falling = Controls.Arcade.Falling,
             }, dt);
+            Story.Direct(real, dt);
             if (Camera.InFlight && Aiming != (Camera.Mode == CameraMode.Bomb))
             {
                 if (Aiming)
@@ -534,6 +638,18 @@ namespace BlackHorizon.Gameplay
             Listen(t, dt);
             bool show = HudVisible && Phase == SessionPhase.Flying && Camera.InFlight;
             _hudOpacity = SimMath.Damp(_hudOpacity, show ? 1 : 0, HudFade, dt);
+        }
+
+        // Before a flight of the story everything stands still but the sky, the sea and the camera.
+        private void Wait(double dt)
+        {
+            _time += dt;
+            Camera.Update(Subject(), dt);
+            View = new CameraView(Camera.Pose, _layout.width, _layout.height);
+            CloudDrift += Aircraft.Wind.MeanWind(1800) * dt;
+            Sky.Update(dt);
+            Lamps.Update(Position, Attitude, Effects.Strobe, Aircraft.Telemetry.gear, Sky.State.lamps, 0);
+            _hudOpacity = 0;
         }
 
         /// <summary>In the air and in one piece: nobody fights on the runway.</summary>
@@ -1073,12 +1189,13 @@ namespace BlackHorizon.Gameplay
         public void DrawOverlay(VectorCanvas canvas)
         {
             canvas.Clear();
-            if (_hudOpacity < 0.01)
+            if (_hudOpacity < 0.01 || Story.Frozen)
             {
                 return;
             }
 
             FlightTelemetry t = Aircraft.Telemetry;
+            bool story = Story.State == MissionState.Flying, goes = Story.Marker(out Vec3d waypoint, out string waypointName);
             Vec3d toRunway = _runways.Active.threshold - Position;
             bool near = toRunway.Magnitude < 18000, easy = Display.detail == HudDetail.Simple;
             double clarity = 1 - Display.transparency;
@@ -1103,10 +1220,11 @@ namespace BlackHorizon.Gameplay
                 showApproach = near && t.gearHandleDown && !t.weightOnWheels && t.radarAltitudeFt > 12,
                 showTarget = Controls.ArcadeActive && Controls.Arcade.AvoidingTerrain && !t.weightOnWheels,
                 target = Controls.Arcade.Target,
-                showWaypoint = Guide.HasWaypoint,
-                waypoint = Guide.Waypoint,
-                waypointName = Guide.WaypointName,
-                showHome = !t.weightOnWheels && toRunway.Magnitude > HomeInSight,
+                showWaypoint = goes || Guide.HasWaypoint,
+                waypoint = goes ? waypoint : Guide.Waypoint,
+                waypointName = goes ? waypointName : Guide.WaypointName,
+                // The story says where to go.
+                showHome = !story && !t.weightOnWheels && toRunway.Magnitude > HomeInSight,
                 home = _runways.Active.threshold + _runways.Active.direction * (0.5 * _runways.Active.length),
                 showFuel = !Controls.ArcadeActive,
                 wheelBrakes = Controls.Last.brakeLeft + Controls.Last.brakeRight > 0.1,
@@ -1116,10 +1234,18 @@ namespace BlackHorizon.Gameplay
                 opacity = _hudOpacity,
                 clarity = clarity,
             };
-            _display.Draw(canvas, frame);
-            if (Combat != null)
+            if (!story || !Story.Blind)
             {
-                _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching || Controls.GearDown, Guide.Teaching));
+                _display.Draw(canvas, frame);
+                if (story)
+                {
+                    _castDisplay.Draw(canvas, frame, Story.Signs, Story.LookAround());
+                }
+
+                if (Combat != null)
+                {
+                    _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching || Controls.GearDown, Guide.Teaching));
+                }
             }
 
             var throttle = new ThrottleReading
@@ -1127,7 +1253,7 @@ namespace BlackHorizon.Gameplay
                 enginePower = t.enginePower, burning = t.afterburner > 0.01, wantedKnots = Controls.CruiseKnots, knots = t.calibratedKnots,
                 easy = easy,
             };
-            _controlsView.Draw(canvas, Controls.Touch, throttle, Guide.Control, _time, _hudOpacity, clarity, Aiming);
+            _controlsView.Draw(canvas, Controls.Touch, throttle, story ? Story.Pointed : Guide.Control, _time, _hudOpacity, clarity, Aiming);
         }
 
         public enum CockpitScreen

@@ -645,12 +645,63 @@
    13.003
   ]
  },
+ "Drone": {
+  "vertices": 1039,
+  "stride": 36,
+  "vertexAt": 4375788,
+  "indices": 1836,
+  "indexAt": 4413192,
+  "low": [
+   -2.0,
+   -0.59,
+   -1.95
+  ],
+  "high": [
+   2.0,
+   0.75,
+   1.9
+  ]
+ },
+ "Drover": {
+  "vertices": 2462,
+  "stride": 36,
+  "vertexAt": 4416864,
+  "indices": 4098,
+  "indexAt": 4505496,
+  "low": [
+   -14.6,
+   -1.7,
+   -13.6
+  ],
+  "high": [
+   14.6,
+   6.115,
+   12.0
+  ]
+ },
+ "Ferry": {
+  "vertices": 1191,
+  "stride": 36,
+  "vertexAt": 4513692,
+  "indices": 1680,
+  "indexAt": 4556568,
+  "low": [
+   -7.8,
+   -2.0,
+   -41.06
+  ],
+  "high": [
+   7.8,
+   22.51,
+   43.0
+  ]
+ },
  "Fighter": {
   "vertices": 4612,
   "stride": 36,
-  "vertexAt": 4375788,
+  "vertexAt": 4559928,
   "indices": 7410,
-  "indexAt": 4541820,
+  "indexAt": 4725960,
   "low": [
    -5.69,
    -0.9,
@@ -665,9 +716,9 @@
  "FighterWing": {
   "vertices": 629,
   "stride": 36,
-  "vertexAt": 4556640,
+  "vertexAt": 4740780,
   "indices": 972,
-  "indexAt": 4579284,
+  "indexAt": 4763424,
   "low": [
    -1.549,
    -0.46,
@@ -682,9 +733,9 @@
  "FighterWreck": {
   "vertices": 4092,
   "stride": 36,
-  "vertexAt": 4581228,
+  "vertexAt": 4765368,
   "indices": 6672,
-  "indexAt": 4728540,
+  "indexAt": 4912680,
   "low": [
    -4.752,
    -0.9,
@@ -699,9 +750,9 @@
  "Gun": {
   "vertices": 835,
   "stride": 36,
-  "vertexAt": 4741884,
+  "vertexAt": 4926024,
   "indices": 1206,
-  "indexAt": 4771944,
+  "indexAt": 4956084,
   "low": [
    -3.0,
    0.0,
@@ -716,9 +767,9 @@
  "GunWreck": {
   "vertices": 1067,
   "stride": 36,
-  "vertexAt": 4774356,
+  "vertexAt": 4958496,
   "indices": 1530,
-  "indexAt": 4812768,
+  "indexAt": 4996908,
   "low": [
    -4.779,
    -0.467,
@@ -730,12 +781,29 @@
    3.655
   ]
  },
+ "Kestrel": {
+  "vertices": 5107,
+  "stride": 36,
+  "vertexAt": 4999968,
+  "indices": 8256,
+  "indexAt": 5183820,
+  "low": [
+   -4.764,
+   -1.023,
+   -6.0
+  ],
+  "high": [
+   4.752,
+   3.339,
+   8.0
+  ]
+ },
  "Launcher": {
   "vertices": 2677,
   "stride": 36,
-  "vertexAt": 4815828,
+  "vertexAt": 5200332,
   "indices": 3996,
-  "indexAt": 4912200,
+  "indexAt": 5296704,
   "low": [
    -1.8,
    0.0,
@@ -750,9 +818,9 @@
  "LauncherWreck": {
   "vertices": 2907,
   "stride": 36,
-  "vertexAt": 4920192,
+  "vertexAt": 5304696,
   "indices": 4320,
-  "indexAt": 5024844,
+  "indexAt": 5409348,
   "low": [
    -6.038,
    -0.483,
@@ -767,9 +835,9 @@
  "Missile": {
   "vertices": 375,
   "stride": 36,
-  "vertexAt": 5033484,
+  "vertexAt": 5417988,
   "indices": 528,
-  "indexAt": 5046984,
+  "indexAt": 5431488,
   "low": [
    -0.438,
    -0.438,
@@ -784,9 +852,9 @@
  "Radar": {
   "vertices": 1407,
   "stride": 36,
-  "vertexAt": 5048040,
+  "vertexAt": 5432544,
   "indices": 2508,
-  "indexAt": 5098692,
+  "indexAt": 5483196,
   "low": [
    -4.5,
    0.0,
@@ -801,9 +869,9 @@
  "RadarWreck": {
   "vertices": 1733,
   "stride": 36,
-  "vertexAt": 5103708,
+  "vertexAt": 5488212,
   "indices": 2832,
-  "indexAt": 5166096,
+  "indexAt": 5550600,
   "low": [
    -7.651,
    -0.534,
@@ -813,6 +881,57 @@
    4.526,
    6.394,
    6.791
+  ]
+ },
+ "Raft": {
+  "vertices": 1061,
+  "stride": 36,
+  "vertexAt": 5556264,
+  "indices": 1404,
+  "indexAt": 5594460,
+  "low": [
+   -1.79,
+   -0.04,
+   -1.79
+  ],
+  "high": [
+   1.79,
+   2.5,
+   1.79
+  ]
+ },
+ "Vesper": {
+  "vertices": 5882,
+  "stride": 36,
+  "vertexAt": 5597268,
+  "indices": 8016,
+  "indexAt": 5809020,
+  "low": [
+   -26.13,
+   -8.0,
+   -45.5
+  ],
+  "high": [
+   26.347,
+   97.0,
+   47.291
+  ]
+ },
+ "Wraith": {
+  "vertices": 1627,
+  "stride": 36,
+  "vertexAt": 5825052,
+  "indices": 3078,
+  "indexAt": 5883624,
+  "low": [
+   -5.35,
+   -0.34,
+   -6.95
+  ],
+  "high": [
+   5.35,
+   2.465,
+   8.8
   ]
  }
 }

@@ -55,8 +55,13 @@ namespace BlackHorizon.Gameplay
             Begin();
         }
 
-        internal void Begin()
+        /// <param name="story">Nobody comes unless the story sends them.</param>
+        /// <param name="targets">There is something on the islands that shoots.</param>
+        internal void Begin(bool story = false, bool targets = true)
         {
+            Battle.Scripted = story;
+            Battle.Targets.Wanted = targets;
+            Battle.Locked = Battle.Parcels = false;
             Battle.Reset(20340611 + _flights++);
             Bombing.Reset();
             _sinceShot = _sinceComplaint = 1000;
@@ -107,15 +112,15 @@ namespace BlackHorizon.Gameplay
             Show(dt);
         }
 
-        private void Show(double dt)
+        internal void Show(double dt)
         {
             Vec3d player = _session.Position;
-            Lights.Update(Battle, _session.Trails.Wounds, _time, _sinceShot, _muzzle, player, _session.Attitude);
-            Models.Update(Battle, player);
+            Lights.Update(Battle, _session.Trails.Wounds, _time, _sinceShot, _muzzle, player, _session.Attitude, _session.Story?.Cast);
+            Models.Update(Battle, player, _session.Story?.Cast);
             TouchControls touch = _session.Controls.Touch;
             Stock(touch, WidgetId.Cannon, Battle.Cannon, Battle.Cannon.Share, Battle.Aim.CannonReaches);
             Stock(touch, WidgetId.Missile, Battle.Missiles, Battle.Missiles.Refill, Battle.Aim.Full);
-            Stock(touch, WidgetId.Bomb, Battle.Bombs, Battle.Bombs.Refill, Battle.Mark.On >= 0);
+            Stock(touch, WidgetId.Bomb, Battle.Bombs, Battle.Bombs.Refill, Battle.Mark.Ready);
             Stock(touch, WidgetId.Flares, Battle.Flares, Battle.Flares.Refill, Battle.Danger.incoming);
         }
 
@@ -159,8 +164,23 @@ namespace BlackHorizon.Gameplay
                 case BattleEventKind.ShotLanded:
                     _effects.Land(e.position, e.target >= 0, OnWater(e.position));
                     break;
+                case BattleEventKind.Boom when Battle.Parcels && e.weapon == Weapon.Bomb:
+                    _effects.Unpack(e.position, OnWater(e.position));
+                    _session.Raise(SessionCue.ParcelLanded, 1, e.position);
+                    break;
                 case BattleEventKind.Boom:
                     Explode(e.position, e.weapon == Weapon.Bomb ? BombSize : 1);
+                    break;
+                case BattleEventKind.Locked:
+                    Complain(CombatNotice.Locked);
+                    break;
+                case BattleEventKind.GaveUp:
+                    Notice(CombatNotice.GaveUp);
+                    _session.Raise(SessionCue.Dodged);
+                    break;
+                case BattleEventKind.WardHit:
+                    _effects.Land(e.position, true, false);
+                    _session.Raise(SessionCue.Explosion, 0.4, e.position);
                     break;
                 case BattleEventKind.TargetDestroyed:
                     Explode(e.position, WreckSize);
@@ -243,7 +263,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        private void Explode(in Vec3d at, double size)
+        internal void Explode(in Vec3d at, double size)
         {
             _effects.Boom(at, size, OnWater(at));
             double away = Vec3d.Distance(at, _session.Ear);

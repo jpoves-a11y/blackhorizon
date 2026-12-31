@@ -1,0 +1,702 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using BlackHorizon.Localisation;
+using BlackHorizon.Story;
+
+namespace BlackHorizon.Gameplay
+{
+    /// <summary>
+    /// Tells the story: page after page, scene after scene, and hands the flights to <see cref="Mission"/>. It remembers how far the player
+    /// has come and what has happened, and never waits for a front end: whoever shows it asks for the page whenever <see cref="Revision"/>
+    /// has changed, and says when the player wants to go on.
+    /// </summary>
+    public sealed class Campaign
+    {
+        /// <summary>Something that people will remember is said for so long, seconds.</summary>
+        private const double NewsSeconds = 5.5;
+        /// <summary>Whoever has lost a flight so often may do without it.</summary>
+        private const int SkipAfter = 2;
+        /// <summary>Facts that begin like this say who has been met, what people remember and what stands in the report of a chapter.</summary>
+        private const string Met = "met.";
+        private const string Was = "was.";
+        private const string Told = "told.";
+        /// <summary>The person that stands for the player.</summary>
+        public const string You = "you";
+
+        private readonly FlightSession _session;
+        private readonly Mission _mission;
+        private readonly Storyteller _teller;
+        private readonly List<string> _sounds = new List<string>();
+        private TextTable _texts;
+        private Chapter _chapter;
+        private Strand _strand;
+        /// <summary>What is left of a flight that the player does without. Only what has to be known or decided is shown of it.</summary>
+        private Strand _walk;
+        private Step _step;
+        private Step _flight;
+        private Step _where;
+        private int _line;
+        private double _clock;
+        private string _music = "";
+        private Phrase _news;
+        private double _newsAge;
+        private int _revision;
+
+        public CampaignSave Save { get; }
+        public Screenplay Play => _teller.Play;
+        public Facts Facts => _teller.Facts;
+        public PageKind Page { get; private set; }
+        public Chapter Chapter => _chapter;
+        /// <summary>Goes up whenever the page looks different.</summary>
+        public int Revision => _revision + (Page == PageKind.Flight ? _mission.Revision : 0);
+        /// <summary>0..1 of the time to answer that is left, or 1 when there is no hurry.</summary>
+        public double ShareToChoose => Page == PageKind.Flight ? _mission.ShareToChoose
+            : Page == PageKind.Choice && _step.Seconds > 0 ? Math.Max(0, 1 - _clock / _step.Seconds) : 1;
+
+        /// <summary>How the story stands has been written down. Whoever keeps it puts it into the storage of the device.</summary>
+        public event Action Saved;
+
+        public Campaign(FlightSession session, Screenplay play, CampaignSave save, TextTable texts)
+        {
+            _session = session;
+            _mission = session.Story;
+            _teller = new Storyteller(play, new Facts());
+            _texts = texts;
+            Save = save;
+            Save.Sanitise();
+            Facts.Read(Save.names, Save.values);
+            _mission.Noted += Note;
+        }
+
+        public TextTable Texts
+        {
+            set
+            {
+                _texts = value;
+                _revision++;
+            }
+        }
+
+        private string Text(Phrase phrase) => phrase == null ? "" : _teller.Fill(phrase, _texts.Language);
+
+        // ---- Where it begins and goes on -----------------------------------------------------------------------------------------------
+
+        /// <summary>From the first page, with nobody knowing anybody.</summary>
+        public void Begin()
+        {
+            Facts.Clear();
+            Save.back = "";
+            Save.beginnings = Array.Empty<CampaignSave.Beginning>();
+            Open(Play.Chapters.Find(c => !c.Side));
+        }
+
+        /// <summary>Where the player left off.</summary>
+        public void Continue()
+        {
+            Facts.Read(Save.names, Save.values);
+            if (Save.label.Length > 0 && Play.Labels.TryGetValue(Save.label, out int at))
+            {
+                Enter(at);
+                GoOn();
+                return;
+            }
+
+            // The place does not exist any more, or it is the beginning of the chapter.
+            GoBack(Save.chapter);
+        }
+
+        /// <summary>To the beginning of a chapter that the player knows, with everything as it was then. What came later will be decided anew.</summary>
+        public void GoBack(string chapter)
+        {
+            Chapter known = Play.Chapter(chapter);
+            CampaignSave.Beginning began = Save.Of(chapter);
+            if (known == null || began == null)
+            {
+                Begin();
+                return;
+            }
+
+            Facts.Read(began.names, began.values);
+            Open(known);
+        }
+
+        /// <summary>The player closes the book. It stays open at the last scene or flight.</summary>
+        public void Leave()
+        {
+            _mission.Close();
+            _walk = null;
+            _step = null;
+            _music = "";
+            Turn(PageKind.None);
+        }
+
+        private void Open(Chapter chapter)
+        {
+            // What comes of it is written into its report once more.
+            Facts.Clear(Told + chapter.Id + "/");
+            Save.Begin(chapter.Id, Facts);
+            Enter(chapter.Start);
+            Write("");
+            for (int i = chapter.Start; i < chapter.End; i++)
+            {
+                if (Play.Steps[i].Kind == StepKind.Title)
+                {
+                    // It has a beginning before its title.
+                    GoOn();
+                    return;
+                }
+            }
+
+            _sounds.Add("title");
+            Turn(PageKind.Title);
+        }
+
+        private void Enter(int step)
+        {
+            _chapter = Play.ChapterOf(step);
+            _strand = new Strand(step, _chapter.End);
+            _walk = null;
+            _where = null;
+            _news = null;
+        }
+
+        private void Write(string label)
+        {
+            Save.begun = true;
+            Save.chapter = _chapter.Id;
+            Save.label = label;
+            Facts.Write(out Save.names, out Save.values);
+            Saved?.Invoke();
+        }
+
+        private void Turn(PageKind page)
+        {
+            Page = page;
+            _revision++;
+        }
+
+        // ---- Page after page -----------------------------------------------------------------------------------------------------------
+
+        // Goes down the lines to the next one that the player has to see.
+        private void GoOn()
+        {
+            while (true)
+            {
+                Step step = _teller.Next(_walk ?? _strand);
+                if (step == null)
+                {
+                    if (_walk != null)
+                    {
+                        _walk = null;
+                        Storyteller.Go(_strand, _flight.To);
+                        continue;
+                    }
+
+                    Conclude();
+                    return;
+                }
+
+                _step = step;
+                switch (step.Kind)
+                {
+                    case StepKind.Scene:
+                        _where = null;
+                        Write(step.Label);
+                        break;
+                    case StepKind.Look:
+                        Look(step.Words);
+                        break;
+                    case StepKind.Where when _walk == null:
+                        _where = step;
+                        break;
+                    case StepKind.Music:
+                    case StepKind.Sound:
+                    case StepKind.Report:
+                    case StepKind.Changed:
+                        Note(step);
+                        break;
+                    case StepKind.Title:
+                        _sounds.Add("title");
+                        Turn(PageKind.Title);
+                        return;
+                    case StepKind.Card:
+                        _sounds.Add("card");
+                        Turn(PageKind.Card);
+                        return;
+                    case StepKind.Say when _walk == null:
+                        Turn(PageKind.Talk);
+                        return;
+                    case StepKind.Choice:
+                        _clock = 0;
+                        Turn(PageKind.Choice);
+                        return;
+                    case StepKind.Meet:
+                        Note(step);
+                        _sounds.Add("meet");
+                        Turn(PageKind.Meet);
+                        return;
+                    case StepKind.Learn:
+                        Facts[Play.Proof(step.Words[0]).Fact] = 1;
+                        _sounds.Add("proof");
+                        Turn(PageKind.Learn);
+                        return;
+                    case StepKind.Fate:
+                        Turn(PageKind.Fate);
+                        return;
+                    case StepKind.Visit:
+                        Save.back = step.Label;
+                        Open(Play.Chapter(step.Words[0]));
+                        return;
+                    case StepKind.Finish:
+                        Save.See(step.Words[0]);
+                        Write(Save.label);
+                        Turn(PageKind.End);
+                        return;
+                    case StepKind.Flight:
+                        Fly(step);
+                        return;
+                }
+            }
+        }
+
+        private void Look(string[] words)
+        {
+            Shot shot = words.Length > 0 ? Play.View(words[0]) : null;
+            double hour = words.Length > 1 && double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double h) ? h : _session.Sky.Hour;
+            WeatherKind weather = words.Length > 2 && Enum.TryParse(words[2], true, out WeatherKind w) ? w : WeatherKind.Clear;
+            _session.ShowScene(shot, hour, weather);
+        }
+
+        // Something that has to be written down, on the ground or in the air.
+        private void Note(Step step)
+        {
+            switch (step.Kind)
+            {
+                case StepKind.Music:
+                    _music = step.Words.Length > 0 && step.Words[0] != "off" ? step.Words[0] : "";
+                    break;
+                case StepKind.Sound:
+                    _sounds.Add(step.Words[0]);
+                    break;
+                case StepKind.Report:
+                    Facts[Told + step.Label] = 1;
+                    break;
+                case StepKind.Meet:
+                    Facts[Met + step.Who] = 1;
+                    break;
+                case StepKind.Changed:
+                    Facts[Was + step.Label] = 1;
+                    Tell(step.Text, "remember");
+                    break;
+                case StepKind.Learn:
+                    Proof proof = Play.Proof(step.Words[0]);
+                    Facts[proof.Fact] = 1;
+                    Tell(proof.Name, "proof");
+                    break;
+            }
+
+            _revision++;
+        }
+
+        private void Tell(Phrase news, string sound)
+        {
+            _news = news;
+            _newsAge = 0;
+            _sounds.Add(sound);
+        }
+
+        private void Fly(Step flight)
+        {
+            _flight = flight;
+            Write(flight.Label);
+            _mission.Prepare(_teller, flight);
+            _line = 0;
+            if (_mission.Briefing.Count > 0)
+            {
+                Turn(PageKind.Brief);
+            }
+            else
+            {
+                TakeOff();
+            }
+        }
+
+        private void TakeOff()
+        {
+            _mission.Start();
+            Turn(PageKind.Flight);
+        }
+
+        // The end of a chapter: what came of it, and then the next one.
+        private void Conclude()
+        {
+            if (Remembered(Told, _chapter).Length + Remembered(Was, _chapter).Length > 0)
+            {
+                _news = null;
+                Turn(PageKind.Report);
+            }
+            else
+            {
+                Follow();
+            }
+        }
+
+        private void Follow()
+        {
+            if (_chapter.Side && Play.Labels.TryGetValue(Save.back, out int back))
+            {
+                Save.back = "";
+                Enter(back);
+                GoOn();
+                return;
+            }
+
+            Chapter next = Play.After(_chapter);
+            if (next == null)
+            {
+                Leave();
+                return;
+            }
+
+            Open(next);
+        }
+
+        /// <summary>Seconds on the clock of the player. Call it once a frame, after the session.</summary>
+        public void Update(double real)
+        {
+            if (_news != null && (_newsAge += real) > NewsSeconds)
+            {
+                _news = null;
+                _revision++;
+            }
+
+            switch (Page)
+            {
+                case PageKind.Choice when _step.Seconds > 0:
+                    _clock += real;
+                    if (_clock > _step.Seconds)
+                    {
+                        Choose(_step.Answers.Length - 1);
+                    }
+
+                    break;
+                case PageKind.Flight when _mission.State == MissionState.Done:
+                    Storyteller.Go(_strand, _flight.To);
+                    _mission.Leave();
+                    GoOn();
+                    break;
+                case PageKind.Flight when _mission.State == MissionState.Failed:
+                    Turn(PageKind.Failed);
+                    break;
+            }
+        }
+
+        /// <summary>The player has read the page.</summary>
+        public void Next()
+        {
+            switch (Page)
+            {
+                case PageKind.Title:
+                case PageKind.Card:
+                case PageKind.Talk:
+                case PageKind.Meet:
+                case PageKind.Learn:
+                case PageKind.Fate:
+                    GoOn();
+                    break;
+                case PageKind.Brief when _line < _mission.Briefing.Count - 1:
+                    _line++;
+                    _revision++;
+                    break;
+                case PageKind.Brief:
+                    TakeOff();
+                    break;
+                case PageKind.Flight:
+                    _mission.NextLine();
+                    break;
+                case PageKind.Report:
+                    Follow();
+                    break;
+                case PageKind.End:
+                    Save.begun = false;
+                    Saved?.Invoke();
+                    Leave();
+                    break;
+            }
+        }
+
+        /// <summary>One of the answers, by its place among all of them, whether they are shown or not.</summary>
+        public void Choose(int answer)
+        {
+            if (Page == PageKind.Flight)
+            {
+                _mission.Choose(answer);
+                return;
+            }
+
+            if (Page == PageKind.Choice && answer >= 0 && answer < _step.Answers.Length && _teller.Open(_step.Answers[answer]))
+            {
+                _teller.Choose(_walk ?? _strand, _step, answer);
+                GoOn();
+            }
+        }
+
+        /// <summary>The flight once more, from the last safe place.</summary>
+        public void Retry()
+        {
+            if (Page == PageKind.Failed)
+            {
+                _mission.Retry();
+                Turn(PageKind.Flight);
+            }
+        }
+
+        public bool MaySkip => _mission.Failures >= SkipAfter;
+
+        /// <summary>
+        /// The story goes on as if the flight had been flown well enough. Whatever has to be decided in it is still asked.
+        /// </summary>
+        public void Skip()
+        {
+            if (Page == PageKind.Failed || Page == PageKind.Flight || Page == PageKind.Brief)
+            {
+                _walk = _mission.Leave();
+                GoOn();
+            }
+        }
+
+        // ---- What the front ends show ---------------------------------------------------------------------------------------------------
+
+        /// <summary>The page as it is now. The sounds on it are only told once.</summary>
+        public StoryPage Show()
+        {
+            var page = new StoryPage
+            {
+                kind = (int)Page, music = _music, news = Text(_news), sounds = _sounds.ToArray(), where = Text(_where?.Text),
+                chapter = _chapter == null ? "" : Number(_chapter), title = Text(_chapter?.Title), when = Text(_chapter?.When),
+            };
+            _sounds.Clear();
+            switch (Page)
+            {
+                case PageKind.Title:
+                    page.lines = Holding(_chapter.SoFar);
+                    break;
+                case PageKind.Card:
+                    page.text = Text(_step.Text);
+                    break;
+                case PageKind.Talk:
+                case PageKind.Fate:
+                    Say(page, _step);
+                    break;
+                case PageKind.Choice:
+                    page.text = Text(_step.Text);
+                    Offer(page, _step);
+                    break;
+                case PageKind.Meet:
+                    Introduce(page, Play.Who(_step.Who));
+                    break;
+                case PageKind.Learn:
+                    Proof proof = Play.Proof(_step.Words[0]);
+                    page.name = Text(proof.Name);
+                    page.text = Text(proof.Text);
+                    page.role = string.Format(_texts["story.proofs"], Facts.CountOf("proof."), Play.Proofs.Count);
+                    break;
+                case PageKind.Brief:
+                    Say(page, _mission.Briefing[_line]);
+                    page.last = _line == _mission.Briefing.Count - 1;
+                    break;
+                case PageKind.Flight:
+                    ShowFlight(page);
+                    break;
+                case PageKind.Failed:
+                    page.name = _mission.Failure != null ? _texts["story.failed"] : _session.Loss.Title(_texts);
+                    page.text = _mission.Failure != null ? Text(_mission.Failure.Text) : _session.Loss.Text(_texts, _session.Display.Everyday);
+                    page.skip = MaySkip;
+                    break;
+                case PageKind.Report:
+                    page.lines = Remembered(Told, _chapter);
+                    page.changed = Remembered(Was, _chapter);
+                    page.last = true;
+                    break;
+                case PageKind.End:
+                    Ending ending = Play.Ending(_step.Words[0]);
+                    page.name = Text(ending.Name);
+                    page.text = Text(ending.Text);
+                    page.role = string.Format(_texts["story.endings"], Save.endings.Length, Play.Endings.Count);
+                    break;
+            }
+
+            return page;
+        }
+
+        private void ShowFlight(StoryPage page)
+        {
+            page.goal = _mission.Goal;
+            page.hint = _mission.Hint;
+            page.extra = _mission.Extra;
+            page.done = _mission.TaskDone;
+            if (_mission.Introduced != null)
+            {
+                Introduce(page, _mission.Introduced);
+                page.last = true;
+                return;
+            }
+
+            page.text = _mission.Line;
+            Name(page, _mission.Speaker);
+            if (_mission.Choice != null)
+            {
+                page.text = Text(_mission.Choice.Text);
+                Offer(page, _mission.Choice);
+            }
+        }
+
+        private void Say(StoryPage page, Step step)
+        {
+            page.text = Text(step.Text);
+            page.mood = Text(step.Mood);
+            Name(page, step.Who == null ? null : Play.Who(step.Who));
+        }
+
+        private void Name(StoryPage page, Person who)
+        {
+            if (who == null)
+            {
+                return;
+            }
+
+            page.who = who.Id;
+            page.name = Text(who.Name);
+            page.call = Text(who.Call);
+            page.side = who.Side;
+        }
+
+        private void Introduce(StoryPage page, Person who)
+        {
+            Name(page, who);
+            page.role = Text(who.Role);
+            page.text = Text(who.Says);
+        }
+
+        private void Offer(StoryPage page, Step choice)
+        {
+            var answers = new List<StoryPage.Answer>();
+            for (int i = 0; i < choice.Answers.Length; i++)
+            {
+                Answer a = choice.Answers[i];
+                bool open = _teller.Open(a);
+                if (open || a.Locked != null)
+                {
+                    answers.Add(new StoryPage.Answer { index = i, open = open, text = Text(a.Text), stakes = Text(a.Stakes), locked = open ? "" : Text(a.Locked) });
+                }
+            }
+
+            page.answers = answers.ToArray();
+            page.hurry = Page == PageKind.Flight || choice.Seconds > 0;
+        }
+
+        private string Number(Chapter chapter)
+        {
+            if (chapter.Side)
+            {
+                return _texts["story.between"];
+            }
+
+            if (chapter.Number == 0 || Play.After(chapter) == null)
+            {
+                return _texts[chapter.Number == 0 ? "story.prologue" : "story.epilogue"];
+            }
+
+            string[] numbers = _texts["story.numbers"].Split(' ');
+            return string.Format(_texts["story.chapter"], chapter.Number <= numbers.Length ? numbers[chapter.Number - 1] : chapter.Number.ToString());
+        }
+
+        private string[] Holding(List<Remark> remarks)
+        {
+            var texts = new List<string>();
+            foreach (Remark r in remarks)
+            {
+                if (r.When == null || r.When.Holds(Facts))
+                {
+                    texts.Add(Text(r.Text));
+                }
+            }
+
+            return texts.ToArray();
+        }
+
+        // Everything of a chapter that has been written down under this name.
+        private string[] Remembered(string what, Chapter chapter)
+        {
+            var texts = new List<string>();
+            for (int i = chapter.Start; i < chapter.End; i++)
+            {
+                Step step = Play.Steps[i];
+                if ((step.Kind == StepKind.Report || step.Kind == StepKind.Changed) && Facts.Is(what + step.Label))
+                {
+                    texts.Add(Text(step.Text));
+                }
+            }
+
+            return texts.ToArray();
+        }
+
+        /// <summary>Everything that one can look up: chapters, people, proofs, endings.</summary>
+        public StoryBook Look()
+        {
+            Chapter now = Play.Chapter(Save.chapter);
+            var book = new StoryBook
+            {
+                begun = Save.begun, finished = Save.finished, chapter = now == null ? "" : Number(now), title = Text(now?.Title),
+                chapters = new StoryBook.Chapter[Play.Chapters.Count], proofs = new StoryBook.Proof[Play.Proofs.Count], endings = new StoryBook.Ending[Play.Endings.Count],
+            };
+            for (int i = 0; i < book.chapters.Length; i++)
+            {
+                Chapter c = Play.Chapters[i];
+                book.chapters[i] = new StoryBook.Chapter
+                {
+                    id = c.Id, number = Number(c), title = Text(c.Title), when = Text(c.When), act = c.Act, side = c.Side, seen = Save.Of(c.Id) != null,
+                    now = Save.begun && c == now, changed = Remembered(Was, c),
+                };
+            }
+
+            for (int i = 0; i < book.proofs.Length; i++)
+            {
+                Proof p = Play.Proofs[i];
+                bool have = Facts.Is(p.Fact);
+                book.proofs[i] = new StoryBook.Proof { name = Text(p.Name), text = Text(have ? p.Text : p.Missing), have = have };
+            }
+
+            for (int i = 0; i < book.endings.Length; i++)
+            {
+                Ending e = Play.Endings[i];
+                bool seen = Array.IndexOf(Save.endings, e.Id) >= 0;
+                book.endings[i] = new StoryBook.Ending { name = seen ? Text(e.Name) : "", text = Text(seen ? e.Text : e.Hint), seen = seen };
+            }
+
+            var people = new List<StoryBook.Person>();
+            foreach (Person p in Play.People)
+            {
+                if (Facts.Is(Met + p.Id) || p.Id == You && Save.begun)
+                {
+                    int warmth = Warmth(p);
+                    people.Add(new StoryBook.Person
+                    {
+                        id = p.Id, name = Text(p.Name), call = Text(p.Call), role = Text(p.Role), side = p.Side, about = Holding(p.About), warmth = warmth,
+                        feeling = p.Trust == null ? "" : _texts["story.feels" + (warmth + 2)],
+                    });
+                }
+            }
+
+            book.people = people.ToArray();
+            return book;
+        }
+
+        private int Warmth(Person p)
+        {
+            int trust = p.Trust == null ? 0 : Facts[p.Trust];
+            return trust >= 25 ? 2 : trust >= 6 ? 1 : trust <= -25 ? -2 : trust <= -6 ? -1 : 0;
+        }
+    }
+}

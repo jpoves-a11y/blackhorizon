@@ -82,6 +82,14 @@ namespace BlackHorizon.Combat
         ShakenOff,
         /// <summary>A bomb was wanted too close to the ground.</summary>
         TooLow,
+        /// <summary>One that does not fight to the end has had enough and flies home.</summary>
+        GaveUp,
+        /// <summary>One on an errand has reached its place.</summary>
+        Arrived,
+        /// <summary>One of <see cref="Battle.Wards"/> was hit. The score says which, counted from 1.</summary>
+        WardHit,
+        /// <summary>The player wanted to shoot and is not allowed to.</summary>
+        Locked,
     }
 
     /// <summary>What hit the player.</summary>
@@ -108,6 +116,8 @@ namespace BlackHorizon.Combat
         public HitBy by;
         /// <summary>By a missile or by an aircraft, and not by a gun.</summary>
         public bool heavy;
+        /// <summary>For one on an errand that has arrived: whom it wanted to reach.</summary>
+        public string name;
     }
 
     /// <summary>What the opponents are up to, for the display.</summary>
@@ -149,6 +159,8 @@ namespace BlackHorizon.Combat
 
         private readonly IGroundModel _ground;
         private readonly BattleEvent[] _events = new BattleEvent[MostEvents];
+        /// <summary>How many of them everybody has had a frame to see.</summary>
+        private int _told;
         private readonly double[] _expected;
         private DeterministicRandom _dice = new DeterministicRandom(1);
         private Vec3d _ahead = new Vec3d(1, 0, 0);
@@ -223,7 +235,7 @@ namespace BlackHorizon.Combat
             Aim.Reset();
             Mark.Reset();
             FillUp();
-            Score = FightersDown = MissilesFooled = BombsLanded = EventCount = 0;
+            Score = FightersDown = MissilesFooled = BombsLanded = EventCount = _told = 0;
             Danger = default;
             Array.Clear(Streaks, 0, Streaks.Length);
             Array.Clear(Rockets, 0, Rockets.Length);
@@ -261,10 +273,11 @@ namespace BlackHorizon.Combat
 
         public void Update(in PlayerState player, double dt)
         {
-            EventCount = 0;
+            KeepLateEvents();
             JustDropped = -1;
             if (dt <= 0)
             {
+                _told = EventCount;
                 return;
             }
 
@@ -291,6 +304,19 @@ namespace BlackHorizon.Combat
             MoveSparks(dt);
             MoveRockets(player, dt);
             LetFoesShoot(player, dt);
+            _told = EventCount;
+        }
+
+        // What a story has caused since the last frame has not been told to anybody yet.
+        private void KeepLateEvents()
+        {
+            int late = 0;
+            for (int i = _told; i < EventCount; i++)
+            {
+                _events[late++] = _events[i];
+            }
+
+            EventCount = late;
         }
 
         private void FollowPath(in PlayerState player, double dt)
@@ -331,6 +357,12 @@ namespace BlackHorizon.Combat
             if (!player.flying)
             {
                 return;
+            }
+
+            if (Locked && (missile || bomb))
+            {
+                Raise(BattleEventKind.Locked, player.position, missile ? Weapon.Missile : Weapon.Bomb);
+                missile = bomb = false;
             }
 
             if (missile)
@@ -467,6 +499,18 @@ namespace BlackHorizon.Combat
                 // The first shot comes at once when the button is pressed.
                 _sinceShot = every;
                 Cannon.Update(dt);
+                return;
+            }
+
+            if (Locked)
+            {
+                // Once for every time the button is pressed.
+                if (_sinceShot > 0)
+                {
+                    Raise(BattleEventKind.Locked, player.position, Weapon.Cannon);
+                }
+
+                _sinceShot = 0;
                 return;
             }
 
@@ -607,7 +651,7 @@ namespace BlackHorizon.Combat
                 d.seconds = 0;
                 BombsLanded++;
                 Raise(BattleEventKind.Boom, d.to, Weapon.Bomb, d.target);
-                for (int k = 0; k < Targets.Count; k++)
+                for (int k = 0; k < Targets.Count && !Parcels; k++)
                 {
                     double away = Vec3d.Distance(Targets[k].position, d.to) / Config.bomb.circle;
                     if (away < 1)
@@ -727,6 +771,11 @@ namespace BlackHorizon.Combat
             bool fighter = Foes.InTheAir(target);
             if (!(fighter ? Fighters.Hit(Foes.Fighter(target), damage) : Targets.Hit(target, damage)))
             {
+                if (fighter)
+                {
+                    HadEnough(Foes.Fighter(target));
+                }
+
                 return;
             }
 

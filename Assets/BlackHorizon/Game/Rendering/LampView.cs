@@ -17,10 +17,13 @@ namespace BlackHorizon.Game.Rendering
         private readonly GraphicsBuffer _fixed;
         private readonly GraphicsBuffer _own;
         private readonly GraphicsBuffer _fight;
+        private readonly CalderCoast _terrain;
         private int _fightCount;
+        private int _built;
 
         public LampView(CalderCoast terrain, Shader shader)
         {
+            _terrain = terrain;
             _material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             LampInstance[] lamps = LampTable.Build(terrain);
             _fixed = new GraphicsBuffer(GraphicsBuffer.Target.Structured, lamps.Length, LampSize);
@@ -31,6 +34,14 @@ namespace BlackHorizon.Game.Rendering
 
         public void Update(FrameState f)
         {
+            // In the story somebody switches lamps off, and on again.
+            LampGroups groups = f.Session.LampGroups;
+            if (groups.Revision != _built)
+            {
+                _built = groups.Revision;
+                _fixed.SetData(LampTable.Build(_terrain, groups));
+            }
+
             _own.SetData(f.Session.Lamps.Lamps);
             CombatLights fight = f.Session.Combat?.Lights;
             _fightCount = fight?.Count ?? 0;

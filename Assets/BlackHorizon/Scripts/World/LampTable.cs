@@ -40,24 +40,117 @@ namespace BlackHorizon.World
         public float spare;
     }
 
+    /// <summary>Lamps that somebody can switch off together, and in a story somebody does.</summary>
+    public enum LampGroup
+    {
+        /// <summary>Everything on the airfield.</summary>
+        Field,
+        /// <summary>Windows and street lamps of towns, and the floodlights of the base.</summary>
+        Houses,
+        // The lighthouses, in the order of the first flight.
+        Tom,
+        Widow,
+        Drunk,
+        Mercy,
+        /// <summary>Two rows of cars beside the runway. Usually nobody has parked there.</summary>
+        Cars,
+        /// <summary>The old platform on the line.</summary>
+        Vesper,
+    }
+
+    /// <summary>Which lamps burn. Whoever draws them builds the table anew when <see cref="Revision"/> has changed.</summary>
+    public sealed class LampGroups
+    {
+        public const uint All = 0xff;
+        /// <summary>Nobody has parked beside the runway, and the platform lies in the dark.</summary>
+        public const uint Usual = 1u << (int)LampGroup.Cars | 1u << (int)LampGroup.Vesper;
+
+        private uint _dark = Usual;
+
+        /// <summary>One bit for every group that is dark.</summary>
+        public uint Dark
+        {
+            get => _dark;
+            set
+            {
+                if (_dark != value)
+                {
+                    _dark = value;
+                    Revision++;
+                }
+            }
+        }
+
+        public int Revision { get; private set; }
+
+        public bool Burns(LampGroup group) => (_dark & 1u << (int)group) == 0;
+    }
+
     /// <summary>Colours and behaviour of every fixed lamp in the region, ready for one instanced draw call.</summary>
     public static class LampTable
     {
         public const double LighthouseLampHeight = 25.2;
+        /// <summary>
+        /// The lamp shader dims what burns by day to this share once the houses are dark, because it takes that for daylight. On a night without
+        /// power whatever still burns has to be that much stronger.
+        /// </summary>
+        private const double DimmedTo = 0.45;
+        /// <summary>The cars: where the first pair stands, metres east of the middle of the runway, how many pairs and how far apart.</summary>
+        private const double FirstCar = -1440;
+        private const int CarPairs = 12;
+        private const double CarsApart = 95;
+        /// <summary>The platform: east, north, and the height of its lamps, metres.</summary>
+        public const double VesperEast = -29000;
+        public const double VesperNorth = -6000;
+        private static readonly double[,] VesperLamps = { { -26, -20, 34 }, { 26, -20, 34 }, { 26, 20, 34 }, { -26, 20, 34 }, { 0, 0, 96 }, { 14, 0, 58 }, { -14, 8, 46 }, { 0, -22, 22 } };
 
-        public static LampInstance[] Build(CalderCoast terrain)
+        /// <summary>Always as many lamps, whether they burn or not, so that the buffer for them does not have to grow.</summary>
+        /// <param name="groups">Which of them burn, or nothing for all that usually do.</param>
+        public static LampInstance[] Build(CalderCoast terrain, LampGroups groups = null)
         {
+            groups ??= new LampGroups();
             var lamps = new List<LampInstance>(1000);
+            bool power = groups.Burns(LampGroup.Houses);
+            void Add(LampInstance lamp, LampGroup group)
+            {
+                if (!groups.Burns(group))
+                {
+                    lamp.radius = lamp.r = lamp.g = lamp.b = 0;
+                }
+                else if (!power)
+                {
+                    lamp.always = 1;
+                    lamp.r *= (float)(1 / DimmedTo);
+                    lamp.g *= (float)(1 / DimmedTo);
+                    lamp.b *= (float)(1 / DimmedTo);
+                }
+
+                lamps.Add(lamp);
+            }
+
             foreach (LampPlacement p in AirfieldLayout.BuildLamps())
             {
-                lamps.Add(Describe(p));
+                Add(Describe(p), LampGroup.Field);
             }
 
             for (int i = 0; i < AirfieldLayout.Lighthouses.GetLength(0); i++)
             {
                 double east = AirfieldLayout.Lighthouses[i, 0], north = AirfieldLayout.Lighthouses[i, 1];
                 double up = terrain.Height(north, east) + LighthouseLampHeight;
-                lamps.Add(Lamp(east, up, north, 5, 1.0, 0.86, 0.62, 28, -10, LampMode.Rotating, 9 + 1.5 * i, true));
+                Add(Lamp(east, up, north, 5, 1.0, 0.86, 0.62, 28, -10, LampMode.Rotating, 9 + 1.5 * i, true), LampGroup.Tom + i);
+            }
+
+            for (int i = 0; i < 2 * CarPairs; i++)
+            {
+                double east = FirstCar + CarsApart * (i / 2), side = i % 2 == 0 ? -1 : 1;
+                Add(Lamp(east, AirfieldLayout.Elevation + 0.8, side * 29, 0.75, 1.0, 0.88, 0.62, 17, -10, LampMode.Steady, 0, true), LampGroup.Cars);
+            }
+
+            for (int i = 0; i < VesperLamps.GetLength(0); i++)
+            {
+                bool top = i == 4;
+                Add(Lamp(VesperEast + VesperLamps[i, 0], VesperLamps[i, 2], VesperNorth + VesperLamps[i, 1], top ? 2.4 : 1.5, 1.0, top ? 0.12 : 0.84, top ? 0.06 : 0.58,
+                    22, -10, top ? LampMode.Pulse : LampMode.Steady, top ? 2.2 : 0, true), LampGroup.Vesper);
             }
 
             return lamps.ToArray();

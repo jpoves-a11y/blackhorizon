@@ -17,8 +17,8 @@ const PROPS = ['ControlTower', 'Hangar', 'MaintenanceHangar', 'SquadronBuilding'
 
 // Order of CombatModel in Gameplay/CombatModels.cs, and which of them cast a shadow: those that stay where they are.
 const FIGHT = ['Missile', 'Bomb', 'Radar', 'Launcher', 'Gun', 'Depot', 'Boat', 'RadarWreck', 'LauncherWreck', 'GunWreck', 'DepotWreck', 'BoatWreck',
-  'Fighter', 'FighterWreck', 'FighterWing'];
-const STANDS = name => /^(Radar|Launcher|Gun|Depot)/.test(name);
+  'Fighter', 'FighterWreck', 'FighterWing', 'Kestrel', 'Drover', 'Wraith', 'Drone', 'Raft', 'Ferry', 'Vesper'];
+const STANDS = name => /^(Radar|Launcher|Gun|Depot|Vesper)/.test(name);
 
 /** What each quality step costs. The governor in the C# core walks down this list when frames take too long. */
 const LEVELS = [
@@ -140,6 +140,7 @@ export class Renderer {
     const lamps = bridge.Lamps();
     this.lamps = { count: lamps, buffer: G.buffer(new Float32Array(this.game.bulkFloats(lamps * 12))) };
     this.lamps.vao = this.lampArray(this.lamps.buffer);
+    this.lamps.built = 0;
 
     bridge.Ocean();
     const [vertices, indices] = this.game.lists, positions = new Float32Array(this.game.bulkFloats(vertices * 3)), index = new Uint16Array(this.game.bulkInts(vertices * 3, indices));
@@ -335,6 +336,11 @@ export class Renderer {
       this.trails.parts = Array.from(this.game.trailCounts);
     }
 
+    if (this.lamps.built !== s[AT.lampGroups]) {
+      // In the story somebody switches lamps off, and on again. There are always as many of them.
+      this.lamps.built = s[AT.lampGroups];
+      upload(this.lamps.buffer, this.game.bulkFloats(this.game.bridge.Lamps() * 12));
+    }
     upload(this.ownLamps.buffer, s.subarray(AT.ownLamps, AT.ownLamps + OWN_LAMPS * 12));
 
     const fight = this.fight;

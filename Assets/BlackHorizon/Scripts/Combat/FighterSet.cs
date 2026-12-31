@@ -10,8 +10,9 @@ namespace BlackHorizon.Combat
     /// </summary>
     public sealed class FighterSet
     {
-        /// <summary>Never more than this in the air at once.</summary>
-        public const int Most = 3;
+        /// <summary>Never more than this in the air at once, and never more than this in a wave of a free flight. A story needs more.</summary>
+        public const int Most = 6;
+        public const int MostInWave = 3;
 
         /// <summary>The way ahead is searched for hills at these moments, seconds from now. Close by a single rock counts.</summary>
         private static readonly double[] Looks = { 0.4, 0.8, 1.3, 1.9, 2.7, 4, 6, 9 };
@@ -20,6 +21,8 @@ namespace BlackHorizon.Combat
         private const double CountsOn = 20 * SimMath.Deg2Rad;
         /// <summary>Metres above the ground below which nothing lets it sink.</summary>
         private const double Least = 45;
+        /// <summary>Whoever has an errand flies this much lower than the others.</summary>
+        private const double ErrandLow = 0.3;
         private const double ClimbPerSecond = 26 * SimMath.Deg2Rad;
         private const double Faster = 70;
         /// <summary>No faster than this when a hill is in the way, metres per second.</summary>
@@ -197,6 +200,23 @@ namespace BlackHorizon.Combat
             return false;
         }
 
+        /// <summary>For a story: what is special about the one that was added last, or about any other.</summary>
+        internal ref Fighter Special(int index) => ref _fighters[index];
+
+        /// <summary>The first free place, or -1.</summary>
+        internal int Free()
+        {
+            for (int i = 0; i < Most; i++)
+            {
+                if (!_fighters[i].There)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         /// <summary>Changes what one of them has in mind.</summary>
         /// <param name="seconds">How long it lasts, for the moods that have an end of their own.</param>
         public void Turn(int index, FighterMood mood, double seconds = 0)
@@ -214,6 +234,7 @@ namespace BlackHorizon.Combat
             {
                 if (_fighters[i].Flies && _fighters[i].mood != FighterMood.Leaving)
                 {
+                    _fighters[i].chases = 0;
                     Turn(i, FighterMood.Leaving);
                 }
             }
@@ -233,7 +254,7 @@ namespace BlackHorizon.Combat
             {
                 ref readonly Fighter f = ref _fighters[i];
                 double distance = Vec3d.Distance(f.position, player) + (f.eager ? -HomeAt : i == watched ? HomeAt : 0);
-                if (f.mood == FighterMood.Roaming && !f.tame && f.peace <= 0 && (f.eager || f.shown >= shown) && distance < nearest)
+                if (f.mood == FighterMood.Roaming && !f.tame && f.chases == 0 && f.peace <= 0 && (f.eager || f.shown >= shown) && distance < nearest)
                 {
                     nearest = distance;
                     best = i;
@@ -297,7 +318,7 @@ namespace BlackHorizon.Combat
                 return false;
             }
 
-            f.health -= damage;
+            f.health = Math.Max(f.health - damage, f.givesUp * f.whole);
             if (f.health > 0)
             {
                 return false;
@@ -385,6 +406,11 @@ namespace BlackHorizon.Combat
                         + new Vec3d(0, 0, -(120 + 400 * level.wits) * Math.Sin(f.weave));
                     speed = pace * 1.05;
                     break;
+                case FighterMood.Errand:
+                    goal = f.place;
+                    tight = _config.turnDeg;
+                    speed = f.ahead;
+                    break;
                 case FighterMood.Leaving:
                     goal = f.position + Flat(f.position - player.position) * 4000 + new Vec3d(0, 0, -500);
                     tight = _config.turnDeg;
@@ -409,8 +435,9 @@ namespace BlackHorizon.Combat
                     break;
             }
 
-            goal.z = KeepApart(index, f, player, goal.z);
-            Steer(ref f, goal, SlipAside(index, f, player), tight * turn, SimMath.Clamp(speed, _config.slowest, _config.fastest), dt);
+            bool errand = f.mood == FighterMood.Errand;
+            goal.z = errand ? goal.z : KeepApart(index, f, player, goal.z);
+            Steer(ref f, goal, errand ? Vec3d.Zero : SlipAside(index, f, player), tight * turn, SimMath.Clamp(speed, _config.slowest, _config.fastest), dt);
             Sit(ref f, player, along, dt);
             return true;
         }
@@ -540,7 +567,7 @@ namespace BlackHorizon.Combat
             double height = -f.position.z, floor = Floor(f);
             bool low = height < floor;
             f.speed = SimMath.MoveTowards(f.speed, low ? Math.Min(speed, Uphill) : speed, Faster * dt);
-            double wish = SimMath.Clamp(-goal.z, floor + _config.lowest, Math.Max(_config.highest, floor + _config.lowest));
+            double lowest = Lowest(f), wish = SimMath.Clamp(-goal.z, floor + lowest, Math.Max(_config.highest, floor + lowest));
             double usual = _config.climbDeg * SimMath.Deg2Rad;
             double climb = low ? Steepest : SimMath.Clamp(Math.Atan2(wish - height, 2.5 * f.speed), -usual, 1.6 * usual);
             f.climb = SimMath.MoveTowards(f.climb, climb, (low ? 2 : 1) * ClimbPerSecond * dt);
@@ -570,8 +597,11 @@ namespace BlackHorizon.Combat
                 }
             }
 
-            return floor + 0.5 * _config.lowest;
+            return floor + 0.5 * Lowest(f);
         }
+
+        // Whoever is on an errand has a place to get to, and that is on the ground or on the water.
+        private double Lowest(in Fighter f) => (f.mood == FighterMood.Errand ? ErrandLow : 1) * _config.lowest;
 
         /// <summary>One frame of a fighter that was shot down. True when it has reached the ground.</summary>
         public bool Fall(int index, double dt)

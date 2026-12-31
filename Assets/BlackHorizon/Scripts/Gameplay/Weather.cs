@@ -7,6 +7,8 @@ namespace BlackHorizon.Gameplay
         Clear,
         Breezy,
         AfterRain,
+        /// <summary>Only in the story: low clouds, a rough sea and little to see.</summary>
+        Storm,
     }
 
     /// <summary>One consistent set of conditions for physics, sky and effects.</summary>
@@ -54,6 +56,7 @@ namespace BlackHorizon.Gameplay
             {
                 case WeatherKind.Breezy: return new Weather(235, 14, 34, 1.3, 38, 0.65, 0.55, 1150, 2300, 0);
                 case WeatherKind.AfterRain: return new Weather(255, 17, 42, 1.9, 24, 1.0, 0.75, 900, 2500, 0.85);
+                case WeatherKind.Storm: return new Weather(230, 23, 46, 2.3, 8, 1.0, 0.97, 560, 2600, 1);
                 default: return new Weather(280, 4, 16, 0.25, 55, 0.45, 0.32, 1500, 2400, 0);
             }
         }

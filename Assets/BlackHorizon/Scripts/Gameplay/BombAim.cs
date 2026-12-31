@@ -33,6 +33,8 @@ namespace BlackHorizon.Gameplay
         private const double Tried = 0.4;
         /// <summary>So many times the display says how it works. After that the player knows.</summary>
         private const int Lessons = 4;
+        /// <summary>Stands for somebody who waits for a parcel, where otherwise the number of a target stands.</summary>
+        private const int TheWish = 1000;
 
         private readonly FlightSession _session;
         private readonly Battle _battle;
@@ -181,7 +183,7 @@ namespace BlackHorizon.Gameplay
             }
 
             // One hears the mark take hold of a target.
-            int on = _battle.Mark.On;
+            int on = _battle.Mark.OnWish ? TheWish : _battle.Mark.On;
             if (on >= 0 && on != _on)
             {
                 _session.Raise(SessionCue.LockedOn);

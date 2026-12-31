@@ -173,7 +173,12 @@ namespace BlackHorizon.Tests
         {
             LampInstance[] lamps = LampTable.Build(new CalderCoast());
             Assert.That(lamps.Length, Is.GreaterThan(400));
-            Assert.That(lamps.All(l => l.radius > 0 && l.y > 5 && l.r + l.g + l.b > 1), Is.True);
+            LampInstance[] all = LampTable.Build(new CalderCoast(), new LampGroups { Dark = 0 });
+            Assert.That(all.Length, Is.EqualTo(lamps.Length));
+            Assert.That(all.All(l => l.radius > 0 && l.y > 5 && l.r + l.g + l.b > 1), Is.True);
+            Assert.That(lamps.Where((l, i) => l.radius != all[i].radius).All(l => l.radius == 0 && l.r + l.g + l.b == 0), Is.True, "dark ones stay in the list");
+            lamps = lamps.Where(l => l.radius > 0).ToArray();
+            Assert.That(lamps.Length, Is.InRange(400, all.Length - 20), "nobody has parked at the runway, and the platform is dark");
             List<LampInstance> papi = lamps.Where(l => l.mode == (float)LampMode.PathIndicator).ToList();
             Assert.That(papi.Count, Is.EqualTo(8));
             foreach (LampInstance l in papi)

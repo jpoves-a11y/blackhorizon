@@ -379,7 +379,7 @@ namespace BlackHorizon.Tests
             for (ulong seed = 1; seed <= flights; seed++)
             {
                 WeaponsConfig config = TestData.LoadWeapons();
-                config.waves.sizes = new[] { FighterSet.Most };
+                config.waves.sizes = new[] { FighterSet.MostInWave };
                 Flyer me = OverFlatGround(difficulty, seed, config);
                 for (int last = -1; me.Seconds < 110;)
                 {

@@ -347,6 +347,33 @@ namespace BlackHorizon.Cameras
         }
     }
 
+    /// <summary>Stands where a scene wants it, looks at what the scene is about, and travels a little while people talk.</summary>
+    public sealed class SceneCamera : ICameraRig
+    {
+        /// <summary>Lower than this above the ground no scene looks good, metres.</summary>
+        private const double Lowest = 0.6;
+
+        private double _time;
+
+        public Vec3d From { get; set; }
+        public Vec3d At { get; set; }
+        public double Fov { get; set; } = 40;
+        /// <summary>Metres per second to the right. It gets slower and slower, so that a long talk does not end somewhere else.</summary>
+        public double Drift { get; set; }
+
+        public void Reset(in CameraSubject s) => _time = 0;
+
+        public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
+        {
+            _time += dt;
+            const double Settles = 26;
+            double gone = Drift * Settles * (1 - Math.Exp(-_time / Settles));
+            Vec3d to = At - From, right = Vec3d.Cross(new Vec3d(0, 0, 1), to).Normalized;
+            Vec3d position = ChaseCamera.AboveGround(From + right * gone, s.ground, Lowest);
+            return new CameraPose { position = position, attitude = FlybyCamera.LookAlong(At - position), fovDeg = Fov };
+        }
+    }
+
     /// <summary>
     /// Hangs in the air behind the fence for the bombs and looks down on all of it, with the way the aircraft flies up the screen. It goes
     /// along with the fence, so the ground slides by below. Once a bomb is on its way it goes down to where that bomb lands.

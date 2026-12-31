@@ -47,8 +47,9 @@ namespace BlackHorizon.Tests
             Assert.That(Listed("main.js", "LEVELS"), Is.EqualTo(Names(typeof(Difficulty))));
             Assert.That(Listed("main.js", "DETAILS"), Is.EqualTo(Names(typeof(HudDetail))));
             Assert.That(Listed("main.js", "QUALITIES"), Is.EqualTo(Names(typeof(QualityTier))));
-            Assert.That(Listed("main.js", "WEATHERS"), Is.EqualTo(Names(typeof(WeatherKind))));
-            Assert.That(Listed("main.js", "STARTS").Length, Is.EqualTo(Enum.GetNames(typeof(StartPoint)).Length));
+            // The storm and the place between the hangars belong to the story.
+            Assert.That(Listed("main.js", "WEATHERS"), Is.EqualTo(Names(typeof(WeatherKind)).Take((int)WeatherKind.Storm)));
+            Assert.That(Listed("main.js", "STARTS").Length, Is.EqualTo((int)StartPoint.Apron));
             Assert.That(Listed("main.js", "SCHEMES").Length, Is.EqualTo(Enum.GetNames(typeof(ControlScheme)).Length));
         }
 
