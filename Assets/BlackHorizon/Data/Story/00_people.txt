@@ -369,7 +369,32 @@ about [pike.lost]: Whistled for as long as he could.
 = Silbó mientras pudo.
 end
 
+// Things that have to be looked after.
+person wire
+side aeris
+name: The Exchange
+= La central
+end
+
+person second
+side civitas
+name: The second one
+= El segundo
+end
+
+person third
+side civitas
+name: The third one
+= El tercero
+end
+
 // Voices without a face.
+person keeper
+side civitas
+name: The keeper of the Widow
+= El farero de la Viuda
+end
+
 person shadow
 name: Unknown
 = Desconocido
@@ -420,6 +445,18 @@ person hunter
 side aeris
 name: Military police
 = La policía militar
+end
+
+person deputy
+side aeris
+name: His colleague
+= Su compañero
+end
+
+person boy
+side civitas
+name: The boy with the cap
+= El chico de la gorra
 end
 
 proof lantern

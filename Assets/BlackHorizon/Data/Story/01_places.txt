@@ -18,6 +18,12 @@ name: Calder
 place town 2900,4250,60
 name: The town
 = El pueblo
+place harbour 900,4550,10
+name: The harbour
+= El puerto
+place exchange 3700,2700,30
+name: The Exchange
+= La central
 place mast 8200,-8000,1300
 // Along the fjord: its mouth, its bends, and the airfield on piles at its end.
 place mouth 600,8000,120

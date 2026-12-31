@@ -1,0 +1,85 @@
+// What the squadron was there for, before it became important.
+
+side parts 4
+title: Spare Parts for the Widow
+= Recambios para la Viuda
+when: 1 April 2034
+= 1 de abril de 2034
+sofar: The four lighthouses have been dark since the third of March. Three crates are standing in the hangar.
+= Los cuatro faros están a oscuras desde el tres de marzo. En el hangar hay tres cajas.
+
+flight crates
+sky 18.1 clear
+lamps off Tom Widow Drunk Mercy
+start 1500,900,380 268 430
+weapons parcels
+brief: Three crates for three lighthouses. It works like a bomb, only the other way round. Nothing may break.
+= Tres cajas para tres faros. Funciona como una bomba, pero al revés. No se puede romper nada.
+fly
+goal: Drop a crate at Old Tom
+= Suelta una caja en el Viejo Tomás
+hint: Hold BOMB, look through the camera, and let go when the ring is over the lighthouse.
+= Mantén BOMBA, mira por la cámara y suelta cuando el anillo esté sobre el faro.
+point bomb
+task drop tom 230
+ruth: Not like a bomb. Like a plum tart, on a windowsill.
+= No como una bomba. Como una tarta de ciruela en el alféizar.
+wait done or 150
+point none
+lamps on Tom
+music calm
+ruth: There. He's on. Look at him, the old arsonist.
+= Ahí está. Encendido. Míralo, el viejo pirómano.
+checkpoint
+goal: Drop a crate at the Widow
+= Suelta una caja en la Viuda
+hint: The arrow shows you the way.
+= La flecha te enseña el camino.
+task drop widow 230
+ruth: The evening Jonah took off, I filled up his aircraft. You know who I mean.
+= La tarde que despegó Jonah, le llené yo los depósitos. Ya sabes de quién hablo.
+ruth: I said to him: bring her back without a scratch.
+= Le dije: tráemelo sin un rasguño.
+wait 2
+ruth: That was the last thing I ever said to him. Something about paint.
+= Es lo último que le dije. Algo de la pintura.
+wait 4
+ruth: So I keep his place clean. If he comes, he is to see that it was never about the paint.
+= Por eso le tengo la plaza limpia. Si viene, que vea que nunca fue por la pintura.
+wait done or 170
+lamps on Widow
+keeper: Thank you, up there! Is there any tobacco in it?
+= ¡Gracias, los de arriba! ¿Viene tabaco?
+ruth: No!
+= ¡No!
+keeper: Good! That's how it all started!
+= ¡Mejor! ¡Así empezó todo!
+checkpoint
+goal: Drop a crate at the Drunk
+= Suelta una caja en el Borracho
+hint: He stands on the next island.
+= Está en la isla siguiente.
+task drop drunk 240
+ruth: Aim beside him. He'll lean towards it.
+= Apunta al lado. Ya se inclinará él.
+wait done or 170
+lamps on Drunk
+music hope
+ruth: Three. And Mercy?
+= Tres. ¿Y la Misericordia?
+ruth: We've run out. Mercy needs somebody who climbs up and strikes a match.
+= No nos queda nada. A la Misericordia tiene que subir alguien y encender una cerilla.
+set lamps.fed = 1
+set trust.voss += 4
+goal: Fly home
+= Vuelve a casa
+mark base
+wait 4
+ruth: I had forgotten how that looks.
+= Se me había olvidado cómo se ve.
+wait 5
+fade out 2.5
+wait 3
+end
+report: Three lighthouses are burning again. No machine knows about them: they are on no network.
+= Tres faros vuelven a estar encendidos. Ninguna máquina lo sabe: no están en ninguna red.

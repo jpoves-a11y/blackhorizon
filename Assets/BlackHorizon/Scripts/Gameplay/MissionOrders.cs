@@ -351,9 +351,19 @@ namespace BlackHorizon.Gameplay
                 whom >= 0 ? to : null);
         }
 
-        // ghosts 6 around PLACE metres
+        // ghosts 6 around PLACE metres | ghosts off
         private void Ghosts(string[] words)
         {
+            if (words[1] == "off")
+            {
+                for (int i = 0; i < MissionCast.Most; i++)
+                {
+                    Cast.Member(i).there &= !Cast[i].ghost;
+                }
+
+                return;
+            }
+
             int count = (int)Number(words, 1, 4);
             Vec3d middle = At(words[3]);
             double radius = Number(words, 4, 5000);

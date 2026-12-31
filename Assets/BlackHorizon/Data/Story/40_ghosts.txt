@@ -1,0 +1,361 @@
+// Twelve scarecrows, and one of them is alive.
+
+chapter ghosts 4 11
+title: Half of Them Aren't Real
+= La mitad no existe
+when: 31 March 2034
+= 31 de marzo de 2034
+sofar: SPECTRE's machine draws the same fighters for both sides. Whoever wants to know what is real has to go and look.
+= La máquina de SPECTRE dibuja los mismos cazas para los dos bandos. Quien quiera saber qué es real tiene que ir a mirar.
+
+scene scarecrow
+look apron 7.4 clear
+music calm
+where: Beside the aircraft
+= Junto a los aviones
+_: Ruth is mending a glove. There is nothing to do. That is the worst kind of morning.
+= Ruth está cosiendo un guante. No hay nada que hacer. Son las peores mañanas.
+ruth: My grandfather had a scarecrow. It worked for three years.
+= Mi abuelo tenía un espantapájaros. Le funcionó tres años.
+ruth: Then a crow sat down on its arm. Word gets around, among crows.
+= Hasta que un cuervo se le sentó en el brazo. Entre los cuervos esas cosas corren.
+mercer: And?
+= ¿Y?
+ruth: The next morning my grandfather stood in the field himself. Same coat, arms out. For two hours.
+= A la mañana siguiente se puso mi abuelo en el campo. Con el mismo abrigo y los brazos abiertos. Dos horas.
+ruth: The crow came and sat down on his arm.
+= Vino el cuervo y se le sentó en el brazo.
+slate: And then?
+= ¿Y entonces?
+ruth: Then he said good morning.
+= Entonces él dijo buenos días.
+_: Ruth bites off the thread.
+= Ruth corta el hilo con los dientes.
+ruth: From that day on, every crow in the valley was afraid of every scarecrow.
+= Desde aquel día, todos los cuervos del valle les tuvieron miedo a todos los espantapájaros.
+slate: So you only need one real one.
+= O sea que basta con uno de verdad.
+ruth: One. The rest is straw.
+= Uno. Lo demás es paja.
+sound dark
+_: The siren.
+= La sirena.
+
+scene twelve
+look tower 7.8 clear
+music dark
+where: The tower
+= La torre
+noor: Contacts. Keeper, I have twelve. Twelve fighters, and they are coming towards us.
+= Contactos. Farera, tengo doce. Doce cazas, y vienen hacia aquí.
+command: All contacts are hostile. Weapons free. Shoot down everything that does not answer.
+= Todos los contactos son enemigos. Fuego a discreción. Derriben todo lo que no conteste.
+cross: On the far shore they are counting too at this moment. They also have twelve. Ours.
+= En la otra orilla también están contando en este momento. También les salen doce. Nuestros.
+if kessler.free
+kessler: Page eleven, children! A ghost leaves no smoke, and it never says good morning!
+= ¡Página once, niños! ¡Un fantasma no deja humo, y nunca dice buenos días!
+mercer: Is that a code?
+= ¿Eso es una clave?
+kessler: That's manners!
+= ¡Eso es educación!
+else
+cross: Miss Kessler has asked me to read you something. Page eleven. "A ghost leaves no smoke, and it never says good morning."
+= La señorita Kessler me pide que les lea algo. Página once. «Un fantasma no deja humo, y nunca dice buenos días.»
+mercer: Is that a code?
+= ¿Eso es una clave?
+cross: I believe it is manners.
+= Creo que es educación.
+end
+_: Everybody runs. Cross stays standing at the window.
+= Todos corren. Cross se queda junto a la ventana.
+cross: One more thing. In 2022 there was a contact that did not answer. A sergeant asked whether he might have a look first.
+= Una cosa más. En 2022 hubo un contacto que no contestaba. Un sargento preguntó si podía mirar antes.
+cross: It was an airliner. A hundred and forty-four people, and a broken radio.
+= Era un avión de pasajeros. Ciento cuarenta y cuatro personas, y una radio estropeada.
+slate: I hope that he got a medal.
+= Espero que le dieran una medalla.
+cross: He got a reprimand. For the delay. I wrote it.
+= Le dieron una amonestación. Por el retraso. La escribí yo.
+
+flight straw
+sky 8.3 clear
+start -5200,1200,880 281 620
+weapons locked
+add mercer kestrel beside you -60,130,20
+add slate kestrel beside you -140,-170,40
+ghosts 8 around -13500,1800,950 4600
+add vesna korshun at -17800,-2600,900 20 560
+named vesna off
+add left korshun beside vesna -160,-150,30
+add right korshun beside vesna -120,140,20
+add silent drover at -21500,-10500,420 38 300
+route silent 300 -9000,-1500,360 2900,4250,360
+brief: Twelve contacts, and at least half of them are straw. Find out which. Look first.
+= Doce contactos, y por lo menos la mitad son paja. Averigua cuáles. Primero, mirar.
+fly
+goal: Go and look at a contact
+= Ve a mirar un contacto
+hint: Fly to a red mark. Trust your eyes, not the display.
+= Vuela hacia una marca roja. Fíate de tus ojos, no de la pantalla.
+mark ghost1
+voss: Safety catches on. We are looking first.
+= Los seguros, puestos. Primero miramos.
+slate: They're all flying at exactly the same speed. People don't do that.
+= Vuelan todos exactamente a la misma velocidad. La gente no hace eso.
+wait vanished or 60
+mercer: It's gone! I looked at it, and it was gone!
+= ¡Ya no está! ¡Lo he mirado y ya no está!
+slate: Straw.
+= Paja.
+mark ghost2
+wait vanished or 45
+mercer: Good morning! No answer. Straw! This is fun!
+= ¡Buenos días! No contesta. ¡Paja! ¡Qué divertido!
+mark ghost3
+wait vanished or 45
+mercer: Good morning! Straw!
+= ¡Buenos días! ¡Paja!
+checkpoint
+wait 1.5
+slate: {you.call}. That one there. It has smoke behind it.
+= {you.call}. Aquel de allí. Echa humo por detrás.
+goal: Go and look at the one with the smoke
+= Ve a mirar el que echa humo
+hint: Don't shoot. Go closer.
+= No dispares. Acércate.
+task near vesna 1000
+mark vesna
+wait done or 80
+mercer: Good morning!
+= ¡Buenos días!
+wait 2.2
+vesna: Good morning?
+= ¿Buenos días?
+named vesna
+mercer: She's real! {you.call}, this one's real!
+= ¡Es de verdad! ¡{you.call}, esta es de verdad!
+vesna: There are twelve of you! We are three! My people are writing letters to their mothers!
+= ¡Sois doce! ¡Nosotros somos tres! ¡Los míos ya les están escribiendo a sus madres!
+mercer: We're three as well. The rest is straw.
+= Nosotros también somos tres. Lo demás es paja.
+vesna: Straw?
+= ¿Paja?
+mercer: It's a long story. There's a crow in it.
+= Es una historia muy larga. Sale un cuervo.
+if vesna.hurt
+vesna: Wait. Are you the one with the thumb?
+= Espera. ¿Tú eres el del pulgar?
+mercer: Yes. I'm sorry about your engine.
+= Sí. Siento lo de tu motor.
+vesna: It was the louder one.
+= Era el que hacía más ruido.
+else
+vesna: You nearly shot me, on the line.
+= En la raya casi me disparas.
+mercer: You nearly shot me first.
+= Casi me disparas tú antes.
+vesna: That is true.
+= Eso es verdad.
+end
+beside vesna you 60,240,20
+set respect.sokolov += 6
+goal: Look at the rest together
+= Mirad juntos los demás
+hint: Fly to the red marks.
+= Vuela hacia las marcas rojas.
+mark ghost5
+vesna: Good morning! Oh. It is gone. That is quite nice.
+= ¡Buenos días! Anda. Ya no está. Pues es bonito.
+wait vanished or 35
+vesna: Straw!
+= ¡Paja!
+checkpoint
+ghosts off
+music off
+noor: Your marks are going out, one after the other. One is left. South-west. Very low, very slow.
+= Vuestras marcas se van apagando una tras otra. Queda una. Al suroeste. Muy baja y muy lenta.
+noor: It doesn't answer. I've called it eleven times.
+= No contesta. La he llamado once veces.
+slate: It's flying straight towards the town. One real one is enough.
+= Va derecha al pueblo. Basta con uno de verdad.
+command: That is the attack. Weapons free. Shoot.
+= Ese es el ataque. Fuego a discreción. Disparen.
+choice 20
+ask: One contact. It does not answer.
+= Un contacto. No contesta.
+> Go and look.
+= Ir a mirar.
+~ If it is a bomber, it will be over the town in two minutes.
+= Si es un bombardero, estará sobre el pueblo en dos minutos.
+set silent.saved = 1
+> Fire.
+= Disparar.
+~ Command says that whoever does not answer is an enemy.
+= El mando dice que quien no contesta es un enemigo.
+set silent.hit = 1
+end
+if silent.saved
+goal: Fly up to the silent contact
+= Acércate al contacto que no contesta
+hint: It is slow. Throttle down when you are near.
+= Es lento. Baja la potencia cuando estés cerca.
+task near silent 420
+mark silent
+command: You have an order.
+= Tienen una orden.
+voss: You are breaking up, Command.
+= Se les oye entrecortado, mando.
+wait done or 90
+checkpoint
+_: An old transport. On the tail a star of VARKOS, and in every window a face.
+= Un transporte viejo. En la cola, una estrella de VARKOS. Y en cada ventanilla, una cara.
+_: They are waving. With violin bows. Somebody is holding a trombone up to the glass.
+= Saludan. Con arcos de violín. Alguien enseña un trombón por el cristal.
+vesna: That is the Philharmonic! From Zhelan! Their radio has been broken since Tuesday, everybody knows that!
+= ¡Es la Filarmónica! ¡La de Zhelan! ¡Tienen la radio rota desde el martes, lo sabe todo el mundo!
+mercer: Good morning!
+= ¡Buenos días!
+_: In the third window an elderly gentleman bows.
+= En la tercera ventanilla, un señor mayor hace una reverencia.
+slate (very quietly | en voz muy baja): I had already taken off the safety catch.
+= Yo ya había quitado el seguro.
+guard silent
+on lost silent
+fail: Forty-four musicians. Nobody will play tonight.
+= Cuarenta y cuatro músicos. Esta noche no toca nadie.
+end
+noor: Something is coming after them. Small. No name.
+= Viene algo detrás de ellos. Pequeño. Sin nombre.
+slate: Of course. If we don't shoot, somebody has to do it.
+= Claro. Si no disparamos nosotros, alguien lo tiene que hacer.
+weapons free
+fight mercer
+fight vesna
+drones 3 from silent^-4600,-1500,140 to silent 330
+goal: Protect the orchestra
+= Protege a la orquesta
+hint: Turn towards the red marks.
+= Vira hacia las marcas rojas.
+wait clear or 100
+enemies 2 wraith behind at silent
+wait clear or 110
+set lives += 44
+set respect.sokolov += 12
+set trust.slate += 8
+set trust.cross += 4
+music hope
+vesna: I'm taking them home. They have a concert tonight.
+= Me los llevo a casa. Esta noche tienen concierto.
+changed: You went and looked. It was an orchestra with a broken radio.
+= Fuiste a mirar. Era una orquesta con la radio rota.
+else
+weapons free
+wait 1.2
+_: You press the button. It is not even loud.
+= Aprietas el botón. Ni siquiera hace ruido.
+wait 1.5
+boom silent 1.8
+hurt silent 0.7
+smoke silent 1
+route silent 230 silent^3000,0,-380 silent^5200,300,-400
+vesna: What are you doing? That is the Philharmonic! From Zhelan!
+= ¿Qué hacéis? ¡Es la Filarmónica! ¡La de Zhelan!
+vesna: Their radio is broken! Everybody knows that!
+= ¡Tienen la radio rota! ¡Lo sabe todo el mundo!
+wait 3
+_: The old transport goes down in a wide curve and lands on the water. It must have a very good pilot.
+= El transporte baja en una curva muy amplia y se posa en el agua. Tiene que llevar un piloto muy bueno.
+wait 2
+vesna: There were forty-four of them.
+= Eran cuarenta y cuatro.
+wait 3
+gone silent
+vesna: Our boat is there. Thirty-nine.
+= Ha llegado nuestro barco. Treinta y nueve.
+set respect.sokolov -= 25
+set trust.slate -= 10
+set trust.voss -= 6
+changed: You shot at somebody who did not answer. It was an orchestra with a broken radio.
+= Disparaste a alguien que no contestaba. Era una orquesta con la radio rota.
+end
+goal: Fly home
+= Vuelve a casa
+mark base
+wait 4
+fade out 2.5
+wait 3
+end
+
+scene concert
+look kitchen 21.2 clear
+music off
+where: The kitchen, that evening
+= La cocina, esa noche
+_: The far shore is broadcasting a concert. Noor has found it on the old set.
+= La otra orilla retransmite un concierto. Noor lo ha encontrado en la radio vieja.
+if silent.saved
+music hope
+news: The orchestra thanks some aircraft whose names it unfortunately could not hear.
+= La orquesta da las gracias a unos aviones cuyos nombres, por desgracia, no pudo oír.
+_: They are playing something slow. Mercer says nothing for eleven minutes. Ruth lets the potatoes burn.
+= Tocan algo lento. Mercer no dice nada en once minutos. A Ruth se le queman las patatas.
+slate: There's no piano in it.
+= No lleva piano.
+noor: They haven't had one since the winter of 2031.
+= No tienen piano desde el invierno de 2031.
+else
+music sad
+_: They have not asked anybody to stand in. Where the second horn should come, there is nothing. Then the others go on.
+= No han buscado sustitutos. Donde tendría que entrar la segunda trompa no hay nada. Luego los demás siguen.
+_: It happens five times. Nobody in the kitchen moves.
+= Pasa cinco veces. En la cocina no se mueve nadie.
+slate: Number nineteen.
+= Número diecinueve.
+_: She does not say how it goes on.
+= No dice cómo sigue.
+end
+_: Cross has been standing in the doorway for the whole of the second movement.
+= Cross lleva todo el segundo movimiento de pie en la puerta.
+cross: Miss Falk. The sergeant who wanted to have a look first. His name was Falk too.
+= Señorita Falk. El sargento que quiso mirar antes. También se llamaba Falk.
+_: Slate's pencil stops.
+= El lápiz de Pizarra se para.
+slate: He always said that he had been too slow for the army.
+= Mi padre siempre decía que era demasiado lento para el ejército.
+cross: Yes. That is how I put it.
+= Sí. Así lo redacté yo.
+
+scene crates
+look hangar 9.2 clear
+music calm
+where: In front of the hangar, the next morning
+= Delante del hangar, a la mañana siguiente
+ruth: Three crates. Bulbs, wicks, batteries. The lighthouses have been dark for four weeks, and nobody is responsible.
+= Tres cajas. Bombillas, mechas y pilas. Los faros llevan cuatro semanas a oscuras, y no es competencia de nadie.
+ruth: That used to be our job. Before we became important.
+= Antes ese era nuestro trabajo. Antes de ser importantes.
+choice
+ask: She has already tied parachutes to them.
+= Ya les ha atado los paracaídas.
+> Load them up.
+= Cárgalas.
+~ Somebody out there may need the light one day.
+= Puede que un día alguien necesite esa luz.
+visit parts then after
+> We have a war to stop, Ruth.
+= Tenemos una guerra que parar, Ruth.
+~ She will not say anything. She will sweep a little louder.
+= No dirá nada. Barrerá un poco más fuerte.
+ruth: Of course. I'll put them over there.
+= Claro. Las dejo ahí.
+end
+scene after
+report: Eight of the twelve fighters were straw. Three were Vesna and her people, who had counted twelve as well.
+= Ocho de los doce cazas eran paja. Tres eran Vesna y los suyos, que también habían contado doce.
+report [silent.saved]: The one that did not answer was an orchestra. It gave a concert that evening.
+= El que no contestaba era una orquesta. Esa noche dio un concierto.
+report [silent.hit]: The one that did not answer was an orchestra. Five of the forty-four are missing.
+= El que no contestaba era una orquesta. De los cuarenta y cuatro, faltan cinco.
+report: SPECTRE wants both sides to shoot at whatever they cannot see.
+= SPECTRE quiere que los dos bandos disparen a lo que no pueden ver.
