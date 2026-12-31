@@ -14,10 +14,12 @@ import ink
 from body import between, group, macro, rotation
 
 SKIN, EYE, HAIR, CLOTH, METAL, PLAIN, LAMP = 1, 2, 3, 4, 5, 6, 9
+FINEST = 9              # how often a surface may be divided at most; films need less than portraits
 
 
 def rgb(code):
-    return np.array([int(code[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    """A colour as three numbers from 0 to 1; what is already one stays as it is."""
+    return np.array([int(code[i:i + 2], 16) for i in (1, 3, 5)]) / 255 if isinstance(code, str) else np.asarray(code, float)
 
 
 def unit(v):
@@ -347,7 +349,7 @@ class Person:
         self.normal = normals(b.rest, self.faces)
         self.tree = cKDTree(b.rest[: len(group("body"))])
         self.rng = np.random.default_rng(look.get("seed", 1))
-        self.layers, self.hairs = [], []
+        self.layers, self.hairs, self.sleeves = [], [], []
         self.eye = {s: b.eye[s] for s in "lr"}
         self.mid = (self.eye["l"] + self.eye["r"]) / 2
         self.center = self.mid + (0, 0.085, 0.022)          # the middle of the skull
@@ -420,6 +422,7 @@ class Person:
         shown = (n.of_head + n.of_neck)[self.faces].min(axis=1) > 0.30
         for s in "LR":
             shown |= n.of_hand[s][self.faces].min(axis=1) > 0.35
+        self.shown = shown
         self.layers.append(Layer("skin", self.body.rest, self.faces[shown], c, ("skin", SKIN, dict(gloss=.05, rough=.36)), follow="skin", subdivide=1))
         dark = rgb("#c9b8ae")
         for part, color in (("helper-upper-teeth", (.90, .88, .82)), ("helper-lower-teeth", (.80, .78, .74)), ("helper-tongue", (.62, .28, .28))):
@@ -536,6 +539,8 @@ class Person:
                 share = share(self.n.points) if callable(share) else share
                 c = c + (rgb(to) - c) * np.clip(share, 0, 1)[:, None]
         self.layers.append(Layer(name, s, faces, c, (f"cloth{bump}{gloss}", CLOTH, dict(bump=bump, bump_scale=38.0, gloss=gloss, rough=rough)), b.bone, b.share, subdivide))
+        if name not in ("gloves", "boots"):
+            self.sleeves.append((self.layers[-1], where, color))
         keep = np.zeros(len(s), bool)
         keep[np.unique(faces)] = True
         self.chest = np.where(keep[:, None], s, base)
@@ -565,7 +570,70 @@ class Person:
         front = (n.normal[:, 1] < 0.2) & (np.abs(p[:, 0]) < gap)
         where = (n.of_head + n.of_neck < 0.55) & (n.of_hand["L"] + n.of_hand["R"] < 0.35) & (p[:, 2] > low) & ~front
         self.cloth(name, color, offset, where, **how)
-        self.lapels = (z, w)
+        self.lapels, self.low = (z, w), low
+
+    def cuffs(self, long=.046):
+        """
+        Closes the sleeves at the wrists with a band each, in the colour of what is worn there; where a shirt is under a
+        jacket, a little of its cuff is seen. Portraits end above the hands, so only films ask for them.
+        """
+        b, body, columns = self.body, len(group("body")), 44
+        rest = b.rest[:body]
+        for side in "LR":
+            wrist, elbow = b.head[b.index[f"wrist.{side}"]], b.head[b.index[f"lowerarm01.{side}"]]
+            axis = unit(wrist - elbow)
+            u = unit(np.cross(axis, (0, 1.0, 0)))
+            v = np.cross(axis, u)
+            way = b.rest - wrist
+            high = way @ axis
+            near = (np.linalg.norm(way - high[:, None] * axis, axis=1) < .075) & (high > -.12)
+            here = near[self.tri].all(axis=1) & (high[self.tri].max(axis=1) < .05)
+            a = np.linspace(0, 2 * np.pi, columns, endpoint=False)
+            out = np.cos(a)[:, None] * u + np.sin(a)[:, None] * v
+
+            def round_it(points, h):
+                _, _, d = hit(points, self.tri[here], wrist + axis * h + out * .3, -out)
+                r = np.where(d < .3, .3 - d, np.nan)
+                r = np.where(np.isnan(r), np.nanmean(r), r)
+                return np.convolve(np.r_[r[-4:], r, r[:4]], np.ones(9) / 9, "valid")
+
+            worn = [q for q in self.sleeves if q[1][near & (np.abs(high + .05) < .02)].mean() > .5]
+            skin = {h: round_it(b.rest, h) for h in (-long, -long / 2, 0.0, .012)}
+            for k, (layer, _, color) in enumerate(worn):
+                end = .004 if k == len(worn) - 1 else .015           # what is worn under something else looks out of it
+                thick = .0035 + .0025 * k
+                cloth = [np.maximum(round_it(layer.rest, h), skin[h]) for h in (-long, -long / 2)]
+                r = np.maximum(np.maximum(cloth[1], skin[0.0] + .003), skin[.012] + .001)
+                rows = [(-long, cloth[0] - .001), (-long, cloth[0] + thick * .8), (-long + .004, cloth[0] + thick), (-long / 2, (cloth[1] + r) / 2 + thick), (end - .004, r + thick), (end, r + thick * .75), (end, r - .001), (end - .002, skin[0.0] - .004)]
+                p = np.concatenate([wrist + axis * h + out * q[:, None] for h, q in rows])
+                arm = np.full((len(p), 1), b.index[f"lowerarm02.{side}"]), np.ones((len(p), 1))         # stiff: the hand turns inside of it
+                self.add("cuff", p, grid(p.reshape(len(rows), columns, 3), True), rgb(color) * (.80 if k == len(worn) - 1 else 1.0), layer.material, subdivide=1, bones=arm)
+                beyond = near & (high > -.030)                  # what lies there would follow the hand and look out
+                layer.faces = layer.faces[~beyond[layer.faces].any(axis=1)]
+            self.shown |= (near & (high > -.032) & (high < .03))[self.faces].all(axis=1)
+        for layer in self.layers:
+            if layer.name == "skin":                                # it goes on inside the cuffs
+                layer.faces = self.faces[self.shown]
+
+    def button(self):
+        """Closes an open jacket at the lower end of its opening: clean edges, a button, and the line where it overlaps. Portraits end above it."""
+        if not hasattr(self, "lapels"):
+            return
+        (z, w), color = self.lapels, rgb(self.sleeves[-1][2])
+        heights, across = np.linspace(z[0] - .06, z[0] + .13, 20), np.linspace(0, 1, 7)
+        for s in (1, -1):
+            xz = np.array([(s * (np.interp(h, z, w) - .004 + .052 * k), h) for h in heights for k in across])
+            p, u = self.on_chest(xz, 0)
+            for _ in range(3):
+                q = p.reshape(20, 7, 3)
+                q = np.pad(q, ((1, 1), (0, 0), (0, 0)), "edge")
+                p = ((q[:-2] + q[1:-1] + q[2:]) / 3).reshape(-1, 3)
+            lift = np.interp(across, (0, .2, .8, 1), (.0045, .0062, .0045, -.003)) - .010 * np.clip(1 - np.arange(20) / 3, 0, 1)[:, None]
+            self.add("edge", p + u * lift.reshape(-1, 1), grid(p.reshape(20, 7, 3)), color, self.sleeves[-1][0].material, subdivide=1)
+        self.line([(.004, z[0] + .004), (.004, z[0] - .10), (.004, max(self.low + .012, z[0] - .24))], .0034, color * .28, off=.0082, name="overlap", thick=.0016)
+        p, u = self.on_chest([(-.006, z[0] - .016)], .0072)
+        q, f = ball((0, 0, 0), (.0085, .0085, .0035), 8, 20)
+        self.add("button", q @ between(np.array((0, 0, 1.0)), u[0]).T + p[0], f, color * .45, ("badge", PLAIN, {}))
 
     def on_chest(self, xz, off=0.0):
         """Places on whatever is worn, by their coordinates on the front of the neutral body."""
@@ -988,7 +1056,7 @@ class Person:
                 l.bone, l.share = l.bone[l.pick], l.share[l.pick]
             color = np.asarray(l.color)
             color = color[l.pick] if color.ndim == 2 and len(color) > len(l.pick) else color
-            l.object = ink.mesh(l.name, l.rest, l.faces, color, ink.material(name, index, **how), smooth=not l.flat, subdivide=l.subdivide)
+            l.object = ink.mesh(l.name, l.rest, l.faces, color, ink.material(name, index, **how), smooth=not l.flat, subdivide=min(l.subdivide, FINEST))
         for h in self.hairs:
             if "spot" in h:
                 k = h["steps"]
@@ -1003,10 +1071,10 @@ class Person:
         self.pose()
         return self
 
-    def pose(self, face=None, turns=None, root=None, reach=None, gaze=(0, 0)):
+    def pose(self, face=None, turns=None, root=None, reach=None, gaze=(0, 0), hold=None):
         b = self.body
         points = b.face(**(face or {}))
-        turn, place = b.matrices(turns, root, reach)
+        turn, place = b.matrices(turns, root, reach, hold)
         self.turn, self.place = turn, place
         skin = b.skin(points, turn, place)
         moved = points - b.rest

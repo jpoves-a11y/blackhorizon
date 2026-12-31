@@ -55,7 +55,7 @@ LOOKS = {
         skin="#8a5638", lips="#7a3f34", iris="#3b2415", brow="#1f1714", blush=.15, sockets=.5, tired=.4, lashes=.6,
         brows=dict(thick=.75, arch=1.2),
         hair=dict(kind="out", color="#6e6a68", length=.022, count=5000, lift=1.0, curl=.004, turns=3.5, clump=.3, wild=.5, grey=.45, under=lambda p: (p[:, 2] < 1.70) * 1.0, volume=(.002, .008)),
-        wears=[("suit", dict(color="#c9c2ae", seed=9)), ("jacket", dict(color="#3f5563", opening=((1.16, .0), (1.34, .040), (1.45, .058)), seed=5)), ("collar", dict(kind="fold", color="#4b6373", gap=60, high=.22)),
+        wears=[("suit", dict(color="#c9c2ae", seed=9)), ("jacket", dict(color="#3f5563", opening=((1.16, .0), (1.34, .040), (1.45, .058)), seed=5, low=.24)), ("collar", dict(kind="fold", color="#4b6373", gap=60, high=.22)),
                ("lapel", dict(color="#4b6373", width=.038, notch=False)), ("scarf", dict(color="#d2542c")),
                ("patch", dict(x=.098, z=1.325, color="#8fd6e8", inner="#1d2830"))]),
 
@@ -93,7 +93,7 @@ LOOKS = {
         brows=dict(thick=.9, arch=.7),
         hair=dict(kind="part0.030", color="#1f1d20", length=.066, cut=sides(1.0, .30, .35), count=16000, lift=.32, volume=(.001, .010), weight=.25, clump=.45, clumps=300, grey=.10, wild=.03,
                   streak=("#b9bdc2", temple(.070, .02)), line=dict(forehead=1.716, temple=1.690, recede=.007)),
-        wears=[("suit", dict(color="#dfe3e4", seed=19, wrinkle=.0015, bump=.15)), ("jacket", dict(color="#23272d", opening=((1.12, .0), (1.32, .040), (1.45, .060)), seed=6, bump=.25)), ("collar", dict(kind="shirt", color="#e9ecec", gap=20)),
+        wears=[("suit", dict(color="#dfe3e4", seed=19, wrinkle=.0015, bump=.15)), ("jacket", dict(color="#23272d", opening=((1.12, .0), (1.32, .040), (1.45, .060)), seed=6, bump=.25, low=.10)), ("collar", dict(kind="shirt", color="#e9ecec", gap=20)),
                ("tie", dict(color="#3b5866")), ("lapel", dict(color="#2b3037", width=.062)), ("glasses", dict(color="#1b1f24", lens=0))]),
 
     # General of VARKOS, 71.
@@ -172,7 +172,7 @@ LOOKS = {
         skin="#e3b08f", lips="#b37566", iris="#a9b4b8", brow="#8e8d8c", blush=.25, sockets=.3,
         brows=dict(thick=1.0, arch=1.15),
         hair=dict(kind="back", color="#c6c8ca", length=.105, cut=sides(1.0, .72, .75), count=18000, lift=.30, volume=(.001, .012), weight=.05, clump=.42, clumps=420, much=.10, wild=.02, line=dict(forehead=1.718, temple=1.690, recede=.008)),
-        wears=[("suit", dict(color="#eceae4", seed=43, wrinkle=.001, bump=.1)), ("jacket", dict(color="#2a2d31", opening=((1.06, .0), (1.26, .046), (1.45, .072)), seed=10, bump=.2, wrinkle=.0015)), ("collar", dict(kind="shirt", color="#f3f1ec", gap=20)), ("tie", dict(color="#7a1f26")),
+        wears=[("suit", dict(color="#eceae4", seed=43, wrinkle=.001, bump=.1)), ("jacket", dict(color="#2a2d31", opening=((1.06, .0), (1.26, .046), (1.45, .072)), seed=10, bump=.2, wrinkle=.0015, low=.10)), ("collar", dict(kind="shirt", color="#f3f1ec", gap=20)), ("tie", dict(color="#7a1f26")),
                ("lapel", dict(color="#33373c", width=.064)), ("line", dict(xz=[(.098, 1.318), (.136, 1.322)], width=.018, color="#f3f1ec", name="square"))]),
 
     # Captain of relief flight 117, 59.
@@ -183,7 +183,7 @@ LOOKS = {
         brows=dict(thick=1.3, arch=1.0),
         hair=dict(kind="down", color="#8b8781", length=.022, count=5000, lift=.4, weight=.4, grey=.4, under=lambda p: (p[:, 2] < 1.70) * 1.0),
         beard=dict(color="#7d7872", long=.017, count=2600, moustache=1.0, chin=0.0, hang=.85, radius=.00036),
-        wears=[("suit", dict(color="#f0f1ee", seed=47, wrinkle=.0015, bump=.12)), ("jacket", dict(color="#27313d", opening=((1.12, .0), (1.32, .040), (1.45, .062)), seed=12, bump=.2)), ("collar", dict(kind="shirt", color="#f5f5f2", gap=20)),
+        wears=[("suit", dict(color="#f0f1ee", seed=47, wrinkle=.0015, bump=.12)), ("jacket", dict(color="#27313d", opening=((1.12, .0), (1.32, .040), (1.45, .062)), seed=12, bump=.2, low=.10)), ("collar", dict(kind="shirt", color="#f5f5f2", gap=20)),
                ("tie", dict(color="#d8622c")), ("lapel", dict(color="#303c4a", width=.056)), ("cap", {})]),
 
     # Radio operator, 24. Sixteen hours in the water.

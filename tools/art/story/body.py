@@ -176,6 +176,17 @@ def rotation(x=0.0, y=0.0, z=0.0):
     return rz @ ry @ rx
 
 
+def unit(v):
+    return v / np.linalg.norm(v)
+
+
+def about(axis, angle):
+    """A turn of so many degrees about any axis."""
+    x, y, z = unit(np.asarray(axis, float))
+    k, a = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]), np.radians(angle)
+    return np.eye(3) + np.sin(a) * k + (1 - np.cos(a)) * k @ k
+
+
 def between(a, b):
     """The shortest turn that brings direction a onto direction b."""
     a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
@@ -223,11 +234,11 @@ class Body:
                 points[i] += w * share * d
         return points
 
-    def matrices(self, turns=None, root=None, reach=None):
+    def matrices(self, turns=None, root=None, reach=None, hold=None):
         """
         One 3x4 matrix for each bone. `turns` are rotations about the world's axes, by the name of the bone, which its
         children follow; `root` is (matrix 3x3, offset) for the whole person; `reach` puts a wrist in a place:
-        {'L': (point, elbow direction)}.
+        {'L': (point, elbow direction)}, and `hold` turns the hand there: {'L': matrix 3x3}, counted from the hand at rest.
         """
         turns, n = turns or {}, len(self.names)
         turn, place = np.zeros((n, 3, 3)), np.zeros((n, 3))
@@ -242,10 +253,10 @@ class Body:
                 turn[i] = turn[p] if local is None else turn[p] @ local
                 place[i] = place[p] + turn[p] @ (self.head[i] - self.head[p])
         for side, (goal, elbow) in (reach or {}).items():
-            self._reach(side, np.asarray(goal, float), np.asarray(elbow, float), turn, place, turns)
+            self._reach(side, np.asarray(goal, float), np.asarray(elbow, float), turn, place, turns, (hold or {}).get(side))
         return turn, place
 
-    def _reach(self, side, goal, elbow, turn, place, turns):
+    def _reach(self, side, goal, elbow, turn, place, turns, hold=None):
         a, b, c = (self.index[f"{n}.{side}"] for n in ("upperarm01", "lowerarm01", "wrist"))
         upper, lower = np.linalg.norm(self.head[b] - self.head[a]), np.linalg.norm(self.head[c] - self.head[b])
         way = goal - place[a]
@@ -256,6 +267,13 @@ class Body:
         bend = place[a] + way * along + out / np.linalg.norm(out) * np.sqrt(max(upper**2 - along**2, 0))
         first = between(turn[a] @ (self.head[b] - self.head[a]), bend - place[a]) @ turn[a]
         second = between(first @ (self.head[c] - self.head[b]), place[a] + way * far - bend) @ first
+        half = second
+        if hold is not None:            # the lower half of the forearm turns half as far as the hand, as in life
+            d = unit(second @ (self.head[c] - self.head[b]))
+            v = unit(np.cross(d, (0.3, 0.5, 0.8)))
+            w = hold @ second.T @ v
+            w = unit(w - d * (w @ d))
+            half = about(d, np.degrees(np.arctan2(np.cross(v, w) @ d, v @ w)) * .5) @ second
         for i, name in enumerate(self.names):
             chain, p = [], i
             while p >= 0 and p != a:
@@ -269,8 +287,12 @@ class Body:
             p = self.parent[i]
             place[i] = place[p] + turn[p] @ (self.head[i] - self.head[p])
             local = turns.get(name)
-            if b in chain and i == b:
+            if i == b:
                 turn[i] = second
+            elif name == f"lowerarm02.{side}":
+                turn[i] = half
+            elif i == c and hold is not None:
+                turn[i] = hold
             else:
                 turn[i] = turn[p] if local is None else turn[p] @ local
 

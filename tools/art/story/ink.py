@@ -91,7 +91,10 @@ def camera(eye, target, lens=85, roll=0.0, shift=(0, 0)):
     c.data.sensor_fit = "HORIZONTAL"
     c.data.shift_x, c.data.shift_y = shift
     turn = (Vector(target) - Vector(eye)).to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(math.radians(roll), 3, "Z")
-    c.matrix_world = Matrix.Translation(Vector(eye)) @ turn.to_4x4()
+    place = Matrix.Translation(Vector(eye)) @ turn.to_4x4()
+    if place != c.matrix_world:
+        CHANGED["yes"] = True
+    c.matrix_world = place
     return c
 
 
@@ -178,6 +181,7 @@ def paint(me, colors):
 
 
 LAST = {}
+CHANGED = {"yes": True}         # whether anything has moved since the last time that `shoot` measured
 
 
 def still(obj, points):
@@ -186,6 +190,7 @@ def still(obj, points):
     if old is not None and old.shape == points.shape and np.array_equal(old, points):
         return True
     LAST[obj.name_full] = points.copy()
+    CHANGED["yes"] = True
     return False
 
 
@@ -228,6 +233,7 @@ def shoot(border=None):
     """Renders, and gives the measurements as arrays. `border` is (left, top, right, bottom) in shares of the picture."""
     import OpenEXR
     s = bpy.context.scene
+    CHANGED["yes"] = False
     s.render.use_border = s.render.use_crop_to_border = border is not None
     if border:
         s.render.border_min_x, s.render.border_max_x = border[0], border[2]
@@ -243,7 +249,8 @@ def shoot(border=None):
     def three(name, letters="RGB"):
         return np.stack([at[f"{name}.{l}"] for l in letters], axis=-1)
 
-    return {"light": three("Diffuse Direct"), "color": three("Diffuse Color"), "gloss": three("Glossy Direct") * three("Glossy Color"), "emit": three("Emission"), "normal": three("Normal", "XYZ"),
+    more = {"place": three("Position", "XYZ")} if "Position.X" in at else {}
+    return {**more, "light": three("Diffuse Direct"), "color": three("Diffuse Color"), "gloss": three("Glossy Direct") * three("Glossy Color"), "emit": three("Emission"), "normal": three("Normal", "XYZ"),
             "depth": at["Depth.Z"], "index": at["Material Index.X"], "alpha": at["Combined.A"]}
 
 
@@ -347,6 +354,29 @@ def outline(p, width, index):
     line[[0, -1]] = 0
     line[:, [0, -1]] = 0
     return spread(line, int(round(width)))
+
+
+GLASS = 14
+
+
+def glaze(img, q, look, scale=2):
+    """Lays clear glass over a printed picture: `q` are the measurements with the glass in it. It is hardly there where one looks straight through, and thick at its edges."""
+    m = (np.round(q["index"]) == GLASS) & (q["alpha"] > 0)
+    if not m.any():
+        return img
+    way = np.array(bpy.context.scene.camera.matrix_world.translation, np.float32) - q["place"]
+    facing = np.abs((way * q["normal"]).sum(axis=-1)) / np.maximum(np.linalg.norm(way, axis=-1), 1e-6)
+    body = m * (.12 + .60 * (1 - np.clip(facing, 0, 1)) ** 2.2)
+    tint = q["color"] * (.40 + .60 * np.clip(q["light"][..., 0] * look.exposure, 0, 1))[..., None] * body[..., None]
+    shine = m * step(q["gloss"][..., 0] * look.exposure, .45, .15) * .85
+    width = look.line * scale / 2
+    lines = outline(q, width, np.round(q["index"])) * (spread(m.astype(np.float32), int(round(width)) + 1) > 0) * .85
+    h, w = img.shape[:2]
+    box = lambda x: x[:h * scale, :w * scale].reshape(h, scale, w, scale, -1).mean(axis=(1, 3))
+    img = img * (1 - box(body[..., None])) + box(tint)
+    img = img + (1 - img) * box(shine[..., None])
+    lines = box(lines[..., None])
+    return img * (1 - lines) + np.array(look.ink) * lines
 
 
 def save(path, color, alpha=None):
