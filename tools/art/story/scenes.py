@@ -687,6 +687,7 @@ def flask(s):
     def at(t):                                  # the lamp sways, as if somebody had just gone out
         lamp.location.x = swing(t, 4, (.075, 1, 0))
         lamp.location.y = end - .75 + swing(t, 4, (.02, 1, .2))
+        s.ink.CHANGED["yes"] = True         # only things tell by themselves that they have moved
     return at
 
 
