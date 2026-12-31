@@ -18,7 +18,7 @@ fighters on the way, in English or Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 1,126 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees and feels, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 1,343 automated tests and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
 | **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
 | **Later milestones** | Other aircraft to fly, wingmen, the campaign, the walkable base, the living open world |
@@ -65,12 +65,14 @@ language at the top of the main menu or in **Settings**.
 
 | Steering | How |
 | --- | --- |
-| **Arcade** (default) | Only the joystick at the bottom left. Sideways turns, quickly and without losing height or speed; down climbs, up descends; all the way down for three seconds makes a loop. Let go and it flies straight and level |
+| **Arcade** (default) | Only the joystick at the bottom left. Sideways turns, quickly and without losing height or speed; down raises the nose, up lowers it; all the way down for three seconds makes a loop. Let go and it flies on the way it points, up, down or level; only the wings come level |
 | **Simulation** | The joystick moves the aircraft's own stick and only physics decides: you bank and pull yourself |
 | **Advanced** | The same with a rudder and separate brakes, and without any help |
 | **Tilt** | Simulation, with the phone held like a control stick. The button at the top left makes the current position the neutral one |
 
 The joystick comes to where your thumb lands. A finger in the rest of the picture only looks around.
+
+Whoever would like a turn to go on as well when the joystick is let go switches **Keep turning when the joystick is let go** on.
 
 The throttle is at the right edge; push through the notch for the afterburner. In Arcade it sets the speed, and the engine gets the aircraft there: a
 steep climb costs speed unless the afterburner burns. **BRAKE** slows down hard. Hold it long enough, or close the throttle, and the speed goes down to
@@ -86,7 +88,7 @@ turns green when now is the moment:
 | --- | --- |
 | **CANNON** | Hold it. It hits whatever is in the circle and near enough |
 | **MISSILE** | Tap it once the ring around the target is full |
-| **BOMB** | Hold it to look down at the ground. The joystick moves the mark while the aircraft flies on by itself. Let go, and the bomb falls there; slide your finger aside, and there is no bomb. Or tap it when it is green: that drops at once |
+| **BOMB** | Fly to the target: a bomb only falls close to the aircraft. Hold the button to look down at the ground, where a fence goes along with you. The joystick moves the mark inside, and once the fence is green, there is a target in the mark. Let go, and you see the bomb land; slide your finger aside, and there is no bomb. Or tap the button when it is green: that drops at once |
 | **FLARES** | Tap it when a missile comes. A hard turn just before it arrives works, too |
 
 Thirteen targets wait on two islands and at sea, and an arrow shows the way to the nearest. What you use comes back by itself, and at once when you
@@ -102,8 +104,12 @@ part of the tail the aircraft flies crooked and can be brought home, without a w
 flaps and other panels, and burns when it is about to give up. Land it, stop, and it is repaired. Whoever would rather not crash switches **Keep clear of
 the ground** on; then the aircraft does not run out of speed either.
 
+**Damage is felt,** and it depends on where you are hit. A single burst does nothing. After that a wing pulls the aircraft to its side and costs power, the
+engine costs much more of it, the tail lets the nose sink little by little, the rudder makes it sway from side to side, and with a damaged nose the ring of
+the missile takes longer. The display says what is damaged and what that does. The joystick is always stronger, so you can fly on and go home.
+
 **Settings** also has the **Flight display**, simple with km/h and metres or full with every instrument, and its **Transparency**, the size,
-the sensitivity and the direction of the joystick and a left-handed layout; **Arrange the controls** moves each of them to where your thumbs want
+the sensitivity and the direction of the joystick, and a left-handed layout; **Arrange the controls** moves each of them to where your thumbs want
 it. The steering can be changed in flight from the pause screen.
 
 | | Keyboard | Controller |

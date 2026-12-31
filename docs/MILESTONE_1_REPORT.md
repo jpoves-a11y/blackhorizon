@@ -1,6 +1,6 @@
 # Milestone 1 report: playable flight prototype
 
-28 December 2026, updated 30 December
+28 December 2026, updated 31 December
 
 ## Summary
 
@@ -25,6 +25,9 @@ phone. Nobody has opened it in the Unity Editor or installed it on an iPhone yet
 | A part that is hit should smoke, burn and lose pieces | Done. Burnt skin with holes, smoke, fire, and panels that fall off before the big part does |
 | For the bombs, a view of the ground to aim with while the button is held, and a way to cancel | Done. The joystick moves the mark, letting go drops the bomb, sliding the finger aside cancels |
 | The preview is silent on the phone without headphones | Corrected as far as it can be without that phone: an iPhone that is switched to silent mutes a page unless the page counts as music, and now it does |
+| Let go of the joystick, the aircraft should not go back to the middle but fly on the way it was pointed | Done. It keeps climbing, diving or flying level and keeps its direction; only the wings come level. A setting makes the turn go on as well |
+| Damage should change how it flies, depending on the part, from moderate damage on | Done. A wing pulls to its side and costs power, the engine costs more of it, tail, rudder and nose each feel different, and the display says what it is |
+| No bombs as far away as one likes. Only inside a zone around the aircraft that moves along with it | Done. A fence on the ground goes along with the aircraft, and the view comes down with the bomb |
 
 The arcade scheme helps the aircraft beyond what a real one can do. The three other schemes get no such help. All of this still has to be
 confirmed on that phone.
@@ -37,10 +40,10 @@ confirmed on that phone.
 | **Aircraft** | AF-7 Kestrel with moving control surfaces, gear, wheels, speed brake, nozzle, canopy, stick and throttle; engine with afterburner; fuel |
 | **Ground** | Sprung gear, tyres, brakes, steering, wet runway |
 | **Accidents** | Ground, sea, trees, buildings, masts, vehicles and parked aircraft are solid. Wings, tips, tail, nose, engine and legs break one by one, fly off and change the handling; belly landings and ditchings; repair after landing |
-| **Damage** | Burnt skin with holes wherever something hit, scraps, smoke that gets thicker and darker, fire, and seven panels that fall off before the part that carries them does |
+| **Damage** | Burnt skin with holes wherever something hit, scraps, smoke that gets thicker and darker, fire, and seven panels that fall off before the part that carries them does. Both wings, engine, tail, rudder and nose each change the handling in their own way once they are damaged badly enough |
 | **Steering** | Arcade with the joystick alone, simulation with joystick, advanced, tilt; keyboard and game controller. Can be changed in flight. Every control can be moved, the joystick also resized |
-| **Assistance** | Arcade: turns of 30° per second up to 430 knots, without losing speed; levels itself, takes off, slows down for the gear, lines up, lands and brakes by itself; catches itself after a fall as soon as it has speed again. In Simulation and Tilt: runway steering and automatic approach speed |
-| **Views** | Chase, cockpit, fly-by; looking around; down at the ground while a bomb is aimed |
+| **Assistance** | Arcade: turns of 30° per second up to 430 knots, without losing speed; flies on the way it was pointed, brings its wings level, ends a dive that nobody pushes; takes off, slows down for the gear, lines up, lands and brakes by itself; catches itself after a fall as soon as it has speed again. In Simulation and Tilt: runway steering and automatic approach speed |
+| **Views** | Chase, cockpit, fly-by; looking around; down at the ground while a bomb is aimed and until it has landed |
 | **Displays** | A simple flight display and a full one with navigation and landing symbols, transparency as the player likes, warnings; three working cockpit displays |
 | **Fight** | Cannon, missile, bomb and flares with the rules of an arcade game; thirteen targets on two islands and at sea that shoot back, burn and leave wrecks; enemy fighters in waves, on three levels. This belongs to milestone 2 and is described in the [roadmap](DEVELOPMENT_ROADMAP.md) |
 | **World** | Calder Point with runway lights and approach lights, coast, islands, fjord, sea, forests, fields, villages, lighthouse; free choice of the time of day; three kinds of weather |
@@ -69,15 +72,16 @@ Not part of this milestone: failures of systems, other aircraft to fly, wingmen,
 
 ## 3. Tests performed
 
-All on Linux, 28 to 30 December 2026.
+All on Linux, 28 to 31 December 2026.
 
 | Test | Result |
 | --- | --- |
-| Automated tests without Unity | **1,126 of 1,126 pass** |
-| Careless flying in the arcade scheme with **Keep clear of the ground** switched on: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point. With the stronger brake 609 more, half of them with weapons, the view of the bomb and fighters whose hits do no harm | No aircraft lost. With the switch on it never falls either, and never came lower than 105 ft in the last ones |
+| Automated tests without Unity | **1,343 of 1,343 pass** |
+| Careless flying in the arcade scheme with **Keep clear of the ground** switched on: 3,300 flights of 100 seconds with random joystick, throttle, gear, brake and views, from every starting point. With the stronger brake 609 more, half of them with weapons, the view of the bomb and fighters whose hits do no harm | No aircraft lost. With the switch on it never falls either, and never came lower than 105 ft in the last ones. With the new steering, damage and bombs 944 more: none lost |
+| The joystick let go in 1,021 dives over the islands, protection from the ground off, and ten seconds beyond | 1,017 flew on. Four hit a mountain that was one to two and a half seconds away at the start |
 | A wing tip torn off in flight, 16 different cases | With the right reaction all 16 can be flown on; without any, none |
 | Letting go in the arcade scheme: 892 approaches from random places after random manoeuvres, with protection from the ground | In 608 the game said that it would land by itself, and it landed in all of them, at most 181 ft/min and 0.9 m from the centreline. The others flew on, because the runway was out of reach |
-| 1,500 more without protection from the ground and with weapons in the game, half of them after up to 30 seconds more in which fighters may come | In 737 the game said that it would land by itself, and it landed in 736, at most 181 ft/min and 1.4 m from the centreline. The last one was let go in a steep dive 41 m above a hill and touched it. 84 had flown into something before, the others flew on |
+| 1,500 more without protection from the ground and with weapons in the game, half of them after up to 30 seconds more in which fighters may come | In 728 the game said that it would land by itself, and it landed in 726, at most 181 ft/min and 1.4 m from the centreline. The other two were let go in a dive, a second or less away from a hill, and touched it. 67 had flown into something before, the others flew on |
 | 480 whole fights of two minutes against fighters: players who fly straight on, fly wildly, are still learning or fight well; three levels over the islands, the middle one between the mountains | No fighter hit the ground or another one. Whoever fights well shoots down 95 of 100 on Easy, 83 on Normal and 84 on Hard; whoever is still learning 74, 93 and 75 |
 | The brake held at 400 kt | 24 km/h after 7.3 s, then a fall. Level again 8.3 s after letting go, 418 m lower |
 | 400 views of the bomb at random places | The mark was hidden behind a hill in one |
@@ -85,7 +89,7 @@ All on Linux, 28 to 30 December 2026.
 | The same in the others, 300 each | Simulation and Tilt lost 120 aircraft, Advanced 157 |
 | Preview with touches numbered like an iPhone's, upright and sideways: joystick in every direction, thumb beside it, both thumbs, a finger that rests, taps or slides elsewhere, forgotten and cancelled fingers; also with the browser's own touches and with a mouse | The joystick steers, everything else only looks around |
 | Guided first flight in the preview from the menu to standstill, with touches only. Before the lessons about weapons were added | Every step appears; landing with 100 points |
-| `preview/check.js`: a browser with touches on three sizes of phone presses pause, fires the cannon with one thumb while the other steers, taps for a bomb, holds the button and aims one, cancels one, lights flares, launches a missile when its button is green, waits for a fighter and shoots it down, flies the whole guided flight with all its lessons (there the axes of a gamepad steer), looks for buttons under its messages in both languages, changes the display and the level in the settings, and looks whether the sound runs on something that calls itself an iPhone | All 42 checks pass. The guided flight ends with 100 points |
+| `preview/check.js`: a browser with touches on three sizes of phone presses pause, fires the cannon with one thumb while the other steers, points it up to the right and lets go, taps for a bomb, holds the button and aims one, pushes its mark against the fence, cancels one, lights flares, launches a missile when its button is green, waits for a fighter and shoots it down, flies the whole guided flight with all its lessons (there the axes of a gamepad steer), looks for buttons under its messages in both languages, changes steering, display and level in the settings, and looks whether the sound runs on something that calls itself an iPhone | All 51 checks pass. The guided flight ends with 100 points |
 | Compiling all C# against the assemblies of Unity 6000.3.31f1 and its packages, for the Editor on two systems and for the iPhone, every assembly with only the references its definition names | No errors |
 | Compiling all 62 shader stages with Microsoft's HLSL compiler: for Metal after every change, for Direct3D 11 and Vulkan before the fight was added | No errors. This is the first step of Unity's own path to Metal; the second one runs only inside Unity |
 | Drawing with a stand-in for Unity's graphics interface: the game's real renderer and shaders on a software graphics driver, over 30 situations, four quality levels. Before the fight was added | Correct pictures, no errors. Not a test of Unity itself |
@@ -214,7 +218,7 @@ resolution leaves its highest step. The profiler shows every pass under its own 
 
 ## 8. Next development tasks
 
-1. Open the project in Unity 6000.3.31f1, correct what appears, run the 1,132 tests there, commit the files Unity creates.
+1. Open the project in Unity 6000.3.31f1, correct what appears, run the 1,349 tests there, commit the files Unity creates.
 2. Install it on an iPhone 11 and an iPhone 13 Pro or newer. Measure frame rate, memory over 20 minutes and heat; correct the table of devices.
 3. Check tilt, thumb reach, legibility and vibration with real hands, first with people who have never flown a simulator.
 4. Record on a device which shaders a flight uses and prepare them while loading.

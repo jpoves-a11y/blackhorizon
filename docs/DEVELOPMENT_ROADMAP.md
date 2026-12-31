@@ -9,8 +9,9 @@ and without a phone. It is finished once the criteria that need both are met. Th
 [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md).
 
 Done next to it: the three steps of the third report from the log, which are accidents (step 1), weapons and targets on the ground (step 2)
-and enemy fighters (step 3), and the [five wishes of 30 December](#the-five-wishes-of-30-december), which are a brake and an engine that count, wiser
-fighters, damage one sees, a view for the bomb, and sound from a phone on silent. What was built and what is still open stands under
+and enemy fighters (step 3), the [five wishes of 30 December](#the-five-wishes-of-30-december), which are a brake and an engine that count, wiser
+fighters, damage one sees, a view for the bomb, and sound from a phone on silent, and the [three wishes of 31 December](#the-three-wishes-of-31-december):
+an aircraft that flies on the way it was pointed, damage one feels, and a fence for the bomb. What was built and what is still open stands under
 [Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
 
 ## Rules for every milestone
@@ -156,6 +157,36 @@ What was checked:
 Still open: nobody has played any of it on a phone. Whether the brake is strong enough, whether the levels are fun, whether the view of the bomb is quick
 to understand, and whether the speaker of a real iPhone now plays, only the player can say.
 
+### The three wishes of 31 December
+
+Asked for in one message after playing with the last five. All three are done, in Unity and in the preview.
+
+| Wish | What the player gets | Where it is |
+| --- | --- | --- |
+| The aircraft should not go back to the middle when the joystick is let go. Pointed up to the right, it goes on up to the right | **The joystick moves where the aircraft points, and there it stays.** Up and down used to be an angle, with level flight in the middle. Now the joystick raises and lowers the nose, as it turns it sideways, and let go the aircraft flies on that way. Only the wings come level. Whoever wants the turn itself to go on, too, switches on **Keep turning when the joystick is let go**. Nearly level counts as level, and a careless turn does not move the nose. Nobody has to watch it: a climb that is left alone gets shallower before the speed is gone, and a dive that nobody pushes ends just above the ground. After that the aircraft keeps clear of the next hills for twelve seconds by itself, so that there is time to take over | `Controls/ArcadePilot.cs`, `Controls/PathGuard.cs` |
+| Damage should change how the aircraft flies, depending on the part. A damaged wing costs power and pulls to its side. Not after a single shot, but from moderate damage on | **Six zones, and each feels different.** A wing makes the aircraft lean and turn to its side and costs power, the engine costs much more of it, the tail lets the nose sink, the rudder makes it sway, and with a damaged nose the ring of the missile takes longer. One burst is never felt. The joystick is always stronger, and the landing help still brings the aircraft home. A hit finds the side it comes from, and what has been hit is likely to be hit again. The display says once per zone what is damaged and what that does. The same in all four schemes | `FlightPhysics/Structure/AirframeDamage.cs`, `Combat/BattleFoes.cs`, `Controls/PilotControls.cs`, `Hud/DamagePicture.cs` |
+| No more bombs that fall as far away as one likes. They fall inside a fenced zone where the aircraft is, and it moves along with the aircraft | **A fence goes along with the aircraft:** a circle of 350 metres around a place 250 metres ahead of it. The mark cannot leave it, so the player flies to the target. The view shows the whole fence from above, with posts, a rail and a little aircraft. With a target inside and the mark on it, all of it turns green: let go. A tap drops at once on the target inside that is nearest to the middle. After letting go the view comes down with the bomb, which draws a white line, shows the hit and goes back by itself, at once when the player steers or is attacked. The guided flight teaches it in three steps: fly there, hold, aim | `Combat/BombMark.cs`, `Gameplay/BombAim.cs`, `Cameras/CameraRigs.cs`, `Gameplay/FlightGuide.cs` |
+
+Found on the way and corrected: a damaged aircraft opened its speed brakes by itself, because it was faster than it now should be. They stay shut until
+the player brakes. And a dive that the game had ended just above the ground often led into the next slope, because nobody was at the joystick: 122 times in
+1,021 dives over the islands. With the twelve seconds of care it was once.
+
+What was checked:
+
+| Check | Result |
+| --- | --- |
+| The joystick let go in climbs, dives and level flight, with and without a turn | The aircraft keeps the angle and the direction it had, ten seconds later as well. The wings are level in less than a second |
+| Damage in steps, at 350 knots and with nobody at the joystick | Below 16% lost: nothing. One wing with 30, 45 and 60% lost: it leans 7°, 20° and 30° and makes 94, 81 and 68% of the speed. The engine: 93, 78 and 63%. The joystick beats all of it |
+| 944 flights with a careless thumb and the ground guard on, with 2,723 bombs, 1,844 views of the bomb and 483 waves of fighters | No aircraft lost |
+| The ground guard off, nobody at the joystick: 1,021 dives of 4° to 45° at 230 to 650 knots over the islands and mountains, and ten seconds beyond | 1,017 flew on. Four hit a mountain: they began at 36° or steeper and at 530 knots or more, one to two and a half seconds away from it |
+| Letting go for a landing with the ground guard off: the same 1,500 approaches as before, half of them with fighters about | In 728 the game said that it would land by itself, and it landed in 726, at most at 181 ft/min. The other two were let go in a dive, a second or less away from a hill. Of the 705 that were promised nothing, none was lost in the 15 seconds after that. With the guard on, 530 more: 359 promised, 359 landed |
+| 480 simulated fights with four kinds of player on all three levels | As before: the levels did not have to be changed |
+| The bomb in the picture after letting go | All of the 1.2 seconds that it falls from 150 m, the last 0.6 of 3 seconds from 900 m. The view is back 0.7 seconds after the hit |
+| Real touches in a browser on three sizes of phone | `preview/check.js`, 51 checks. New among them: pointed up to the right and let go, the mark against the fence, the switch for the turn |
+
+Still open: nobody has played it on a phone. Whether the aircraft now goes where the thumb wants it, whether damage is strong enough or too strong, and
+whether the fence is wide enough, only the player can say. Each of them is one number in a file.
+
 **For every step**
 
 - Both front ends at the same time: Unity (`Assets/BlackHorizon/Game`) and the preview (`preview/host/Bridge.cs`, `preview/web`). Rules
@@ -267,3 +298,4 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | Report: the display should be easier, simpler, intuitive and a little more transparent. A new easy display is the default, in km/h and metres, one thing at a time and nothing under a thumb. The one of before is "Full" in the settings, next to a slider for the transparency |
 | 2026-12-29 | **Step 3 is done:** enemy fighters in waves, on three levels, in Unity and in the preview, and a guided flight that teaches the weapons. Simpler than first planned: the fighters are actors with moods and do not fly the player's flight model. Pictures of it showed two faults, both corrected: the first fighter attacked from behind before one had ever seen it, and at 500 metres it was a dot |
 | 2026-12-30 | Report with five wishes, all done: a brake that stops the aircraft in the air, an engine that decides how fast, and a fall without speed; fighters that get behind the player on Normal and Hard; damage one sees, with smoke, fire and pieces that fall off; a view of the ground while the button of the bomb is held; sound from an iPhone that is switched to silent. In detail under [Milestone 2](#the-five-wishes-of-30-december) |
+| 2026-12-31 | Report with three wishes, all done: the aircraft flies on the way it was pointed when the joystick is let go; damage changes how it flies, depending on the zone and from moderate damage on; bombs fall only inside a fence that goes along with the aircraft, and the view comes down with the bomb. In detail under [Milestone 2](#the-three-wishes-of-31-december) |

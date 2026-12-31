@@ -114,6 +114,10 @@ PilotInput ─► FlightControlComputer ─► Actuators ─► aerodynamics ┐
   what it weighs, which share of the lift it carries. A lost part takes its lift, control, mass and drag balance with it, so an aircraft without a
   wing tip flies crooked by itself, and one without a wing cannot be held. The help of the arcade scheme fades with the damage. Seven panels hang
   on them (flaps, slats, rudder, petals of the brake) and come off when the part that carries them has worn down so far. Losing one is no accident.
+- **What damage feels like** long before that is a matter of six zones (`AirframeZone`): both wings, engine, tail, rudder, nose. `Felt` says from 0 to 1 how
+  much of it one feels, and what follows are four plain numbers that every scheme uses: how hard the aircraft pulls to one side (`Pull`), how much
+  it sways (`Wander`), how much the nose sinks (`Droop`) and what is left of thrust and speed (`Thrust`, `Pace`). In the arcade scheme `ArcadePilot` adds them
+  to what the thumb asks for, in the others `PilotControls` moves the stick. They stay smaller than what the joystick can do, and a test holds against each.
 - **What damage looks like.** `AirframeWounds` only watches those books. Every blow, whoever dealt it, leaves a burnt spot at its place and throws
   scraps; smoke and flames follow from how much of its strength a part has lost. The shader gets eight spots (`_BH_Wounds`) and paints soot, bare
   metal and holes there, so no second set of textures is needed. Smoke is a ribbon close by it and puffs further away, thinner where it would hide the way ahead.
@@ -142,10 +146,12 @@ nothing: it is a game of circles, clocks and chances.
 - **`CombatDirector`** connects it with the flight. Buttons go in; smoke, sounds, damage through `AircraftSimulation.Hit`, words for the display
   and the shaking of the camera come out. `CombatModels` and `CombatLights` list what has to be drawn, for both front ends.
 - **Targets** are obstacles as well (`FlightObstacles`), so one can fly into them. No tree grows where one stands.
-- **The bomb** has a mark on the ground, `BombMark`. By itself it runs ahead of the aircraft. While the button is held, `BombAim` in `Gameplay` gives
-  the joystick to the mark, lets the aircraft fly on level behind the ground guard, whatever the scheme, and sends the camera down to it. The mark is
-  pushed about like a piece on a board, inside a field ahead of the aircraft, and sticks to a target next to it. Nobody computes where a bomb would
-  fall: it flies a drawn curve to the mark. Letting go of the button drops it. A finger that slid away, that the system took, a call or a pause do not.
+- **The bomb** has a mark on the ground, `BombMark`, and a fence that the mark cannot leave: a circle around a place a little ahead of the aircraft, which
+  goes along with it. While the button is held, `BombAim` in `Gameplay` gives the joystick to the mark, lets the aircraft fly on level behind the ground
+  guard, whatever the scheme, and sends the camera above the fence. The mark is pushed about like a piece on a board, keeps its place in the fence when
+  nobody pushes, and takes hold of a target next to it. Nobody computes where a bomb would fall: it flies a drawn curve to the mark. Letting go of the
+  button drops it. A finger that slid away, that the system took, a call or a pause do not. Afterwards `BombAim.Watching` keeps the camera there until
+  the bomb has landed, unless the player steers or is attacked.
 - **Fighters** (`FighterSet`) are actors and no simulated aircraft. Each has a mood, roaming, attacking, passing, breaking, hunting, overtaking, leaving
   or falling, and every mood is a goal to fly to and a clock. It turns towards the goal, no tighter than the data allows, and leans into the turn.
   Before it moves it looks at the ground up to nine seconds ahead and climbs in time. `WaveClock` says when the next ones come.
@@ -305,13 +311,16 @@ keys, controller ─────────┘        ▲
   accepts any of them, and the preview (`web/fingers.js`) also translates them and lets go of fingers the browser forgot.
 - `GyroSteering` works with the direction of gravity in screen axes. The neutral position is wherever the phone is held when
   steering starts.
-- `ArcadePilot` is the pilot behind the arcade scheme. `ArcadeDemand` reads the joystick as "how tight" and "how steep" and ignores the
+- `ArcadePilot` is the pilot behind the arcade scheme. `ArcadeDemand` reads the joystick as "how tight" and "how fast up or down" and ignores the
   lesser direction unless it is meant. The pilot turns that into a rate of turn and a path angle, flies them with the same stick a
-  player has, and requests the rest as `PathHelp`. On the wheels it keeps the aircraft between the edges of the runway.
+  player has, and requests the rest as `PathHelp`. The path angle is kept (`_steep`): the joystick moves it, and let go it stays, with a catch at level.
+  On request (`ControlSettings.keepTurning`) the turn is kept in the same way. On the wheels it keeps the aircraft between the edges of the runway.
+- **A dive that nobody pushes** ends at the last moment, also without the guard: `PathGuard.LastMoment` asks whether pulling out now would still do.
+  For twelve seconds after that the guard also looks after the hills ahead, unless the player moves the nose. Whoever pushes on is only warned.
 - `CruiseControl` gives the throttle its meaning in the arcade scheme: a speed, and says how hard the aircraft may change its own to get there. With the
   wheels up that is what the engine gives at this height, half as much again, less what the air and the climb take; `PathHelp` only pays for turns.
-  Closed throttle or brake take the speed down to nothing. It also looks after the speed on the way in to land and slows down before the wheels
-  come out. With the wheels out, or with **Keep clear of the ground** switched on, `PathHelp` covers whatever the engine lacks.
+  Closed throttle or brake take the speed down to nothing. A damaged aircraft makes less speed with the same throttle, and slows down to it with the speed
+  brakes shut, because nobody asked for them. It also looks after the speed on the way in to land and slows down before the wheels come out. With the wheels out, or with **Keep clear of the ground** switched on, `PathHelp` covers whatever the engine lacks.
 - **The fall.** An aircraft that is too slow to be carried is left to its weight: `ArcadePilot.Falling` points the nose at the ground, the joystick
   only turns it about, and the brake holds it back a little. Fast enough and off the brake, it flies again and pulls out by itself. `WarningSystem`
   says so seconds before, and nothing else at that moment.
@@ -412,7 +421,7 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 1,126 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 1,343 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
@@ -421,8 +430,9 @@ they can also be loaded from JSON in headless tests; story facts are named value
 
 The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless thumbs
 loose on the arcade one, hold its landing help to its promises, brake until the aircraft falls and catch it again, fly into every kind of thing
-that can be hit, bring aircraft home without a wing tip or a tailplane, look for burnt skin where something hit, hit every kind of target with
-every weapon, push the mark of a bomb onto targets and change their mind, dodge what comes back and take what they do not dodge, let fighters and
+that can be hit, bring aircraft home without a wing tip or a tailplane, look for burnt skin where something hit, let go of the joystick at every
+angle and look whether the aircraft stays there, damage every zone and hold against it, hit every kind of target with every weapon, push the mark of
+a bomb onto targets and against the fence and change their mind, dodge what comes back and take what they do not dodge, let fighters and
 four kinds of player meet in 480 whole fights, look for words, marks and messages under every button of six screens, compare the flight
 model with a published check case, verify that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a
 save half-way.

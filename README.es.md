@@ -19,7 +19,7 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 1.126 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven y se notan, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 1.343 pruebas automáticas y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
@@ -66,12 +66,14 @@ cambia en la parte superior del menú principal o en **Ajustes**.
 
 | Pilotaje | Cómo funciona |
 | --- | --- |
-| **Arcade** (por defecto) | Solo el joystick, abajo a la izquierda. A los lados vira, rápido y sin perder altura ni velocidad; hacia abajo sube y hacia arriba baja; tres segundos abajo del todo y hace un rizo. Al soltarlo, el avión vuela recto y nivelado |
+| **Arcade** (por defecto) | Solo el joystick, abajo a la izquierda. A los lados vira, rápido y sin perder altura ni velocidad; hacia abajo sube el morro y hacia arriba lo baja; tres segundos abajo del todo y hace un rizo. Al soltarlo, el avión sigue hacia donde apunta, subiendo, bajando o nivelado; solo las alas se ponen rectas |
 | **Simulación** | El joystick mueve la palanca del avión y solo decide la física: tú ladeas y tiras |
 | **Avanzado** | Lo mismo con pedales y frenos separados, y sin ninguna ayuda |
 | **Inclinación** | Simulación con el teléfono como palanca de mando. El botón de arriba a la izquierda toma la posición actual como neutra |
 
 El joystick aparece donde pongas el pulgar. Un dedo en el resto de la imagen solo sirve para mirar alrededor.
+
+Si quieres que también siga girando al soltar el joystick, activa **Seguir girando al soltar el joystick**.
 
 La potencia está en el borde derecho; empújala más allá del tope para encender la poscombustión. En Arcade fija la velocidad, y el motor lleva el
 avión hasta ella: subir muy empinado cuesta velocidad, salvo con la poscombustión. **FRENO** frena con mucha fuerza. Si lo mantienes el tiempo
@@ -88,7 +90,7 @@ y un botón se pone verde cuando es el momento:
 | --- | --- |
 | **CAÑÓN** | Mantenlo pulsado. Acierta a lo que esté dentro del círculo y lo bastante cerca |
 | **MISIL** | Tócalo cuando el anillo del objetivo esté completo |
-| **BOMBA** | Mantenlo pulsado para mirar al suelo. El joystick mueve la marca mientras el avión vuela solo. Al soltar, la bomba cae ahí; si deslizas el dedo hacia un lado, no hay bomba. O tócalo cuando esté en verde: la tira al momento |
+| **BOMBA** | Vuela hasta el objetivo: la bomba solo cae cerca del avión. Mantén el botón para mirar al suelo, donde una valla avanza contigo. El joystick mueve la marca dentro de ella, y cuando la valla se pone verde hay un objetivo en la marca. Al soltar, ves caer la bomba; si deslizas el dedo hacia un lado, no hay bomba. O toca el botón cuando esté en verde: la tira al momento |
 | **BENGALAS** | Tócalo cuando venga un misil. También sirve girar fuerte justo antes de que llegue |
 
 Hay trece objetivos en dos islas y en el mar, y una flecha indica el camino al más cercano. Lo que gastas vuelve solo, y de golpe si te paras en la
@@ -103,6 +105,11 @@ En **Ajustes > Cazas enemigos** eliges entre **Fácil**, **Normal** y **Difícil
 ala o parte de la cola el avión vuela torcido y puedes volver a casa; sin un ala, cae. Se ve venir: la parte dañada echa humo, pierde flaps y otras
 piezas, y arde cuando está a punto de ceder. Aterriza, párate y se repara. Si prefieres no estrellarte, activa **Protección contra el suelo**; con ella el
 avión tampoco se queda sin velocidad.
+
+**Los daños se notan,** y dependen de dónde te den. Una sola ráfaga no hace nada. A partir de ahí, un ala dañada tira del avión hacia su lado y le quita
+potencia; el motor le quita mucha más; con la cola dañada el morro se cae poco a poco; con el timón dañado el avión se balancea de lado a lado; y con el
+morro dañado el anillo del misil tarda más. La pantalla dice qué está dañado y qué provoca. El joystick siempre puede más, así que puedes seguir y volver a
+casa.
 
 En **Ajustes** están también la **Pantalla de vuelo**, sencilla con km/h y metros o completa con todos los instrumentos, y su **Transparencia**, el
 tamaño, la sensibilidad y el sentido del joystick y los controles para zurdos; **Colocar los controles** lleva cada uno a donde lo quieran tus pulgares.

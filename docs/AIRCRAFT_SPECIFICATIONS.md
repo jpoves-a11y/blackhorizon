@@ -115,6 +115,17 @@ Their weight is counted in the table above.
 | Rudder | Fin | 28% | 35 kg |
 | Petals of the speed brake, right / left | Engine | 28% / 50% | 15 kg |
 
+What damage feels like before something breaks. The share is what is gone of the strength of a part; a hit on the tip counts for its wing by 70%.
+Numbers for fun (`EST`), in `AirframeDamage`:
+
+| Zone | Felt from | At its worst, with 72% gone |
+| --- | --- | --- |
+| Wing, each | 16% | Pulls to its side with a third of what the joystick can do; 64% of the speed |
+| Engine | 16% | 58% of the speed. It stops only when all is gone |
+| Tail | 16% | The nose sinks by 1.5° per second, down to 12° below level |
+| Rudder | 16% | Sways from side to side |
+| Nose | 16% | The ring of the missile takes longer to close |
+
 ### Data sources and accuracy
 
 - Below Mach 0.6 the aerodynamic tables come from NASA Technical Paper 1538 (1979), a public-domain wind tunnel data set, in
@@ -130,9 +141,9 @@ Their weight is counted in the table above.
 
 | System | Milestone 1 | Later |
 | --- | --- | --- |
-| Engine | Spool, afterburner, fuel flow, flame-out without fuel, smoke and fire when it is hit | Start sequence, loss of thrust from damage |
+| Engine | Spool, afterburner, fuel flow, flame-out without fuel, smoke, fire and loss of power when it is hit | Start sequence |
 | Fuel | One quantity, affects mass and balance | Tanks, transfer, leaks, refuelling |
-| Structure | Thirteen parts that wear, smoke, burn, break off and change the handling, and seven panels | Fire that spreads, leaks |
+| Structure | Thirteen parts that wear, smoke, burn, break off and change the handling long before, each zone in its own way, and seven panels | Fire that spreads, leaks |
 | Gear | Extension, brakes, steering, breaks leg by leg, warnings | Emergency extension, tyre failure |
 | Flaps | Automatic with gear | Damage, asymmetric failure |
 | Speed brake | Open in 0.9 seconds, drag coefficient 0.15, twice that of a real one (`EST`). In the arcade scheme it can stop the aircraft in the air | |

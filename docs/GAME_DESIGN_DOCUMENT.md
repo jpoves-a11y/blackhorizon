@@ -89,11 +89,14 @@ engineering or training tool.
 
 In the arcade scheme:
 
-- The aircraft answers at once and settles by itself. A quarter turn takes three and a half seconds and costs neither height nor
-  speed. Half a second after letting go it flies straight and level.
+- The aircraft answers at once. A quarter turn takes three and a half seconds and costs neither height nor speed.
+- Where the joystick leaves it, there it goes. Pointed up to the right and let go, it flies on up to the right: the climb stays, the direction stays,
+  and only the wings come level, in less than a second. The nose never comes back to the horizon by itself.
 - Speed comes from the engine. A steep climb spends it, a dive gives some back, and the brake can take all of it. An aircraft that stands
   still in the air falls.
-- Whoever lets go of the joystick flies on straight and level. Before the aircraft falls or meets the ground, a word and a sound say so.
+- Before the aircraft falls or meets the ground, a word and a sound say so. A dive that nobody pushes any more ends just above the ground,
+  and the aircraft keeps clear of the next hills until there was time to take over.
+- Damage is felt where it is. A burst is only a scratch; with a wing shot up the player holds against it all the way home.
 - It still looks and sounds like a fighter: wings that lean over, vapour, burner, load.
 
 In the simulation schemes:
@@ -107,7 +110,7 @@ In the simulation schemes:
 
 | Level | Pitch and roll | Speed | Limits |
 | --- | --- | --- | --- |
-| **Arcade** | The joystick says how tight to turn and how steep to climb; its middle is straight and level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and the engine decides how fast the aircraft gets there. A turn costs nothing, a steep climb costs speed unless the afterburner burns | Falls only without speed, after a long time on the brake or with the throttle closed, and catches itself as soon as it is fast enough. Can hit the ground. Is warned before both; the switch **Keep clear of the ground** makes it avoid both by itself. Lands and stops by itself if the player wants |
+| **Arcade** | The joystick says how tight to turn and how fast the nose goes up or down. Let go, the nose stays where it is and the wings come level. Where wings and engine cannot follow, a push beyond physics helps | The throttle sets a speed, and the engine decides how fast the aircraft gets there. A turn costs nothing, a steep climb costs speed unless the afterburner burns | Falls only without speed, after a long time on the brake or with the throttle closed, and catches itself as soon as it is fast enough. Can hit the ground. Is warned before both; the switch **Keep clear of the ground** makes it avoid both by itself. Lands and stops by itself if the player wants |
 | **Simulation** | Direct stick, turn compensation, runway steering help | Manual; the landing speed is kept automatically if the player wants | Angle of attack and g limited by the flight control system |
 | **Advanced** | Direct stick, manual rudder and trim behaviour | Manual | Same limits as the aircraft; damage can remove them |
 
@@ -129,11 +132,13 @@ In the arcade scheme the joystick is the only thing that steers:
 | Joystick | Result |
 | --- | --- |
 | Sideways | A level turn, as tight as the thumb is far from the middle, up to 30° per second |
-| Down or up | A climb of up to 60° or a descent of up to 45°, as steep as the thumb is far from the middle |
+| Down or up | The nose goes up or down, up to 26° per second, as fast as the thumb is far from the middle. It ends at a climb of 60° or a dive of 45° |
 | All the way down for three seconds | A loop |
 | Nearly sideways, nearly straight down | Counts as exactly that. A thumb is never exact |
-| Let go | Straight and level |
+| Let go | The aircraft flies on the way it points, up, down or level. The wings come level, unless the player has switched on that a turn goes on as well. Nearly level counts as level |
 
+- **What a careless thumb cannot do:** up and down has to be meant more clearly than sideways, because the nose stays where it is put. A climb that is
+  left alone gets shallower before the speed is gone, and a dive that is left alone ends above the ground.
 - **Speed:** the throttle stands for a speed, which is shown above it. The engine pushes as hard as it can to get there and keeps the speed in
   turns. A steep climb slows the aircraft down, unless the afterburner burns, and a dive makes it faster. With the throttle closed nothing keeps
   the speed up.
@@ -194,7 +199,7 @@ path is all the aiming there is; the game picks the target.
 | --- | --- | --- |
 | **Cannon**, 240 shots | Hits whatever is in the circle and near enough | Hold it while it is green |
 | **Missile**, 4 | A ring closes around the target. Once it is full, the missile flies there and arrives | Keep the target in the circle for a moment, then tap |
-| **Bomb**, 4 | A mark on the ground shows where it lands; near a target it jumps onto it | Hold it, move the mark, let go. Or tap when it turns green |
+| **Bomb**, 4 | It falls inside a fence that goes along with the aircraft; a mark shows where, and near a target the mark jumps onto it | Fly there, hold it, move the mark, let go. Or tap when it turns green |
 | **Flares**, 6 | Three times out of four, a missile goes for them | Tap when one comes |
 
 Everything comes back by itself in flight, and at once at the base. Radars, launchers, gun turrets, depots and boats have health, burn and leave
@@ -202,21 +207,27 @@ wrecks. A launcher shows three seconds before that it aims, and a hard turn just
 far less often than someone who flies straight on. A radar that is gone makes the launcher of its island slower. The first hit never brings the
 aircraft down.
 
-### The view of the bomb
+### The fence and the view of the bomb
 
-Flying over a target at the right moment is hard on a phone. Looking down and pointing is not:
+A bomb falls where the aircraft is, and not at the other end of the map. On the ground there is a fence, a circle of 350 metres whose middle lies 250
+metres ahead of the aircraft, and it goes along with it. No bomb lands outside. So the player has to fly there, and what is left is the part that is
+fun on a phone: looking down and putting the mark on it in the few seconds in which the target is inside.
 
 | The player | What happens |
 | --- | --- |
-| Holds the button | After a fifth of a second the view glides down to the ground around the mark, close enough to recognise a target. A circle on the ground shows how far the bomb reaches |
-| Moves the joystick, or tilts the phone | The mark goes that way, like a piece on a board. The aircraft flies on level by itself and turns gently towards the mark. Next to a target the mark sticks to it, the circle turns green, and "LET GO!" stands above it. While there is none in the circle, an arrow in it says which way to push |
-| Lets go | The bomb falls, and the view glides back |
+| Holds the button | After a fifth of a second the view glides up and shows the whole fence from above: posts and a rail on the ground, a little aircraft where the player is, and the mark, a circle as large as what the bomb hits. The fence stands still in the picture, and the ground slides by below |
+| Moves the joystick, or tilts the phone | The mark goes that way, like a piece on a board, as far as the fence. Let go of the joystick, it stays there and goes along with the aircraft, which flies on level by itself and turns gently to the side to which the thumb pushes |
+| Has a target close to the mark | The mark jumps onto it, fence and circle turn green, and "LET GO!" stands above it. It holds on until the target leaves the fence or the thumb pulls the mark away. The next target shows as an amber sign, at the edge of the picture where it will come in |
+| Lets go | The bomb falls and draws a white line down to the ground. The view comes down with it, shows the hit, and is back 0.7 seconds later |
 | Slides the finger over the ring around the button | The ring turns red on the way there, and there is no bomb. The camera button does the same |
-| Only taps the button | The bomb falls at once on the mark ahead, for whoever is in a hurry |
+| Only taps the button | The bomb falls at once on the target inside the fence that is nearest to its middle. "BOMB!" says that there is one |
 
-The mark cannot go everywhere: ahead of the aircraft, not behind it, and not too far to the side. While the player aims, turrets hit no better than
-somebody who swerves. A missile that comes has to be dodged all the same, and the display says "LET GO AND TURN!". A call, a pause or another app never
-drops a bomb.
+The view stays with the bomb because from the flight view nobody would see it: it lands right below. It takes 1.2 seconds from low down and 3 at the
+most, and nobody has to wait for it. Whoever steers, presses the button of the camera or is attacked is back at once, and holding the button of the bomb
+again opens the fence anew.
+
+While the player aims, turrets hit no better than somebody who swerves. A missile that comes has to be dodged all the same, and the display says "LET GO
+AND TURN!". A call, a pause or another app never drops a bomb.
 
 ### Enemy fighters
 
@@ -282,6 +293,21 @@ One sees the damage long before something breaks:
 | Gone | The part breaks off, and the place where it was burns for some seconds and smokes on |
 
 Smoke and flames are thinner where they would hide the way ahead from the camera.
+
+And one feels it, in every scheme. It depends on the zone and on how much of its strength is gone. Up to a sixth, more than any single burst takes,
+nobody notices anything. From there it grows, and with three quarters gone it is as bad as it gets:
+
+| Damaged | What the player feels | With 30%, 45% and 60% gone |
+| --- | --- | --- |
+| **A wing** | The aircraft leans and turns to that side by itself, and is slower | Leans 7°, 20° and 30°. Still makes 94%, 81% and 68% of the speed |
+| **The engine** | Much less power | 93%, 78% and 63% of the speed |
+| **The tail** | The nose sinks little by little while nobody holds it | 230 metres lower after 40 seconds, 760 with 45% gone |
+| **The rudder** | It sways from side to side | 6°, 15° and 25° to each side |
+| **The nose** | The ring of the missile takes longer to close | |
+
+The joystick is always stronger than all of that, and the landing help still brings the aircraft home. When a zone begins to be felt, the display says once
+what is damaged and what that does. A hit finds the side it comes from: somebody on the left hits the left wing, somebody behind the engine and the tail.
+What has been hit is likely to be hit again, so that one zone suffers and not a bit of everything.
 
 Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences.
 

@@ -25,9 +25,10 @@ python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 `build.py web`, `build.py art` and `build.py runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
 
 `node preview/check.js` then plays it on three sizes of phone in a browser without a window, with real touches on the buttons the game draws: pause,
-cannon with one thumb while the other steers, a bomb by a tap, one aimed through the view of the ground and one cancelled, flares, a missile when its
-button turns green, a fighter, the whole guided flight from the menu to the card of the landing, the settings of the display and the level, and the sound
-on something that calls itself an iPhone. It takes about half a minute and needs Playwright with its Chromium.
+the joystick pointed up to the right and let go, cannon with one thumb while the other steers, a bomb by a tap, one aimed through the view of the ground
+and one cancelled, its mark pushed against the fence, flares, a missile when its button turns green, a fighter, the whole guided flight from the menu to
+the card of the landing, the settings of steering, display and level, and the sound on something that calls itself an iPhone. It takes about half a
+minute and needs Playwright with its Chromium.
 
 ## Files
 
