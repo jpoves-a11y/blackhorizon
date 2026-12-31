@@ -37,6 +37,7 @@ MOODS = {
 REST = {"mercer": dict(smile=.18), "reave": dict(smile=.30, **{"raise": .1}), "voss": dict(frown=.15), "sokolov": dict(frown=.10), "vesna": {"raise.L": .25, "frown": .15}, "kessler": {"raise.R": .35, "smile": .10},
         "ruth": {"raise.L": .3, "squint": .15}, "slate": dict(squint=.2), "cross": {"raise.R": .15}, "brandt": dict(smile=.15), "boy": dict(wide=.3)}
 GAP = 10                                # what lies around a mouth on the sheet belongs to it as well: otherwise its neighbours bleed into it when the sheet is squeezed
+RIM, FADE = 4, 12                       # so much around a mouth is the big picture itself, and on this way one becomes the other: nobody sees where it has been laid on
 LOOKS = [(1.0, (-9, 0)), (0.45, (-9, -2)), (None, (17, -3))]            # shut, half shut, looking away
 masked = lambda who: who.startswith("you_") or who == "reed_mask"
 
@@ -177,6 +178,27 @@ def few_colours(rgba, count=256, rounds=14, seed=5):
     return image
 
 
+def soften(sheet, entry):
+    """Lets every mouth and every look become the big picture towards its edge. Returns where they are now: a little larger than before."""
+    grow = GAP - RIM
+    new = {k: entry[k] for k in ("id", "moods", "mouth", "eyes", "mouths", "looks")}
+    for place, spots, count in (("mouth", "mouths", len(MOUTHS)), ("eyes", "looks", len(LOOKS))):
+        if not entry[place]:
+            continue
+        x, y, w, h = entry[place]
+        across, down = (np.minimum(np.arange(n), np.arange(n)[::-1]) for n in (w + 2 * GAP, h + 2 * GAP))
+        t = np.clip((np.minimum(across[None], down[:, None]) - RIM + .5) / FADE, 0, 1)[..., None]
+        share = t * t * (3 - 2 * t)
+        for k in range(entry["moods"] * count):
+            left, top = entry[spots][2 * k] - GAP, entry[spots][2 * k + 1] - GAP
+            part = sheet[top:top + h + 2 * GAP, left:left + w + 2 * GAP]
+            under = sheet[y - GAP:y + h + GAP, k // count * WIDE + x - GAP:k // count * WIDE + x + w + GAP]
+            part[:] = under + (part - under) * share
+        new[place] = [x - grow, y - grow, w + 2 * grow, h + 2 * grow]
+        new[spots] = [v - grow for v in entry[spots]]
+    return new
+
+
 def pack(folder, names):
     from concurrent.futures import ProcessPoolExecutor
     from PIL import Image
@@ -185,9 +207,8 @@ def pack(folder, names):
     known = {f["id"]: f for f in json.loads(index.read_text())["faces"]} if index.exists() else {}
     names = names or sorted(f.stem for f in folder.glob("*.json"))
     with ProcessPoolExecutor(2) as pool:
-        for who, size in zip(names, pool.map(pack_one, [(folder, n) for n in names])):
-            entry = json.loads((folder / f"{who}.json").read_text())
-            known[who] = {k: entry[k] for k in ("id", "moods", "mouth", "eyes", "mouths", "looks")}
+        for who, (entry, size) in zip(names, pool.map(pack_one, [(folder, n) for n in names])):
+            known[who] = entry
             print(f"{who}: {size // 1000} KB", flush=True)
     faces = [known[k] for k in sorted(known)]
     small = Image.new("RGBA", (SMALL[0] * SMALL[2], SMALL[1] * -(-len(faces) // SMALL[2])))
@@ -204,9 +225,13 @@ def pack(folder, names):
 def pack_one(job):
     from PIL import Image
     folder, who = job
-    image = few_colours(np.asarray(Image.open(folder / f"{who}.png").convert("RGBA")))
+    sheet = np.asarray(Image.open(folder / f"{who}.png").convert("RGBA")).astype(np.float32)
+    sheet[..., :3] *= sheet[..., 3:] / 255
+    entry = soften(sheet, json.loads((folder / f"{who}.json").read_text()))
+    sheet[..., :3] /= np.maximum(sheet[..., 3:], 1) / 255
+    image = few_colours(np.round(np.clip(sheet, 0, 255)).astype(np.uint8))
     image.save(HOME / f"{who}.png", optimize=True, transparency=image.info["transparency"])
-    return (HOME / f"{who}.png").stat().st_size
+    return entry, (HOME / f"{who}.png").stat().st_size
 
 
 if __name__ == "__main__":
