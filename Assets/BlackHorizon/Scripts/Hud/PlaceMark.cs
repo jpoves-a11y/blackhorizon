@@ -9,6 +9,8 @@ namespace BlackHorizon.Hud
         /// <summary>In the cockpit the picture ends here above the panel, as a share of the height, counted from the middle.</summary>
         private const double Panel = 0.13;
         private const double Letters = 9;
+        /// <summary>What has just happened stands so far below the readings.</summary>
+        private const double News = 47;
         /// <summary>From the tip of an arrow to the end of what is written beside it.</summary>
         private const double ArrowWidth = 72;
 
@@ -46,7 +48,8 @@ namespace BlackHorizon.Hud
                 canvas.Width = 1.4;
                 if (name != null)
                 {
-                    Label(canvas, f, name, x, y + 13, Letters);
+                    // Over it, or below everything else where the news stand.
+                    Label(canvas, f, name, x, y + 13 + Letters < f.free.readings - News ? y + 13 : distance ? y - 34 : y - 21, Letters);
                 }
 
                 if (distance)

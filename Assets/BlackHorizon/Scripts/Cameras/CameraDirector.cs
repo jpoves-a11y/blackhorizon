@@ -12,7 +12,7 @@ namespace BlackHorizon.Cameras
         Orbit,
         /// <summary>After losing the aircraft.</summary>
         Wreck,
-        /// <summary>Down on the mark of the bomb, for as long as the player aims. Never chosen, and never remembered.</summary>
+        /// <summary>Down on the fence for the bombs, for as long as the player aims, and on the bomb that lands. Never chosen, and never remembered.</summary>
         Bomb,
     }
 
@@ -22,8 +22,8 @@ namespace BlackHorizon.Cameras
         private const double RadiansPerPoint = 0.0062;
         private const double ReturnDelay = 1.1;
         /// <summary>
-        /// Seconds from the view in flight down to the mark of the bomb, and back. It is a glide and no cut: that way one knows where the
-        /// place is.
+        /// Seconds from the view in flight down to the fence for the bombs, and back. It is a glide and no cut: that way one knows where
+        /// the place is.
         /// </summary>
         public const double GlideSeconds = 0.38;
 

@@ -216,7 +216,7 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
-        public void The_bomb_leaves_ahead_of_the_aircraft()
+        public void The_bomb_leaves_along_with_the_aircraft()
         {
             Begin(At(TargetKind.Radar, 90000));
             _player.velocity = new Vec3d(210, 0, 40);
@@ -226,16 +226,18 @@ namespace BlackHorizon.Tests
             Vec3d a = _battle.Drops[0].Position;
             Step();
             Vec3d moved = (_battle.Drops[0].Position - a) / Frame;
-            Assert.That(moved.x, Is.EqualTo(210 + TestData.LoadWeapons().bomb.ahead).Within(4));
-            Assert.That(moved.z, Is.EqualTo(40).Within(3));
+            Assert.That(moved.x, Is.EqualTo(210).Within(6));
+            Assert.That(moved.z, Is.EqualTo(40).Within(6));
         }
 
         [Test]
-        public void A_mark_close_to_a_target_jumps_onto_it_and_the_bomb_destroys_it()
+        public void The_mark_jumps_onto_a_target_that_comes_inside_the_fence_and_the_bomb_destroys_it()
         {
             Begin(At(TargetKind.Depot, 3000));
-            bool on = RunUntil(() => _battle.Mark.On == 0, 8);
+            BombConfig bomb = TestData.LoadWeapons().bomb;
+            bool on = RunUntil(() => _battle.Mark.On == 0, 14);
             Assert.That(on, Is.True);
+            Assert.That(3000 - _player.position.x, Is.EqualTo(bomb.ahead + bomb.zone).Within(5), "and not before");
             Assert.That(_battle.Mark.Place, Is.EqualTo(_battle.Targets[0].position));
             _battle.PressBomb();
             Assert.That(RunUntil(() => Heard(BattleEventKind.TargetDestroyed) > 0, 12), Is.True);

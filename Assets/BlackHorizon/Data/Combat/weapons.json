@@ -25,16 +25,16 @@
   "bomb": {
     "count": 4,
     "backSeconds": 12,
-    "fallSeconds": 2.8,
-    "ahead": 90,
+    "fallSeconds": 1,
+    "shortest": 1.2,
+    "longest": 3,
+    "zone": 350,
+    "ahead": 250,
+    "pushPace": 380,
     "circle": 60,
     "magnet": 120,
     "damage": 280,
-    "holdSeconds": 0.22,
-    "near": 0.45,
-    "far": 1.3,
-    "wide": 0.4,
-    "pushPace": 0.16
+    "holdSeconds": 0.22
   },
   "flares": {
     "count": 6,

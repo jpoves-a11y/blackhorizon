@@ -48,8 +48,8 @@ class Phone {
     await this.page.waitForFunction(condition, null, { timeout }).catch(() => { throw new Error(`no ${what}`); });
   }
 
-  send(type) {
-    return this.devtools.send('Input.dispatchTouchEvent', { type, touchPoints: [...this.fingers].map(([id, [x, y]]) => ({ id, x, y })) });
+  send(type, fingers = [...this.fingers]) {
+    return this.devtools.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([id, [x, y]]) => ({ id, x, y })) });
   }
 
   async down(finger, control) {
@@ -59,9 +59,11 @@ class Phone {
     await this.send('touchStart');
   }
 
+  /** The browser lifts the fingers that it is told about, not those that are missing. */
   async up(finger) {
+    const lifted = [finger, this.fingers.get(finger)];
     this.fingers.delete(finger);
-    await this.send('touchEnd');
+    await this.send('touchEnd', [lifted]);
   }
 
   async tap(control) {
@@ -259,6 +261,27 @@ const CHECKS = {
     expect('the cannon goes on by itself', (await phone.fight())[CANNON] >= released);
   },
 
+  async 'let go, the aircraft flies on to where the joystick has pointed it'(phone) {
+    await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
+    const nose = () => phone.page.evaluate(() => {
+      const { game, AT } = window.preview, [east, up, north] = game.state.subarray(AT.bodyForward, AT.bodyForward + 3);
+      return { climb: Math.asin(up) * 180 / Math.PI, heading: Math.atan2(east, north) * 180 / Math.PI };
+    });
+    const turned = (from, to) => (to.heading - from.heading + 540) % 360 - 180, inWords = n => `${n.climb.toFixed(1)}° up, ${n.heading.toFixed(1)}°`;
+    const before = await nose();
+    // Pulled down like a real one, it climbs.
+    await phone.down(1, 'Stick');
+    await phone.drag(1, 'Stick', 45, -45);
+    await wait(1600);
+    await phone.up(1);
+    await wait(1200);
+    const pointed = await nose();
+    await wait(2500);
+    const after = await nose(), all = [before, pointed, after].map(inWords).join(', then ');
+    expect(`it did not go up to the right (${all})`, pointed.climb > before.climb + 8 && turned(before, pointed) > 8);
+    expect(`it did not stay there (${all})`, Math.abs(after.climb - pointed.climb) < 4 && Math.abs(turned(pointed, after)) < 4);
+  },
+
   async 'a tap drops a bomb, another one lights the flares'(phone) {
     for (const [name, weapon] of [['Bomb', BOMB], ['Flares', FLARES]]) {
       const before = (await phone.fight())[weapon];
@@ -288,6 +311,28 @@ const CHECKS = {
     expect('no bomb fell', (await phone.fight())[BOMB] === before - 1);
     for (let i = 0; i < 90 && (await phone.fight())[STANDING] === standing; i++) await phone.wait(10);
     expect('the depot still stands', (await phone.fight())[STANDING] < standing);
+  },
+
+  async 'the mark of the bomb stays inside the fence, and the fence with the aircraft'(phone) {
+    await phone.page.evaluate(start => window.preview.fly(start, false), IN_THE_AIR);
+    const away = () => phone.page.evaluate(() => {
+      const { game, AT } = window.preview, s = game.state, [east, , north] = game.bridge.Mark();
+      return Math.hypot(east - s[AT.eye] - s[AT.body] - s[AT.originEast], north - s[AT.eye + 2] - s[AT.body + 2] - s[AT.originNorth]);
+    });
+    await phone.down(3, 'Bomb');
+    await phone.view(FROM_THE_BOMB, 'view of the bomb');
+    const first = await away();
+    await phone.down(1, 'Stick');
+    await phone.drag(1, 'Stick', 0, 60);
+    await wait(2500);
+    const pushed = await away();
+    await phone.up(1);
+    await wait(1500);
+    const later = await away(), all = [first, pushed, later].map(m => `${m.toFixed(0)} m`).join(', then ');
+    await phone.drag(3, 'Bomb', -110, 0);
+    await phone.up(3);
+    expect(`the thumb does not push it onward, or too far (${all})`, pushed > first + 100 && pushed < 620);
+    expect(`it did not go along with the aircraft (${all})`, Math.abs(later - pushed) < 60);
   },
 
   async 'the missile leaves once its button is green, and destroys something'(phone) {
@@ -410,6 +455,17 @@ const CHECKS = {
     await phone.page.locator('#transparency').fill('0.5');
     const { detail, transparency } = await display();
     expect('the choice was not kept', detail === 0 && Math.abs(transparency - 0.5) < 0.01);
+  },
+
+  async 'whoever wants a turn to go on without the thumb can switch that on'(phone) {
+    const goesOn = () => phone.page.evaluate(() => JSON.parse(window.preview.game.bridge.SettingsJson()).controls.keepTurning);
+    await phone.page.evaluate(() => window.preview.menu());
+    await phone.page.locator('#go-settings').tap();
+    expect('it is on from the start', (await goesOn()) === false);
+    await phone.page.locator('#turning').tap();
+    expect('it was not switched on', (await goesOn()) === true);
+    await phone.page.locator('#turning').tap();
+    expect('it was not switched off again', (await goesOn()) === false);
   },
 
   async 'the level of the opponents can be chosen and is kept'(phone) {

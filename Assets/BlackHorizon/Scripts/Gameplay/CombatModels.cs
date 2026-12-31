@@ -55,6 +55,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>Up to this distance a fighter is drawn as big as it is, metres, and never more than so many times as big.</summary>
         private const double AsItIs = 120;
         private const double Largest = 2.6;
+        /// <summary>A bomb lands this many times larger than it left, less one.</summary>
+        private const double BombGrows = 3;
 
         private readonly ModelPlace[] _found = new ModelPlace[Most];
         private readonly int[] _counts = new int[Kinds];
@@ -114,7 +116,8 @@ namespace BlackHorizon.Gameplay
             {
                 if (d.Live)
                 {
-                    Along(CombatModel.Bomb, d.Position, d.Heading);
+                    // As large as it is below the wing, and larger on the way down, so that one sees it come in from the view that stays with it.
+                    Along(CombatModel.Bomb, d.Position, d.Heading, 1 + BombGrows * d.clock / d.seconds);
                 }
             }
 
@@ -143,8 +146,8 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        private void Along(CombatModel model, in Vec3d position, in Vec3d heading)
-            => Add(model, position, Math.Atan2(heading.y, heading.x), Math.Asin(SimMath.Clamp(-heading.z, -1, 1)), 0);
+        private void Along(CombatModel model, in Vec3d position, in Vec3d heading, double size = 1)
+            => Add(model, position, Math.Atan2(heading.y, heading.x), Math.Asin(SimMath.Clamp(-heading.z, -1, 1)), 0, size);
 
         private void Add(CombatModel model, in Vec3d position, double heading, double pitch, double roll, double size = 1)
         {

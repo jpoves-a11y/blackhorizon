@@ -23,8 +23,11 @@ namespace BlackHorizon.Cameras
         public bool falling;
         /// <summary>Metres per second, as it blows near the ground.</summary>
         public Vec3d wind;
-        /// <summary>The place on the ground that the view of the bomb shows.</summary>
+        /// <summary>The place on the ground that the view of the bomb shows, and how much around it, metres.</summary>
         public Vec3d mark;
+        public double markRadius;
+        /// <summary>That place goes along with the aircraft, as the fence for the bombs does.</summary>
+        public bool markGoesAlong;
         /// <summary>How far to the right of the middle it shall appear, in halves of the height of the picture: where no thumb is in the way.</summary>
         public double markRight;
         public IGroundModel ground;
@@ -345,8 +348,8 @@ namespace BlackHorizon.Cameras
     }
 
     /// <summary>
-    /// Hangs in the air behind the mark of the bomb and looks down on it, with the way the aircraft flies up the screen. The mark runs
-    /// a little ahead of the view when the player pushes it, so that one sees it move.
+    /// Hangs in the air behind the fence for the bombs and looks down on all of it, with the way the aircraft flies up the screen. It goes
+    /// along with the fence, so the ground slides by below. Once a bomb is on its way it goes down to where that bomb lands.
     /// </summary>
     public sealed class BombCamera : ICameraRig
     {
@@ -354,14 +357,17 @@ namespace BlackHorizon.Cameras
         private const double Down = 0.82;
         private const double Steepest = 1.35;
         private const double OverHills = 0.12;
-        /// <summary>It hangs so far away, compared with how far the aircraft is, but always close enough to recognise a target.</summary>
-        private const double Share = 0.16;
-        private const double Nearest = 200;
-        private const double Farthest = 380;
-        /// <summary>It looks this far past the mark, as a share of its distance: what comes is worth more room than what has gone by.</summary>
-        private const double Beyond = 0.1;
+        /// <summary>It hangs so many times as far away as the circle that it shows is wide to one side.</summary>
+        private const double Share = 2.65;
+        /// <summary>It looks this far past the middle, as a share of its distance: what comes is worth more room than what has gone by.</summary>
+        private const double Beyond = 0.02;
         private const double View = 48;
         private const double Follow = 6;
+        /// <summary>The ground below goes up and down faster than anybody wants to be carried.</summary>
+        private const double Rise = 1.6;
+        /// <summary>How fast it comes nearer or goes farther away, over the fence and down with a bomb.</summary>
+        private const double Zoom = 2;
+        private const double Dive = 5;
 
         private Vec3d _mark;
         private double _heading;
@@ -372,15 +378,19 @@ namespace BlackHorizon.Cameras
         {
             _mark = s.mark;
             _heading = Heading(s, 0);
-            _distance = Distance(s);
+            _distance = Share * s.markRadius;
             _down = Clear(s, _mark);
         }
 
         public CameraPose Update(in CameraSubject s, in LookOffset look, double dt)
         {
-            _mark = Vec3d.Lerp(_mark, s.mark, 1 - Math.Exp(-Follow * dt));
+            // Without the way it makes in a frame it would always lag behind by a good deal of the picture.
+            Vec3d along = s.markGoesAlong ? new Vec3d(s.velocity.x, s.velocity.y, 0) : Vec3d.Zero;
+            double high = SimMath.Damp(_mark.z, s.mark.z, Rise, dt);
+            _mark = Vec3d.Lerp(_mark + along * dt, s.mark, 1 - Math.Exp(-Follow * dt));
+            _mark.z = high;
             _heading += SimMath.WrapPi(Heading(s, _heading) - _heading) * (1 - Math.Exp(-3 * dt));
-            _distance = SimMath.Damp(_distance, Distance(s), 2, dt);
+            _distance = SimMath.Damp(_distance, Share * s.markRadius, s.markGoesAlong ? Zoom : Dive, dt);
             _down = SimMath.Damp(_down, Clear(s, _mark), 5, dt);
             var ahead = new Vec3d(Math.Cos(_heading), Math.Sin(_heading), 0);
             Vec3d position = _mark - ahead * (_distance * Math.Cos(_down)) + new Vec3d(0, 0, -_distance * Math.Sin(_down));
@@ -391,8 +401,6 @@ namespace BlackHorizon.Cameras
 
         private static double Heading(in CameraSubject s, double before)
             => s.velocity.x * s.velocity.x + s.velocity.y * s.velocity.y > 1 ? Math.Atan2(s.velocity.y, s.velocity.x) : before;
-
-        private static double Distance(in CameraSubject s) => SimMath.Clamp(Share * Vec3d.Distance(s.position, s.mark), Nearest, Farthest);
 
         // As steep as it takes to look over the hills behind the mark.
         private double Clear(in CameraSubject s, in Vec3d mark)

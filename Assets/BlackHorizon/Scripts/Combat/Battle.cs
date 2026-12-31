@@ -32,8 +32,10 @@ namespace BlackHorizon.Combat
         public bool braking;
         /// <summary>It has run out of speed. Nobody shoots at someone who has trouble enough.</summary>
         public bool falling;
-        /// <summary>The view of the bomb is open: the thumb pushes the mark over the ground instead of steering.</summary>
+        /// <summary>The view of the bomb is open, and the aircraft flies on by itself.</summary>
         public bool aiming;
+        /// <summary>The button of the bomb is held: the thumb pushes the mark about inside the fence instead of steering.</summary>
+        public bool marking;
         /// <summary>-1..1, how it pushes: onward and to the right.</summary>
         public double pushAhead;
         public double pushRight;
@@ -168,22 +170,8 @@ namespace BlackHorizon.Combat
         public AimCircle Aim { get; }
         /// <summary>Where the next bomb lands.</summary>
         public BombMark Mark { get; }
-        /// <summary>One is on its way.</summary>
-        public bool BombFalls
-        {
-            get
-            {
-                foreach (Drop d in Drops)
-                {
-                    if (d.Live)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-        }
+        /// <summary>Which of the <see cref="Drops"/> has left during the last update, or -1.</summary>
+        public int JustDropped { get; private set; } = -1;
         public WeaponStock Cannon { get; }
         public WeaponStock Missiles { get; }
         public WeaponStock Bombs { get; }
@@ -274,6 +262,7 @@ namespace BlackHorizon.Combat
         public void Update(in PlayerState player, double dt)
         {
             EventCount = 0;
+            JustDropped = -1;
             if (dt <= 0)
             {
                 return;
@@ -288,7 +277,7 @@ namespace BlackHorizon.Combat
             Flares.Update(dt);
             CountExpected();
             Aim.Update(player, _ahead, _expected, Missiles.Left > 0, dt);
-            Mark.Update(player, _along, Bombs.Left > 0, dt);
+            Mark.Update(player, _along, _expected, Bombs.Left > 0, dt);
             if (Aim.Full && !_wasFull)
             {
                 Raise(BattleEventKind.RingFull, Foes.Middle(Aim.Target), Weapon.Missile, Aim.Target);
@@ -321,6 +310,14 @@ namespace BlackHorizon.Combat
                 if (r.Live && !r.atPlayer && r.target >= 0)
                 {
                     _expected[r.target] += Config.missile.damage;
+                }
+            }
+
+            foreach (Drop d in Drops)
+            {
+                if (d.Live && d.target >= 0)
+                {
+                    _expected[d.target] += Config.bomb.damage;
                 }
             }
         }
@@ -406,7 +403,12 @@ namespace BlackHorizon.Combat
 
                 Bombs.Take();
                 Vec3d from = player.position + player.attitude.Rotate(new Vec3d(0, 0, 1.2));
-                Drops[i] = new Drop { from = from, to = Mark.Place, sinking = player.velocity.z, seconds = Mark.Seconds, target = Mark.On };
+                // It leaves along with the aircraft, but never so fast that it would have to turn back.
+                Vec3d most = (Mark.Place - from) * (2 / Mark.Seconds);
+                Vec3d leaving = _along * SimMath.Clamp(Vec3d.Dot(player.velocity, _along), 0, Math.Max(0, Vec3d.Dot(most, _along)));
+                leaving.z = Math.Min(player.velocity.z, most.z);
+                Drops[i] = new Drop { from = from, to = Mark.Place, leaving = leaving, seconds = Mark.Seconds, target = Mark.On };
+                JustDropped = i;
                 Raise(BattleEventKind.BombAway, from, Weapon.Bomb);
                 return;
             }

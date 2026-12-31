@@ -97,9 +97,9 @@ namespace BlackHorizon.Combat
                     && cannon.pace > 0) ? "the cannon is incomplete"
                 : !(missile.count > 0 && missile.backSeconds > 0 && missile.fillSeconds > 0 && missile.reach > 0 && missile.damage > 0
                     && missile.pace > 0 && missile.shortest > 0 && missile.longest >= missile.shortest) ? "the missile is incomplete"
-                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.ahead >= 0 && bomb.circle > 0 && bomb.damage > 0
-                    && bomb.holdSeconds > 0 && bomb.near > 0 && bomb.far > bomb.near && bomb.wide > 0 && bomb.pushPace > 0)
-                    ? "the bomb is incomplete"
+                : !(bomb.count > 0 && bomb.backSeconds > 0 && bomb.fallSeconds > 0 && bomb.shortest > 0 && bomb.longest >= bomb.shortest
+                    && bomb.zone > bomb.circle && bomb.zone > bomb.ahead && bomb.ahead >= 0 && bomb.pushPace > 0 && bomb.circle > 0
+                    && bomb.magnet > 0 && bomb.damage > 0 && bomb.holdSeconds > 0) ? "the bomb is incomplete"
                 : !(flares.count > 0 && flares.backSeconds > 0 && flares.sparks > 0 && flares.seconds > 0 && IsChance(flares.chance))
                     ? "the flares are incomplete"
                 : !(guns.reach > 0 && guns.burstSeconds > 0 && guns.restSeconds > 0 && guns.share > 0 && IsChance(guns.steady)
@@ -166,13 +166,18 @@ namespace BlackHorizon.Combat
     {
         public int count;
         public double backSeconds;
-        /// <summary>Seconds that a drop from 100 metres takes.</summary>
+        /// <summary>Seconds that a drop from 100 metres takes, and the shortest and the longest time it takes from any height.</summary>
         public double fallSeconds;
+        public double shortest;
+        public double longest;
         /// <summary>
-        /// Metres per second by which it is faster than the aircraft. It flies ahead in an arc, so the player sees it, and its mark
-        /// stays inside the picture.
+        /// The fence: the radius of a circle on the ground that goes along with the aircraft. No bomb lands outside. Its middle lies so
+        /// many metres ahead of the aircraft, which is always inside itself.
         /// </summary>
+        public double zone;
         public double ahead;
+        /// <summary>How fast the thumb moves the mark inside the fence, metres per second.</summary>
+        public double pushPace;
         /// <summary>Everything inside this circle around the mark is hit, the middle hardest.</summary>
         public double circle;
         /// <summary>A mark this close to a target jumps onto it.</summary>
@@ -180,15 +185,6 @@ namespace BlackHorizon.Combat
         public double damage;
         /// <summary>Holding the button for this long opens the view of the bomb. A shorter tap drops at once.</summary>
         public double holdSeconds;
-        /// <summary>
-        /// The field in which the player pushes the mark about, in shares of how far ahead it runs by itself: from here to there, and so
-        /// far to each side.
-        /// </summary>
-        public double near;
-        public double far;
-        public double wide;
-        /// <summary>How much of that distance the thumb moves it in a second.</summary>
-        public double pushPace;
     }
 
     [Serializable]

@@ -25,18 +25,21 @@ namespace BlackHorizon.Effects
         private const double BetweenFlarePuffs = 0.17;
         /// <summary>Seconds in which the smoke of a missile grows out of nothing. It would start with a cut edge otherwise.</summary>
         private const double SmokeGrows = 0.35;
+        /// <summary>A bomb draws a white line from the aircraft down to where it lands.</summary>
+        private const double BombLine = 0.75;
 
         /// <summary>Where the smoke of a fighter begins, metres behind its middle. Its engines smoke, which gives it away from afar.</summary>
         private const double Nozzles = 8;
         private const double BetweenFlames = 0.045;
 
-        /// <summary>The smoke of every missile and of every fighter, then all streaks together.</summary>
-        public const int TrailCount = Battle.MostRockets + FighterSet.Most + 1;
-        public const int MaxTrailVertices = 2 * SmokePoints * (Battle.MostRockets + FighterSet.Most) + StreakVertices * Battle.MostStreaks;
+        /// <summary>The smoke of every missile, of every fighter and of every bomb, then all streaks together.</summary>
+        private const int Lines = Battle.MostRockets + FighterSet.Most + Battle.MostDrops;
+        public const int TrailCount = Lines + 1;
+        public const int MaxTrailVertices = 2 * SmokePoints * Lines + StreakVertices * Battle.MostStreaks;
 
         private readonly PuffField _puffs;
         private readonly Battle _battle;
-        private readonly RibbonTrail[] _smoke = new RibbonTrail[Battle.MostRockets + FighterSet.Most];
+        private readonly RibbonTrail[] _smoke = new RibbonTrail[Lines];
         private readonly double[] _wrecks;
         private double _flareClock;
         private double _flameClock;
@@ -48,7 +51,9 @@ namespace BlackHorizon.Effects
             _wrecks = new double[battle.Targets.Count];
             for (int i = 0; i < _smoke.Length; i++)
             {
-                _smoke[i] = i < Battle.MostRockets ? new RibbonTrail(SmokePoints, 28, 2.4, 0.5, 5, 0.95) : new RibbonTrail(SmokePoints, 24, 3.2, 1.6, 8, 0.14);
+                _smoke[i] = i < Battle.MostRockets ? new RibbonTrail(SmokePoints, 28, 2.4, 0.5, 5, 0.95)
+                    : i < Battle.MostRockets + FighterSet.Most ? new RibbonTrail(SmokePoints, 24, 3.2, 1.6, 8, 0.14)
+                    : new RibbonTrail(SmokePoints, 20, 1.8, 1.2, 5, 1);
             }
         }
 
@@ -68,6 +73,12 @@ namespace BlackHorizon.Effects
             {
                 ref readonly Rocket r = ref _battle.Rockets[i];
                 _smoke[i].Update(r.position - r.heading * 1.7, r.Live ? 0.85 * SimMath.Clamp01(r.clock / SmokeGrows) : 0, wind, dt);
+            }
+
+            for (int i = 0; i < Battle.MostDrops; i++)
+            {
+                ref readonly Drop d = ref _battle.Drops[i];
+                _smoke[Battle.MostRockets + FighterSet.Most + i].Update(d.Live ? d.Position : d.to, d.Live ? BombLine * SimMath.Clamp01(d.clock / SmokeGrows) : 0, wind, dt);
             }
 
             Burn(dt);

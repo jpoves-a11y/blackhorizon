@@ -87,25 +87,20 @@ namespace BlackHorizon.Combat
         public double Left => seconds - clock;
     }
 
-    /// <summary>A bomb on the way to its mark.</summary>
+    /// <summary>A bomb on the way to its mark: it leaves along with the aircraft and curves down.</summary>
     public struct Drop
     {
         public Vec3d from;
         public Vec3d to;
-        /// <summary>Metres per second downwards at the beginning.</summary>
-        public double sinking;
+        /// <summary>Its velocity in the beginning.</summary>
+        public Vec3d leaving;
         public double clock;
         public double seconds;
         public int target;
 
         public bool Live => seconds > 0;
 
-        public Vec3d At(double s)
-        {
-            Vec3d p = Vec3d.Lerp(from, to, s);
-            p.z = from.z + sinking * seconds * s * (1 - s) + (to.z - from.z) * s * s;
-            return p;
-        }
+        public Vec3d At(double s) => from + leaving * (seconds * s * (1 - s)) + (to - from) * (s * s);
 
         public Vec3d Position => At(Math.Min(1, clock / seconds));
         public Vec3d Heading => (At(Math.Min(1, clock / seconds + 0.01)) - At(Math.Min(1, clock / seconds) - 0.01)).Normalized;

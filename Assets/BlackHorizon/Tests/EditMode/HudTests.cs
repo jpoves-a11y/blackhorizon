@@ -219,9 +219,10 @@ namespace BlackHorizon.Tests
             Assert.That(warned, hostile ? Is.GreaterThan(72) : Is.EqualTo(0), "times that it aimed at the player");
         }
 
-        // How the view of the bomb works, in two lines: on the glass, on no control, and never across the words that say to dodge.
+        // How the view of the bomb works, one line at a time: on the glass, on no control, and never across the words that say to dodge.
         [Test]
-        public void Lines_about_the_bomb_keep_clear_of_everything_else([Values] ControlScheme scheme, [Values] bool leftHanded, [Range(0, 5)] int screen, [Values] bool hostile)
+        public void Lines_about_the_bomb_keep_clear_of_everything_else([Values] ControlScheme scheme, [Values] bool leftHanded, [Range(0, 5)] int screen, [Values] bool hostile,
+            [Values] bool moved)
         {
             ScreenLayout layout = Screens[screen];
             TouchControls touch = Glass(layout, scheme, leftHanded);
@@ -233,6 +234,7 @@ namespace BlackHorizon.Tests
                 battle.Update(new PlayerState
                 {
                     position = frame.position, velocity = frame.velocity, attitude = frame.attitude, height = 900, flying = true, peaceful = !hostile, aiming = true,
+                    marking = true,
                 }, 1 / 60.0);
             }
 
@@ -245,7 +247,7 @@ namespace BlackHorizon.Tests
                     var canvas = new VectorCanvas(16384);
                     display.Draw(canvas, frame, new CombatFrame
                     {
-                        battle = battle, ground = ground, flying = true, aiming = true, explain = explain, tilt = scheme == ControlScheme.Gyroscope,
+                        battle = battle, ground = ground, flying = true, aiming = true, explain = explain, moved = moved, tilt = scheme == ControlScheme.Gyroscope,
                     });
                     return Vertices(canvas).ToArray();
                 }

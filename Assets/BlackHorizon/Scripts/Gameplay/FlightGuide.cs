@@ -49,6 +49,8 @@ namespace BlackHorizon.Gameplay
         private const int Tries = 2;
         /// <summary>A target that is nearer than this is hard to line up with, metres.</summary>
         private const double TooNear = 2200;
+        /// <summary>This near to the depot it is time for the button of the bomb, metres.</summary>
+        private const double HoldNear = 1800;
 
         private double _shown;
         private double _turned;
@@ -62,6 +64,15 @@ namespace BlackHorizon.Gameplay
         private int _sent;
         private int _score;
         private int _count;
+        private BombLesson _bomb;
+
+        /// <summary>The lesson with the bomb says one thing at a time as well.</summary>
+        private enum BombLesson
+        {
+            Fly,
+            Hold,
+            Aim,
+        }
 
         /// <summary>The fight, for the lessons with the weapons. An aircraft without weapons does without them.</summary>
         internal Battle Battle { get; set; }
@@ -152,6 +163,16 @@ namespace BlackHorizon.Gameplay
                 }
             }
 
+            if (Step == GuideStep.Bomb)
+            {
+                BombLesson now = Battle.Mark.Held ? BombLesson.Aim : Horizontal(Waypoint - position) < HoldNear ? BombLesson.Hold : BombLesson.Fly;
+                if (now != _bomb)
+                {
+                    _bomb = now;
+                    Write();
+                }
+            }
+
             Control = ControlFor(Step, t);
             if (_shown < MinimumShow)
             {
@@ -230,7 +251,7 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Cannon: return WidgetId.Cannon;
                 case GuideStep.Missile: return WidgetId.Missile;
                 case GuideStep.Flares: return WidgetId.Flares;
-                case GuideStep.Bomb: return WidgetId.Bomb;
+                case GuideStep.Bomb: return _bomb == BombLesson.Fly ? WidgetId.None : WidgetId.Bomb;
                 case GuideStep.SlowDown:
                     return t.throttle > 0.3 ? WidgetId.Throttle : advanced ? WidgetId.SpeedBrake : WidgetId.Brake;
                 case GuideStep.Brake when _landsItself: return WidgetId.None;
@@ -267,6 +288,7 @@ namespace BlackHorizon.Gameplay
         {
             Step = step;
             _runway = null;
+            _bomb = BombLesson.Fly;
             Write();
             _shown = 0;
             _turned = 0;
@@ -362,7 +384,7 @@ namespace BlackHorizon.Gameplay
                 case GuideStep.Cannon: return _texts["guide.cannon"];
                 case GuideStep.Missile: return _texts["guide.missile"];
                 case GuideStep.Flares: return _texts["guide.flares"];
-                case GuideStep.Bomb: return _texts["guide.bomb"];
+                case GuideStep.Bomb: return _texts[_bomb == BombLesson.Fly ? "guide.bomb.fly" : _bomb == BombLesson.Hold ? "guide.bomb.hold" : "guide.bomb.aim"];
                 case GuideStep.ReturnToBase: return _texts["guide.return"];
                 case GuideStep.SlowDown: return _texts.Format("guide.slowDown", Figures.Speed(_texts, SlowEnough, _everyday));
                 case GuideStep.LowerGear: return _texts[arcade ? "guide.lowerGear.arcade" : "guide.lowerGear"];

@@ -205,7 +205,14 @@ namespace BlackHorizon.Tests
             Assert.That(models.CountOf(CombatModel.Bomb), Is.EqualTo(1));
             Assert.That(models.Places[0].model, Is.EqualTo(CombatModel.Bomb), "sorted by model");
             Assert.That(models.Places[0].pitch, Is.LessThan(0), "it points where it falls");
-            Assert.That(_pilot.FlyUntil(() => Battle.Targets[3].destroyed, 14, () => _pilot.HoldPath(0.05, 0)), Is.True);
+            Assert.That(models.Places[0].size, Is.InRange(1, 1.7), "as large as it hung below the wing");
+            double largest = 1;
+            Assert.That(_pilot.FlyUntil(() =>
+            {
+                largest = models.CountOf(CombatModel.Bomb) > 0 ? models.Places[0].size : largest;
+                return Battle.Targets[3].destroyed;
+            }, 14, () => _pilot.HoldPath(0.05, 0)), Is.True);
+            Assert.That(largest, Is.InRange(3.5, 4), "one sees it come in from above");
             Assert.That(models.CountOf(CombatModel.DepotWreck), Is.EqualTo(1));
             Assert.That(models.Count, Is.EqualTo(Battle.Targets.Count));
         }
@@ -326,6 +333,39 @@ namespace BlackHorizon.Tests
                     }
                 }
             }
+        }
+
+        // Seen from above, a bomb is a dot. The line leads the eye to it.
+        [Test]
+        public void A_bomb_draws_a_white_line_from_the_aircraft_to_where_it_lands()
+        {
+            Create();
+            Begin();
+            Quieten();
+            Battle.Targets.Hit(1, 1e6);
+            Approach(3, 4500, 600, 90);
+            Vec3d depot = Battle.Targets[3].position;
+            Assert.That(_pilot.FlyUntil(() => Battle.Mark.On == 3, 30, () =>
+            {
+                Vec3d to = depot - _session.Position;
+                _pilot.HoldPath(0, SimMath.WrapPi(Math.Atan2(to.y, to.x) - _pilot.See.track));
+            }), Is.True);
+            Tap(WidgetId.Bomb);
+            Assert.That(_pilot.FlyUntil(() => Battle.Drops.Any(d => d.Live), 1, null), Is.True);
+            Drop drop = Battle.Drops.First(d => d.Live);
+            Assert.That(_pilot.FlyUntil(() => !Battle.Drops.Any(d => d.Live), 4, null), Is.True);
+            var trails = new RibbonVertex[EffectsDirector.MaxTrailVertices];
+            var counts = new int[EffectsDirector.TrailCount];
+            _session.Trails.WriteTrails(trails, counts, drop.to, _session.View.Pose.position);
+            // The lines of the bombs come right before the streaks of the cannon.
+            int line = counts.Length - 1 - Battle.MostDrops, first = counts.Take(line).Sum(), all = counts.Skip(line).Take(Battle.MostDrops).Sum();
+            Assert.That(all, Is.GreaterThan(20));
+            RibbonVertex[] knots = trails.Skip(first).Take(all).ToArray();
+            double[] away = knots.Select(k => Math.Sqrt(k.x * k.x + k.y * k.y + k.z * k.z)).ToArray();
+            Assert.That(away.Min(), Is.LessThan(20), "down to the ground");
+            Assert.That(away.Max(), Is.GreaterThan(0.7 * Vec3d.Distance(drop.from, drop.to)), "and up to where it left");
+            Assert.That(knots.Max(k => k.alpha), Is.InRange(0.5, 0.8));
+            Assert.That(knots.Select(k => k.shade), Is.All.EqualTo(1), "white");
         }
 
         // A band of smoke that is thick from its first metre ends in a straight cut right in front of the camera.
@@ -647,9 +687,10 @@ namespace BlackHorizon.Tests
                     bool fresh = Battle.Bombs.Left == Battle.Bombs.Most, on = Battle.Mark.On >= 0;
                     if (_session.Camera.Mode == CameraMode.Bomb)
                     {
+                        // To the side on which it will pass.
                         Vec3d push = _session.Guide.Waypoint - Battle.Mark.Chosen;
-                        double track = _pilot.See.track, hard = 1 / Math.Max(250, push.Magnitude);
-                        _pilot.Stick(-hard * (push.x * Math.Cos(track) + push.y * Math.Sin(track)), hard * (push.y * Math.Cos(track) - push.x * Math.Sin(track)));
+                        double track = _pilot.See.track;
+                        _pilot.Stick(0, SimMath.Clamp((push.y * Math.Cos(track) - push.x * Math.Sin(track)) / 150, -1, 1));
                         if (on)
                         {
                             LetGo();
@@ -663,7 +704,7 @@ namespace BlackHorizon.Tests
                     {
                         Tap(WidgetId.Bomb);
                     }
-                    else if (!tapper && fresh && !Glass.BombHeld && to.Magnitude < 2600)
+                    else if (!tapper && fresh && !Glass.BombHeld && to.Magnitude < 1700)
                     {
                         Hold(WidgetId.Bomb);
                     }
@@ -686,6 +727,7 @@ namespace BlackHorizon.Tests
             Begin(StartPoint.Runway, guided: true);
             var steps = new List<GuideStep>();
             var begun = new List<double>();
+            var words = new List<string>();
             bool aimed = false;
             bool landed = _pilot.FlyUntil(() => Heard(SessionCue.Landed) > 0, 600, () =>
             {
@@ -696,10 +738,16 @@ namespace BlackHorizon.Tests
                     begun.Add(_pilot.Seconds);
                 }
 
-                if (step >= GuideStep.Cannon && step <= GuideStep.Bomb && _pilot.Seconds > begun[begun.Count - 1])
+                bool far = step == GuideStep.Bomb && (_session.Guide.Waypoint - _session.Position).Magnitude > 1700;
+                if (step >= GuideStep.Cannon && step <= GuideStep.Bomb && !far && _pilot.Seconds > begun[begun.Count - 1])
                 {
                     Assert.That(_session.Guide.Control.ToString(), Is.EqualTo(step.ToString()), "the button that the message is about");
                     Assert.That(Glass.Find(_session.Guide.Control).Visible, Is.True);
+                }
+
+                if (step == GuideStep.Bomb && (words.Count == 0 || words[words.Count - 1] != _session.Guide.Message))
+                {
+                    words.Add(_session.Guide.Message);
                 }
 
                 aimed |= _session.Camera.Mode == CameraMode.Bomb;
@@ -716,6 +764,8 @@ namespace BlackHorizon.Tests
             Assert.That(Battle.FightersDown, Is.EqualTo(2));
             Assert.That(Battle.MissilesFooled, Is.EqualTo(1));
             Assert.That(aimed, Is.Not.EqualTo(tapper));
+            string[] said = { "guide.bomb.fly", "guide.bomb.hold", "guide.bomb.aim" };
+            Assert.That(words.Take(tapper ? 2 : 3), Is.EqualTo(said.Take(tapper ? 2 : 3).Select(w => TestData.Texts("es")[w])), "one thing at a time");
             Assert.That(Enumerable.Range(0, Battle.Targets.Count).Any(i => Battle.Targets[i].destroyed && Battle.Targets[i].kind == TargetKind.Depot), Is.True);
             Assert.That(Heard(SessionCue.AircraftHit), Is.Zero, "nobody hurts a beginner");
             Assert.That(Heard(SessionCue.FightersComing), Is.Zero, "and no wave comes before the first landing");

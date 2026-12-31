@@ -146,9 +146,9 @@ namespace BlackHorizon.Gameplay
         private const double AfterFall = 5;
         /// <summary>Seconds between the sounds of pieces that come down; closer together they only make noise.</summary>
         private const double BetweenThuds = 0.09;
-        /// <summary>The player may want to look down on the mark of the bomb once it is this close to a target, and from about this high, metres.</summary>
-        private const double MarkMatters = 1800;
-        private const double MarkSeenFrom = 300;
+        /// <summary>The player may want to look down through the view of the bomb once a target is this close to the fence, and from about this high, metres.</summary>
+        private const double FenceMatters = 2500;
+        private const double FenceSeenFrom = 680;
 
         private readonly Runways _runways = new Runways();
         private readonly LandingJudge _judge = new LandingJudge();
@@ -539,14 +539,14 @@ namespace BlackHorizon.Gameplay
         /// <summary>In the air and in one piece: nobody fights on the runway.</summary>
         private bool Fighting => Phase == SessionPhase.Flying && !_lost && !Aircraft.Telemetry.weightOnWheels;
 
-        /// <summary>The player looks down on the mark of the bomb, and the aircraft flies by itself.</summary>
+        /// <summary>The player looks down through the view of the bomb, and the aircraft flies by itself.</summary>
         private bool Aiming => Combat != null && Combat.Bombing.Open;
 
         /// <summary>Whoever is about to land or falls out of the sky has other worries.</summary>
         private bool MayAim => Fighting && !Controls.GearDown && !Controls.GearWaiting && !(Controls.ArcadeActive && Controls.Arcade.Falling);
 
         /// <summary>
-        /// Where the player hears from: where the view is, or with the aircraft while the view is down on the mark of the bomb. Nobody
+        /// Where the player hears from: where the view is, or with the aircraft while the view of the bomb is open. Nobody
         /// leaves the engine behind, not even on the way back.
         /// </summary>
         internal Vec3d Ear => Camera.Mode == CameraMode.Bomb ? Position + Attitude.Rotate(new Vec3d(-15, 0, -3)) : Camera.Goal.position;
@@ -558,8 +558,8 @@ namespace BlackHorizon.Gameplay
         }
 
         /// <summary>
-        /// A second place, besides the one the view is at, where ground and trees should be ready: the aircraft while the view is down on
-        /// the mark, and the mark as soon as it has come near a target. False when there is none.
+        /// A second place, besides the one the view is at, where ground and trees should be ready: the aircraft while the view of the bomb
+        /// is open, and the place of that view as soon as the fence has come near a target. False when there is none.
         /// </summary>
         public bool AlsoNear(out Vec3d place)
         {
@@ -569,12 +569,12 @@ namespace BlackHorizon.Gameplay
                 return true;
             }
 
-            if (Combat == null || !Fighting || !Combat.Battle.Mark.Shown || !Combat.Battle.Targets.AnyWithin(Combat.Battle.Mark.Place, MarkMatters))
+            if (Combat == null || !Fighting || !Combat.Battle.Mark.Shown || !Combat.Battle.Targets.AnyWithin(Combat.Battle.Mark.Centre, FenceMatters))
             {
                 return false;
             }
 
-            place = Combat.Battle.Mark.Place + new Vec3d(0, 0, -MarkSeenFrom);
+            place = Combat.Battle.Mark.Centre + new Vec3d(0, 0, -FenceSeenFrom);
             return true;
         }
 
@@ -738,7 +738,9 @@ namespace BlackHorizon.Gameplay
                 turning = Controls.ArcadeActive ? Controls.Arcade.Turning : 0,
                 falling = Phase == SessionPhase.Flying && t.radarAltitudeFt > 250,
                 wind = FieldWind,
-                mark = Aiming && Combat.Battle.Mark.Held ? Combat.Battle.Mark.Chosen : Position,
+                mark = Aiming ? Combat.Bombing.Place : Position,
+                markRadius = Aiming ? Combat.Bombing.Around : 0,
+                markGoesAlong = Aiming && Combat.Bombing.Marking,
                 markRight = Aiming ? BetweenTheThumbs() : 0,
                 ground = Ground,
             };

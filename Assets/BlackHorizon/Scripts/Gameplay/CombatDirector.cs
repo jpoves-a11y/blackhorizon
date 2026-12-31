@@ -92,6 +92,7 @@ namespace BlackHorizon.Gameplay
             player.attitude = _session.Attitude;
             player.height = -player.position.z - _session.Ground.Elevation(player.position.x, player.position.y);
             player.aiming = Bombing.Open;
+            player.marking = Bombing.Marking;
             player.pushAhead = Bombing.Hand * _session.Controls.PushAhead;
             player.pushRight = Bombing.Hand * _session.Controls.PushRight;
             player.dazed = _session.Aircraft.Damage.Felt(AirframeZone.Nose);
@@ -300,9 +301,11 @@ namespace BlackHorizon.Gameplay
                 battle = Battle,
                 ground = _session.Ground,
                 flying = flying,
-                aiming = Bombing.Open,
+                aiming = Bombing.Marking,
+                watching = Bombing.Watching,
                 // The lesson has words of its own.
                 explain = !teaching && Bombing.New,
+                moved = Bombing.Moved,
                 tilt = _session.Controls.Settings.scheme == ControlScheme.Gyroscope,
                 seek = !landing,
                 notice = _notice,
