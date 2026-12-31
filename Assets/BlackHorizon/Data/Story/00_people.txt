@@ -91,8 +91,8 @@ call: Keeper
 = Farera
 role: Commander of the Lamplighters
 = Comandante de los Faroleros
-says: Commands the least important squadron in Asteria. Her watch stopped seven years ago. She says it is right.
-= Manda el escuadrón menos importante de Asteria. Su reloj se paró hace siete años. Dice que va en hora.
+says: Her watch stopped seven years ago. She says it is right.
+= Su reloj se paró hace siete años. Dice que va en hora.
 about: Asks questions to which she knows the answer. Gets quieter the worse things are.
 = Pregunta cosas que ya sabe. Cuanto peor va todo, más bajo habla.
 about [know.salt]: Salts her soup twice when she lies. Ruth told you. You did not hear it from Ruth.
@@ -315,7 +315,7 @@ call: Harbor
 = Puerto
 role: Pilot of the Lamplighters, in 2026
 = Piloto de los Faroleros, en 2026
-says: The best pilot who ever took off from Calder. Every evening he asks what there is for dinner.
+says: The best pilot Calder ever had. Every evening he asks what there is for dinner.
 = El mejor piloto que ha despegado de Calder. Cada tarde pregunta qué hay de cenar.
 about: Found the trick with the brake by accident, he says. Nobody believes him.
 = Dice que lo del freno lo descubrió por casualidad. No le cree nadie.

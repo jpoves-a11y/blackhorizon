@@ -226,7 +226,7 @@ slate: Nobody was here.
 > Nobody. We wait for our own.
 = A nadie. Esperamos a los nuestros.
 ~ Nobody learns anything, and we get Lantern's recorder. An hour is long in that water.
-= Nadie se entera de nada, y la grabadora del Linterna es nuestra. En esa agua, una hora es mucho.
+= Nadie se entera, y la grabadora del Linterna es nuestra. En esa agua, una hora es mucho.
 set pike.lost = 1
 set trust.cross += 10
 set trust.slate -= 8

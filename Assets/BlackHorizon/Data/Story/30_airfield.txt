@@ -169,7 +169,7 @@ _: From up here you can see a long way. So can everybody else.
 = Desde aquí arriba se ve muy lejos. Y a vosotros también se os ve.
 wait near strip 3000 or 40
 _: At the end of the fjord two steel doors are closing in the rock. On a runway stands a man with a paint brush, looking up.
-= Al final del fiordo se cierran dos puertas de acero en la roca. En una pista hay un hombre con una brocha, mirando hacia arriba.
+= Al final del fiordo se cierran dos puertas de acero. En la pista hay un hombre con una brocha, mirando hacia arriba.
 end
 checkpoint
 enemies 2 wraith behind

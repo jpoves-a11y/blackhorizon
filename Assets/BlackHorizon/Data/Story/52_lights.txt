@@ -173,7 +173,7 @@ wait fact at.widow or 100
 end
 checkpoint
 goal: Fly on to Old Tom. Don't turn round
-= Sigue hasta el Viejo Tomás. No te des la vuelta
+= Sigue hasta el Viejo Tomás sin mirar atrás
 hint: Whoever has no lamp doesn't belong to you. The others will see to it.
 = Quien no lleva luz no es de los tuyos. Ya se ocupan los demás.
 task reach tom 1200

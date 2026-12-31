@@ -31,7 +31,8 @@ namespace BlackHorizon.Gameplay
         private TextTable _texts;
         private Chapter _chapter;
         private Strand _strand;
-        /// <summary>What is left of a flight that the player does without. Only what has to be known or decided is shown of it.</summary>
+        /// <summary>What is left of a flight that the player does without, part after part. Only what has to be known or decided is shown of it.</summary>
+        private readonly Queue<Strand> _rest = new Queue<Strand>();
         private Strand _walk;
         private Step _step;
         private Step _flight;
@@ -126,6 +127,7 @@ namespace BlackHorizon.Gameplay
         {
             _mission.Close();
             _walk = null;
+            _rest.Clear();
             _step = null;
             _music = "";
             Turn(PageKind.None);
@@ -157,6 +159,7 @@ namespace BlackHorizon.Gameplay
             _chapter = Play.ChapterOf(step);
             _strand = new Strand(step, _chapter.End);
             _walk = null;
+            _rest.Clear();
             _where = null;
             _news = null;
         }
@@ -188,8 +191,12 @@ namespace BlackHorizon.Gameplay
                 {
                     if (_walk != null)
                     {
-                        _walk = null;
-                        Storyteller.Go(_strand, _flight.To);
+                        _walk = _rest.Count > 0 ? _rest.Dequeue() : null;
+                        if (_walk == null)
+                        {
+                            Storyteller.Go(_strand, _flight.To);
+                        }
+
                         continue;
                     }
 
@@ -256,6 +263,10 @@ namespace BlackHorizon.Gameplay
                     case StepKind.Flight:
                         Fly(step);
                         return;
+                    case StepKind.On when _walk != null && Mission.IsMishap(step):
+                        // It has been flown well enough, so that did not happen.
+                        Storyteller.Go(_walk, step.To);
+                        break;
                 }
             }
         }
@@ -461,7 +472,9 @@ namespace BlackHorizon.Gameplay
         {
             if (Page == PageKind.Failed || Page == PageKind.Flight || Page == PageKind.Brief)
             {
-                _walk = _mission.Leave();
+                _rest.Clear();
+                _mission.Leave().ForEach(_rest.Enqueue);
+                _walk = _rest.Dequeue();
                 GoOn();
             }
         }

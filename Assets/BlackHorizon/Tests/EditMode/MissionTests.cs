@@ -506,6 +506,75 @@ wait 99");
         }
 
         [Test]
+        public void One_ground_target_can_be_wrecked_or_waited_for_by_its_place()
+        {
+            // The radar on the big island.
+            Fly("sky 9 clear\ntargets\nfly\ntask wrecked -11405,-5115\nwait 1\nwreck -11405,-5115\nwait done\nset gone = 1\nwait 3");
+            int standing = Battle.Targets.Standing;
+            Assert.That(standing, Is.EqualTo(Battle.Targets.Count));
+            Run(0.5);
+            Assert.That(Mission.Marker(out Vec3d at, out _), Is.True, "the arrow points there");
+            Assert.That(Math.Sqrt(Math.Pow(at.x + 5115, 2) + Math.Pow(at.y + 11405, 2)), Is.LessThan(1));
+            Run(2);
+            Assert.That(Battle.Targets.Standing, Is.EqualTo(standing - 1));
+            Assert.That(_teller.Facts.Is("gone"));
+        }
+
+        [Test]
+        public void Somebody_can_stand_on_a_deck_and_never_under_water()
+        {
+            Fly("add ada kestrel on 0,-9000,9 57\nadd bo korshun at -9000,-4000 90\nwait 3");
+            Run(1);
+            Assert.That(-Who("ada").position.z, Is.EqualTo(9).Within(0.01));
+            Assert.That(Who("ada").heading, Is.EqualTo(57 * SimMath.Deg2Rad).Within(0.001));
+            Assert.That(-Who("bo").position.z, Is.EqualTo(0).Within(0.01), "the bottom of the sea is no place to stand");
+        }
+
+        [Test]
+        public void An_opponent_with_a_name_can_calm_down_where_it_is()
+        {
+            Fly("ace ada wraith tough 9\nwait 6\ncalm ada\nroute ada 520 ada^2000,0,0\nwait 6");
+            Run(5.9);
+            int foe = Enumerable.Range(0, FighterSet.Most).First(i => Battle.Fighters[i].name == "ada");
+            Vec3d before = Battle.Fighters[foe].position;
+            Run(0.3);
+            Assert.That(Battle.Fighters.Flying, Is.Zero, "nobody is left to fight");
+            Assert.That(Who("ada").model, Is.EqualTo(CombatModel.Wraith));
+            Assert.That(Vec3d.Distance(Who("ada").position, before), Is.LessThan(120), "and nobody has seen it change");
+        }
+
+        [Test]
+        public void Somebody_who_has_flown_off_can_be_calmed_down_all_the_same()
+        {
+            Fly("task near ada 900\nwait 1\ncalm ada\nwait 2");
+            Run(0.5);
+            Assert.That(Mission.TaskDone, "nobody waits for somebody who is not there");
+            Run(1.5);
+            Assert.That(AwayFrom("ada"), Is.LessThan(600));
+        }
+
+        [Test]
+        public void Ghosts_can_be_sent_away_all_at_once()
+        {
+            Fly("ghosts 5 around you 3000\nadd ada korshun beside you 0,60,0\nwait 1\nghosts off\nwait 2");
+            Run(0.5);
+            Assert.That(Enumerable.Range(0, MissionCast.Most).Count(i => Cast[i].there), Is.EqualTo(6));
+            Run(1);
+            Assert.That(Enumerable.Range(0, MissionCast.Most).Where(i => Cast[i].there).Select(i => Cast[i].id), Is.EqualTo(new[] { "ada" }));
+        }
+
+        [Test]
+        public void A_rehearsal_finds_the_order_that_nobody_can_carry_out()
+        {
+            Fly("wait 1\nif never\ndance ada\nend\non near nowhere\nset x = 1\nend\nwait 1");
+            List<string> problems = Mission.Rehearse(_teller, _teller.Play.Steps.First(s => s.Kind == StepKind.Flight));
+            Assert.That(problems.Count, Is.EqualTo(2));
+            Assert.That(problems[0], Does.Contain("dance ada"));
+            Assert.That(problems[1], Does.Contain("nowhere"));
+            Assert.That(Mission.State, Is.EqualTo(MissionState.None));
+        }
+
+        [Test]
         public void An_order_that_nobody_understands_says_where_it_stands()
         {
             var e = Assert.Throws<FormatException>(() =>

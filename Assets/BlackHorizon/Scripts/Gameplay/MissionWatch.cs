@@ -201,11 +201,15 @@ namespace BlackHorizon.Gameplay
             return i >= 0;
         }
 
-        /// <summary>Where somebody or something is, whether it belongs to the cast, is a place or fights with a name.</summary>
+        /// <summary>
+        /// Where somebody or something is, whether it belongs to the cast, is a place or fights with a name. Somebody who has flown off counts as
+        /// if they were here, so that no flight waits for them for ever.
+        /// </summary>
         private Vec3d Target(string what)
         {
             int foe = Named(what);
-            return foe >= 0 ? Battle.Fighters[foe].position : At(what);
+            return foe >= 0 ? Battle.Fighters[foe].position
+                : Cast.Find(what) < 0 && _teller.Play.Where(what) == null && _teller.Play.Who(what) != null ? _session.Position : At(what);
         }
 
         private int Named(string name)

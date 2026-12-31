@@ -396,12 +396,12 @@ checkpoint
 sokolov: Two minutes. Your watches, please.
 = Dos minutos. Los relojes, por favor.
 if worst.you
-goal: Bomb the mast on the big island by six o'clock
-= Bombardea el mástil de la isla grande antes de las seis
+goal: Bomb the mast on the big island
+= Bombardea el mástil de la isla grande
 task wrecked tall
 else
-goal: Bomb the mast on the small island by six o'clock
-= Bombardea el mástil de la isla pequeña antes de las seis
+goal: Bomb the mast on the small island
+= Bombardea el mástil de la isla pequeña
 task wrecked small
 end
 hint: Hold BOMB and let go when the ring is over the mast.

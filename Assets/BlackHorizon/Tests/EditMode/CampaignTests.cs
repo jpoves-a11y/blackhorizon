@@ -119,6 +119,12 @@ brief: Now.
 fly
 goal: Fly on.
 = Sigue.
+on lost ada
+set mourned = 1
+end
+on done
+set proud = 1
+end
 wait 2
 choice 6
 ask: Which way?
@@ -341,6 +347,7 @@ end
 
             _campaign.Skip();
             Assert.That(_campaign.Page, Is.EqualTo(PageKind.Choice), "what has to be decided is still asked");
+            Assert.That(_campaign.Facts.Is("mourned"), Is.False, "nothing has gone wrong in it");
             _campaign.Choose(0);
             Assert.That(_campaign.Show().text, Is.EqualTo("Home."));
             Assert.That(_campaign.Facts.Is("left") && _campaign.Facts.Is("flown"), Is.True);
@@ -361,6 +368,7 @@ end
             _campaign.Skip();
             _campaign.Choose(1);
             Assert.That(_campaign.Save.label, Is.EqualTo("first/back"));
+            Assert.That(_campaign.Facts.Is("proud"), "what was still to come has happened");
 
             save.label = "first/something_else";
             Create(save);

@@ -279,14 +279,35 @@ namespace BlackHorizon.Gameplay
             Revision++;
         }
 
-        /// <summary>The player does without this flight. Returns where the story goes on inside of it, so that nothing that has to be decided is left out.</summary>
-        public Strand Leave()
+        /// <summary>What a flight waits for that nobody wants to happen.</summary>
+        private static readonly string[] Mishaps = { "lost", "hurt", "time", "leaks", "seen", "locked", "shot" };
+
+        /// <summary>Whether the block of an event only runs when something goes wrong.</summary>
+        internal static bool IsMishap(Step on) => Array.IndexOf(Mishaps, on.Words[0]) >= 0;
+
+        /// <summary>
+        /// The player does without the rest of this flight. Returns everything in it that has not happened yet, one part after the other, so that
+        /// nothing that has to be decided or remembered is left out.
+        /// </summary>
+        public List<Strand> Leave()
         {
-            Strand rest = _main?.strand;
-            if (_main?.choice != null)
+            var rest = new List<Strand>();
+            foreach (Course c in _courses)
             {
-                // It has been asked, but not answered yet.
-                Storyteller.Go(rest, rest.At - 1);
+                rest.Add(Rest(c));
+            }
+
+            foreach (Event e in _events)
+            {
+                if (!IsMishap(e.step))
+                {
+                    rest.Add(new Strand(e.start, e.step.To));
+                }
+            }
+
+            if (_main != null)
+            {
+                rest.Add(Rest(_main));
             }
 
             Forget();
@@ -295,6 +316,17 @@ namespace BlackHorizon.Gameplay
             _stage = Stage.Usual;
             Apply();
             return rest;
+        }
+
+        private static Strand Rest(Course course)
+        {
+            if (course.choice != null)
+            {
+                // It has been asked, but not answered yet.
+                Storyteller.Go(course.strand, course.strand.At - 1);
+            }
+
+            return course.strand;
         }
 
         /// <summary>The curtain falls, for example because the player goes back to the menu.</summary>
@@ -600,6 +632,55 @@ namespace BlackHorizon.Gameplay
                     Noted?.Invoke(step);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Goes through a flight line by line without flying it, whatever a line hangs on, and says which of them nobody could carry out. For the
+        /// test that reads the whole screenplay, and for whoever writes one.
+        /// </summary>
+        public List<string> Rehearse(Storyteller teller, Step flight)
+        {
+            var problems = new List<string>();
+            try
+            {
+                Prepare(teller, flight);
+            }
+            catch (FormatException e)
+            {
+                problems.Add(flight.At + ": " + e.Message);
+                return problems;
+            }
+
+            for (int i = _teller.Play.Labels[flight.Label] + 1; i < flight.To; i++)
+            {
+                Step step = _teller.Play.Steps[i];
+                string word = step.Words.Length > 0 ? step.Words[0] : "";
+                try
+                {
+                    if (step.Kind == StepKind.On)
+                    {
+                        Fulfilled(Watches(step.Words), 0);
+                    }
+                    else if (step.Kind == StepKind.Do && word != "fly" && word != "cut" && !IsPlan(step.Words))
+                    {
+                        if (word == "enemies" || word == "ace" || word == "drones")
+                        {
+                            Battle?.Fighters.Reset();
+                        }
+
+                        var course = new Course();
+                        Order(course, step.Words, step.At);
+                        Fulfilled(course.waits ?? (word == "task" ? _task : Array.Empty<Watch>()), 0);
+                    }
+                }
+                catch (Exception e) when (e is FormatException || e is IndexOutOfRangeException)
+                {
+                    problems.Add(step.At + ": " + e.Message);
+                }
+            }
+
+            Close();
+            return problems;
         }
 
         // ---- Radio and decisions -----------------------------------------------------------------------------------------------------

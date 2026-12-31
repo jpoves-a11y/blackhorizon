@@ -144,7 +144,7 @@ choice 18
 ask: The slow one, or the two in front?
 = ¿El que va despacio o los dos de delante?
 > [trust.mercer >= 15] "Match, take the two in front. I'll stay with Anvil."
-= «Cerilla, llévate a los dos de delante. Yo me quedo con Yunque.»
+= «Cerilla, a por los dos de delante. Yo, con Yunque.»
 ~ He will do it, because it is you who asks.
 = Lo hará, porque se lo pides tú.
 locked: For that he would have to trust you more.
