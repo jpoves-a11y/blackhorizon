@@ -16,7 +16,7 @@ display on
 add voss kestrel beside you 190,-42,14
 add mercer kestrel beside you 125,72,4
 add vesna korshun beside you 250,-160,20
-add sokolov korshun beside you 330,-235,34
+add sokolov korshun beside you 430,-190,52
 goal: Fly straight ahead
 = Vuela recto
 hint: One thumb on the joystick is enough. Let go, and you keep your course.

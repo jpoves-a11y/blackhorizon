@@ -33,6 +33,7 @@ namespace BlackHorizon.Preview
     [JsonSerializable(typeof(CampaignSave))]
     [JsonSerializable(typeof(StoryPage))]
     [JsonSerializable(typeof(StoryBook))]
+    [JsonSerializable(typeof(VoiceIndex))]
     internal partial class Json : JsonSerializerContext
     {
     }
@@ -94,6 +95,7 @@ namespace BlackHorizon.Preview
         private static TreeTile _tile;
         private static Campaign _campaign;
         private static int _storySaves;
+        private static bool _storyHeld;
 
         public static void Main()
         {
@@ -163,6 +165,7 @@ namespace BlackHorizon.Preview
             Screenplay play = ScreenplayReader.Read(names, texts, out string[] problems);
             _campaign = new Campaign(_session, play, Read(save, Json.Default.CampaignSave) ?? new CampaignSave(), _words);
             _campaign.Saved += () => _storySaves++;
+            _campaign.Narration.GoesOn = _settings.storyGoesOn;
             return string.Join("\n", problems);
         }
 
@@ -177,6 +180,7 @@ namespace BlackHorizon.Preview
                 case "back": _campaign.GoBack(what); break;
                 case "leave": _campaign.Leave(); break;
                 case "next": _campaign.Next(); break;
+                case "tap": _campaign.Tap(); break;
                 case "choose": _campaign.Choose(int.Parse(what)); break;
                 case "retry": _campaign.Retry(); break;
                 case "skip": _campaign.Skip(); break;
@@ -186,6 +190,27 @@ namespace BlackHorizon.Preview
             WriteStory();
         }
 
+        /// <summary>The name of the voice that is to be heard now.</summary>
+        [JSExport]
+        internal static string StorySays() => _campaign.Narration.Says;
+
+        /// <summary>What has been spoken in the language of the player, or nothing.</summary>
+        [JSExport]
+        internal static void LoadVoices(string index)
+        {
+            VoiceIndex voices = Read(index, Json.Default.VoiceIndex);
+            _campaign.Voices = voices == null ? null : new Voices(voices);
+        }
+
+        /// <summary>The player has opened a menu over the story, or the voices of this page are still on their way.</summary>
+        [JSExport]
+        internal static void HoldStory(bool held, bool waits)
+        {
+            _storyHeld = held;
+            _campaign.Narration.Waits = waits;
+        }
+
+        /// <summary>The page as it is now.</summary>
         [JSExport]
         internal static string StoryPageJson() => JsonSerializer.Serialize(_campaign.Show(), Json.Default.StoryPage);
 
@@ -271,13 +296,20 @@ namespace BlackHorizon.Preview
         }
 
         [JSExport]
-        internal static void ApplyOptions(int quality, int frameRate, double master, double engine, double effects, bool firstFlightDone)
+        internal static void ApplyOptions(int quality, int frameRate, double master, double engine, double effects, double voices, bool goesOn, bool firstFlightDone)
         {
             _settings.quality = (QualityTier)quality;
             _settings.frameRate = frameRate;
             _settings.masterVolume = master;
             _settings.engineVolume = engine;
             _settings.effectsVolume = effects;
+            _settings.voiceVolume = voices;
+            _settings.storyGoesOn = goesOn;
+            if (_campaign != null)
+            {
+                _campaign.Narration.GoesOn = goesOn;
+            }
+
             _settings.firstFlightDone = firstFlightDone;
             _settings.Sanitise();
         }
@@ -420,7 +452,7 @@ namespace BlackHorizon.Preview
                 gravity = new Vec3d(gravityX, gravityY, gravityZ),
                 hardware = new HardwareInput { pitch = pitch, roll = roll, yaw = yaw, throttleRate = throttle, brake = brake, cannon = cannon, bomb = bomb },
             }, dt);
-            if (!_session.Paused)
+            if (!_storyHeld)
             {
                 _campaign?.Update(dt);
             }
@@ -544,6 +576,11 @@ namespace BlackHorizon.Preview
                 State[StoryAt + 5] = (float)m.GaugeValue;
                 State[StoryAt + 6] = m.Frozen ? 1 : 0;
                 State[StoryAt + 7] = _storySaves;
+                Narration n = _campaign.Narration;
+                State[StoryAt + 8] = n.Letters;
+                State[StoryAt + 9] = n.Lips;
+                State[StoryAt + 10] = n.Number;
+                State[StoryAt + 11] = (float)n.Heard;
             }
         }
 

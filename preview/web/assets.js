@@ -2,11 +2,14 @@
 
 import * as G from './gl.js';
 
+/** These are only fetched once the story comes to them. */
+const LATER = /^(art\/(faces|pictures)|voices|films)\//;
+
 export class Files {
   constructor(sizes, onProgress) {
     this.sizes = sizes;
     this.loaded = 0;
-    this.total = Object.values(sizes).reduce((a, b) => a + b, 0) || 1;
+    this.total = Object.entries(sizes).reduce((sum, [name, bytes]) => LATER.test(name) ? sum : sum + bytes, 0) || 1;
     this.onProgress = onProgress;
   }
 
@@ -36,6 +39,7 @@ export class Files {
   }
 
   done(name) {
+    if (LATER.test(name)) return;
     this.loaded += this.sizes[name] ?? 0;
     this.onProgress(Math.min(1, this.loaded / this.total));
   }

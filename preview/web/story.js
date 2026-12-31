@@ -1,21 +1,20 @@
 // The story on the screen: pages over the live picture, what is said and wanted in flight, and the book in which one can look things up. What
 // happens is decided by Campaign in the C# core. This only shows its pages and says when the player wants to go on.
 
-import { t } from './texts.js';
+import { t, language } from './texts.js';
 import { AT } from './game.js';
+import { Portrait, Stage } from './portrait.js';
 
 const $ = id => document.getElementById(id);
 // PageKind of the core.
-const KINDS = ['none', 'title', 'card', 'talk', 'choice', 'meet', 'learn', 'brief', 'flight', 'failed', 'report', 'fate', 'end'];
-const [NONE, TITLE, CARD, TALK, , MEET, LEARN, BRIEF, FLIGHT, FAILED, REPORT, FATE, END] = KINDS.keys();
+const KINDS = ['none', 'title', 'card', 'talk', 'choice', 'meet', 'learn', 'brief', 'flight', 'failed', 'report', 'fate', 'end', 'watch'];
+const [NONE, TITLE, CARD, TALK, CHOICE, MEET, LEARN, BRIEF, FLIGHT, FAILED, REPORT, FATE, END, WATCH] = KINDS.keys();
 /** These cover the picture, so nothing has to move behind them. */
 const COVERING = new Set([TITLE, CARD, REPORT, FATE, END]);
 const GAUGES = ['', 'task', 'seen', 'clock', 'signal'];       // GaugeKind of the core.
 const CLOCK = 3;
-const LETTERS = 64;             // Letters written in a second.
 const AT_LEAST = 0.35;          // Nobody has read a page before that: it was a tap for the one before.
 const COVERS = 65536;           // Metres from edge to edge of the picture of the map.
-const HELMETS = ['white', 'blue', 'red', 'green', 'yellow'];
 
 function el(tag, name = '', ...inside) {
   const e = document.createElement(tag);
@@ -38,10 +37,16 @@ export class Story {
   #saves = 0;
   #tab = 'story';
   #chosen = null;
+  #held = false;
+  #waits = false;
+  #voice = 0;
+  #single = null;
 
-  /** `faces` are the names of the portraits there are, `show(screen)` changes the screen and `keep()` saves. */
-  constructor({ game, sound, faces, show, keep }) {
-    Object.assign(this, { game, bridge: game.bridge, sound, faces, show, keep });
+  /** `faces` draws the people, `show(screen)` changes the screen and `keep()` saves. `goesOn` says whether pages turn by themselves, and `setGoesOn` changes that. */
+  constructor({ game, sound, faces, show, keep, goesOn, setGoesOn }) {
+    Object.assign(this, { game, bridge: game.bridge, sound, faces, show, keep, goesOn, setGoesOn });
+    this.stage = new Stage($('people'), faces);
+    $('goeson').addEventListener('click', e => { e.stopPropagation(); this.setGoesOn(!this.goesOn()); this.#light(); });
     $('page').addEventListener('click', () => this.tap());
     $('scenemenu').addEventListener('click', e => { e.stopPropagation(); this.show('menu'); });
     addEventListener('keydown', e => {
@@ -56,7 +61,7 @@ export class Story {
   get on() { return this.#kind !== NONE; }
   get flying() { return this.#kind === FLIGHT; }
   /** Scenes one may leave out: whatever has nothing to decide and nothing to fly. */
-  get skippable() { return [TALK, CARD, MEET, LEARN].includes(this.#kind); }
+  get skippable() { return [TALK, CARD, MEET, LEARN, WATCH].includes(this.#kind); }
   /** The picture behind the page does not have to be drawn again. */
   get covered() { return this.#still > 2; }
 
@@ -65,8 +70,35 @@ export class Story {
     this.update(0);
   }
 
+  /** Fetches what has been spoken in the language of the player. Until then, and without it, one only reads. */
+  async listen(open) {
+    const folder = `voices/${language}`;
+    this.folder = folder;
+    this.sound.setVoices(null);
+    this.bridge.LoadVoices('');
+    const index = await open(`${folder}/Voices.json`).catch(() => '');
+    if (this.folder !== folder || !index) return;               // Somebody has changed the language meanwhile, or there are none.
+    this.sound.setVoices(JSON.parse(index), folder);
+    this.bridge.LoadVoices(index);
+  }
+
+  /** While a menu lies over the page, nobody goes on speaking. */
+  hold(held) {
+    this.#held = held;
+    this.#wait();
+  }
+
+  #wait() {
+    this.bridge.HoldStory(this.#held, this.#waits);
+    if (this.#held) {
+      this.sound.voice('');
+      this.#voice = 0;
+    }
+  }
+
   /** Back from the menu to where one was. */
   resume() {
+    this.hold(false);
     this.bridge.Pause(COVERING.has(this.#kind) || this.#kind === FAILED);
     this.show(this.flying ? 'flight' : 'scene');
   }
@@ -77,8 +109,8 @@ export class Story {
 
   /** A tap on the page finishes the line that is being written, and the next one turns the page. */
   tap() {
-    if (this.#typed) this.#write(Infinity);
-    else if (this.#age > AT_LEAST && this.#page && !$('page').querySelector('.lead') && !this.#page.answers.length) this.tell('next');
+    if (this.#kind === WATCH && this.#age > AT_LEAST) this.tell('next');
+    else this.tell('tap');
   }
 
   /** Once a frame, after the core. */
@@ -91,8 +123,18 @@ export class Story {
     }
     this.#age += dt;
     if (state[at] !== this.#kind || state[at + 1] !== this.#revision || !this.#page) this.#turn(JSON.parse(this.bridge.StoryPageJson()));
-    if (this.#typed) this.#write(this.#typed.at + dt * LETTERS);
-    const [, , share, dark, gauge, value, frozen] = state.subarray(at, at + 8), hurry = document.querySelectorAll('#telling .hurry i');
+    if (!this.on) return;
+    const [, , share, dark, gauge, value, frozen, , letters, lips, voice, heard] = state.subarray(at, at + 12), hurry = document.querySelectorAll('#telling .hurry i');
+    if (this.#typed) this.#write(letters);
+    if (this.#waits !== this.sound.expect(this.#page.voices)) {
+      this.#waits = !this.#waits;
+      this.#wait();
+    }
+    // The core says who is to be heard, and from which moment on. After a menu that is in the middle of a line.
+    if (voice !== this.#voice && !this.#held && this.sound.voice(voice ? this.bridge.StorySays() : '', heard)) this.#voice = voice;
+    const letter = String.fromCharCode(lips || 120);
+    this.stage.update(dt, letter);
+    this.#single?.update(dt, letter, this.#single.speaks);
     for (const bar of hurry) bar.style.transform = `scaleX(${share})`;
     $('fade').style.opacity = this.flying ? dark : 0;
     this.#still = COVERING.has(this.#kind) || (this.flying && frozen) ? this.#still + 1 : 0;
@@ -107,11 +149,16 @@ export class Story {
     this.#revision = state[AT.story + 1];
     this.#page = p;
     this.sound.setSong(p.music);
+    this.#waits = this.sound.expect(p.voices);
+    this.#wait();
     for (const name of p.sounds) this.sound.page(name);
     $('news').textContent = p.news || $('news').textContent;
     $('news').classList.toggle('show', !!p.news);
+    this.stage.show(p.stage);
     if (!this.on) {
-      this.#typed = null;
+      this.#typed = this.#single = null;
+      this.sound.voice('');
+      this.#voice = 0;
       box.replaceChildren();
       this.show('ended');
       return;
@@ -128,14 +175,16 @@ export class Story {
     if (box.dataset.key === key && look !== NONE) {
       return;                   // Only the news has changed.
     }
-    const same = box.dataset.who === p.who && box.dataset.kind === KINDS[look];
     Object.assign(box.dataset, { key, who: p.who, kind: KINDS[look] });
     box.className = p.side;
-    box.classList.toggle('same', same);
+    box.classList.toggle('peopled', !this.stage.empty);
     box.hidden = look === NONE;
+    $('telling').dataset.kind = KINDS[look];
+    this.#light();
     this.#age = 0;
     this.#typed = null;
-    const make = { [TITLE]: this.#title, [CARD]: this.#card, [TALK]: this.#talk, [KINDS.indexOf('choice')]: this.#choice, [MEET]: this.#meet, [LEARN]: this.#learn,
+    if (!this.flying || introduced) this.#single = null;
+    const make = { [TITLE]: this.#title, [CARD]: this.#card, [TALK]: this.#talk, [CHOICE]: this.#choice, [MEET]: this.#meet, [LEARN]: this.#learn,
       [BRIEF]: this.#brief, [FAILED]: this.#failed, [REPORT]: this.#report, [FATE]: this.#fate, [END]: this.#end }[look];
     box.replaceChildren(...(make ? make.call(this, p).filter(Boolean) : []));
     box.querySelector('.lead')?.focus({ preventScroll: true });
@@ -147,9 +196,7 @@ export class Story {
 
   #card(p) { return [el('h2', '', p.text), this.#more()]; }
 
-  #talk(p) {
-    return [p.where && el('p', 'where', p.where), this.#face(p.who, p.helmet), el('div', 'words', this.#speaker(p), this.#type(p.text))];
-  }
+  #talk(p) { return [p.where && el('p', 'where', p.where), el('div', 'words', this.#speaker(p), this.#type(p.text))]; }
 
   #speaker(p) { return p.name && el('p', 'name', p.name, p.mood && el('i', '', p.mood)); }
 
@@ -171,7 +218,7 @@ export class Story {
   }
 
   #meet(p) {
-    return [el('div', 'colour'), this.#face(p.who, p.helmet), el('div', 'words', el('h2', '', p.name), p.call && el('p', 'call', p.call), p.role && el('p', 'role', p.role), el('p', 'says', p.text)),
+    return [el('div', 'colour'), this.#face(p, false), el('div', 'words', el('h2', '', p.name), p.call && el('p', 'call', p.call), p.role && el('p', 'role', p.role), el('p', 'says', p.text)),
       this.#more()];
   }
 
@@ -180,7 +227,7 @@ export class Story {
   }
 
   #brief(p) {
-    return [el('p', 'where', p.title), this.#chart(p.marks, p.start), this.#face(p.who, p.helmet), el('div', 'words', this.#speaker(p), this.#type(p.text)),
+    return [el('p', 'where', p.title), this.#chart(p.marks, p.start), this.#face(p, true), el('div', 'words', this.#speaker(p), this.#type(p.text)),
       p.last && button('lead', t('story.fly'), () => this.tell('next'))];
   }
 
@@ -195,7 +242,7 @@ export class Story {
       p.changed.length && el('h3', '', t('story.remember')), list(p.changed, 'changed')), button('lead', t('story.next'), () => this.tell('next'))];
   }
 
-  #fate(p) { return [this.#face(p.who, p.helmet), el('div', 'words', this.#speaker(p), this.#type(p.text))]; }
+  #fate(p) { return [this.#face(p, false), el('div', 'words', this.#speaker(p), this.#type(p.text))]; }
 
   #end(p) {
     return [el('div', 'words', el('p', 'count', p.role), el('h2', '', p.name), el('p', '', p.text), button('lead', t('story.closeBook'), () => this.tell('next')))];
@@ -203,24 +250,27 @@ export class Story {
 
   #more() { return el('i', 'more'); }
 
-  #face(who, helmet) {
-    const name = who === 'you' ? `you_${HELMETS[helmet] ?? HELMETS[0]}` : who;
-    if (!this.faces.has(name)) return '';
-    const face = el('img', who === 'you' ? 'face mine' : 'face');
-    Object.assign(face, { src: `art/faces/${name}.webp`, alt: '', draggable: false });
-    return face;
+  /** Somebody who is alone on a page. The picture goes on moving from one page to the next. */
+  #face({ portrait, face }, speaks) {
+    if (!this.faces.has(portrait)) return '';
+    if (this.#single?.name !== portrait) this.#single = new Portrait(this.faces, portrait, face);
+    Object.assign(this.#single, { mood: face, speaks });
+    return this.#single.canvas;
   }
+
+  /** The button that lets the pages turn by themselves, or not. */
+  #light() { $('goeson').setAttribute('aria-pressed', !!this.goesOn()); }
 
   /** The whole text is there from the beginning, only unseen, so that no word jumps to the next line. */
   #type(text) {
     const seen = el('span'), rest = el('span', 'rest', text);
-    this.#typed = { seen, rest, text, at: 0 };
+    this.#typed = { seen, rest, text };
+    $('page').classList.remove('written');
     return el('p', 'line', seen, rest, this.#more());
   }
 
   #write(at) {
-    const { seen, rest, text } = this.#typed, n = Math.min(text.length, Math.floor(at));
-    this.#typed.at = at;
+    const { seen, rest, text } = this.#typed, n = Math.min(text.length, at);
     if (seen.textContent.length !== n) {
       seen.textContent = text.slice(0, n);
       rest.textContent = text.slice(n);
@@ -255,7 +305,8 @@ export class Story {
     if (says && $('radio').dataset.text !== p.who + p.text) {
       $('radio').dataset.text = p.who + p.text;
       $('radio').className = `show ${p.side}`;
-      $('radio').replaceChildren(...[this.#face(p.who, p.helmet), el('div', '', p.name && el('b', '', p.name), el('p', '', p.text))].filter(Boolean));
+      if (!this.faces.has(p.portrait)) this.#single = null;
+      $('radio').replaceChildren(...[this.#face(p, true), el('div', '', p.name && el('b', '', p.name), el('p', '', p.text))].filter(Boolean));
     }
     if (!asked) $('asked').replaceChildren();
     else if (!$('asked').childElementCount) $('asked').replaceChildren(el('p', '', p.text), this.#answers(p));
@@ -380,7 +431,7 @@ export class Story {
 
   #people(b) {
     if (!b.people.length) return [el('p', '', t('story.nobodyYet'))];
-    return b.people.map(p => el('article', p.side, this.#face(p.id, b.helmet) || el('span', 'noface', p.name[0]), el('div', '',
+    return b.people.map(p => el('article', p.side, this.faces.still(p.portrait) || el('span', 'noface', p.name[0]), el('div', '',
       el('h3', '', p.name, p.call && p.call !== p.name && el('i', '', p.call)), el('p', 'label', p.role),
       p.feeling && el('p', `feeling w${p.warmth + 2}`, p.feeling), ...p.about.map(a => el('p', '', a)))));
   }

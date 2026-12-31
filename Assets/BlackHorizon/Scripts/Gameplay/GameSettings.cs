@@ -34,6 +34,9 @@ namespace BlackHorizon.Gameplay
         public double masterVolume = 0.8;
         public double engineVolume = 1.0;
         public double effectsVolume = 1.0;
+        public double voiceVolume = 1.0;
+        /// <summary>A page of the story goes on by itself once everything on it has been said.</summary>
+        public bool storyGoesOn = true;
         public bool guidance = true;
         public bool firstFlightDone;
         /// <summary>How hard the opponents make it.</summary>
@@ -73,6 +76,7 @@ namespace BlackHorizon.Gameplay
             masterVolume = Volume(masterVolume, 0.8);
             engineVolume = Volume(engineVolume, 1);
             effectsVolume = Volume(effectsVolume, 1);
+            voiceVolume = Volume(voiceVolume, 1);
         }
 
         private static double Volume(double v, double fallback) => double.IsNaN(v) ? fallback : SimMath.Clamp01(v);

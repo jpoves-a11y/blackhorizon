@@ -9,6 +9,7 @@ import { Sound } from './sound.js';
 import { Input } from './input.js';
 import { Fingers } from './fingers.js';
 import { Story } from './story.js';
+import { Faces } from './portrait.js';
 import { useTexts, speak, t, number, language } from './texts.js';
 
 const $ = id => document.getElementById(id);
@@ -25,7 +26,7 @@ const LEVELS = ['easy', 'normal', 'hard'];                       // Difficulty
 const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
 const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer level for each fixed quality.
 
-let bridge, game, renderer, settings, story;
+let bridge, game, renderer, settings, story, files;
 let screenName = 'loading', back = null, plan = { start: 0, hour: 17, weather: 0, guided: false };
 let turned = false, unit = 1, size = { w: 0, h: 0 }, box = { left: 0, top: 0 };
 let last = 0, clock = 0, due = null, lesson = 0;
@@ -118,8 +119,10 @@ function save() {
 /** 0 follows the browser, 1 is English, 2 Spanish, as in LanguageChoice of the core. */
 function setLanguage(choice) {
   settings.language = choice;
+  const before = language;
   speak(bridge.SetLanguage(choice, navigator.language ?? ''));
   repaint();
+  if (story && language !== before) story.listen(name => files.text(name));
 }
 
 function repaint() {
@@ -239,6 +242,7 @@ function rows(list, figures) {
 function pause() {
   bridge.Pause(true);
   save();
+  if (story.on) story.hold(true);
   const told = story.on, flying = !told || story.flying, buttons = [['pause.resume', resume]];
   if (flying) buttons.push([told ? 'story.lastPlace' : 'pause.again', again]);
   else if (story.skippable) buttons.push(['story.skip', () => { story.resume(); story.tell('hurry'); }]);
@@ -255,6 +259,7 @@ function arrange() {
 
 function again() {
   bridge.Restart();
+  story.hold(false);
   due = null;
   show('flight', null);
 }
@@ -354,8 +359,9 @@ function apply() {
   bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.keepTurning, c.landingHelp, c.groundGuard, c.haptics);
   bridge.ApplyDisplay(settings.display.detail, settings.display.transparency);
   bridge.ApplyDifficulty(settings.difficulty);
-  bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.firstFlightDone);
-  sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume });
+  bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.voiceVolume, settings.storyGoesOn,
+    settings.firstFlightDone);
+  sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume, voice: settings.voiceVolume });
   save();
 }
 
@@ -419,6 +425,7 @@ function wire() {
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
   slider('effects', settings, 'effectsVolume');
+  slider('voices', settings, 'voiceVolume');
   for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['turning', 'keepTurning'], ['landing', 'landingHelp'], ['guard', 'groundGuard']]) {
     $(id).checked = settings.controls[key];
     $(id).onchange = e => { settings.controls[key] = e.target.checked; apply(); };
@@ -539,7 +546,7 @@ async function boot(kept = {}) {
   try {
     layout();
     const saved = kept.settings ? kept : load();
-    const files = await Files.open(share => { $('progress').style.width = `${share * 100}%`; });
+    files = await Files.open(share => { $('progress').style.width = `${share * 100}%`; });
     const texts = await files.text('data/texts.json');
     useTexts(texts);
     let choice = 0;
@@ -549,7 +556,7 @@ async function boot(kept = {}) {
 
     renderer = new Renderer(canvas);
     const started = loadLibrary('shaders/').then(library => G.startPrograms(buildSources(library)));
-    const screenplay = files.json('data/story.json');
+    const screenplay = files.json('data/story.json'), faces = files.json('data/Faces.json');
     const [aircraft, rig, weapons] = await Promise.all(['kestrel', 'kestrel_rig', 'weapons'].map(name => files.text(`data/${name}.json`)));
     const [textures, models, blob, core] = await Promise.all([
       loadTextures(renderer.gl, files), files.json('art/models.json'), files.raw('art/models.txt'),
@@ -571,7 +578,8 @@ async function boot(kept = {}) {
     setLanguage(settings.language);
     const { names, texts: lines } = await screenplay, wrong = bridge.LoadStory(names, lines, saved.story ?? '');
     if (wrong) console.error(wrong);
-    story = new Story({ game, sound, faces: files.names('art/faces/'), show: tell, keep: save });
+    story = new Story({ game, sound, faces: new Faces(await faces), show: tell, keep: save, goesOn: () => settings.storyGoesOn, setGoesOn: on => { settings.storyGoesOn = on; apply(); } });
+    story.listen(name => files.text(name));
     story.place(unit, size.h);
     wire();
     repaint();

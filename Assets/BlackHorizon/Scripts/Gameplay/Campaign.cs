@@ -45,6 +45,8 @@ namespace BlackHorizon.Gameplay
         private double _clock;
         private string _music = "";
         private string _picture = "";
+        private Voices _voices;
+        private object _read;
         private Phrase _news;
         private double _newsAge;
         private int _revision;
@@ -87,8 +89,11 @@ namespace BlackHorizon.Gameplay
         /// <summary>What has been spoken in the language of the player, or nothing. On the radio a line then takes as long as its voice.</summary>
         public Voices Voices
         {
-            set => _mission.Voices = value;
+            set => _mission.Voices = _voices = value;
         }
+
+        /// <summary>Whoever reads the page to the player.</summary>
+        public Narration Narration { get; } = new Narration();
 
         private string Text(Phrase phrase) => phrase == null ? "" : _teller.Fill(phrase, _texts.Language);
 
@@ -458,9 +463,17 @@ namespace BlackHorizon.Gameplay
             Open(next);
         }
 
-        /// <summary>Seconds on the clock of the player. Call it once a frame, after the session.</summary>
+        /// <summary>
+        /// Seconds on the clock of the player. Call it once a frame, after the session, except while the player has opened a menu. A page that
+        /// covers the picture goes on while the session stands still behind it.
+        /// </summary>
         public void Update(double real)
         {
+            if (Narration.Update(real))
+            {
+                Next();
+            }
+
             if (_news != null && (_newsAge += real) > NewsSeconds)
             {
                 _news = null;
@@ -485,6 +498,49 @@ namespace BlackHorizon.Gameplay
                 case PageKind.Flight when _mission.State == MissionState.Failed:
                     Turn(PageKind.Failed);
                     break;
+            }
+        }
+
+        /// <summary>
+        /// The player taps anywhere on the page. That writes the rest of what is being said, or it goes on. Where something has to be decided or
+        /// begins, only a button does that.
+        /// </summary>
+        public void Tap()
+        {
+            if (Narration.Tap() && Rest() >= 0)
+            {
+                Next();
+            }
+        }
+
+        // How long a page stays after its last word, or less than 0 if it waits for the player.
+        private double Rest()
+        {
+            switch (Page)
+            {
+                case PageKind.Title: return 1.6;
+                case PageKind.Card: return 1.5;
+                case PageKind.Talk: return 0.5;
+                case PageKind.Meet: return 1.1;
+                case PageKind.Learn: return 1.6;
+                case PageKind.Fate: return 1.0;
+                case PageKind.Brief when _line < _mission.Briefing.Count - 1: return 0.6;
+                case PageKind.Flight when _mission.Introduced != null: return 1.1;
+                default: return -1;
+            }
+        }
+
+        // What the page is about. As long as that stays the same, whoever reads it does not begin again.
+        private object Subject()
+        {
+            switch (Page)
+            {
+                case PageKind.None: return null;
+                case PageKind.Title:
+                case PageKind.Report: return (Page, _chapter);
+                case PageKind.Brief: return _mission.Briefing[_line];
+                case PageKind.Flight: return (object)_mission.Introduced ?? (object)_mission.Choice ?? _mission.Says;
+                default: return (Page, _step);
             }
         }
 
@@ -649,6 +705,13 @@ namespace BlackHorizon.Gameplay
                     Narrate(page, ending.Text);
                     page.role = string.Format(_texts["story.endings"], Save.endings.Length, Play.Endings.Count);
                     break;
+            }
+
+            object subject = Subject();
+            if (!Equals(subject, _read))
+            {
+                _read = subject;
+                Narration.Begin(page, _voices, Rest());
             }
 
             return page;

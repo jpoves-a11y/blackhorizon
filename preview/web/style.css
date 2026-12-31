@@ -129,7 +129,7 @@ dd { text-align: right; font-weight: 500; }
 
 /* --- The story: pages over the live picture ------------------------------------------------------------------------------------------------ */
 
-#telling { position: absolute; inset: 0; pointer-events: none; font-size: clamp(15px, 4.5cqh, 27px); line-height: 1.35; --night: 7 10 13; --pulp: #f3bd12; --side: var(--ink); }
+#telling { position: absolute; inset: 0; pointer-events: none; font-size: clamp(15px, 4.5cqh, 27px); line-height: 1.35; --night: 7 10 13; --pulp: #f3bd12; --side: var(--ink); --bar: max(34px, 9cqh); }
 #telling > * { position: absolute; }
 #telling h2 { text-wrap: balance; }
 .aeris { --side: #8fd6e8; }
@@ -138,14 +138,27 @@ dd { text-align: right; font-weight: 500; }
 .civitas { --side: #ff8d50; }
 #fade { inset: 0; background: #000; opacity: 0; }
 
+/* The people in the scene. How they move while they breathe and speak comes from portrait.js. */
+#people { inset: 0; overflow: hidden; }
+#people::before { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(0deg, rgb(var(--night) / .9) 4cqh, rgb(var(--night) / .55) 34%, rgb(var(--night) / 0) 70%); transition: opacity .3s; }
+#telling:is([data-kind=talk], [data-kind=choice], [data-kind=brief], [data-kind=failed]) #people::before { opacity: 1; }
+.face { transform-origin: 50% 100%; }
+canvas.face { opacity: 0; transition: opacity .2s; }
+canvas.face.there { opacity: 1; }
+#people .face { position: absolute; bottom: 0; left: calc(var(--l) - 2cqw); height: 98cqh; transition: opacity .24s, filter .24s, translate .24s; animation: enter .26s ease-out; }
+#people .face.right { left: auto; right: calc(var(--r) - 2cqw); animation-name: enterright; }
+#people .face.quiet { filter: brightness(.46) saturate(.8); }
+#people .face.gone { opacity: 0; translate: -3cqw 0; }
+#people .face.right.gone { translate: 3cqw 0; }
+@keyframes enter { from { translate: -5cqw 0; } }
+@keyframes enterright { from { translate: 5cqw 0; } }
+
 #page { inset: 0; pointer-events: auto; cursor: pointer; overflow: hidden; }
 #page > * { position: absolute; }
-#page .where { left: calc(var(--l) + 4cqw); top: calc(var(--t) + 9.5cqh); font-weight: 500; font-size: .86em; letter-spacing: .02em; color: var(--ink); text-shadow: 0 1px 6px rgb(var(--night)); }
-#page .face { left: calc(var(--l) + 2cqw); bottom: 0; height: 82cqh; width: auto; pointer-events: none; }
-#page .face.mine { left: auto; right: calc(var(--r) + 2cqw); }
-#page .words { left: calc(var(--l) + 15cqw); right: calc(var(--r) + 15cqw); bottom: calc(var(--b) + 6cqh); min-height: 31cqh; }
-#page .face ~ .words { left: calc(var(--l) + 3cqw + 62cqh); right: calc(var(--r) + 7cqw); }
-#page .face.mine ~ .words { left: calc(var(--l) + 7cqw); right: calc(var(--r) + 3cqw + 62cqh); }
+#page .where { left: calc(var(--l) + 4cqw); top: var(--t); height: var(--bar); display: flex; align-items: center; font-weight: 500; font-size: .86em; letter-spacing: .02em; color: var(--ink); }
+#page .face { left: calc(var(--l) + 1cqw); bottom: 0; height: 86cqh; pointer-events: none; }
+#page .words { left: calc(var(--l) + 15cqw); right: calc(var(--r) + 15cqw); bottom: calc(var(--b) + 5cqh); min-height: 27cqh; }
+#page .face ~ .words { left: calc(var(--l) + 2cqw + 64cqh); right: calc(var(--r) + 7cqw); }
 #page .name { font: 600 1.5em/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--side); margin-bottom: .22em; }
 #page .name i { font: 400 .62em/1 Barlow, sans-serif; color: var(--soft); margin-left: .7em; }
 #page .line { font-size: 1.2em; }
@@ -158,12 +171,11 @@ dd { text-align: right; font-weight: 500; }
 @keyframes appear { from { opacity: 0; } }
 
 /* A film: bars above and below, and the words where the picture gets dark. */
-#page:is([data-kind=talk], [data-kind=choice], [data-kind=brief], [data-kind=failed]) { background: linear-gradient(0deg, rgb(var(--night) / .96) 6cqh, rgb(var(--night) / .8) 30%, rgb(var(--night) / 0) 66%), linear-gradient(180deg, rgb(var(--night)) 7cqh, transparent 7cqh); }
-#page:is([data-kind=talk], [data-kind=brief]):not(.same) .face { animation: come .3s ease-out; }
+#page:is([data-kind=talk], [data-kind=choice], [data-kind=brief], [data-kind=failed]) { background: linear-gradient(0deg, rgb(var(--night) / .92), rgb(var(--night) / .72) 24%, rgb(var(--night) / 0) 47%), linear-gradient(180deg, rgb(var(--night)) calc(var(--t) + var(--bar)), transparent 0); }
 
 #page .question { left: 50%; bottom: calc(var(--b) + 5cqh); transform: translateX(-50%); width: min(82cqw, 40em); }
 #page .question > p { font-size: 1.2em; font-weight: 500; text-align: center; margin-bottom: .7em; text-wrap: balance; }
-#page[data-kind=choice] { cursor: default; background: linear-gradient(0deg, rgb(var(--night) / .96), rgb(var(--night) / .74) 60%, rgb(var(--night) / .3)); }
+#page[data-kind=choice] { cursor: default; background: linear-gradient(0deg, rgb(var(--night) / .9), rgb(var(--night) / .6) 60%, rgb(var(--night) / .15)); }
 .answers { display: grid; gap: .4em; }
 .answers.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .answers button { padding: .5em 1em .55em; line-height: 1.22; background: rgb(242 240 234 / .12); border-left: 3px solid var(--pulp); border-radius: 0 3px 3px 0; }
@@ -179,7 +191,7 @@ dd { text-align: right; font-weight: 500; }
 /* The picture stands still, and somebody has a name. */
 #page[data-kind=meet] { background: linear-gradient(90deg, rgb(var(--night) / .2) 30%, rgb(var(--night) / .86) 52%); }
 #page .colour { inset: 0; background: var(--side); clip-path: polygon(0 0, 47% 0, 35% 100%, 0 100%); animation: come .22s ease-out; }
-#page[data-kind=meet] .face { left: calc(var(--l) + 3cqw); height: 96cqh; animation: come .32s ease-out; }
+#page[data-kind=meet] .face { left: calc(var(--l) + 1cqw); height: 98cqh; animation: enter .32s ease-out; }
 #page[data-kind=meet] .words, #page[data-kind=meet] .face ~ .words { left: 47cqw; right: calc(var(--r) + 5cqw); bottom: auto; top: 50%; transform: translateY(-50%); min-height: 0; }
 #page[data-kind=meet] h2 { font-size: clamp(38px, 15.5cqh, 100px); line-height: .9; text-transform: uppercase; }
 #page .call { font: 600 1.9em/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--side); margin-top: .25em; }
@@ -204,7 +216,7 @@ dd { text-align: right; font-weight: 500; }
 #page .paper h2 { margin: .5em 0 .3em; }
 #page .paper p { font-size: 1.08em; }
 #page .paper .stamp { display: inline-block; font: 600 1em/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #b3271c; border: 2px solid; padding: .22em .5em .26em; }
-#page .paper .count { font-size: .86em; margin-top: .9em; opacity: .7; }
+#page .paper .count { font-size: .86em; margin-top: .9em; color: #6b6354; }
 
 #page:is([data-kind=report], [data-kind=end], [data-kind=fate]) { background: #0b0d0f; cursor: default; }
 #page:is([data-kind=report], [data-kind=end]) .words { top: 50%; bottom: auto; transform: translateY(-50%); left: calc(var(--l) + 9cqw); right: calc(var(--r) + 26cqw); min-height: 0; }
@@ -255,7 +267,7 @@ dd { text-align: right; font-weight: 500; }
 #radio > div { padding: .4em .85em .5em; background: rgb(var(--night) / .68); border-left: 3px solid var(--side); border-radius: 0 3px 3px 0; }
 #radio b { display: block; font: 600 1em/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--side); }
 #radio p { font-weight: 500; }
-#radio .face { flex: none; align-self: flex-end; width: auto; height: 5.1em; margin-right: -.3em; }
+#radio .face { flex: none; align-self: flex-end; height: 5.8em; margin: -1em -.3em 0 0; }
 #asked { transform: translateX(-50%); pointer-events: auto; }
 #asked > p { font-weight: 500; font-size: 1.08em; text-align: center; text-wrap: balance; margin-bottom: .45em; text-shadow: 0 1px 5px rgb(0 0 0 / .9); }
 #asked .answers button { background: rgb(var(--night) / .8); }
@@ -263,10 +275,15 @@ dd { text-align: right; font-weight: 500; }
 
 #news { right: calc(var(--r) + 3cqw); top: calc(var(--t) + 19cqh); max-width: 34cqw; padding: .4em .9em .45em; background: rgb(var(--night) / .82); border-right: 3px solid #f3bd12; font-size: .95em; opacity: 0; transform: translateX(2cqw); transition: opacity .3s, transform .3s; }
 #news.show { opacity: 1; transform: none; }
-#scenemenu { display: none; right: calc(var(--r) + 10px); top: calc(var(--t) + 1cqh); min-height: 0; height: max(44px, 11cqh); padding: 0 1em; pointer-events: auto; color: var(--soft); font-size: .92em; }
-#stage.scene #scenemenu { display: block; }
-#page:is([data-kind=title], [data-kind=meet]) ~ #scenemenu { color: inherit; }
-#page[data-kind=title] ~ #scenemenu { color: #14110a; }
+#scenebar { display: none; right: calc(var(--r) + 6px); top: var(--t); height: var(--bar); }
+#stage.scene #scenebar { display: flex; }
+#scenebar button { position: relative; min-height: 0; height: 100%; padding: 0 .9em; background: none; pointer-events: auto; color: var(--soft); font-size: .92em; }
+/* A finger needs more room than the letters. */
+#scenebar button::after { content: ""; position: absolute; inset: 0 0 -12px; }
+#goeson::before { content: ""; display: inline-block; margin-right: .5em; border: .3em solid transparent; border-left: .48em solid; border-right: 0; }
+#goeson[aria-pressed=true] { color: var(--pulp); }
+#telling[data-kind=title] #scenebar button { color: #14110a; }
+#telling[data-kind=title] #goeson[aria-pressed=false] { opacity: .5; }
 
 /* --- The book ---------------------------------------------------------------------------------------------------------------------------------- */
 
@@ -297,7 +314,9 @@ dd { text-align: right; font-weight: 500; }
 #bookbody .chart { width: 100%; height: 41cqh; border-radius: 3px; margin-bottom: .7em; }
 #bookbody.people, #bookbody.proofs, #bookbody.endings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; align-content: start; }
 #bookbody.people article { display: flex; gap: .8em; }
-#bookbody .face, #bookbody .noface { flex: none; width: 5.2em; height: 6.5em; object-fit: cover; object-position: 50% 12%; background: linear-gradient(0deg, var(--side), transparent 130%); border-radius: 3px; }
+#bookbody .face, #bookbody .noface { flex: none; width: 5.2em; height: 6.5em; border-radius: 3px; }
+#bookbody .face { background-image: url(art/faces/Small.webp); background-color: color-mix(in srgb, var(--side) 42%, var(--ground)); }
+#bookbody .noface { background: linear-gradient(0deg, var(--side), transparent 130%); }
 #bookbody .noface { display: grid; place-items: center; font: 600 2.4em "Barlow Condensed", sans-serif; width: 2.17em; height: 2.7em; color: var(--ground); }
 #bookbody .feeling { font-weight: 500; }
 .feeling.w0 { color: #ff7a5c; } .feeling.w1 { color: #f0a58c; } .feeling.w3 { color: #a9d9a0; } .feeling.w4 { color: #8fe08a; }

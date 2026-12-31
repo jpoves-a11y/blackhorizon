@@ -49,6 +49,7 @@
   { "key": "settings.volume", "en": "Volume", "es": "Volumen" },
   { "key": "settings.engineVolume", "en": "Engine and wind", "es": "Motor y viento" },
   { "key": "settings.effectsVolume", "en": "Signals and effects", "es": "Señales y efectos" },
+  { "key": "settings.voiceVolume", "en": "Voices", "es": "Voces" },
   { "key": "settings.picture", "en": "Picture", "es": "Imagen" },
   { "key": "settings.low", "en": "Low", "es": "Baja" },
   { "key": "settings.medium", "en": "Medium", "es": "Media" },
@@ -342,5 +343,6 @@
   { "key": "story.leaveNote", "en": "It goes on where this scene or flight began.", "es": "Seguirá donde empezó esta escena o este vuelo." },
   { "key": "story.lastPlace", "en": "Back to the last safe place", "es": "Volver al último punto seguro" },
   { "key": "story.tap", "en": "Tap to go on", "es": "Toca para seguir" },
-  { "key": "story.menu", "en": "Menu", "es": "Menú" }
+  { "key": "story.menu", "en": "Menu", "es": "Menú" },
+  { "key": "story.auto", "en": "Auto", "es": "Auto" }
 ] }

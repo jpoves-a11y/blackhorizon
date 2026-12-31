@@ -55,6 +55,9 @@ namespace BlackHorizon.Story
             }
         }
 
+        /// <summary>Letters for the mouth in a second.</summary>
+        public int Beats => _index.beats;
+
         public VoiceLine Find(string id) => _lines.TryGetValue(id, out VoiceLine line) ? line : null;
 
         /// <summary>How long it takes to say this, or 0.</summary>

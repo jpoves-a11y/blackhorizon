@@ -3,6 +3,7 @@
     python3 preview/build.py            everything
     python3 preview/build.py web        only the page, scripts and shaders
     python3 preview/build.py art        only textures, models and sounds
+    python3 preview/build.py voices     only what is spoken in the story
     python3 preview/build.py runtime    only the C# core, compiled to WebAssembly
 
 Needs Python 3.10+ with numpy and pillow, ffmpeg, and for the runtime the .NET 10 SDK with the wasm-tools workload.
@@ -46,6 +47,7 @@ def web():
         shutil.copy(DATA / f, folder / Path(f).name)
     story = sorted((DATA / "Story").glob("*.txt"))
     (folder / "story.json").write_text(json.dumps({"names": [f.name for f in story], "texts": [f.read_text("utf-8") for f in story]}, ensure_ascii=False), "utf-8")
+    shutil.copy(ART / "Story/Faces/Faces.json", folder / "Faces.json")
     check_texts()
     folder = fresh("fonts")
     for f in ["Barlow-Regular.ttf", "Barlow-Medium.ttf", "BarlowCondensed-SemiBold.ttf", "Barlow-OFL.txt"]:
@@ -151,7 +153,7 @@ def art():
     shutil.copy(ART / "Story/Map.jpg", folder / "map.jpg")
     (folder / "faces").mkdir()
     for f in sorted((ART / "Story/Faces").glob("*.png")):
-        Image.open(f).save(folder / "faces" / f"{f.stem}.webp", quality=84, method=6)
+        Image.open(f).convert("RGBA").save(folder / "faces" / f"{f.stem}.webp", quality=80, alpha_quality=80, method=6)
     raw("models", (HERE / "assets/models.bin").read_bytes())
     shutil.copy(HERE / "assets/models.json", folder / "models.json")
     folder = fresh("sound")
@@ -159,6 +161,16 @@ def art():
         shutil.copy(f, folder / f.name)
     # Safari does not play Ogg Vorbis.
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(ART.parent / "Audio/Theme.ogg"), "-c:a", "libmp3lame", "-b:a", "128k", str(folder / "Theme.mp3")], check=True)
+
+
+def voices():
+    """What has been spoken for the story: one file for each chapter and language, and where every line is in it."""
+    folder = fresh("voices")
+    for language in sorted(f for f in (ART.parent / "Audio/Voices").iterdir() if f.is_dir()):
+        (folder / language.name).mkdir()
+        for f in sorted(language.iterdir()):
+            if f.suffix in (".mp3", ".json"):
+                shutil.copy(f, folder / language.name / f.name)
 
 
 def manifest():
@@ -169,7 +181,7 @@ def manifest():
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or ["web", "art", "runtime"]
+    wanted = sys.argv[1:] or ["web", "art", "voices", "runtime"]
     for step in wanted:
-        {"web": web, "art": art, "runtime": runtime}[step]()
+        {"web": web, "art": art, "voices": voices, "runtime": runtime}[step]()
     manifest()

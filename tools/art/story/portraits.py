@@ -1,10 +1,11 @@
 """Draws the faces that speak in the story: one sheet for each person, with everything the face can do.
 
-    MPFB_DATA=... python3 tools/art/story/portraits.py <folder> [who ...]
+    MPFB_DATA=... python3 tools/art/story/portraits.py <folder> [who ...]       draws them, about three minutes each
+    python3 tools/art/story/portraits.py <folder> pack [who ...]                puts what has been drawn into the project
 
-A sheet holds five moods. Each of them is a whole picture of the person with the mouth closed, seven mouths, and two pairs
+A sheet holds five moods. Each of them is a whole picture of the person with the mouth closed, seven mouths, and three pairs
 of eyes; the small ones are laid over the big one, at the place that Faces.json gives. So a face can speak, blink and change
-its mood with one picture in memory.
+its mood with one picture in memory. Small.png has everybody once more in small, for lists.
 """
 
 import json
@@ -15,10 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
-import cast
-import ink
-from body import rotation
-from people import rgb
+HOME = Path(__file__).resolve().parents[3] / "Assets/BlackHorizon/Art/Story/Faces"
+SMALL = (160, 200, 7)                   # width and height of a small picture, and how many stand in a row
+if "pack" not in sys.argv[2:3]:         # packing needs neither Blender nor the base mesh
+    import cast
+    import ink
+    from body import rotation
+    from people import rgb
 
 WIDE, HIGH = 576, 720
 MOUTHS = "maeiouf"
@@ -33,7 +37,7 @@ MOODS = {
 REST = {"mercer": dict(smile=.18), "reave": dict(smile=.30, **{"raise": .1}), "voss": dict(frown=.15), "sokolov": dict(frown=.10), "vesna": {"raise.L": .25, "frown": .15}, "kessler": {"raise.R": .35, "smile": .10},
         "ruth": {"raise.L": .3, "squint": .15}, "slate": dict(squint=.2), "cross": {"raise.R": .15}, "brandt": dict(smile=.15), "boy": dict(wide=.3)}
 LOOKS = [(1.0, (-9, 0)), (0.45, (-9, -2)), (None, (17, -3))]            # shut, half shut, looking away
-MASKED = {n for n in cast.LOOKS if n.startswith("you_") or n == "reed_mask"}
+masked = lambda who: who.startswith("you_") or who == "reed_mask"
 
 
 class Studio:
@@ -116,7 +120,7 @@ def trial(who, folder):
 def sheet(who, folder):
     """Everything on one picture, and where it is."""
     start, s = time.time(), Studio(who)
-    if who in MASKED:
+    if masked(who):
         ink.save(folder / f"{who}.png", *[(a := s.draw())[..., :3], a[..., 3]])
         return dict(id=who, wide=WIDE, high=HIGH, moods=1, mouth=[], eyes=[], mouths=[], looks=[])
     mouth, eyes = s.windows()
@@ -142,8 +146,72 @@ def sheet(who, folder):
     return dict(id=who, wide=WIDE, high=HIGH, moods=len(MOODS), mouth=[mouth[0], mouth[1], *size(mouth)], eyes=[eyes[0], eyes[1], *size(eyes)], mouths=mouths, looks=looks)
 
 
+def few_colours(rgba, count=256, rounds=14, seed=5):
+    """A picture with a palette that fits it, by k-means: a fifth of the size, and one has to look for the difference."""
+    from PIL import Image
+    from scipy.spatial import cKDTree
+    a = rgba[..., 3:].astype(np.float32) / 255
+    flat = np.concatenate((rgba[..., :3] * a, a * 255 * 1.2), axis=2).reshape(-1, 4)
+    seen, times = np.unique(np.round(flat / 4).astype(np.int32), axis=0, return_counts=True)
+    seen, weight = seen * 4.0, times ** .55                       # rare colours are the small bright ones that one looks at
+    r = np.random.default_rng(seed)
+    centre = seen[r.choice(len(seen), count, replace=False, p=weight / weight.sum())]
+    for _ in range(rounds):
+        near = cKDTree(centre).query(seen)[1]
+        total = np.bincount(near, weight, count)
+        for k in range(4):
+            centre[:, k] = np.where(total > 0, np.bincount(near, weight * seen[:, k], count) / np.maximum(total, 1e-9), centre[:, k])
+        lost = np.flatnonzero(total == 0)
+        if len(lost):
+            far = ((seen - centre[near]) ** 2).sum(1) * weight
+            centre[lost] = seen[np.argsort(far)[-len(lost):]]
+    centre[np.argmin(centre[:, 3])] = 0                          # nothing at all is one of the colours
+    index = cKDTree(centre).query(flat, workers=2)[1].astype(np.uint8).reshape(rgba.shape[:2])
+    cover = np.clip(centre[:, 3] / 1.2, 0, 255)
+    colour = np.clip(centre[:, :3] / np.maximum(cover[:, None] / 255, 1e-3), 0, 255)
+    image = Image.fromarray(index, "P")
+    image.putpalette(np.round(colour).astype(np.uint8).tobytes())
+    image.info["transparency"] = np.round(cover).astype(np.uint8).tobytes()
+    return image
+
+
+def pack(folder, names):
+    from concurrent.futures import ProcessPoolExecutor
+    from PIL import Image
+    HOME.mkdir(parents=True, exist_ok=True)
+    index = HOME / "Faces.json"
+    known = {f["id"]: f for f in json.loads(index.read_text())["faces"]} if index.exists() else {}
+    names = names or sorted(f.stem for f in folder.glob("*.json"))
+    with ProcessPoolExecutor(2) as pool:
+        for who, size in zip(names, pool.map(pack_one, [(folder, n) for n in names])):
+            entry = json.loads((folder / f"{who}.json").read_text())
+            known[who] = {k: entry[k] for k in ("id", "moods", "mouth", "eyes", "mouths", "looks")}
+            print(f"{who}: {size // 1000} KB", flush=True)
+    faces = [known[k] for k in sorted(known)]
+    small = Image.new("RGBA", (SMALL[0] * SMALL[2], SMALL[1] * -(-len(faces) // SMALL[2])))
+    for i, f in enumerate(faces):
+        with Image.open(HOME / f"{f['id']}.png") as sheet:
+            head = sheet.convert("RGBA").crop((0, 0, WIDE, HIGH)).crop((52, 60, 52 + 472, 60 + 590)).resize(SMALL[:2], Image.LANCZOS)
+        small.paste(head, (i % SMALL[2] * SMALL[0], i // SMALL[2] * SMALL[1]))
+    small.save(HOME / "Small.png", optimize=True)
+    rows = ",\n".join(json.dumps(f, separators=(",", ":")) for f in faces)
+    index.write_text(f'{{"wide":{WIDE},"high":{HIGH},"small":{json.dumps(SMALL)},"faces":[\n{rows}\n]}}\n')
+    print(f"{len(faces)} faces")
+
+
+def pack_one(job):
+    from PIL import Image
+    folder, who = job
+    image = few_colours(np.asarray(Image.open(folder / f"{who}.png").convert("RGBA")))
+    image.save(HOME / f"{who}.png", optimize=True, transparency=image.info["transparency"])
+    return (HOME / f"{who}.png").stat().st_size
+
+
 if __name__ == "__main__":
     out, names = Path(sys.argv[1]), sys.argv[2:]
+    if names and names[0] == "pack":
+        pack(out, names[1:])
+        sys.exit()
     if names and names[0] == "base":
         for n in names[1:]:
             a = Studio(n).draw()
