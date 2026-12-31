@@ -319,7 +319,7 @@ def page(p, look, scale=2, at=(0, 0)):
     tone = np.where((index == 2)[..., None], np.maximum(tone, 0.62), tone)
     tone = tone + np.array((.16, .0, -.03)) * (a * (1 - b) * (index == 1))[..., None]
     out = color * (tone + np.array(look.fill) * look.fill_power * np.clip(fill, 0, 1.2)[..., None] * (1 - 0.6 * a[..., None]))
-    edge = step(rim, 0.16, 0.10) * np.where(index == 1, .72, 1.0)
+    edge = step(rim, 0.16, 0.10) * np.where(index == 1, .72, np.where((index >= 9) & (index <= 12), 0.0, 1.0))      # lamps, windows, flames and screens have their own light
     out += np.array(look.accent) * (edge * look.accent_power)[..., None] * np.where((index == 1)[..., None], 0.05 + 0.95 * color, 0.30 + 0.70 * color)
     shine = step(p["gloss"][..., 0] * look.exposure, 0.50, 0.12) * look.shine * np.where(index == 1, .15, np.where(hair, .3, 1.0))
     glint = step(p["gloss"][..., 1] * look.exposure, 0.50, 0.12) * look.shine

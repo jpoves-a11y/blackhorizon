@@ -27,6 +27,8 @@ HANDS = {
     "fist": [(26, 38, 40), (66, 78, 52), (68, 80, 54), (68, 80, 54), (66, 78, 52)],
     "pinch": [(20, 16, 16), (36, 30, 14), (48, 44, 26), (54, 56, 34), (54, 58, 36)],
     "pen": [(22, 18, 14), (34, 24, 8), (44, 38, 22), (58, 62, 40), (60, 66, 42)],
+    "tray": [(4, 0, 0), (-10, -8, -6), (-10, -8, -6), (-8, -7, -6), (-5, -5, -5)],
+    "key": [(8, 4, 0), (56, 58, 26), (60, 68, 38), (62, 72, 44), (60, 70, 44)],
     "point": [(22, 30, 34), (-8, -14, -10), (60, 72, 46), (64, 76, 50), (64, 76, 50)],
 }
 
@@ -96,6 +98,10 @@ class Hand:
         """
         from scipy.optimize import least_squares
         key = (how, round(float(much), 3), round(float(gap), 4), finger)
+        if key not in self.closed and how == "tray":
+            return self._lay(key, much, gap)
+        if key not in self.closed and how == "key":
+            return self._side(key, much, gap)
         if key not in self.closed:
             b = self.body
             angles = np.array(HANDS[how], float) * much
@@ -122,6 +128,53 @@ class Hand:
             p, q = self._tip(1, thumb(x))[0], self._tip(finger, other(x))[0]
             self.closed[key] = (turns, (p + q) / 2 - self.wrist, float(np.linalg.norm(p - q)))
             self.axis[key] = unit(p - q)
+        return self.closed[key]
+
+    def _side(self, key, much, gap):
+        """The hand of somebody who turns a key: a fist, and the thumb presses against the side of the forefinger."""
+        b = self.body
+        turns = self.bend("key", much)
+        bones = [b.index[f"finger2-{j}.{self.side}"] for j in (1, 2, 3)]
+        last, place = turns[f"finger2-1.{self.side}"], b.head[bones[0]]
+        place = place + last @ (b.head[bones[1]] - b.head[bones[0]])
+        bone = last @ turns[f"finger2-2.{self.side}"] @ (b.head[bones[2]] - b.head[bones[1]])
+        size = np.linalg.norm(b.head[b.index[f"finger3-1.{self.side}"]] - self.wrist) / .095
+        looks = -self.across - unit(bone) * (-self.across @ unit(bone))
+        return self._press(key, turns, place + bone * .55 + unit(looks) * .0082 * size, unit(looks), gap)
+
+    def _lay(self, key, much, gap):
+        """The hand of somebody who carries a plate: the fingers lie flat under it, and the thumb comes down on them."""
+        b = self.body
+        turns = self.bend("tray", much)
+        bones = [b.index[f"finger2-{j}.{self.side}"] for j in (1, 2, 3)]
+        last, place = np.eye(3), b.head[bones[0]]
+        for j in (0, 1):
+            last = last @ turns[f"finger2-{j + 1}.{self.side}"]
+            bone = last @ (b.head[bones[j + 1]] - b.head[bones[j]])
+            place = place + bone * (1 if j == 0 else .55)
+        size = np.linalg.norm(b.head[b.index[f"finger3-1.{self.side}"]] - self.wrist) / .095
+        looks = unit(np.cross(last @ self.knuckle, unit(bone)))
+        return self._press(key, turns, place + looks * .0078 * size, looks, gap)
+
+    def _press(self, key, turns, q, looks, gap):
+        """Brings the thumb to a place of the hand from the side to which it `looks`, up to `gap`."""
+        from scipy.optimize import least_squares
+        b = self.body
+        i = b.index[f"finger1-1.{self.side}"]
+        d = unit(b.tail[i] - b.head[i])
+        aside = unit(np.cross(d, self.thumb))
+        ways = lambda x: [about(self.thumb, x[0]) @ about(aside, x[1]) @ about(d, x[2]), about(self.thumb, x[3]), about(self.thumb, x[4])]
+        first = np.array([12, 0, 0, 10, 14.0])
+
+        def off(x):
+            p, sees, _ = self._tip(1, ways(x))
+            return np.concatenate(((p - q - looks * gap) / .0012, (sees + looks) * 1.3, (x - first) / (45, 40, 45, 50, 45)))
+        x = least_squares(off, first, bounds=([-32, -40, -50, -14, -20], [64, 40, 50, 62, 66]), diff_step=1e-3).x
+        for j, m in enumerate(ways(x)):
+            turns[f"finger1-{j + 1}.{self.side}"] = m
+        p = self._tip(1, ways(x))[0]
+        self.closed[key] = (turns, (p + q) / 2 - self.wrist, float(np.linalg.norm(p - q)))
+        self.axis[key] = looks
         return self.closed[key]
 
     def wrap(self, radius=.013, thumb=.9, open=0.0):
@@ -266,6 +319,19 @@ class Act:
         self.turns.update(turns)
         return self
 
+    def touch(self, side, point, to, palm, how="point", elbow=None, much=1.0, finger=2):
+        """Lays the pad of a finger on `point`; `to` and `palm` as in `hand`."""
+        self.hand(side, point, to, palm, how, elbow, much)
+        h = self._hand(side)
+        pad = h._tip(finger, [self.turns[f"finger{finger}-{j}.{side}"] for j in (1, 2, 3)])[0] - h.wrist
+        self.reach[side] = (np.asarray(point, float) - self.hold[side] @ pad, self.reach[side][1])
+        return self
+
+    def dish(self, side, middle, away, gap=.009, elbow=None, r=.117, high=.019):
+        """Holds a plate whose middle is at `middle` by the rim, on the side that `away` points to: the fingers slope with its underside."""
+        away = unit(np.array((away[0], away[1], 0.0)))
+        return self.take(side, np.asarray(middle, float) + away * r + (0, 0, high), (-away[0] * .27, -away[1] * .27, 1), -away - (0, 0, .28), gap, 1.0, elbow, "tray")
+
     def grip(self, side, point, axis, towards, radius=.013, elbow=None, thumb=.9, open=0.0):
         """
         Closes a hand round a bar at `point`. `axis` is the direction of the bar, from the little finger to the forefinger;
@@ -275,6 +341,40 @@ class Act:
         turns, middle, _ = h.wrap(radius, thumb, open)
         self._bring(side, point, middle, (h.axis["wrap", round(radius, 4), round(thumb, 2), round(float(open), 3)], h.along), (axis, towards), elbow)
         self.turns.update(turns)
+        return self
+
+    def pen(self, side, tip, to, palm, high=.034, much=.82, thick=.010, elbow=None):
+        """
+        Lets a hand write: thumb and finger hold a pen `high` above its tip, and it leans on the root of the forefinger.
+        Gives the direction in which the pen stands.
+        """
+        h, b = self._hand(side), self.p.body
+        self.hand(side, tip, to, palm, "pen", elbow, much)
+        turns, middle, _ = h.close("pen", much, thick)
+        self.turns.update(turns)
+        at = lambda n: b.head[b.index[f"{n}.{side}"]] - h.wrist
+        web = at("finger2-1") * .62 + at("finger1-2") * .38 - h.palm * .004 + unit(at("finger1-2") - at("finger2-1")) * .012
+        m = self.hold[side]
+        lean = m @ unit(web - middle)
+        self.reach[side] = (np.asarray(tip, float) + lean * high - m @ middle, self.reach[side][1])
+        return lean
+
+    def mix(self, other, v):
+        """Goes over into another pose of the same person: `v` is 0 for this one, 1 for the other. Whatever only one of them says stays."""
+        from scipy.spatial.transform import Rotation, Slerp
+        v = float(np.clip(v, 0, 1))
+        turn = lambda a, b: Slerp([0, 1], Rotation.from_matrix(np.stack((a, b))))(v).as_matrix()
+        for n, m in other.turns.items():
+            self.turns[n] = turn(self.turns.get(n, np.eye(3)), m)
+        for s, (w, e) in other.reach.items():
+            if s in self.reach:
+                w0, e0 = self.reach[s]
+                self.reach[s] = (w0 * (1 - v) + w * v, unit(e0) * (1 - v) + unit(e) * v)
+                self.hold[s] = turn(self.hold[s], other.hold[s])
+            else:
+                self.reach[s], self.hold[s] = (w, e), other.hold[s]
+        self.root = (turn(self.root[0], other.root[0]), self.root[1] * (1 - v) + other.root[1] * v)
+        self.gaze = tuple(np.array(self.gaze, float) * (1 - v) + np.array(other.gaze, float) * v)
         return self
 
     def _bring(self, side, point, middle, own, goal, elbow):

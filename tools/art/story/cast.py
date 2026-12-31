@@ -256,6 +256,16 @@ LOOKS = {
         hair=dict(kind="back", color="#6a452a", length=.120, count=14000, lift=.6, volume=(.003, .020), weight=.3, clump=.55, clumps=200, curl=.002, turns=1.4, wild=.12),
         wears=[("suit", dict(color="#5a5244", seed=81)), ("jacket", dict(color="#5b3a26", opening=((1.18, .0), (1.36, .045), (1.45, .072)), seed=4)), ("collar", dict(kind="fold", color="#6d4a30", gap=52, high=.26)),
                ("lapel", dict(color="#6d4a30", width=.050, notch=False)), ("goggles", {})]),
+    # Somebody in the town who keeps a plate warm. Nobody asks her name.
+    "neighbour": dict(
+        side="civitas", man=.05, age=72, muscle=.4, weight=.62, seed=221,
+        shape={"head/head-round": .3, "nose/nose-point-up": .2, "cheek/*-cheek-volume-incr": .4, "mouth/mouth-laugh-lines-in": .7, "eyes/*-eye-bag-incr": .5, "mouth/mouth-angles-up": .3},
+        skin="#dca183", lips="#a5665a", iris="#6f7f86", brow="#a9a49c", blush=.6, sockets=.45, tired=.4,
+        brows=dict(thick=.8, arch=1.2),
+        hair=dict(kind="back", color="#bdb9b2", length=.128, count=15000, lift=.25, volume=(.001, .011), weight=.1, clump=.35, tie=(0, .100, -.006), much=.18, wild=.04, steps=12),
+        wears=[("suit", dict(color="#7d4a55", seed=91, bump=.5)), ("jacket", dict(color="#6f8068", opening=((1.12, .0), (1.32, .040), (1.45, .066)), seed=14, bump=.6, low=.22)), ("collar", dict(kind="fold", color="#ece7da", gap=40, high=.20)),
+               ("bun", dict(color="#bdb9b2"))]),
+
     # Her elder son. The one with the teeth.
     "paul": dict(
         side="aeris", man=1, age=31, muscle=.7, weight=.48, seed=211,

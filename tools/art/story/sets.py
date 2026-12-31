@@ -7,6 +7,7 @@ Lamps, windows, flames and screens have numbers of their own (LAMP ..), so a fil
 import numpy as np
 
 import ink
+from acting import ease
 from body import about, rotation, unit
 from people import CLOTH, LAMP, METAL, PLAIN, ball, grid, join, rgb, tube
 
@@ -159,9 +160,9 @@ def table(at=(0, 0), wide=1.0, long=2.5, high=.75, color="#9c6b42"):
 def chair(at=(0, 0), turn=0.0, color="#7d5a3c", tilt=None, floor=0.0, name="chair", slats=3):
     """A kitchen chair; somebody who sits on it looks towards -y before it is turned."""
     m = rotation(z=turn) if tilt is None else rotation(z=turn) @ tilt
-    parts = [box((.42, .42, .035), (0, 0, .45))]
+    parts, tall = [box((.42, .42, .035), (0, 0, .45))], .655 + .135 * (slats - 1)
     for x in (-.18, .18):
-        parts += [box((.036, .036, .45), (x, -.18, .225)), box((.036, .040, .93), (x, .19, .465), rotation(x=-3))]
+        parts += [box((.036, .036, .45), (x, -.18, .225)), box((.036, .040, tall), (x, .19 + (tall - .93) * .026, tall / 2), rotation(x=-3))]
         parts.append(box((.026, .36, .024), (x, 0, .20)))
     parts += [box((.36, .018, .055), (0, .200 + .010 * k, .60 + .135 * k)) for k in range(slats)]
     parts.append(box((.36, .026, .024), (0, -.18, .26)))
@@ -196,12 +197,20 @@ def fork(at, turn=0.0, tilt=None, long=.20, name="fork"):
     return put(name, shift(join(*parts), at, m), "#c9ced2", "metal")
 
 
-def salt(at, turn=None, name="salt"):
-    """The salt cellar: ribbed glass with salt in it, and a tin lid with holes."""
-    glass = lathe([(0, 0), (.021, 0), (.023, .004), (.0215, .030), (.018, .052), (.017, .056)], (0, 0, 0), None, 10)
-    put(name + " in", shift(lathe([(0, .003), (.0185, .003), (.0180, .034), (0, .036)]), at, turn), "#f4f2ea", "plain")
-    put(name, shift(glass, at, turn), "#cfe0e4", "glass", False)
-    put(name + " lid", shift(lathe([(.0185, .054), (.0190, .066), (.0160, .076), (.0080, .081), (0, .082)]), at, turn), "#aeb6bb", "metal")
+def salt(at, turn=None, poured=False, name="salt"):
+    """The salt cellar: ribbed glass, white with salt, and a tin lid with holes. `poured`: it is upside down, the salt lies on the lid."""
+    ribs = 12
+    a = np.linspace(0, 2 * np.pi, ribs * 8, endpoint=False)
+    profile = np.array([(.0010, .0005), (.0205, .0005), (.0235, .0040), (.0232, .012), (.0218, .030), (.0190, .048), (.0182, .055)])
+    wavy = 1 + .030 * np.cos(a * ribs)
+    r = np.where(np.arange(len(profile))[:, None] > 1, profile[:, :1] * wavy, profile[:, :1])
+    q = np.stack((r * np.cos(a), r * np.sin(a), np.repeat(profile[:, 1:], len(a), axis=1)), axis=-1)
+    put(name, shift((q.reshape(-1, 3), grid(q, True)[:, ::-1]), at, turn), "#dfe9ea", "glass")
+    grains = [(0, .014), (.0215, .012), (.0208, .030), (.0180, .048), (.0172, .055), (0, .055)] if poured else [(0, .003), (.0210, .003), (.0216, .010), (.0206, .030), (.0200, .038), (0, .041)]
+    put(name + " in", shift(lathe(grains), at, turn), "#f7f5ee", "plain")
+    put(name + " lid", shift(lathe([(.0192, .0535), (.0205, .0545), (.0208, .0640), (.0196, .0700), (.0150, .0770), (.0080, .0812), (0, .0822)]), at, turn), "#c3c9cc", "metal")
+    holes = [(0, 0)] + [(np.cos(v) * .0078, np.sin(v) * .0078) for v in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+    put(name + " holes", shift(join(*(ball((x, y, .0818 - (x * x + y * y) * 13), (.0015, .0015, .0010), 6, 10) for x, y in holes)), at, turn), "#2b3033", "plain")
 
 
 def pot(at, color="#a63d2c", soup="#c7672c", size=1.0, lid=None, name="pot"):
@@ -342,8 +351,8 @@ SKIES = {
 }
 
 
-def sky(hour, wide=3.0, high=2.0, at=(0, 0, 0), sea=.42, lamps=False, turn=None):
-    """What one sees through a window: sky, sea, and at night the four lamps."""
+def sky(hour, wide=3.0, high=2.0, at=(0, 0, 0), sea=.42, lamps=False, turn=None, apart=None):
+    """What one sees through a window: sky, sea, and at night the four lamps (`apart`: how wide they stand)."""
     top, low, water = (rgb(c) for c in SKIES[hour])
     v = np.linspace(1, 0, 60)[:, None, None]
     c = np.where(v > sea, low + (top - low) * np.clip((v - sea) / (1 - sea), 0, 1) ** .7, water * (0.75 + .5 * v / sea))
@@ -351,7 +360,7 @@ def sky(hour, wide=3.0, high=2.0, at=(0, 0, 0), sea=.42, lamps=False, turn=None)
     put("sky", s, colors, "window")
     if lamps:
         for x, y in ((-.30, .010), (-.02, .018), (.22, .008), (.40, .014)):
-            put("far lamp", shift(ball((x * wide, -.02, (sea - .5 + y) * high), (.014, .004, .014), 10, 14), at, turn), "#ffe9b0", "lamp")
+            put("far lamp", shift(ball((x * (apart or wide), -.02, (sea - .5 + y) * high), (.014, .004, .014), 10, 14), at, turn), "#ffe9b0", "lamp")
 
 
 def kitchen(hour="evening", chairs=range(7), photos=None, door="shut", lamps=False, seventh="#8a4b2c", lamp=True, seats=None):
@@ -476,18 +485,43 @@ def laundry(hour="day", box_open=False, moved=0.0, line=True, screen=False):
         put("line", tube([(-2.3, .55, 2.22), (-.8, .55, 2.12), (.8, .55, 2.12), (2.3, .55, 2.22)], .004), "#e8e2d0", "plain")
 
 
-def shirt(at, color="#c9c2ae", seed=0, wide=.52, high=.68, sleeves=True, phase=0.0, name="shirt"):
-    """A shirt on the line, pegged at the hem. `phase` moves it, once round for 2 pi."""
+def shirt(at, color="#c9c2ae", seed=0, wide=.50, high=.66, sleeves=True, phase=0.0, name="shirt"):
+    """A shirt on the line, held by two pegs at the shoulders. `phase` moves it, once round for 2 pi."""
     rng = np.random.default_rng(seed)
     a, b = rng.uniform(0, 6, 2)
-    wave = lambda u, v: (.018 * np.sin(u * 9 + a) + .035 * np.sin(phase + a + u * 2) * v + .010 * np.sin(v * 11 + b)) * (v + .15)
-    parts = [sheet(wide, high, 26, 30, at, bend=wave)]
+
+    def out(x, z):                                          # how far the cloth stands out of its plane
+        v = np.clip(-z / high, 0, 1)
+        return (.014 * np.sin(x * 24 + a) + .030 * np.sin(phase + a + x * 3) * v + .009 * np.sin(v * 9 + b + x * 8)) * (v + .10)
+    u, v = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 30))
+    side = np.abs(u)
+    top = -.060 * np.clip((side - .28) / .72, 0, 1) - .040 * np.clip(1 - side / .28, 0, 1) ** .6
+    x = u * wide / 2 * (.88 + .12 * v)
+    z = top * (1 - v) - high * v
+    q = np.stack((x, out(x, z), z), axis=-1)
+    parts = [(q.reshape(-1, 3), grid(q))]
     if sleeves:
         for s in (-1, 1):
-            q, f = sheet(.17, .44, 12, 20, (0, 0, 0), bend=lambda u, v: .012 * np.sin(u * 8 + b))
-            parts.append(shift((q, f), np.asarray(at) + (s * (wide / 2 + .055), .035 * np.sin(phase + a + 1), -high + .10), rotation(y=s * -12, x=3 * np.sin(phase + a))))
-    put(name, join(*parts), color, "cloth")
-    put(name + " pegs", join(*(box((.012, .016, .055), np.asarray(at) + (s * wide * .42, 0, .005)) for s in (-1, 1))), "#c49a5e", "wood", False)
+            w = np.linspace(0, 1, 26)
+            half = wide / 2 * .88
+            way = np.stack((s * (half - .055 + .105 * ease(w, 0, .32) + .070 * w), .016 + .012 * np.sin(phase + a + 1) * w, -.105 - .47 * w ** 1.05), axis=1)
+            t = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+            fat = .064 - .020 * w
+            tilt = s * .95 * (1 - ease(w, 0, .30))                       # at the shoulder the opening looks up and out
+            ring = np.stack((way[:, None, 0] + np.cos(t) * (fat * np.cos(tilt))[:, None], way[:, None, 1] + np.sin(t) * .011 + .004 * np.sin(w * 20 + b)[:, None], way[:, None, 2] - np.cos(t) * (fat * np.sin(tilt))[:, None]), axis=-1)
+            parts.append((ring.reshape(-1, 3), grid(ring, True)))
+            end = way[-1]
+            cuff = np.stack([np.stack((end[0] + np.cos(t) * .049, end[1] + np.sin(t) * .015, np.full(20, end[2] + h)), axis=-1) for h in (.012, -.030)])
+            parts.append((cuff.reshape(-1, 3), grid(cuff, True)))
+    here = np.asarray(at, float)
+    put(name, shift(join(*parts), here), color, "cloth")
+    dark = rgb(color) * .74
+    neck = wide / 2 * .88 * .30
+    flaps = [tube([(s * neck, -.012, .002), (s * neck * .62, -.020, -.020), (s * .010, -.026, -.050)], .013, 10, 10) for s in (-1, 1)]
+    put(name + " collar", shift(join(*flaps), here), dark, "cloth")
+    zs = np.linspace(-.075, -high + .06, 6)
+    put(name + " buttons", shift(join(*(ball((.004, out(.004, z) - .007, z), (.0062, .0035, .0062), 8, 12) for z in zs)), here), "#f2efe4" if rgb(color).mean() < .5 else "#59646a", "plain")
+    put(name + " pegs", shift(join(*(box((.013, .018, .060), (s * wide * .30, -.002, .000)) for s in (-1, 1))), here), "#c49a5e", "wood", False)
 
 
 # --- Tower, hut, lighthouse --------------------------------------------------------------------------------------------
@@ -499,7 +533,7 @@ def tower(hour="night", lamps=True):
     y1, h = 1.8, 2.5
     put("wall", join(box((5.2, .1, .80), (0, y1 + .05, .40)), box((5.2, .1, .28), (0, y1 + .05, h - .14)), box((.1, 4.4, h), (-2.65, -.4, h / 2)), box((.1, 4.4, h), (2.65, -.4, h / 2))), "#5b6f73", "wall", False)
     put("posts", join(*(box((.07, .10, 1.45), (x, y1 + .03, 1.50)) for x in (-2.5, -1.25, 0, 1.25, 2.5)), box((5.2, .16, .05), (0, y1 - .02, .81)), box((5.2, .12, .05), (0, y1, 2.24))), "#39484c", "plain", False)
-    sky(hour, 9.0, 3.4, (0, y1 + 3.0, 1.35), sea=.40, lamps=lamps)
+    sky(hour, 14.0, 5.0, (0, y1 + 3.0, 1.35), sea=.432, lamps=lamps, apart=9.0)
     put("desk", join(box((4.6, .62, .04), (0, 1.45, .74)), box((4.5, .03, .70), (0, 1.72, .37)), *(box((.05, .58, .72), (x, 1.45, .36)) for x in (-2.25, -.9, .9, 2.25))), "#8b7a5f", "wood", False)
     put("radio", soft((.46, .26, .22), (-1.15, 1.52, .87), power=.12), "#47555a", "shiny")
     put("radio dial", join(shift(disc(.060, (0, 0, 0)), (-1.27, 1.385, .88), rotation(x=90)), ), "#e8c77a", "lamp")

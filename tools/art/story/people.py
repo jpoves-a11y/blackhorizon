@@ -313,7 +313,9 @@ def ball(center, radii, rows=24, columns=36, power=(1.0, 1.0)):
     """A sphere, or something between a sphere and a box when the power is below 1."""
     v, u = np.linspace(-np.pi / 2, np.pi / 2, rows), np.linspace(0, 2 * np.pi, columns, endpoint=False)
     f = lambda x, e: np.sign(x) * np.abs(x) ** e
-    p = np.stack((f(np.cos(v), power[0])[:, None] * f(np.cos(u), power[1])[None], f(np.cos(v), power[0])[:, None] * f(np.sin(u), power[1])[None],
+    out = np.cos(v)
+    out[[0, -1]] = 0                    # not quite nothing would leave a hole at the poles of a box
+    p = np.stack((f(out, power[0])[:, None] * f(np.cos(u), power[1])[None], f(out, power[0])[:, None] * f(np.sin(u), power[1])[None],
                   np.repeat(f(np.sin(v), power[0])[:, None], columns, axis=1)), axis=-1)
     return p.reshape(-1, 3) * np.asarray(radii) + center, grid(p, True)
 
@@ -998,6 +1000,9 @@ class Person:
         tilt = t[:, None] + .25 * np.sin(ang * 2)
         rad = size * r.uniform(.72, 1.0, count)[:, None]
         p = np.stack((np.cos(ang) * np.cos(tilt) * rad, np.sin(tilt) * rad * .8, np.sin(ang) * np.cos(tilt) * rad), axis=-1) + self.center + np.array(at)
+        if radius > .001:                       # few thick hairs, seen from afar: something has to be under them
+            q, f = ball((0, 0, 0), (size * .96, size * .80, size * .96), 18, 28)
+            self.add("knot of hair", q + self.center + np.array(at), f, rgb(color) * .82, ("lapel", CLOTH, {}), only="head")
         self.hairs.append(dict(path=p, radius=radius, color=self.shades(rgb(color), count, .14), name="bun", follow="head"))
 
     def braid(self, color="#141216", start=(0.055, 0.070, -0.075), end=(0.075, -0.115, -0.330), size=0.017, count=900, radius=0.0005, band="#f4b63c"):

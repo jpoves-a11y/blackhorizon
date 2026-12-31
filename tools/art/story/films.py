@@ -130,6 +130,8 @@ class Stage:
             look["hairs"] = [fewer(h, 15000, .00042) for h in look["hairs"]]
         if "beard" in look:
             look["beard"] = fewer(look["beard"], 5200, .00028)
+        # Seen from this far, a knot of hairs as thin as in a portrait would be all outline.
+        look["wears"] = [(n, {**how, "count": 700, "radius": .0016}) if n in ("bun", "braid") else (n, how) for n, how in look["wears"]]
         p = Person(look)
         p.cuffs()
         p.button()
@@ -144,6 +146,15 @@ class Stage:
             h, w = m.shape[0] // k, m.shape[1] // k
             return m[:h * k, :w * k].reshape(h, k, w, k).mean(axis=(1, 3))
         return where
+
+    def where(self, test):
+        """Like `mask`, but asks where the points of the picture are in the world: for something drawn flat that has other things before it."""
+        def ask():
+            k = self.scale
+            m = np.asarray(test(self.measured["place"]), np.float32)
+            h, w = m.shape[0] // k, m.shape[1] // k
+            return m[:h * k, :w * k].reshape(h, k, w, k).mean(axis=(1, 3))
+        return ask
 
     def solid_of(self, *index):
         """Like `mask`, as something that can be taken from one: 1 - s.solid_of(4) is everywhere but on cloth."""
@@ -246,6 +257,40 @@ def flames(t, period, spots, size, seed=1, much=1.0, color=((1.0, .56, .18), (1.
             part = img[c:d, a:b]
             part = part * (1 - outer[..., None]) + np.array(color[0]) * outer[..., None]
             img[c:d, a:b] = part * (1 - inner[..., None]) + np.array(color[1]) * inner[..., None]
+        return img
+    return lay
+
+
+def blaze(t, period, at, wide, high, seed=1, much=1.0, fine=1.0, foot=.16, colors=((.80, .17, .06), (.98, .46, .12), (1.0, .76, .28), (1.0, .95, .72))):
+    """A fire in layers of flat colour that rises out of a noise: `at` is the middle of its foot in the picture, `wide` and `high` are points,
+    `foot` is the share of its height over which it grows out of what burns."""
+    rng = np.random.default_rng(seed)
+    maps = [rng.random((16 * k, 48)).astype(np.float32) for k in (1, 2)]              # they repeat, so that the fire does too
+
+    def noise(m, a, b):
+        i, j = np.floor(a).astype(int), np.floor(b).astype(int)
+        f, g = a - i, b - j
+        f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+        q = lambda di, dj: m[(j + dj) % m.shape[0], (i + di) % m.shape[1]]
+        return (q(0, 0) * (1 - f) + q(1, 0) * f) * (1 - g) + (q(0, 1) * (1 - f) + q(1, 1) * f) * g
+
+    def lay(img):
+        h, w = img.shape[:2]
+        x0, x1, y0, y1 = int(max(at[0] - wide * .8, 0)), int(min(at[0] + wide * .8, w)), int(max(at[1] - high * 2.1, 0)), int(min(at[1] + high * .06, h))
+        if x1 <= x0 or y1 <= y0:
+            return img
+        y, x = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        u, v, turn = (x - at[0]) / (wide * .5), (at[1] - y) / high, t / period
+        a, b = (x - at[0]) / (high * .17) * fine + 24, v * 1.5 * fine
+        a = a + (noise(maps[0], a * .45 + 7, b * .8 - 16 * turn) - .5) * 2.4 * np.clip(v, 0, 1)
+        n = .68 * noise(maps[0], a, b - 16 * turn) + .32 * noise(maps[1], a * 2.1 + 3, b * 2 - 32 * turn)
+        level = (1.02 - v / much) - .50 * np.abs(u) ** 3 - 6 * np.clip(np.abs(u) - 1, 0, None) + (n - .5) * 2.1 * np.clip(v * 2.4 + .12, 0, 1)
+        rises = ease(v + .05 - .10 * u * u, 0, max(foot, .01))
+        out = img[y0:y1, x0:x1]
+        for edge, color in zip((.0, .20, .44, .74), colors):
+            m = (np.clip((level - edge) * high * .16 + .5, 0, 1) * rises)[..., None]
+            out = out * (1 - m) + np.array(color) * m
+        img[y0:y1, x0:x1] = out
         return img
     return lay
 
