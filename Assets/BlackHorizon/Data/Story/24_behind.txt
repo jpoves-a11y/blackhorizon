@@ -35,16 +35,16 @@ goal: Fly to the convoy
 hint: Four white boats, straight ahead.
 = Cuatro barcos blancos, todo recto.
 task reach boat2 1700
-noor: Keeper, this is my first night on my own. I count seven of you. Is that right?
+noor, wide: Keeper, this is my first night on my own. I count seven of you. Is that right?
 = Farera, es mi primera noche sola. Cuento siete. ¿Está bien?
-harbor: Seven. And count us again when we come home. That's the whole job.
+harbor, warm: Seven. And count us again when we come home. That's the whole job.
 = Siete. Y vuelve a contarnos cuando regresemos. En eso consiste el trabajo.
 meet harbor
-harbor: Elena. What's for dinner?
+harbor, warm: Elena. What's for dinner?
 = Elena. ¿Qué hay de cenar?
-voss: Soup.
+voss, warm: Soup.
 = Sopa.
-harbor: There's always soup. One of these days I won't come home.
+harbor, warm: There's always soup. One of these days I won't come home.
 = Siempre hay sopa. Un día de estos no vuelvo a casa.
 wait done or 60
 radio: Lamplighters, convoy here. Four boats. Flour, blankets and two midwives. It's good to see you.
@@ -56,7 +56,7 @@ goal: Stay with the boats
 hint: Fly around them.
 = Vuela a su alrededor.
 mark boat2
-harbor: Somebody's coming. Low, from the north. No lights.
+harbor, hard: Somebody's coming. Low, from the north. No lights.
 = Viene alguien. Bajo, por el norte. Sin luces.
 music dark
 add shadow1 wraith at -20500,-3600,160 170 640
@@ -67,60 +67,60 @@ route shadow2 660 -18700,-9100,190 -17000,-13500,400 -15500,-8000,300
 route shadow3 660 -18600,-8900,230 -19000,-14000,400 -21000,-9000,300
 command: Leave them alone, Keeper. Those are aircraft of the other side, on patrol.
 = Déjelos, Farera. Son aviones del otro bando, de patrulla.
-radio: I have the other side on my second radio. They say that those are yours.
+radio, wide: I have the other side on my second radio. They say that those are yours.
 = Tengo al otro bando en la segunda radio. Dicen que son vuestros.
 wait near shadow1 1500 or 5
 boom boat1 2.2
 smoke boat1 1
 still boat1
-radio: The first boat has been hit!
+radio, wide: The first boat has been hit!
 = ¡Le han dado al primer barco!
-command: They're theirs.
+command, hard: They're theirs.
 = Son suyos.
-radio: They say: they're yours.
+radio, wide: They say: they're yours.
 = Dicen que son vuestros.
 on locked
-command: Your weapons are locked, Keeper. From here.
+command, hard: Your weapons are locked, Keeper. From here.
 = Sus armas están bloqueadas, Farera. Desde aquí.
 end
-voss: Command. Let me shoot.
+voss, hard: Command. Let me shoot.
 = Mando. Déjenme disparar.
 command: Denied. We are clarifying whose they are.
 = Denegado. Estamos aclarando de quién son.
 boom boat2 2.2
 smoke boat2 1
 still boat2
-harbor: They're clarifying.
+harbor, hard: They're clarifying.
 = Lo están aclarando.
-harbor: Elena. There are midwives down there.
+harbor, sad: Elena. There are midwives down there.
 = Elena. Ahí abajo hay comadronas.
-voss: Harbor. You're staying here.
+voss, hard: Harbor. You're staying here.
 = Puerto. Tú te quedas aquí.
-harbor: Good. Then you've said it.
+harbor, warm: Good. Then you've said it.
 = Bien. Dicho queda.
 route harbor 900 shadow1 -17500,-8000,500 -19500,-7000,420
 wait 4
 boom shadow1 1.6
 down shadow1
-harbor: One.
+harbor, hard: One.
 = Uno.
 wait 2.5
 boom shadow2 1.6
 down shadow2
-harbor: Two. You see? It works.
+harbor, warm: Two. You see? It works.
 = Dos. ¿Ves? Funciona.
 wait 1.5
 boom harbor 1.2
 hurt harbor 0.7
-harbor: Ah.
+harbor, wide: Ah.
 ==
-harbor: That one was for me. I'm getting out.
+harbor, sad: That one was for me. I'm getting out.
 = Ese era para mí. Me bajo aquí.
 down harbor
 boom boat3 2.2
 smoke boat3 1
 still boat3
-radio: Command, I'm putting my two radios together now. Please tell each other.
+radio, hard: Command, I'm putting my two radios together now. Please tell each other.
 = Mando, voy a juntar las dos radios. Díganselo entre ustedes, por favor.
 _: For a moment two officers wish each other a good evening.
 = Por un momento, dos oficiales se dan las buenas tardes.
@@ -135,7 +135,7 @@ _: Then there are no more boats.
 add harbor raft at -18900,-7300,0
 harbor: Keeper. I'm in the water. I'm all right. It's cold.
 = Farera. Estoy en el agua. Estoy bien. Está fría.
-harbor: Don't tell Noor. She's counting.
+harbor, warm: Don't tell Noor. She's counting.
 = No se lo digas a Noor. Está contando.
 music sad
 checkpoint
@@ -144,17 +144,17 @@ goal: Stay with Reed
 hint: Fly around him. You can see his lamp.
 = Vuela a su alrededor. Se ve su luz.
 task stay harbor 40 1900
-command: All aircraft return at once.
+command, hard: All aircraft return at once.
 = Que vuelvan todos los aviones de inmediato.
-voss: I have a man in the water.
+voss, hard: I have a man in the water.
 = Tengo a un hombre en el agua.
 command: Officially nobody was there, Commander. So nobody is in the water.
 = Oficialmente, allí no había nadie, comandante. Así que en el agua no hay nadie.
-voss: I can see his lamp.
+voss, sad: I can see his lamp.
 = Estoy viendo su luz.
-cross: Elena. This is Adrian Cross. I'm sending a boat. You have my word.
+cross, sad: Elena. This is Adrian Cross. I'm sending a boat. You have my word.
 = Elena. Soy Adrian Cross. Voy a mandar un barco. Le doy mi palabra.
-cross: You have fuel for fourteen minutes. If you stay, five others will stay with you.
+cross, hard: You have fuel for fourteen minutes. If you stay, five others will stay with you.
 = Le queda combustible para catorce minutos. Si se queda usted, se quedan otros cinco.
 wait done or 75
 _: Your watch says nineteen minutes past six.
@@ -171,10 +171,10 @@ end
 wait far harbor 2700
 harbor: Keeper?
 = ¿Farera?
-harbor: Your lights are going the wrong way.
+harbor, wide: Your lights are going the wrong way.
 = Tus luces van en la dirección equivocada.
 wait far harbor 5000
-harbor: Elena?
+harbor, sad: Elena?
 = ¿Elena?
 forget
 music off
@@ -182,10 +182,10 @@ wait 3
 noor: One. Two. Three. Four. Five. Six.
 = Uno. Dos. Tres. Cuatro. Cinco. Seis.
 wait 3
-noor: Six.
+noor, wide: Six.
 = Seis.
 wait 1.5
-noor: Keeper, I'm one short.
+noor, sad: Keeper, I'm one short.
 = Farera, me falta uno.
 fade out 3
 wait 3.4
@@ -207,15 +207,15 @@ where: The alert hut, 20 March 2034
 = La caseta de guardia, 20 de marzo de 2034
 set seen.zhelan = 1
 if voss.asked
-voss: There was no boat. On the third day Adrian came in person. He said that they had found him. Dead. That it had been quick.
+voss, sad: There was no boat. On the third day Adrian came in person. He said that they had found him. Dead. That it had been quick.
 = No hubo barco. Al tercer día vino Adrian en persona. Dijo que lo habían encontrado. Muerto. Que había sido rápido.
-voss: I took that sentence. I've been using it ever since.
+voss, sad: I took that sentence. I've been using it ever since.
 = Me quedé con esa frase. La uso desde entonces.
 _: The soup is cold. She looks at her watch.
 = La sopa está fría. Ella mira su reloj.
-voss: It stopped when I turned round. A watchmaker would mend it in five minutes.
+voss, sad: It stopped when I turned round. A watchmaker would mend it in five minutes.
 = Se paró cuando di la vuelta. Un relojero lo arreglaría en cinco minutos.
-voss: I've never asked one.
+voss, sad: I've never asked one.
 = No se lo he pedido a ninguno.
 else
 voss: It has stopped raining.

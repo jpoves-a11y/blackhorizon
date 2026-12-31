@@ -26,40 +26,40 @@ where: The Asteria Sea. 12 March 2034, 17:52.
 = Mar de Asteria. 12 de marzo de 2034, 17:52.
 mercer: Say a fish swims over this line. From them to us.
 = Un pez cruza esta raya. De su lado al nuestro.
-mercer: Whose fish is it?
+mercer, warm: Whose fish is it?
 = ¿De quién es el pez?
 meet mercer
-voss: Match.
+voss, hard: Match.
 = Cerilla.
-mercer: It's a legal question, Keeper.
+mercer, warm: It's a legal question, Keeper.
 = Es una pregunta jurídica, Farera.
-vesna: It is ours. It was born here.
+vesna, hard: It is ours. It was born here.
 = Es nuestro. Nació aquí.
-mercer: She talks! And it's a grown fish. It made a decision.
+mercer, wide: She talks! And it's a grown fish. It made a decision.
 = ¡Si habla! Y es un pez adulto. Ha tomado una decisión.
 vesna: It is a fish. It has not emigrated.
 = Es un pez. No ha emigrado.
-voss: Match. Two enemy fighters, forty metres. And you are discussing seafood.
+voss, hard: Match. Two enemy fighters, forty metres. And you are discussing seafood.
 = Cerilla. Dos cazas enemigos a cuarenta metros. Y tú hablando de pescado.
 meet voss
-mercer: I'm calm. I always talk this fast.
+mercer, warm: I'm calm. I always talk this fast.
 = Estoy tranquilo. Yo hablo siempre así de deprisa.
 sokolov: Captain. The fish belongs to the fish.
 = Capitana. El pez es del pez.
-mercer: Who was that?
+mercer, wide: Who was that?
 = ¿Ese quién es?
-voss: Their general.
+voss, hard: Their general.
 = Su general.
-mercer: Damn. I like him.
+mercer, warm: Damn. I like him.
 = Vaya. Me cae bien.
 alarm 30
-vesna: Missile! Missile!
+vesna, wide: Missile! Missile!
 = ¡Misil! ¡Misil!
-mercer: It's theirs! It's coming straight at us!
+mercer, wide: It's theirs! It's coming straight at us!
 = ¡Es suyo! ¡Viene derecho!
-vesna: They fired! They fired!
+vesna, wide: They fired! They fired!
 = ¡Han disparado! ¡Han disparado!
-voss (very quietly | en voz muy baja): Nobody fires. I said nobo—
+voss, hard (very quietly | en voz muy baja): Nobody fires. I said nobo—
 = Que no dispare nadie. He dicho que na—
 cut
 end

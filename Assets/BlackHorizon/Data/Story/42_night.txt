@@ -15,25 +15,25 @@ where: The kitchen
 = La cocina
 _: Voss clears the table. She leaves a salt cellar, a loaf of bread and some forks.
 = Voss recoge la mesa. Deja un salero, un pan y unos tenedores.
-voss: The salt is the Exchange. An old telephone cable, a woman on the night shift. It is the last line on which the two governments can talk to each other.
+voss, hard: The salt is the Exchange. An old telephone cable, a woman on the night shift. It is the last line on which the two governments can talk to each other.
 = La sal es la central. Un cable de teléfono viejo y una mujer en el turno de noche. Es la última línea por la que se pueden hablar los dos gobiernos.
-voss: If it goes, they can only shout.
+voss, hard: If it goes, they can only shout.
 = Si la perdemos, solo les queda gritar.
 voss: The bread is the harbour. Two ferries, four hundred people from the islands. They leave at ten.
 = El pan es el puerto. Dos ferris con cuatrocientas personas de las islas. Salen a las diez.
 mercer: And the forks?
 = ¿Y los tenedores?
-voss: We're the forks.
+voss, hard: We're the forks.
 = Los tenedores somos nosotros.
 _: There are four of them. There is a lot of table between the salt and the bread.
 = Hay cuatro. Entre la sal y el pan hay mucha mesa.
-cross: Command has decided. The salt.
+cross, sad: Command has decided. The salt.
 = El mando ya ha decidido. La sal.
-ruth: And who has decided about the bread?
+ruth, hard: And who has decided about the bread?
 = ¿Y quién ha decidido sobre el pan?
-cross: Nobody.
+cross, sad: Nobody.
 = Nadie.
-slate: Number twenty: if they give you two things to protect, they already know which one they can spare.
+slate, hard: Number twenty: if they give you two things to protect, they already know which one they can spare.
 = Número veinte: si te dan dos cosas para proteger, ya saben cuál les sobra.
 voss: Nobody has to take off tonight.
 = Esta noche no tiene que despegar nadie que no quiera.
@@ -45,12 +45,12 @@ look towerfar 21.6 clear
 where: On the stairs of the tower
 = En la escalera de la torre
 if slate.dark
-slate: I'm not afraid. That's not true. I'm afraid, but now it has a number. Four.
+slate, sad: I'm not afraid. That's not true. I'm afraid, but now it has a number. Four.
 = No tengo miedo. Es mentira. Tengo miedo, pero ahora tiene número. Cuatro.
 slate: Before our flight it was a nine.
 = Antes de nuestro vuelo era un nueve.
 else
-slate: What does it look like out there, without any lamps?
+slate, sad: What does it look like out there, without any lamps?
 = ¿Cómo se ve ahí fuera, sin ninguna luz?
 _: Mercer opens his mouth. Ruth looks at him. He closes it again.
 = Mercer abre la boca. Ruth lo mira. La vuelve a cerrar.
@@ -61,12 +61,12 @@ ask: She gives you her pencil. "Hold this for me. I want it back."
 > Put it in your pocket.
 = Guardártelo en el bolsillo.
 set trust.slate += 6
-slate: Number twenty-one: always lend somebody something.
+slate, warm: Number twenty-one: always lend somebody something.
 = Número veintiuno: presta siempre algo a alguien.
 > "Take it with you. You'll need it for number twenty-one."
 = «Llévatelo. Te hará falta para la veintiuno.»
 set trust.slate += 6
-slate: That is a good answer. I hate it.
+slate, warm: That is a good answer. I hate it.
 = Qué buena respuesta. Me da una rabia.
 end
 
@@ -106,7 +106,7 @@ noor: I'm back to candles. I can see you with my ears.
 drones 3 from -7600,7200,360 to ferry 300
 fight slate
 fight voss
-slate: Three. Small ones. I only see them when they cover a star.
+slate, hard: Three. Small ones. I only see them when they cover a star.
 = Tres. Pequeños. Solo los veo cuando tapan una estrella.
 wait clear or 120
 forget
@@ -116,13 +116,13 @@ wait 1.5
 reed: Good evening, Keeper. A beautiful night. One can't see a thing.
 = Buenas noches, Farera. Hermosa noche. No se ve nada.
 wait 1.5
-reed: You have two things to protect. I remember you at such moments.
+reed, hard: You have two things to protect. I remember you at such moments.
 = Tiene dos cosas que proteger. Me acuerdo de usted en esos momentos.
 _: Voss breathes in. She does not breathe out.
 = Voss coge aire. No lo suelta.
-reed: Let somebody else choose this time.
+reed, hard: Let somebody else choose this time.
 = Que esta vez elija otro.
-slate: They're coming from both sides. To the harbour and to the Exchange.
+slate, wide: They're coming from both sides. To the harbour and to the Exchange.
 = Vienen por los dos lados. Al puerto y a la central.
 choice 24
 ask: The bread or the salt?
@@ -160,7 +160,7 @@ set exchange.gone = 1
 set lives += 400
 _: Behind the town the sky turns red for a moment. Then it is dark again, and no telephone on this coast has a tone any more.
 = Detrás del pueblo el cielo se pone rojo. Luego vuelve la oscuridad, y en toda la costa no hay un teléfono que dé tono.
-noor: The Exchange has gone. The woman on the night shift is standing in the street in her slippers. She's swearing.
+noor, sad: The Exchange has gone. The woman on the night shift is standing in the street in her slippers. She's swearing.
 = Hemos perdido la central. La mujer del turno de noche está en la calle, en zapatillas. Está jurando.
 changed: You chose the ferries. Two governments can no longer telephone each other.
 = Elegiste los ferris. Dos gobiernos ya no pueden llamarse por teléfono.
@@ -172,13 +172,13 @@ hint: The red marks are after it.
 mark none
 if night.both
 circle slate -900,5200,420 1300 520
-slate: I'll take the bread. Go!
+slate, hard: I'll take the bread. Go!
 = Me quedo con el pan. ¡Corre!
 end
 enemies 2 wraith ahead at wire
 wait clear or 110
 if night.both
-slate: Four! I got four! I didn't see a single one of them, I just counted!
+slate, wide: Four! I got four! I didn't see a single one of them, I just counted!
 = ¡Cuatro! ¡Le he dado a cuatro! ¡No he visto ninguno, solo he contado!
 ferry: Whoever that was: we have a cabin free for you.
 = A quien haya sido: tenemos un camarote libre para usted.
@@ -193,7 +193,7 @@ hurt second 0.4
 ferry: The second one is on fire! We're turning round! We need light, does anybody have light?
 = ¡El segundo está ardiendo! ¡Damos la vuelta! ¡Necesitamos luz! ¿Alguien tiene luz?
 wait 2
-noor: Three hundred and thirty-seven are on the quay. Sixty-three aren't.
+noor, sad: Three hundred and thirty-seven are on the quay. Sixty-three aren't.
 = En el muelle hay trescientos treinta y siete. Faltan sesenta y tres.
 set ferry.hit = 1
 set lives += 337
@@ -211,16 +211,16 @@ music off
 boom slate 1.2
 smoke slate 0.9
 route slate 330 -5200,1200,460 -5600,-200,420 -1200,0,180
-slate: I'm hit. My display has gone. Everything's gone.
+slate, wide: I'm hit. My display has gone. Everything's gone.
 = Me han dado. Me he quedado sin pantalla. Sin nada.
-noor: The cars can't come. The road is full of people.
+noor, wide: The cars can't come. The road is full of people.
 = Los coches no pueden venir. La carretera está llena de gente.
 if slate.dark
-slate: It's all right. I know this place. I've been here before. Come and stand beside me.
+slate, warm: It's all right. I know this place. I've been here before. Come and stand beside me.
 = No pasa nada. Este sitio me lo sé. Ya he estado aquí. Ven a mi lado.
 clock 80
 else
-slate: How high am I? {you.call}? How high am I? I don't know how high I am!
+slate, wide: How high am I? {you.call}? How high am I? I don't know how high I am!
 = ¿A qué altura voy? ¿{you.call}? ¿A qué altura voy? ¡No sé a qué altura voy!
 clock 52
 end
@@ -233,7 +233,7 @@ mark slate
 on near slate 480
 you: Here I am. Four hundred metres. You are flying straight ahead.
 = Ya estoy aquí. Cuatrocientos metros. Vas recta.
-slate: Four hundred. Go on. Don't stop.
+slate, sad: Four hundred. Go on. Don't stop.
 = Cuatrocientos. Sigue. No pares.
 you: Three hundred and fifty. Your left wing is a little low. That is better.
 = Trescientos cincuenta. El ala izquierda, un poco baja. Así, mejor.
@@ -255,17 +255,17 @@ add slate kestrel at -3900,20,160 90 250
 land slate
 you: A hundred and fifty. The runway is in front of you. You can't see it. It's there.
 = Ciento cincuenta. Tienes la pista delante. No la ves. Está ahí.
-slate: If you say so.
+slate, sad: If you say so.
 = Si tú lo dices.
 wait 5
 you: Eighty. Forty. Twenty.
 = Ochenta. Cuarenta. Veinte.
 wait 7
-slate: Zero.
+slate, warm: Zero.
 = Cero.
 music hope
 wait 2.5
-reed: Somebody should have done that for me.
+reed, sad: Somebody should have done that for me.
 = Eso lo tendría que haber hecho alguien por mí.
 _: Then there is only static.
 = Luego solo se oye ruido.
@@ -274,19 +274,19 @@ changed: You flew beside Slate until she was down. You were her lamp.
 = Volaste al lado de Pizarra hasta que estuvo en tierra. Tú fuiste su luz.
 else
 forget
-slate: {you.call}? How high—
+slate, wide: {you.call}? How high—
 = ¿{you.call}? ¿A qué alt—?
 boom slate 2.4
 gone slate
 set slate.gone = 1
 wait 3
-noor: Slate?
+noor, wide: Slate?
 = ¿Pizarra?
 wait 3
-noor: Slate, say a number.
+noor, sad: Slate, say a number.
 = Pizarra, di un número.
 wait 3
-reed: I am sorry, Keeper. I mean that.
+reed, sad: I am sorry, Keeper. I mean that.
 = Lo siento, Farera. Se lo digo de verdad.
 changed: Slate did not come back. Nobody could tell her how high she was.
 = Pizarra no volvió. Nadie pudo decirle a qué altura volaba.
@@ -307,11 +307,11 @@ _: "Twenty-two: if somebody flies beside you, you don't need a lamp."
 = «Veintidós: si alguien vuela a tu lado, no te hace falta ninguna luz.»
 _: Nobody knows where to put it. Then Mercer gets up.
 = Nadie sabe dónde ponerla. Entonces se levanta Mercer.
-mercer: She can have my place.
+mercer, sad: She can have my place.
 = Que se quede con mi sitio.
 _: He holds the list against the wall, beside his mother and his brother. Forty centimetres by thirty.
 = Sujeta la lista contra la pared, al lado de su madre y de su hermano. Cuarenta centímetros por treinta.
-mercer: It fits. I measured it.
+mercer, sad: It fits. I measured it.
 = Cabe. Lo medí yo.
 set trust.mercer += 6
 else
@@ -324,14 +324,14 @@ _: Slate is asleep with her head on the table, between the salt and the bread. T
 = Pizarra duerme con la cabeza en la mesa, entre la sal y el pan. Dos dedos de su mano izquierda todavía cuentan.
 _: On her list there is a new line. "Twenty-two: if somebody flies beside you, you don't need a lamp."
 = En su lista hay una línea nueva. «Veintidós: si alguien vuela a tu lado, no te hace falta ninguna luz.»
-mercer (whispering | en un susurro): Shall I wake her?
+mercer, warm (whispering | en un susurro): Shall I wake her?
 = ¿La despierto?
-ruth (whispering | en un susurro): Touch her, and you'll sleep in the oven.
+ruth, hard (whispering | en un susurro): Touch her, and you'll sleep in the oven.
 = Como la toques, duermes en el horno.
 end
 _: Voss is standing at the window. She has the watch in her hand.
 = Voss está junto a la ventana. Tiene el reloj en la mano.
-voss: He was right. He does know me at such moments.
+voss, sad: He was right. He does know me at such moments.
 = Tenía razón. En esos momentos me conoce muy bien.
 report [night.ferries]: The ferries are through, with all four hundred. The Exchange has burned down.
 = Los ferris han pasado, con los cuatrocientos. La central ha ardido.

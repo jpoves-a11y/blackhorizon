@@ -14,74 +14,74 @@ music sad
 end
 _: Then the sun comes up. Nobody had to switch it on.
 = Luego sale el sol. No ha hecho falta que lo encendiera nadie.
-after brenner: Came home at twenty past seven. The plate was in the oven. He said that it was a little dry. She said: thirty-seven days.
+after brenner, warm: Came home at twenty past seven. The plate was in the oven. He said that it was a little dry. She said: thirty-seven days.
 = Llegó a casa a las siete y veinte. El plato estaba en el horno. Dijo que estaba un poco seco. Ella dijo: treinta y siete días.
-after brandt [not brandt.gone]: Has washed the thermos. Now there is coffee in it. It isn't very good. Nobody has told him.
+after brandt, warm [not brandt.gone]: Has washed the thermos. Now there is coffee in it. It isn't very good. Nobody has told him.
 = Ha fregado el termo. Ahora lleva café. No está muy bueno. Nadie se lo ha dicho.
-after boy [brandt.gone]: Flies the white transport on Brandt's route. He holds the door until the last one is out. The cap almost fits.
+after boy, warm [brandt.gone]: Flies the white transport on Brandt's route. He holds the door until the last one is out. The cap almost fits.
 = Hace la ruta de Brandt con el transporte blanco. Sujeta la puerta hasta que sale el último. La gorra ya casi le vale.
-after pike [pike.alive]: Has left the hospital, with the recipe for the soup.
+after pike, warm [pike.alive]: Has left the hospital, with the recipe for the soup.
 = Ha salido del hospital, con la receta de la sopa.
-after pike [pike.lost]: His mother has had a letter. It doesn't say that it was quick. It says that somebody talked to him the whole time.
+after pike, sad [pike.lost]: His mother has had a letter. It doesn't say that it was quick. It says that somebody talked to him the whole time.
 = Su madre ha recibido una carta. No pone que fuera muy rápido. Pone que alguien le estuvo hablando todo el tiempo.
-after kessler [not kessler.gone]: Has landed an aircraft. From beginning to end. She says that it was the strangest half hour of her life.
+after kessler, warm [not kessler.gone]: Has landed an aircraft. From beginning to end. She says that it was the strangest half hour of her life.
 = Ha aterrizado un avión. De principio a fin. Dice que ha sido la media hora más rara de su vida.
-after kessler [kessler.gone]: On Vesper somebody has screwed a lever to the wall. Under it stands: Number Seven. Eighteen people clean it in turn.
+after kessler, sad [kessler.gone]: On Vesper somebody has screwed a lever to the wall. Under it stands: Number Seven. Eighteen people clean it in turn.
 = En Vesper alguien ha atornillado una palanca a la pared. Debajo pone: Número siete. Dieciocho personas la limpian por turnos.
-after vesna [not vesna.gone and not mercer.gone]: Telephones with Mercer every Tuesday. About the fish. The bill is paid by two governments.
+after vesna, warm [not vesna.gone and not mercer.gone]: Telephones with Mercer every Tuesday. About the fish. The bill is paid by two governments.
 = Habla por teléfono con Mercer todos los martes. Del pez. La factura la pagan dos gobiernos.
-after vesna [not vesna.gone and mercer.gone]: Has two engines, and both of them work. She has sent Mercer a fish. This time she wrote: it is yours.
+after vesna, warm [not vesna.gone and mercer.gone]: Has two engines, and both of them work. She has sent Mercer a fish. This time she wrote: it is yours.
 = Tiene dos motores, y funcionan los dos. Le ha mandado un pez a Mercer. Esta vez ponía: es tuyo.
-after vesna [vesna.gone]: Is number 4,113. Sokolov reads her every morning, before the others.
+after vesna, sad [vesna.gone]: Is number 4,113. Sokolov reads her every morning, before the others.
 = Es el número 4.113. Sokolov la lee todas las mañanas, antes que a los demás.
-after slate [not slate.gone]: Has finished the list. Number twenty-three: "Somebody always leaves a lamp on. Sometimes it's you." She gave it to the new one.
+after slate, warm [not slate.gone]: Has finished the list. Number twenty-three: "Somebody always leaves a lamp on. Sometimes it's you." She gave it to the new one.
 = Ha terminado la lista. Número veintitrés: «Siempre hay alguien que deja una luz encendida. A veces eres tú.» Se la dio a quien llegó después.
-after slate [slate.gone]: The new ones learn her list by heart. Number twenty-three has been left blank. Everybody writes their own there.
+after slate, sad [slate.gone]: The new ones learn her list by heart. Number twenty-three has been left blank. Everybody writes their own there.
 = Los nuevos se aprenden su lista de memoria. El número veintitrés sigue en blanco. Cada cual escribe ahí el suyo.
-after mercer [not mercer.gone]: Never hung on the wall. But there is a burnt match in a frame there. Forty centimetres by thirty.
+after mercer, warm [not mercer.gone]: Never hung on the wall. But there is a burnt match in a frame there. Forty centimetres by thirty.
 = No está colgado en la pared. Pero hay una cerilla quemada, en un marco. Cuarenta centímetros por treinta.
-after mercer [mercer.gone]: Has come back. He talks half as much as he used to. Ruth says that it is still enough.
+after mercer, sad [mercer.gone]: Has come back. He talks half as much as he used to. Ruth says that it is still enough.
 = Ha vuelto. Habla la mitad que antes. Ruth dice que sigue siendo bastante.
 if end.common or end.open and respect.sokolov >= 20
 set second.book = 1
 end
-after sokolov [second.book]: Has bought a second notebook. It has the names of those who are still there. He reads one from each at breakfast.
+after sokolov, warm [second.book]: Has bought a second notebook. It has the names of those who are still there. He reads one from each at breakfast.
 = Se ha comprado otra libreta. Lleva los nombres de quienes siguen aquí. En el desayuno lee uno de cada una.
 after sokolov [not second.book]: Reads one name every morning. He will be finished in 2042. He has started to smoke again.
 = Lee un nombre cada mañana. Terminará en 2042. Ha vuelto a fumar.
-after cross [end.common or end.open]: Comes to dinner on Thursdays. If somebody asks him something, he answers. It takes some getting used to, on both sides.
+after cross, warm [end.common or end.open]: Comes to dinner on Thursdays. If somebody asks him something, he answers. It takes some getting used to, on both sides.
 = Viene a cenar los jueves. Si le preguntan algo, contesta. Unos y otros se están acostumbrando.
-after cross [end.somebody]: Is careful. He has a room without windows, and he can see everything from there.
+after cross, hard [end.somebody]: Is careful. He has a room without windows, and he can see everything from there.
 = Tiene cuidado. Está en un cuarto sin ventanas, y desde allí lo ve todo.
-after cross [end.dark]: Has handed in his fountain pen. He tells everybody what he knows. Now nobody asks.
+after cross, sad [end.dark]: Has handed in his fountain pen. He tells everybody what he knows. Now nobody asks.
 = Ha entregado la pluma. Le cuenta a todo el mundo lo que sabe. Ahora no pregunta nadie.
 after reave [end.common or end.open]: Answered every question that the court asked. It took nineteen days. At the end he thanked them.
 = Contestó a todas las preguntas del tribunal. Duró diecinueve días. Al final les dio las gracias.
-after reave [end.somebody]: Has only one customer now. He doesn't sleep any better.
+after reave, sad [end.somebody]: Has only one customer now. He doesn't sleep any better.
 = Ahora solo tiene un cliente. No duerme mejor.
-after reave [end.dark]: Runs the sky over Asteria. Every year at Christmas he sends a card: "Should you ever wish to ask me anything."
+after reave, warm [end.dark]: Runs the sky over Asteria. Every year at Christmas he sends a card: "Should you ever wish to ask me anything."
 = Dirige el cielo de Asteria. Todas las navidades manda una postal: «Por si alguna vez quieren preguntarme algo.»
-after reed [reed.back]: Sits on the seventh chair. It wobbles. He says that it always did.
+after reed, warm [reed.back]: Sits on the seventh chair. It wobbles. He says that it always did.
 = Se sienta en la séptima silla. Cojea. Dice que siempre ha cojeado.
-after reed [reed.away]: Nobody has seen him. Every evening there is a sandwich on stand seven. In the morning it is gone. It may be the gulls.
+after reed, sad [reed.away]: Nobody has seen him. Every evening there is a sandwich on stand seven. In the morning it is gone. It may be the gulls.
 = Nadie lo ha visto. Todas las noches hay un bocadillo en la plaza siete. Por la mañana ya no está. Pueden ser las gaviotas.
-after reed [reed.dead]: The report has been corrected. It now says: one man was left behind. His name was Jonah Reed. We left him.
+after reed, sad [reed.dead]: The report has been corrected. It now says: one man was left behind. His name was Jonah Reed. We left him.
 = Han corregido el informe. Ahora pone: un hombre se quedó atrás. Se llamaba Jonah Reed. Lo dejamos nosotros.
-after keeper [lamps.fed]: The Drunk has made his move. It took him fifty-one years. It wasn't a good one.
+after keeper, warm [lamps.fed]: The Drunk has made his move. It took him fifty-one years. It wasn't a good one.
 = El Borracho ha movido. Ha tardado cincuenta y un años. No ha sido una buena jugada.
-after keeper [not lamps.fed]: Has new chairs, and a wardrobe. Ruth brought them. On the back it says: property of AERIS.
+after keeper, warm [not lamps.fed]: Has new chairs, and a wardrobe. Ruth brought them. On the back it says: property of AERIS.
 = Tiene sillas nuevas y un armario. Se los llevó Ruth. Por detrás pone: propiedad de AERIS.
-after noor [reed.back]: Counts to seven. Sometimes to eight, just because she can.
+after noor, warm [reed.back]: Counts to seven. Sometimes to eight, just because she can.
 = Cuenta hasta siete. A veces hasta ocho, solo porque puede.
-after noor [not reed.back]: Says "one-one-seven" every evening. She has stopped waiting. She has not stopped counting.
+after noor, sad [not reed.back]: Says "one-one-seven" every evening. She has stopped waiting. She has not stopped counting.
 = Dice «uno-uno-siete» todas las tardes. Ya no espera. Pero sigue contando.
-after ruth [reed.back]: Doesn't sweep stand seven any more. Something is standing on it, and it drips.
+after ruth, warm [reed.back]: Doesn't sweep stand seven any more. Something is standing on it, and it drips.
 = Ya no barre la plaza siete. Hay algo aparcado, y gotea.
-after ruth [not reed.back]: Sweeps stand seven every morning. There are two brooms, and both of them are used.
+after ruth, sad [not reed.back]: Sweeps stand seven every morning. There are two brooms, and both of them are used.
 = Barre la plaza siete todas las mañanas. Hay dos escobas, y se usan las dos.
-after voss [watch.runs]: If you ask her what time it is, she tells you what time it is.
+after voss, warm [watch.runs]: If you ask her what time it is, she tells you what time it is.
 = Si le preguntas la hora, te dice la hora.
-after voss [not watch.runs]: Took the watch to a watchmaker. It took him five minutes. She had walked up and down in front of the shop for an hour.
+after voss, sad [not watch.runs]: Took the watch to a watchmaker. It took him five minutes. She had walked up and down in front of the shop for an hour.
 = Llevó el reloj al relojero. Tardó cinco minutos. Ella había estado una hora dando vueltas delante de la tienda.
 after you [end.common]: Is on duty at seven every morning, when the telephone rings. It has never been turned, not once. They always start with the fish.
 = A las siete de la mañana está de guardia, cuando suena el teléfono. La llave no se ha girado nunca. Siempre empiezan por el pez.
@@ -110,25 +110,25 @@ noor: {lives}.
 ==
 mercer: What's that?
 = ¿Eso qué es?
-noor: People. They are there because somebody went and looked.
+noor, sad: People. They are there because somebody went and looked.
 = Personas. Están ahí porque alguien fue a mirar.
 _: Nobody knows where to look. Ruth starts dealing out plates.
 = Nadie sabe dónde mirar. Ruth se pone a repartir platos.
 if reed.back
 _: Somebody pulls out the seventh chair, and sits down.
 = Alguien aparta la séptima silla y se sienta.
-reed: What's for dinner?
+reed, warm: What's for dinner?
 = ¿Qué hay de cenar?
-ruth: Soup.
+ruth, warm: Soup.
 = Sopa.
-reed: There's always soup.
+reed, warm: There's always soup.
 = Siempre hay sopa.
 else
 _: There is a knock at the door. Outside stands somebody very young with a very large bag. "It's my first day. Is that chair free?"
 = Llaman a la puerta. Hay alguien muy joven con una bolsa muy grande. «Es mi primer día. ¿Está libre esa silla?»
 _: Everybody looks at the chair. Then everybody looks at Voss.
 = Todos miran la silla. Luego todos miran a Voss.
-voss: Yes. Sit down.
+voss, warm: Yes. Sit down.
 = Sí. Siéntate.
 _: She salts her soup. Once.
 = Le echa sal a la sopa. Una vez.
@@ -140,7 +140,7 @@ if end.dark
 _: Out there nothing belongs to them any more. But there are four lights that are on no network, and nobody has thought of them.
 = Ahí fuera ya no hay nada que sea suyo. Pero quedan cuatro luces que no están en ninguna red, y nadie se ha acordado de ellas.
 end
-voss: Four lamps. All four are on.
+voss, warm: Four lamps. All four are on.
 = Cuatro faros. Los cuatro encendidos.
 _: So they have dinner.
 = Así que cenan.

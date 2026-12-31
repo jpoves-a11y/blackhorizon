@@ -13,14 +13,14 @@ look hangar 16.7 clear
 music calm
 where: In front of the hangar
 = Delante del hangar
-ruth: Show me your hands.
+ruth, hard: Show me your hands.
 = Enséñame las manos.
 meet ruth
 ruth: Soft. Good. People with strong hands break things.
 = Suaves. Bien. La gente con manos fuertes rompe cosas.
-ruth: That aircraft is mine. You are borrowing it.
+ruth, hard: That aircraft is mine. You are borrowing it.
 = Ese avión es mío. Tú lo tienes prestado.
-ruth: If you hurt her, you tell her yourself. Out loud. I'll be standing there.
+ruth, hard: If you hurt her, you tell her yourself. Out loud. I'll be standing there.
 = Si le haces daño, se lo dices tú. En voz alta. Y yo delante.
 choice
 ask: Where did they send you from?
@@ -33,27 +33,27 @@ ruth: Ardenne. Rain and lawyers.
 > Halvard.
 = De Halvard.
 set you.home = 1
-ruth: Halvard. Six months of night, and nobody complains. You'll do well here.
+ruth, warm: Halvard. Six months of night, and nobody complains. You'll do well here.
 = Halvard. Seis meses de noche y nadie se queja. Aquí te irá bien.
 > Corvina.
 = De Corvina.
 set you.home = 2
-ruth: My sister married in Corvina. We don't talk about it.
+ruth, hard: My sister married in Corvina. We don't talk about it.
 = Mi hermana se casó en Corvina. De eso no hablamos.
 > New Solace.
 = De Nueva Solaz.
 set you.home = 3
-ruth: New Solace. A quarter of the people and half of the accordions.
+ruth, warm: New Solace. A quarter of the people and half of the accordions.
 = Nueva Solaz. La cuarta parte de la gente y la mitad de los acordeones.
 > Tamarin.
 = De Tamarin.
 set you.home = 4
-ruth: Then you have never been cold. I'll find you a jumper.
+ruth, warm: Then you have never been cold. I'll find you a jumper.
 = Entonces no has pasado frío en tu vida. Te buscaré un jersey.
 > Ostrand.
 = De Ostrand.
 set you.home = 5
-ruth: Somebody left Ostrand? I'll have to tell the kitchen.
+ruth, wide: Somebody left Ostrand? I'll have to tell the kitchen.
 = ¿Alguien ha salido de Ostrand? Esto lo cuento en la cocina.
 end
 choice
@@ -95,21 +95,21 @@ voss: The coast is made of rock. It defends itself.
 = La costa es de roca. Se defiende sola.
 > Whatever you say, Commander.
 = A lo que usted diga, comandante.
-voss: A good answer. It will never help you.
+voss, hard: A good answer. It will never help you.
 = Buena respuesta. No te va a servir de nada.
 > At headquarters nobody could tell me.
 = En el cuartel general no lo sabía nadie.
 set trust.voss += 4
-voss: No. They think that we are a car park.
+voss, warm: No. They think that we are a car park.
 = Ya. Creen que somos un aparcamiento.
 end
 voss: There are four lighthouses out there. When there were no roads, this squadron flew the oil and the wicks to them.
 = Ahí fuera hay cuatro faros. Cuando no había carreteras, este escuadrón les llevaba el aceite y las mechas.
-voss: They have had electricity for sixty years. We still go round every evening and look.
+voss, warm: They have had electricity for sixty years. We still go round every evening and look.
 = Hace sesenta años que tienen electricidad. Nosotros seguimos dando una vuelta cada tarde, a mirar.
-voss: Four lamps. If all four are on, we have dinner.
+voss, warm: Four lamps. If all four are on, we have dinner.
 = Cuatro faros. Si están los cuatro encendidos, cenamos.
-ruth (proudly | con orgullo): The least important squadron of the whole alliance.
+ruth, warm (proudly | con orgullo): The least important squadron of the whole alliance.
 = El escuadrón menos importante de toda la alianza.
 
 flight round
@@ -125,7 +125,7 @@ goal: Take off
 hint: Slide the throttle up. She lifts off by herself.
 = Sube la palanca de potencia. Despega solo.
 point throttle
-noor: The runway is yours. Here we call it the usual.
+noor, warm: The runway is yours. Here we call it the usual.
 = La pista es tuya. Aquí la llamamos la de siempre.
 meet noor
 voss: Throttle up, and let her run.
@@ -147,20 +147,20 @@ hint: Push the joystick towards her. When you let go, you keep your course.
 = Lleva el joystick hacia ella. Si lo sueltas, mantienes el rumbo.
 lead voss 300 tom+-60,90,260 widow+80,-120,330 drunk+120,-100,360
 mark voss
-noor: Two in the air. All my clocks are happy.
+noor, warm: Two in the air. All my clocks are happy.
 = Dos en el aire. Aquí todo en orden.
 wait near voss 1400 or 25
 voss: The first one is Old Tom. He has burned down twice.
 = El primero es el Viejo Tomás. Se ha quemado dos veces.
-voss: Both times it was the lamp.
+voss, warm: Both times it was the lamp.
 = Las dos veces fue el farol.
 wait reach tom 900 or 40
 wait 3
 voss: Next comes the Widow. Her husband went out for tobacco in 1911.
 = Ahora, la Viuda. Su marido salió a por tabaco en 1911.
-voss: She kept the light on for him. Thirty years.
+voss, sad: She kept the light on for him. Thirty years.
 = Ella le dejó la luz encendida. Treinta años.
-voss: When he came back, she didn't open the door.
+voss, warm: When he came back, she didn't open the door.
 = Cuando volvió, no le abrió la puerta.
 wait 4
 voss: There's a wire on the sea bed, from lamp to lamp. The keepers used to play chess on it.
@@ -171,13 +171,13 @@ hint: Push the throttle up or down to stay with her.
 wait 2
 voss: That one is the Drunk. They built him two degrees crooked.
 = Ese es el Borracho. Lo construyeron dos grados torcido.
-voss: The light wanders. Sailors learned to walk with it.
+voss, warm: The light wanders. Sailors learned to walk with it.
 = La luz se le va. Los marineros aprendieron a irse con ella.
 wait reach drunk 1500 or 60
 checkpoint
 lead voss 260 -13600,1200,520 -12400,-2600,520 mercy+-160,120,340
 wait 7
-voss: Now a lesson. Somebody is behind you. What do you do?
+voss, hard: Now a lesson. Somebody is behind you. What do you do?
 = Ahora, una lección. Llevas a alguien detrás. ¿Qué haces?
 beside voss you -240,24,16
 mark none
@@ -194,7 +194,7 @@ wait done
 route voss 640 you^4200,150,60 mercy+-160,120,340
 point none
 wait 2.4
-voss: And now? Who is behind whom?
+voss, warm: And now? Who is behind whom?
 = ¿Y ahora? ¿Quién lleva a quién detrás?
 goal: Put your nose on Voss
 = Apunta con el morro a Voss
@@ -202,9 +202,9 @@ hint: Fly behind her and keep her in the middle.
 = Ponte detrás y mantenla en el centro.
 task behind voss 1.6 1500
 wait done or 45
-voss: Good. That one saves your life exactly once.
+voss, warm: Good. That one saves your life exactly once.
 = Bien. Ese truco te salva la vida una vez. Solo una.
-voss: Somebody taught it to me. He was better than you and me.
+voss, sad: Somebody taught it to me. He was better than you and me.
 = A mí me lo enseñó alguien. Volaba mejor que tú y que yo.
 goal: Follow Voss to the last lighthouse
 = Sigue a Voss hasta el último faro
@@ -215,31 +215,31 @@ mark voss
 wait 4
 voss: That's Mercy. After her there is only sea.
 = Esa es la Misericordia. Detrás solo hay mar.
-voss: As long as you can see her, you're not lost.
+voss, warm: As long as you can see her, you're not lost.
 = Mientras la veas, no te has perdido.
 wait reach mercy 1500 or 50
 checkpoint
 music off
-brenner: Good evening, Calder. Me again.
+brenner, warm: Good evening, Calder. Me again.
 = Buenas tardes, Calder. Otra vez yo.
-noor: Good evening, one-one-and-the-other-one.
+noor, warm: Good evening, one-one-and-the-other-one.
 = Buenas tardes, uno-uno-y-el-otro.
 meet brenner
-brenner: One-one-seven. Say it, girl. It doesn't bite.
+brenner, warm: One-one-seven. Say it, girl. It doesn't bite.
 = Uno-uno-siete. Dilo, hija, que no muerde.
-noor: Late for dinner again, Captain?
+noor, warm: Late for dinner again, Captain?
 = ¿Otra vez tarde para cenar, comandante?
-brenner: She leaves the plate in the oven. Nineteen years.
+brenner, warm: She leaves the plate in the oven. Nineteen years.
 = Me deja el plato en el horno. Diecinueve años.
 brenner: Hm. That's odd. Down there, on the line.
 = Hum. Qué raro. Ahí abajo, en la raya.
-brenner: There is a light where there shouldn't be one—
+brenner, wide: There is a light where there shouldn't be one—
 = Hay una luz donde no debería haber ning—
 wait 3
 noor: Say again, Captain?
 = ¿Puede repetir, comandante?
 wait 3
-noor: Captain Brenner?
+noor, wide: Captain Brenner?
 = ¿Comandante Brenner?
 lamps off Mercy
 goal: Fly home with Voss
@@ -247,27 +247,27 @@ goal: Fly home with Voss
 hint: Follow her.
 = Síguela.
 lead voss 260 -6000,-2300,420 -7200,-300,400 -9000,0,380
-voss (quietly | en voz baja): Mercy has gone out.
+voss, sad (quietly | en voz baja): Mercy has gone out.
 = Se ha apagado la Misericordia.
 wait 4
 lamps off Drunk
 wait 2.5
-noor: Keeper, I'm losing the lamps. One after the other.
+noor, wide: Keeper, I'm losing the lamps. One after the other.
 = Farera, se me apagan los faros. Uno detrás de otro.
 lamps off Widow
 wait 3
 lamps off Tom
-voss (very quietly | en voz muy baja): I can see it.
+voss, hard (very quietly | en voz muy baja): I can see it.
 = Ya lo veo.
 wait 2
 lamps off Field Houses
-noor: That was my lamp too.
+noor, sad: That was my lamp too.
 = Y ahora la mía.
 wait 3.5
 lamps on Field Houses
 noor: No. I'm back. The field is lit.
 = No. He vuelto. Hay luz en la pista.
-voss: Not another word until we're on the ground.
+voss, hard: Not another word until we're on the ground.
 = Ni una palabra más hasta que estemos en tierra.
 land voss
 goal: Land
@@ -294,15 +294,15 @@ _: A man in a grey coat opens your aircraft and takes out the recorder. He does 
 cross: I'll take that.
 = Esto me lo quedo yo.
 meet cross
-ruth: That belongs to me.
+ruth, hard: That belongs to me.
 = Eso es mío.
 cross: It belongs to AERIS, Chief. So do you. Good evening.
 = Es de AERIS, jefa. Y usted también. Buenas tardes.
 cross: There are four things I'm not telling you. I mention it because I was well brought up.
 = Hay cuatro cosas que no les voy a contar. Lo menciono porque soy una persona educada.
-voss: Only four?
+voss, hard: Only four?
 = ¿Solo cuatro?
-cross: Flight 117 is overdue. You were the last who heard the captain.
+cross, hard: Flight 117 is overdue. You were the last who heard the captain.
 = El vuelo 117 no ha llegado. Usted ha sido de los últimos en oír al comandante.
 choice
 ask: What did he say?
@@ -325,7 +325,7 @@ changed: Cross knows what you heard.
 = Pregunta por pregunta. A Voss le va a gustar.
 set trust.voss += 5
 set trust.cross += 4
-cross: If I told you, there would only be three.
+cross, warm: If I told you, there would only be three.
 = Si se lo digo, me quedan tres.
 _: He almost smiles. Then he remembers where he is.
 = Casi sonríe. Luego se acuerda de dónde está.
@@ -338,9 +338,9 @@ changed: You asked Cross a question. Hardly anybody does.
 set static = 1
 set trust.voss += 8
 set trust.cross -= 6
-cross: Static.
+cross, hard: Static.
 = Ruido.
-cross: You lie very politely. We'll get on well.
+cross, warm: You lie very politely. We'll get on well.
 = Miente usted con mucha educación. Nos vamos a llevar bien.
 changed: You lied to Cross, and he knows it.
 = Le mentiste a Cross, y él lo sabe.
@@ -355,18 +355,18 @@ _: One table. Seven chairs. Two photographs on the wall.
 = Una mesa. Siete sillas. Dos fotografías en la pared.
 _: You want to sit down. Everybody looks at the chair. You take another one.
 = Te vas a sentar. Todos miran la silla. Coges otra.
-mercer: The lady up there is my mother. The gentleman is my brother. The space beside him is me.
+mercer, warm: The lady up there is my mother. The gentleman is my brother. The space beside him is me.
 = La señora de la pared es mi madre. El señor, mi hermano. El hueco de al lado soy yo.
 mercer: Forty centimetres by thirty. I've measured it.
 = Cuarenta centímetros por treinta. Lo he medido.
 set know.wall = 1
-mercer: On the list you're called Two. That's not a name. That's a seat.
+mercer, warm: On the list you're called Two. That's not a name. That's a seat.
 = En la lista pone que te llamas Dos. Eso no es un nombre. Eso es un asiento.
-mercer: You need a callsign. Three rules. You don't choose it. You don't like it. You get buried with it.
+mercer, warm: You need a callsign. Three rules. You don't choose it. You don't like it. You get buried with it.
 = Te hace falta un apodo. Tres reglas. No lo eliges tú. No te gusta. Te entierran con él.
-noor: You chose yours, Match.
+noor, warm: You chose yours, Match.
 = El tuyo lo elegiste tú, Cerilla.
-mercer: I suggested it. Firmly.
+mercer, warm: I suggested it. Firmly.
 = Lo propuse. Con firmeza.
 choice
 ask: I've known you for ten minutes. I have a list.
@@ -397,22 +397,22 @@ set you.call = 4
 = Llevas una hora en ese rincón. No se ha enterado nadie.
 set you.call = 5
 end
-mercer: {you.call}. All in favour. The fridge abstains.
+mercer, warm: {you.call}. All in favour. The fridge abstains.
 = {you.call}. Votos a favor, todos. La nevera se abstiene.
 _: He takes out a matchbox, looks inside, and puts it away again.
 = Saca una caja de cerillas, mira dentro y la vuelve a guardar.
 mercer: One match. My mother gave it to me. "You'll know when," she said.
 = Queda una. Me la dio mi madre. «Ya sabrás cuándo», me dijo.
-mercer: I was too proud to ask when what.
+mercer, warm: I was too proud to ask when what.
 = Fui demasiado orgulloso para preguntarle cuándo qué.
 set know.match = 1
 _: Voss comes in, takes a plate of soup and puts salt in it.
 = Entra Voss, se sirve un plato de sopa y le echa sal.
-news: Relief flight 117, with fourteen people and nine tonnes of medicine, has not arrived.
+news, hard: Relief flight 117, with fourteen people and nine tonnes of medicine, has not arrived.
 = El vuelo de socorro 117, con catorce personas y nueve toneladas de medicinas a bordo, no ha llegado.
 _: Nobody says anything.
 = Nadie dice nada.
-voss: Crews like that turn up. They always turn up.
+voss, sad: Crews like that turn up. They always turn up.
 = Esas tripulaciones aparecen. Siempre aparecen.
 _: She puts salt in the soup again.
 = Vuelve a echarle sal a la sopa.

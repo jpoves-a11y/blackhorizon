@@ -22,13 +22,13 @@ hint: Hold BOMB, look through the camera, and let go when the ring is over the l
 = Mantén BOMBA, mira por la cámara y suelta cuando el anillo esté sobre el faro.
 point bomb
 task drop tom 230
-ruth: Not like a bomb. Like a plum tart, on a windowsill.
+ruth, hard: Not like a bomb. Like a plum tart, on a windowsill.
 = No como una bomba. Como una tarta de ciruela en el alféizar.
 wait done or 150
 point none
 lamps on Tom
 music calm
-ruth: There. He's on. Look at him, the old arsonist.
+ruth, warm: There. He's on. Look at him, the old arsonist.
 = Ahí está. Encendido. Míralo, el viejo pirómano.
 checkpoint
 goal: Drop a crate at the Widow
@@ -38,23 +38,23 @@ hint: The arrow shows you the way.
 task drop widow 230
 ruth: The evening Jonah took off, I filled up his aircraft. You know who I mean.
 = La tarde que despegó Jonah, le llené yo los depósitos. Ya sabes de quién hablo.
-ruth: I said to him: bring her back without a scratch.
+ruth, warm: I said to him: bring her back without a scratch.
 = Le dije: tráemelo sin un rasguño.
 wait 2
-ruth: That was the last thing I ever said to him. Something about paint.
+ruth, sad: That was the last thing I ever said to him. Something about paint.
 = Es lo último que le dije. Algo de la pintura.
 wait 4
-ruth: So I keep his place clean. If he comes, he is to see that it was never about the paint.
+ruth, sad: So I keep his place clean. If he comes, he is to see that it was never about the paint.
 = Por eso le tengo la plaza limpia. Si viene, que vea que nunca fue por la pintura.
 wait done or 170
 lamps on Widow
-keeper: Thank you, up there! Is there any tobacco in it?
+keeper, warm: Thank you, up there! Is there any tobacco in it?
 = ¡Gracias, los de arriba! ¿Viene tabaco?
-ruth: No!
+ruth, hard: No!
 = ¡No!
-keeper: Good! That's how it all started!
+keeper, warm: Good! That's how it all started!
 = ¡Mejor! ¡Así empezó todo!
-keeper: And tell the Drunk that it's his move! Since 1983!
+keeper, warm: And tell the Drunk that it's his move! Since 1983!
 = ¡Y dile al Borracho que le toca mover! ¡Desde 1983!
 checkpoint
 goal: Drop a crate at the Drunk
@@ -69,7 +69,7 @@ lamps on Drunk
 music hope
 ruth: Three. And Mercy?
 = Tres. ¿Y la Misericordia?
-ruth: We've run out. Mercy needs somebody who climbs up and strikes a match.
+ruth, sad: We've run out. Mercy needs somebody who climbs up and strikes a match.
 = No nos queda nada. A la Misericordia tiene que subir alguien y encender una cerilla.
 set lamps.fed = 1
 set trust.voss += 4
@@ -77,7 +77,7 @@ goal: Fly home
 = Vuelve a casa
 mark base
 wait 4
-ruth: I had forgotten how that looks.
+ruth, warm: I had forgotten how that looks.
 = Se me había olvidado cómo se ve.
 wait 5
 fade out 2.5

@@ -26,6 +26,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>What became of somebody.</summary>
         Fate,
         End,
+        /// <summary>A film without words. It goes on by itself when the film is over.</summary>
+        Watch,
     }
 
     /// <summary>A place on the map: metres east and north of the base.</summary>
@@ -35,6 +37,19 @@ namespace BlackHorizon.Gameplay
         public string name = "";
         public double east;
         public double north;
+    }
+
+    /// <summary>Somebody who stands in the scene: the one who speaks, or the one who listens.</summary>
+    [Serializable]
+    public sealed class StoryActor
+    {
+        public string who = "";
+        public string portrait = "";
+        /// <summary>The place of the mood among the pictures of a portrait: calm, warm, hard, sad, wide.</summary>
+        public int face;
+        /// <summary>On which side. The player is always on the left.</summary>
+        public bool right;
+        public bool speaks;
     }
 
     /// <summary>
@@ -65,16 +80,23 @@ namespace BlackHorizon.Gameplay
         /// <summary>Where the scene plays.</summary>
         public string where = "";
         public string text = "";
-        /// <summary>Whoever speaks or is shown: the name of their picture, or nothing for the narrator.</summary>
+        /// <summary>Whoever speaks or is shown, or nothing for the narrator, and the name of their picture.</summary>
         public string who = "";
+        public string portrait = "";
         public string name = "";
         public string call = "";
         public string role = "";
         /// <summary>aeris, varkos, spectre or civitas: whose colour it is.</summary>
         public string side = "";
         public string mood = "";
-        /// <summary>Which of the helmets the player has taken: the player has no other face.</summary>
-        public int helmet;
+        /// <summary>What <see cref="who"/> looks like: calm, warm, hard, sad, wide.</summary>
+        public int face;
+        /// <summary>Everybody whose portrait is in the scene, two at most.</summary>
+        public StoryActor[] stage = Array.Empty<StoryActor>();
+        /// <summary>A drawn picture or a film behind the words, or nothing for the view of the world.</summary>
+        public string picture = "";
+        /// <summary>The names of the voices that say what is written here, one after the other. Some may not have been spoken.</summary>
+        public string[] voices = Array.Empty<string>();
         /// <summary>What has happened so far, or what came of the chapter.</summary>
         public string[] lines = Array.Empty<string>();
         /// <summary>What people will remember.</summary>
@@ -126,6 +148,7 @@ namespace BlackHorizon.Gameplay
         public sealed class Person
         {
             public string id = "";
+            public string portrait = "";
             public string name = "";
             public string call = "";
             public string role = "";
@@ -160,8 +183,8 @@ namespace BlackHorizon.Gameplay
         public string title = "";
         /// <summary>What has happened until then, in a few lines.</summary>
         public string[] soFar = Array.Empty<string>();
-        /// <summary>Which of the helmets the player has taken.</summary>
-        public int helmet;
+        /// <summary>The picture of the player.</summary>
+        public string portrait = "";
         public Chapter[] chapters = Array.Empty<Chapter>();
         public Person[] people = Array.Empty<Person>();
         public Proof[] proofs = Array.Empty<Proof>();

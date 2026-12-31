@@ -20,12 +20,13 @@ namespace BlackHorizon.Story
             public string At => file + ":" + number;
         }
 
-        /// <summary>The parts of a line with a text: "voss (quietly | en voz baja) [trust.voss > 0]: Text".</summary>
+        /// <summary>The parts of a line with a text: "voss, sad (quietly | en voz baja) [trust.voss > 0]: Text".</summary>
         private struct Spoken
         {
             public string word;
             /// <summary>The line says what became of somebody.</summary>
             public bool fate;
+            public Face face;
             public Phrase mood;
             public Condition when;
             public string text;
@@ -134,6 +135,14 @@ namespace BlackHorizon.Story
                 {
                     case "side" when plain.Length == 2: person.Side = plain[1]; return true;
                     case "trust" when plain.Length == 2: person.Trust = plain[1]; return true;
+                    case "face" when plain.Length > 1:
+                        // "face reed_mask [not reed.back]"
+                        int open = line.text.IndexOf('[');
+                        person.Portraits.Add(new Portrait
+                        {
+                            Name = plain[1], When = open < 0 ? null : Ask(line, line.text.Substring(open + 1).TrimEnd(']')),
+                        });
+                        return true;
                     default: return false;
                 }
             }, (spoken, phrase) =>
@@ -374,6 +383,7 @@ namespace BlackHorizon.Story
             Step step = Add(spoken.fate ? StepKind.Fate : kind, line);
             step.Who = who;
             step.Mood = spoken.mood;
+            step.Face = spoken.face;
             step.When = spoken.when;
             step.Text = phrase;
             if (kind == StepKind.Report || kind == StepKind.Changed)
@@ -397,6 +407,8 @@ namespace BlackHorizon.Story
                 case "flight" when rest.Length == 1 && !flight: ReadFlight(line, rest); break;
                 case "title" when rest.Length == 0: Add(StepKind.Title, line); break;
                 case "look": Add(StepKind.Look, line, rest); break;
+                case "picture" when rest.Length == 1 && !flight: Add(StepKind.Picture, line, rest); break;
+                case "watch" when rest.Length == 1 && !flight: Add(StepKind.Watch, line, rest); break;
                 case "music": Add(StepKind.Music, line, rest); break;
                 case "sound" when rest.Length == 1: Add(StepKind.Sound, line, rest); break;
                 case "meet" when rest.Length == 1:
@@ -610,7 +622,7 @@ namespace BlackHorizon.Story
             return new Phrase(english, english);
         }
 
-        // "word (mood | the same in Spanish) [condition]: text", and "after word [condition]: text" for what became of somebody
+        // "word, face (mood | the same in Spanish) [condition]: text", and "after word, face [condition]: text" for what became of somebody
         private bool Speaks(in Line line, out Spoken spoken)
         {
             spoken = default;
@@ -633,6 +645,22 @@ namespace BlackHorizon.Story
             }
 
             spoken.word = text.Substring(0, i);
+            if (i < text.Length && text[i] == ',')
+            {
+                int from = ++i + 1;
+                for (i = from; i < text.Length && text[i] >= 'a' && text[i] <= 'z'; i++)
+                {
+                }
+
+                string face = i > from ? text.Substring(from, i - from) : "";
+                spoken.face = (Face)Array.IndexOf(Faces, face);
+                if (spoken.face < 0)
+                {
+                    Wrong(line, $"there is no face \"{face}\"");
+                    spoken.face = Face.Calm;
+                }
+            }
+
             while (i < text.Length && text[i] == ' ')
             {
                 i++;
@@ -682,6 +710,9 @@ namespace BlackHorizon.Story
             spoken.when = condition == null ? null : Ask(line, condition);
             return true;
         }
+
+        /// <summary>The words for <see cref="Face"/>. Whoever is calm needs none.</summary>
+        private static readonly string[] Faces = { "calm", "warm", "hard", "sad", "wide" };
 
         private static string[] Words(string line) => line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 

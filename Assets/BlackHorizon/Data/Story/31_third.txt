@@ -21,7 +21,7 @@ goal: Fly to the mouth of the fjord
 hint: Throttle up. It starts there.
 = Dale potencia. Empieza ahí.
 task reach mouth 800
-mercer: His name is Paul. He's the one on the right. With the teeth.
+mercer, warm: His name is Paul. He's the one on the right. With the teeth.
 = Se llama Paul. Es el de la derecha. El de los dientes.
 wait done
 checkpoint
@@ -35,19 +35,19 @@ mercer: Everybody here knows that number. The new ones learn it before the fire 
 = Aquí ese número se lo sabe todo el mundo. Lo aprenden antes que el plan de incendios.
 wait done or time
 task reach bend2 620
-mercer: The next day he gave up flying.
+mercer, sad: The next day he gave up flying.
 = Al día siguiente dejó de volar.
 wait done or time
 task reach bend3 620
-mercer: He sells insurance now. In Halvard. Against everything.
+mercer, warm: He sells insurance now. In Halvard. Against everything.
 = Ahora vende seguros. En Halvard. Contra todo.
 wait done or time
 task reach bend4 620
-mercer: At Christmas he told me. He was drunk. "The last bend, Dan," he said.
+mercer, sad: At Christmas he told me. He was drunk. "The last bend, Dan," he said.
 = Me lo contó en Navidad. Había bebido. «La última curva, Dan», me dijo.
 wait done or time
 task reach bend5 700
-mercer: "I had my eyes shut."
+mercer, sad: "I had my eyes shut."
 = «La hice con los ojos cerrados.»
 wait done or time
 on time
@@ -56,9 +56,9 @@ end
 wait 0.6
 if race.lost
 clock off
-mercer: Time. That's it. That was it.
+mercer, sad: Time. That's it. That was it.
 = Tiempo. Ya está. Se acabó.
-mercer: Do you know what the strange thing is? I'm not even sad.
+mercer, warm: Do you know what the strange thing is? I'm not even sad.
 = ¿Sabes lo raro? Que ni siquiera me da pena.
 set trust.mercer += 5
 set mercer.free = 1
@@ -83,7 +83,7 @@ if race.won
 goal: The last bend
 = La última curva
 task reach bend6 700
-mercer: Eyes open! Eyes open! Eyes op—
+mercer, wide: Eyes open! Eyes open! Eyes op—
 = ¡Ojos abiertos! ¡Ojos abiertos! ¡Ojos ab—!
 wait done or time
 clock off
@@ -91,7 +91,7 @@ wait 1.5
 mercer: One minute thirty.
 = Un minuto treinta.
 wait 2
-mercer: Funny. I thought that it would be louder.
+mercer, sad: Funny. I thought that it would be louder.
 = Qué raro. Pensaba que haría más ruido.
 set trust.mercer += 6
 changed: Mercer has the record. He asked Noor whether it could be entered without a name.
@@ -105,13 +105,13 @@ hint: Slowly. Nobody is counting any more.
 = Despacio. Ya no cuenta nadie.
 mark mercer
 wait 2.5
-mercer: There's a waterfall there! Behind us! Did you see it?
+mercer, wide: There's a waterfall there! Behind us! Did you see it?
 = ¡Ahí hay una cascada! ¡Detrás! ¿La has visto?
 wait 1
-mercer: He never told me that there was a waterfall.
+mercer, sad: He never told me that there was a waterfall.
 = Nunca me dijo que hubiera una cascada.
 wait 2
-mercer: No. How could he.
+mercer, sad: No. How could he.
 = No. Cómo me lo iba a decir.
 music hope
 set trust.mercer += 14

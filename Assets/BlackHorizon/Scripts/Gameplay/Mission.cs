@@ -133,9 +133,13 @@ namespace BlackHorizon.Gameplay
         public bool HasGoal => _goal != null;
         public string Hint => Text(_hint);
         public string Extra => Text(_extra);
+        /// <summary>What is said at this moment, on the radio or by the narrator, or nothing.</summary>
+        public Step Says => _speaking?.says;
         /// <summary>Who is on the radio, or nothing while nobody speaks or while only the narrator does.</summary>
         public Person Speaker => _speaking?.says.Who == null ? null : _teller.Play.Who(_speaking.says.Who);
         public string Line => Text(_speaking?.says);
+        /// <summary>What has been spoken. Without it every line stays for as long as it takes to read.</summary>
+        internal Voices Voices { get; set; }
         /// <summary>Somebody new is there. Everything stands still until the player has read who that is.</summary>
         public Person Introduced => _meeting == null ? null : _teller.Play.Who(_meeting.meets.Who);
         public bool Frozen => _meeting != null;
@@ -716,7 +720,8 @@ namespace BlackHorizon.Gameplay
                 {
                     _speaking = c;
                     _said = 0;
-                    _lineSeconds = SimMath.Clamp(LineBase + PerLetter * Text(c.says).Length, ShortestLine, LongestLine);
+                    double voice = Voices?.Seconds(_teller.Voice(c.says.Who, c.says.Text)) ?? 0;
+                    _lineSeconds = voice > 0 ? voice : SimMath.Clamp(LineBase + PerLetter * Text(c.says).Length, ShortestLine, LongestLine);
                     _session.Raise(c.says.Who == null ? SessionCue.Click : SessionCue.Radio);
                     Revision++;
                     return;

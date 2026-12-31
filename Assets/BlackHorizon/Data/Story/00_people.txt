@@ -54,6 +54,11 @@ end
 
 person you
 side aeris
+face you_white [you.helmet = 0]
+face you_blue [you.helmet = 1]
+face you_red [you.helmet = 2]
+face you_green [you.helmet = 3]
+face you_yellow [you.helmet = 4]
 name: {you.call}
 ==
 role: Pilot of the Lamplighters
@@ -290,6 +295,8 @@ end
 
 person reed
 side spectre
+face harbor [reed.dead]
+face reed_mask [not reed.back]
 name: {reed.known}
 ==
 call: Nobody
@@ -372,29 +379,33 @@ end
 // Things that have to be looked after.
 person wire
 side aeris
+face none
 name: The Exchange
 = La central
 end
 
 person second
 side civitas
+face none
 name: The second one
 = El segundo
 end
 
 person third
 side civitas
+face none
 name: The third one
 = El tercero
 end
 
 person white
 side civitas
+face none
 name: The white transport
 = El transporte blanco
 end
 
-// Voices without a face.
+// Voices on the radio. Most of them have no face.
 person keeper
 side civitas
 name: The keeper of the Widow
@@ -402,17 +413,20 @@ name: The keeper of the Widow
 end
 
 person shadow
+face none
 name: Unknown
 = Desconocido
 end
 
 person news
+face none
 name: Television
 = La televisión
 end
 
 person command
 side aeris
+face none
 name: Command
 = El mando
 end
@@ -425,24 +439,28 @@ end
 
 person voice
 side spectre
+face none
 name: A stranger
 = Alguien
 end
 
 person polite
 side spectre
+face none
 name: A polite voice
 = Una voz educada
 end
 
 person radio
 side civitas
+face none
 name: The radio officer
 = El oficial de radio
 end
 
 person ferry
 side civitas
+face none
 name: The ferry
 = El ferri
 end

@@ -13,21 +13,21 @@ look kitchen 5.9 afterRain
 music calm
 where: The kitchen, six in the morning
 = La cocina, seis de la mañana
-mercer: One hour without a word. I can do that.
+mercer, warm: One hour without a word. I can do that.
 = Una hora sin decir ni una palabra. Eso lo hago yo.
-ruth: Fifty crowns.
+ruth, warm: Fifty crowns.
 = Cincuenta coronas.
 slate: He talked during the minute's silence.
 = En el minuto de silencio habló.
-mercer: I said "sorry"!
+mercer, wide: I said "sorry"!
 = ¡Dije «perdón»!
 slate: To whom?
 = ¿A quién?
-mercer: To the silence.
+mercer, warm: To the silence.
 = Al silencio.
-voss: It isn't a bet, it's an order. Where we're going, somebody is listening.
+voss, hard: It isn't a bet, it's an order. Where we're going, somebody is listening.
 = No es una apuesta, es una orden. Donde vamos hay alguien escuchando.
-mercer: Then it's an order and fifty crowns.
+mercer, warm: Then it's an order and fifty crowns.
 = Pues una orden y cincuenta coronas.
 _: Noor unrolls a map. It has coffee rings on it from three different commanders.
 = Noor desenrolla un mapa. Tiene cercos de café de tres comandantes distintos.
@@ -39,11 +39,11 @@ noor: According to the map, a bird sanctuary. Flying over it is forbidden.
 = Según el mapa, una reserva de aves. Prohibido sobrevolarla.
 slate: What kind of birds?
 = ¿Qué clase de aves?
-voss: The kind that need a mast.
+voss, hard: The kind that need a mast.
 = De las que necesitan antena.
 _: In the corner of the map there is a signature. Fountain pen.
 = En una esquina del mapa hay una firma. A pluma.
-voss: I asked Adrian. He says that the cormorants are very sensitive.
+voss, warm: I asked Adrian. He says that the cormorants are very sensitive.
 = Le he preguntado a Adrian. Dice que los cormoranes son muy sensibles.
 ruth: And?
 = ¿Y?
@@ -55,7 +55,7 @@ _: Mercer has written four pieces of paper, so that he can talk after all: HELLO
 = Mercer ha escrito cuatro papeles para poder hablar de todas formas: HOLA. SÍ. NO. HAMBRE.
 slate: Only four?
 = ¿Solo cuatro?
-mercer: I counted. It's ninety per cent of what I say.
+mercer, warm: I counted. It's ninety per cent of what I say.
 = Lo he contado. Es el noventa por ciento de lo que digo.
 
 flight fjord
@@ -179,21 +179,21 @@ goal: Get rid of the pursuers
 hint: Turn towards the red marks. The circle does the aiming.
 = Vira hacia las marcas rojas. El círculo apunta por ti.
 if voice.followed
-mercer: THERE WERE TWO OF THEM! And one was ours! And there was no power line, I had my eyes shut!
+mercer, wide: THERE WERE TWO OF THEM! And one was ours! And there was no power line, I had my eyes shut!
 = ¡ERAN DOS! ¡Y uno era nuestro! ¡Y no había cable, y yo con los ojos cerrados!
-mercer: And I'm hungry, and I almost sneezed at the second bend, and fifty-four minutes, {you.call}! Fifty-four!
+mercer, wide: And I'm hungry, and I almost sneezed at the second bend, and fifty-four minutes, {you.call}! Fifty-four!
 = ¡Y tengo hambre, y en la segunda curva casi estornudo, y cincuenta y cuatro minutos, {you.call}! ¡Cincuenta y cuatro!
-noor: The bet was for sixty, Match.
+noor, warm: The bet was for sixty, Match.
 = La apuesta eran sesenta, Cerilla.
 wait 2
-mercer: Damn.
+mercer, hard: Damn.
 = Mierda.
 else
-mercer: They've seen us! They've seen us!
+mercer, wide: They've seen us! They've seen us!
 = ¡Nos han visto! ¡Nos han visto!
 noor: Twenty-nine minutes, Match.
 = Veintinueve minutos, Cerilla.
-mercer: That doesn't count! That was an emergency!
+mercer, wide: That doesn't count! That was an emergency!
 = ¡Eso no vale! ¡Era una emergencia!
 end
 wait clear or 120
@@ -204,7 +204,7 @@ mark base
 wait 2
 voice: Not bad. I'll be in touch.
 = No está mal. Ya os llamaré.
-mercer: Who are you?
+mercer, wide: Who are you?
 = ¿Quién eres?
 voice: Somebody who is about to resign.
 = Alguien que está a punto de dimitir.
@@ -221,11 +221,11 @@ where: The laundry. Today it is also the darkroom.
 if voice.followed
 _: The photographs hang on the washing line, between Ruth's work shirts.
 = Las fotografías cuelgan del tendedero, entre las camisas de trabajo de Ruth.
-mercer: That scratch there. Behind the wing. I know that scratch.
+mercer, hard: That scratch there. Behind the wing. I know that scratch.
 = Ese arañazo de ahí. Detrás del ala. Yo ese arañazo lo conozco.
-mercer: I made it. On the seventeenth. When they were after the refugees.
+mercer, hard: I made it. On the seventeenth. When they were after the refugees.
 = Se lo hice yo. El diecisiete. Cuando iban a por los refugiados.
-slate: So that's why they didn't say a word.
+slate, hard: So that's why they didn't say a word.
 = Por eso no decían ni una palabra.
 voss: What would they have said? In which language?
 = ¿Qué iban a decir? ¿Y en qué idioma?
@@ -233,26 +233,26 @@ learn photos
 else
 _: On the washing line hangs a photograph. You can see rock on it, and on the rock a closed door.
 = Del tendedero cuelga una fotografía. Se ve una roca y, en la roca, una puerta cerrada.
-mercer: Ours and theirs, side by side! The man had a brush!
+mercer, wide: Ours and theirs, side by side! The man had a brush!
 = ¡Uno nuestro y uno suyo, juntos! ¡El hombre tenía una brocha!
-ruth: I believe you, boy. But I'm not a court.
+ruth, sad: I believe you, boy. But I'm not a court.
 = Yo te creo, hijo. Pero yo no soy un tribunal.
 changed: You believed the map. The doors closed in time.
 = Te fiaste del mapa. Las puertas se cerraron a tiempo.
 end
 _: Mercer puts fifty crowns on the table. In coins, one after the other, without a word.
 = Mercer pone cincuenta coronas en la mesa. En monedas, una a una, sin decir palabra.
-ruth: Now he can do it.
+ruth, warm: Now he can do it.
 = Ahora sí que puede.
-voss: On which channel did she call us?
+voss, hard: On which channel did she call us?
 = ¿En qué canal nos llamó?
 _: Noor waits a little too long with the answer.
 = Noor tarda un poco de más en contestar.
 noor: On the old one. The one that nobody has used since 2026.
 = En el viejo. El que no usa nadie desde 2026.
-voss: Seven people knew it.
+voss, sad: Seven people knew it.
 = Lo conocían siete personas.
-noor: Six and one.
+noor, sad: Six and one.
 = Seis y una.
 _: Voss holds the watch to her ear, as if it might have changed its mind.
 = Voss se acerca el reloj al oído, como si pudiera haber cambiado de opinión.
@@ -264,7 +264,7 @@ where: Beside the aircraft
 = Junto a los aviones
 mercer: That fjord. My brother flew through it once. One minute thirty-one. Nobody has ever been faster.
 = Ese fiordo. Mi hermano lo voló una vez. Un minuto treinta y uno. Nadie ha ido más rápido.
-mercer: Have you got an hour? I need somebody who doesn't bet.
+mercer, sad: Have you got an hour? I need somebody who doesn't bet.
 = ¿Tienes una hora? Necesito a alguien que no apueste.
 choice
 ask: He is holding a stopwatch. It says "P. Mercer" on the back.
@@ -280,7 +280,7 @@ visit third then after
 ~ He will not mention it again.
 = No volverá a hablar de ello.
 set trust.mercer -= 3
-mercer: Sure. It was just an idea.
+mercer, sad: Sure. It was just an idea.
 = Claro. Solo era una idea.
 end
 scene after

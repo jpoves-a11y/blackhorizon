@@ -19,11 +19,11 @@ _: Behind the door of the laundry the washing machine is running. In front of it
 = Detrás de la puerta del lavadero, la lavadora está en marcha. Delante están sentados dos policías militares, envueltos en mantas.
 hunter: Excuse me? How long does it take?
 = ¿Perdone? ¿Cuánto tarda?
-ruth: Two hours. Hot wash.
+ruth, warm: Two hours. Hot wash.
 = Dos horas. Programa caliente.
 hunter: It's just that we have to arrest somebody.
 = Es que tenemos que detener a alguien.
-ruth: In a blanket?
+ruth, hard: In a blanket?
 = ¿Con una manta?
 hunter: No, ma'am.
 = No, señora.
@@ -42,11 +42,11 @@ _: Lunch. There is a knock at the door. He always knocks.
 = Hora de comer. Llaman a la puerta. Él siempre llama.
 cross: Good afternoon. I have a warrant.
 = Buenas tardes. Traigo una orden de detención.
-ruth: I have stew.
+ruth, hard: I have stew.
 = Yo tengo estofado.
 cross: It is urgent, Chief.
 = Es urgente, jefa.
-ruth: The stew gets cold. The warrant doesn't.
+ruth, hard: The stew gets cold. The warrant doesn't.
 = El estofado se enfría. La orden, no.
 _: Cross thinks about it. He finds no mistake in it.
 = Cross se lo piensa. No le encuentra ningún fallo.
@@ -54,30 +54,30 @@ cross: After lunch, then.
 = Entonces, después de comer.
 _: Behind him stand two young military policemen. One of them has been smelling the stew since the gate.
 = Detrás de él hay dos policías militares muy jóvenes. Uno lleva oliendo el estofado desde la verja.
-ruth: You too. On the crates over there.
+ruth, hard: You too. On the crates over there.
 = Vosotros también. En esas cajas.
 _: At the table there is only one chair free. Everybody looks at it. Cross looks at it.
 = En la mesa solo queda una silla libre. Todos la miran. Cross la mira.
-cross: May I?
+cross, sad: May I?
 = ¿Puedo?
-voss: That is Jonah's.
+voss, hard: That is Jonah's.
 = Es la de Jonah.
-cross: I know.
+cross, sad: I know.
 = Lo sé.
 _: He sits down.
 = Se sienta.
 music off
 _: For a while you can only hear spoons.
 = Durante un rato solo se oyen cucharas.
-cross: It is very good. What is in it?
+cross, warm: It is very good. What is in it?
 = Está muy bueno. ¿Qué lleva?
-ruth: You don't want to know.
+ruth, warm: You don't want to know.
 = No quiera saberlo.
-cross: No. That is my profession.
+cross, warm: No. That is my profession.
 = No. A eso me dedico.
-cross [proof.log]: By the way, I have baked the cake. With four eggs. It does not lean. I ate it on my own.
+cross, sad [proof.log]: By the way, I have baked the cake. With four eggs. It does not lean. I ate it on my own.
 = Por cierto, hice la tarta. Con cuatro huevos. No se inclina. Me la comí yo solo.
-voss: Who is it for, Adrian?
+voss, hard: Who is it for, Adrian?
 = ¿Para quién es, Adrian?
 _: He takes the paper out of his coat and puts on his glasses.
 = Saca el papel del abrigo y se pone las gafas.
@@ -87,21 +87,21 @@ cross [pike.alive]: A telephone call to an enemy ship.
 = Llamada a un barco enemigo.
 cross [tapes.shared]: Handing over a tape to an enemy general, at sunset.
 = Entrega de una cinta a un general enemigo, al atardecer.
-cross [silent.saved]: Failure to shoot down an orchestra.
+cross, warm [silent.saved]: Failure to shoot down an orchestra.
 = No derribar una orquesta.
 if trust.mercer < 0 and not mercer.free
 set mercer.told = 1
-cross: Somebody was kind enough to tell me where I should look. In the freezer. Under the fish.
+cross, sad: Somebody was kind enough to tell me where I should look. In the freezer. Under the fish.
 = Alguien ha tenido la amabilidad de decirme dónde tenía que mirar. En el congelador. Debajo del pez.
 _: Everybody looks at everybody. Mercer looks at his plate.
 = Todos se miran. Mercer mira su plato.
 else
-mercer: The birds! I knew it would be the birds!
+mercer, wide: The birds! I knew it would be the birds!
 = ¡Los pájaros! ¡Sabía que iban a ser los pájaros!
 end
-cross: I wrote it myself. With this pen. I have signed a great many things with it.
+cross, sad: I wrote it myself. With this pen. I have signed a great many things with it.
 = La he escrito yo mismo. Con esta pluma. He firmado muchas cosas con ella.
-cross: I would like to tell you about two of them. Before the coffee.
+cross, sad: I would like to tell you about two of them. Before the coffee.
 = Me gustaría hablarles de dos. Antes del café.
 
 scene three
@@ -111,74 +111,74 @@ _: He lays down his spoon. It lies very straight.
 = Deja la cuchara. La deja muy recta.
 cross: Three. The crew of flight 117 is alive. All fourteen. The four from Lantern as well.
 = Tres. La tripulación del vuelo 117 está viva. Los catorce. Los cuatro del Linterna, también.
-cross: They were forced to land. They are on Vesper, an old gas platform, right on the line. The machine is there too.
+cross, hard: They were forced to land. They are on Vesper, an old gas platform, right on the line. The machine is there too.
 = Los obligaron a aterrizar. Están en Vesper, una plataforma de gas vieja, justo en la raya. La máquina también está allí.
 if brandt.gone
 _: Nobody says anything. On the shelf stands a thermos.
 = Nadie dice nada. En el estante hay un termo.
-noor: The plate. She can leave the oven on.
+noor, warm: The plate. She can leave the oven on.
 = El plato. Que no apague el horno.
 else
-brandt: Then he owes me forty crowns.
+brandt, sad: Then he owes me forty crowns.
 = Entonces me debe cuarenta coronas.
 _: Brandt gets up, goes to the window and stays there for quite a while.
 = Brandt se levanta, va a la ventana y se queda allí un buen rato.
 end
-voss: And four.
+voss, hard: And four.
 = Y cuatro.
-cross: Four.
+cross, sad: Four.
 = Cuatro.
 _: He reaches into his coat. Nobody breathes.
 = Mete la mano en el abrigo. No respira nadie.
 _: It is paper. He puts eleven sheets on the table, one on top of the other, edge to edge.
 = Es papel. Deja once hojas en la mesa, una encima de otra, bien alineadas.
-cross: Your applications, Elena. November 2026. "I request permission to return to Zhelan." Eleven times in three days.
+cross, sad: Your applications, Elena. November 2026. "I request permission to return to Zhelan." Eleven times in three days.
 = Sus solicitudes, Elena. Noviembre de 2026. «Solicito permiso para volver a Zhelan.» Once veces en tres días.
-cross: I refused all of them.
+cross, sad: I refused all of them.
 = Las rechacé todas.
-voss: Because he was dead.
+voss, hard: Because he was dead.
 = Porque estaba muerto.
-cross: No.
+cross, sad: No.
 ==
 _: You can hear the freezer.
 = Se oye el congelador.
-cross: I knew it on the first evening. A boat had fished him out. Not one of ours.
+cross, sad: I knew it on the first evening. A boat had fished him out. Not one of ours.
 = Lo supe la primera noche. Lo había recogido un barco. Nuestro no era.
-cross: If I had told you, you would have flown. Without fuel, without permission. I would have lost seven instead of one.
+cross, hard: If I had told you, you would have flown. Without fuel, without permission. I would have lost seven instead of one.
 = Si se lo hubiera dicho, habría ido usted. Sin combustible y sin permiso. Habría perdido a siete en vez de a uno.
-cross: It was correct. I have been checking it for seven years. It is correct every time.
+cross, sad: It was correct. I have been checking it for seven years. It is correct every time.
 = Era correcto. Llevo siete años repasando la cuenta. Sale siempre.
 music off
 _: Voss looks at the eleven sheets. She does not touch them.
 = Voss mira las once hojas. No las toca.
-voss (very quietly | en voz muy baja): What time is it, Adrian?
+voss, hard (very quietly | en voz muy baja): What time is it, Adrian?
 = ¿Qué hora es, Adrian?
 cross: Five to one.
 = La una menos cinco.
-voss: No.
+voss, hard: No.
 ==
 _: She gets up and takes his plate. He believes that she is going to throw it. So does everybody else.
 = Se levanta y le coge el plato. Él cree que se lo va a tirar. Los demás también.
 _: She fills it up again.
 = Se lo vuelve a llenar.
-voss: Eat. You've got thin.
+voss, sad: Eat. You've got thin.
 = Come. Te has quedado muy delgado.
 _: It is the first time that anybody has seen Adrian Cross not know where to look.
 = Es la primera vez que alguien ve a Adrian Cross sin saber adónde mirar.
 set cross.told = 1
-cross: There is a fifth thing.
+cross, sad: There is a fifth thing.
 = Hay una quinta cosa.
-ruth: What else can there be?
+ruth, hard: What else can there be?
 = ¿Qué más puede haber?
-cross: The jam. The plum jam. That was me.
+cross, sad: The jam. The plum jam. That was me.
 = La mermelada. La de ciruela. Fui yo.
 _: For about one second it is completely quiet. That is how long a ladle needs to cross a kitchen.
 = Durante un segundo, más o menos, no se oye nada. Es lo que tarda un cucharón en cruzar una cocina.
-ruth: MY JAM!
+ruth, wide: MY JAM!
 = ¡MI MERMELADA!
 _: She misses Cross. She does not miss the ceiling. And she does not miss the two policemen.
 = A Cross no le da. Al techo, sí. Y a los dos policías, también.
-ruth: Oh dear. Take that off, boys. That leaves stains.
+ruth, warm: Oh dear. Take that off, boys. That leaves stains.
 = Ay, por Dios. Quitaos eso, chicos, que eso no sale.
 _: The washing machine starts. Everybody in this room knows what that means, except for two.
 = Arranca la lavadora. En esa cocina todos saben lo que eso significa, menos dos.
@@ -188,13 +188,13 @@ look kitchen 13.2 clear
 music dark
 cross: How long does it run?
 = ¿Cuánto dura?
-ruth: Two hours. Once it has started, it has started.
+ruth, warm: Two hours. Once it has started, it has started.
 = Dos horas. Cuando arranca, arranca.
-cross: So for two hours I have a warrant and nobody who could carry it out.
+cross, warm: So for two hours I have a warrant and nobody who could carry it out.
 = Así que durante dos horas tengo una orden de detención y a nadie que la pueda cumplir.
-cross: I can take your proofs to headquarters myself. Through the front door. I have never used it for that.
+cross, hard: I can take your proofs to headquarters myself. Through the front door. I have never used it for that.
 = Puedo llevar sus pruebas al cuartel general yo mismo. Por la puerta principal. Nunca la he usado para eso.
-cross: Or you take off now. Then I was looking at my coffee.
+cross, warm: Or you take off now. Then I was looking at my coffee.
 = O despega usted ahora. Entonces yo estaba mirando el café.
 choice
 ask: He pushes the warrant across the table, to you.
@@ -205,7 +205,7 @@ ask: He pushes the warrant across the table, to you.
 = Si ha cambiado, es la mejor oportunidad que hay. Si no, no habrá servido de nada.
 set proofs.given = 1
 set trust.cross += 12
-cross: Thank you. I don't believe that anybody has ever given me anything voluntarily.
+cross, sad: Thank you. I don't believe that anybody has ever given me anything voluntarily.
 = Gracias. Creo que nunca me había dado nadie nada por su propia voluntad.
 > "Enjoy your coffee."
 = «Que le aproveche el café.»
@@ -213,7 +213,7 @@ cross: Thank you. I don't believe that anybody has ever given me anything volunt
 = Desde ahora no eres de nadie. Al pie de la letra.
 set wanted = 1
 set trust.voss += 10
-cross: The coffee is terrible, by the way.
+cross, warm: The coffee is terrible, by the way.
 = El café es malísimo, por cierto.
 end
 if mercer.told
@@ -256,16 +256,16 @@ goal: Protect Cross
 hint: Stay near the white transport.
 = Quédate cerca del transporte blanco.
 mark cross
-cross: Is it supposed to make that noise?
+cross, wide: Is it supposed to make that noise?
 = ¿Ese ruido es normal?
 if brandt.gone
-boy: No, sir. It has never done that before.
+boy, wide: No, sir. It has never done that before.
 = No, señor. Es la primera vez que lo hace.
 else
-brandt: No.
+brandt, warm: No.
 ==
 end
-voss: Two behind us. They have been waiting for him.
+voss, hard: Two behind us. They have been waiting for him.
 = Dos detrás. Lo estaban esperando.
 enemies 2 wraith behind at cross
 fight voss
@@ -274,7 +274,7 @@ hint: Turn towards the red marks.
 wait clear or 110
 heal cross
 checkpoint
-cross: I am not a pilot. I should like that to be written down somewhere.
+cross, wide: I am not a pilot. I should like that to be written down somewhere.
 = Yo no soy piloto. Me gustaría que constara en alguna parte.
 wait 2
 enemies 2 wraith ahead at cross
@@ -289,36 +289,36 @@ hint: Do not shoot now.
 weapons locked
 add reed wraith beside cross -150,30,14
 beside voss cross -260,-260,60
-reed: Good afternoon, Major. I am right behind you. Please look out of the window.
+reed, hard: Good afternoon, Major. I am right behind you. Please look out of the window.
 = Buenas tardes, mayor. Estoy justo detrás de usted. Mire por la ventana, por favor.
-cross: Reed.
+cross, wide: Reed.
 ==
-reed: You told her that I was dead. With your hat in your hand.
+reed, hard: You told her that I was dead. With your hat in your hand.
 = Usted le dijo que yo estaba muerto. Con el sombrero en la mano.
-cross: Yes.
+cross, sad: Yes.
 = Sí.
 wait 2.5
-cross: She asked eleven times. I said no eleven times. That was me, Reed. Not her.
+cross, hard: She asked eleven times. I said no eleven times. That was me, Reed. Not her.
 = Lo pidió once veces. Le dije que no once veces. Fui yo, Reed. No ella.
 wait 3.5
-reed: Eleven.
+reed, wide: Eleven.
 = Once.
 wait 3
-reed: Live with it for a little longer, Major. It takes about seven years. I have some experience.
+reed, hard: Live with it for a little longer, Major. It takes about seven years. I have some experience.
 = Viva con ello un poco más, mayor. Se tarda unos siete años. Tengo experiencia.
 route reed 800 26000,14000,2500 30000,20000,3500
 set reed.knows = 1
 wait 4
-cross: Is he gone?
+cross, wide: Is he gone?
 = ¿Se ha ido?
 if brandt.gone
-boy: Yes, sir.
+boy, warm: Yes, sir.
 = Sí, señor.
 else
-brandt: Yes. What are you doing back there?
+brandt, wide: Yes. What are you doing back there?
 = Sí. ¿Qué hace usted ahí atrás?
 end
-cross: I have been sick. Into the warrant.
+cross, sad: I have been sick. Into the warrant.
 = He vomitado. En la orden de detención.
 wait 3
 fade out 2.5
@@ -334,15 +334,15 @@ _: A car stops. Cross gets out. He is not wearing his coat.
 = Se para un coche. Baja Cross. No lleva el abrigo.
 cross: They let me talk for four hours. They were all extremely friendly.
 = Me han dejado hablar cuatro horas. Han sido todos amabilísimos.
-cross: They have known it for years. They were rather hoping that nobody would ever come and say it.
+cross, sad: They have known it for years. They were rather hoping that nobody would ever come and say it.
 = Lo saben desde hace años. Más bien esperaban que nunca viniera nadie a decirlo.
-cross: I was offered coffee and a pension. I drank the coffee.
+cross, warm: I was offered coffee and a pension. I drank the coffee.
 = Me han ofrecido un café y una pensión. Me he tomado el café.
 if trust.cross >= 0
 _: He puts a bag on the crate. Everything is in it. Even the spoon that he had taken by mistake.
 = Deja una bolsa encima de la caja. Está todo. Hasta la cuchara que se había llevado sin querer.
 else
-cross: They kept the paper. I watched it go into a machine that hums. I should have held on to it more tightly.
+cross, sad: They kept the paper. I watched it go into a machine that hums. I should have held on to it more tightly.
 = Se han quedado los papeles. He visto cómo los metían en una máquina que zumba. Tendría que haberlos agarrado más fuerte.
 if slate.gone
 set proof.log = 0
@@ -351,15 +351,15 @@ set proof.photos = 0
 _: Nobody had made a copy. The one who always did is not here any more.
 = Nadie había hecho copias. Quien siempre las hacía ya no está.
 else
-slate: Number thirteen.
+slate, warm: Number thirteen.
 = Número trece.
 _: She opens the freezer. Under the fish lies a second set of everything.
 = Abre el congelador. Debajo del pez hay otra copia de todo.
 end
 end
-cross: Is there a chair free?
+cross, sad: Is there a chair free?
 = ¿Queda alguna silla libre?
-ruth: There's a crate.
+ruth, warm: There's a crate.
 = Queda una caja.
 set cross.with = 1
 set trust.cross += 10
@@ -407,29 +407,29 @@ route deputy 620 -9000,9000,940 -4000,12000,940
 add mercer kestrel beside you -240,20,14
 music sad
 wait 1.5
-mercer: {you.call}. It's me.
+mercer, sad: {you.call}. It's me.
 = {you.call}. Soy yo.
-mercer: They've sent me because I know how you brake.
+mercer, sad: They've sent me because I know how you brake.
 = Me han mandado a mí porque sé cómo frenas.
 wait 2.5
-mercer: I've got you in the circle. Funny. My thumb is quite calm today.
+mercer, hard: I've got you in the circle. Funny. My thumb is quite calm today.
 = Te tengo en el círculo. Tiene gracia. Hoy mi pulgar está muy tranquilo.
 goal: Fly straight ahead
 = Vuela recto
 hint: He could. He won't.
 = Podría. No lo va a hacer.
 wait 4
-mercer: No. I can't see anybody.
+mercer, sad: No. I can't see anybody.
 = No. No veo a nadie.
 wait 2
-mercer: Keep the box. You'll know when.
+mercer, warm: Keep the box. You'll know when.
 = Quédate la caja. Ya sabrás cuándo.
 route mercer 700 -14000,12000,1500 -9000,20000,2500
 wait 4
 else
 add mercer kestrel at hunter^1200,900,60 200 620
 beside mercer hunter 60,150,10
-mercer: Officers! A legal question! A fish swims over the line. Whose fish is it?
+mercer, warm: Officers! A legal question! A fish swims over the line. Whose fish is it?
 = ¡Agentes! ¡Una pregunta jurídica! Un pez cruza la raya. ¿De quién es el pez?
 hunter: What?
 = ¿Qué?
@@ -458,13 +458,13 @@ checkpoint
 music off
 wait 2
 add reed wraith beside you 70,150,12
-reed: Good afternoon, {you.call}. Now you are nobody too.
+reed, warm: Good afternoon, {you.call}. Now you are nobody too.
 = Buenas tardes, {you.call}. Ahora ya no eres nadie. Bienvenida sea la compañía.
 goal: Fly straight ahead
 = Vuela recto
 hint: He is flying so close that you can see his hands.
 = Vuela tan cerca que le ves las manos.
-reed: One gets used to it. You never have to sign anything again.
+reed, sad: One gets used to it. You never have to sign anything again.
 = Uno se acostumbra. Ya no hay que firmar nada.
 choice 24
 ask: He is not aiming at you. He seems to want to talk.
@@ -474,21 +474,21 @@ ask: He is not aiming at you. He seems to want to talk.
 ~ He will not believe it. But he will count.
 = No se lo va a creer. Pero va a contar.
 set reed.knows = 1
-reed: Who says so?
+reed, hard: Who says so?
 = ¿Quién lo dice?
 you: The man who said no eleven times.
 = El hombre que dijo que no once veces.
 wait 3
-reed: Eleven.
+reed, wide: Eleven.
 = Once.
 wait 2
-reed: That is a lot, for somebody who turned round.
+reed, sad: That is a lot, for somebody who turned round.
 = Son muchas, para alguien que dio la vuelta.
 > "I'm going home."
 = «Yo me voy a casa.»
 ~ It is the only thing that he cannot say.
 = Es lo único que él no puede decir.
-reed: I used to say that too. Every evening. For the first two years.
+reed, sad: I used to say that too. Every evening. For the first two years.
 = Yo también lo decía. Todas las noches. Los dos primeros años.
 end
 route reed 800 -30000,6000,2500 -34000,9000,3500
@@ -510,13 +510,13 @@ where: The kitchen, that evening
 = La cocina, esa tarde
 _: The two policemen have their uniforms back. They have become one size smaller.
 = A los dos policías les han devuelto los uniformes. Han encogido una talla.
-cross: Write this down: "The suspect has fled abroad."
+cross, hard: Write this down: "The suspect has fled abroad."
 = Tome nota: «El sospechoso ha huido al extranjero.»
 _: You are sitting at the table, one metre away, eating stew.
 = Tú estás en la mesa, a un metro, comiendo estofado.
 hunter: Sir, isn't that—
 = Señor, ¿eso no es—?
-cross: Nobody, Corporal. We were just leaving.
+cross, warm: Nobody, Corporal. We were just leaving.
 = Nadie, cabo. Ya nos íbamos.
 _: At the door he turns round once more. He looks at the chair on which he sat. Then he pushes it back to its place.
 = En la puerta se vuelve otra vez. Mira la silla en la que ha estado sentado. Luego la vuelve a colocar en su sitio.

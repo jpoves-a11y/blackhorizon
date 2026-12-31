@@ -22,24 +22,24 @@ hint: Gently. She does everything that you do.
 = Con suavidad. Ella hace todo lo que haces tú.
 task reach widow 1200
 on brake
-slate: Don't brake! I nearly ate your tail!
+slate, wide: Don't brake! I nearly ate your tail!
 = ¡No frenes! ¡Casi me como tu cola!
 set trust.slate -= 2
 end
 on low 90
-slate: That's low. That's very low. Seventy metres. I'm counting!
+slate, wide: That's low. That's very low. Seventy metres. I'm counting!
 = Vas muy bajo. Muy bajo. Setenta metros. ¡Que los cuento!
 end
 slate: Good. I see your lamp. One lamp. One is a good number.
 = Bien. Veo tu luz. Una luz. El uno es un buen número.
 wait 4
-slate: Do you want to know why?
+slate, sad: Do you want to know why?
 = ¿Quieres saber por qué?
-slate: My first landing at night. Thirty seconds before the ground the lamps go out. All of them.
+slate, sad: My first landing at night. Thirty seconds before the ground the lamps go out. All of them.
 = Mi primer aterrizaje de noche. A treinta segundos del suelo se apagan las luces. Todas.
-slate: They came back. After eleven seconds.
+slate, sad: They came back. After eleven seconds.
 = Volvieron. A los once segundos.
-slate: You have no idea how long eleven is. I counted every one of them.
+slate, sad: You have no idea how long eleven is. I counted every one of them.
 = No sabes lo largo que es once. Los conté de uno en uno.
 slate: Since then I count everything. As long as I'm counting, I'm still there.
 = Desde entonces lo cuento todo. Mientras cuento, sigo aquí.
@@ -50,17 +50,17 @@ goal: Lead her to Old Tom
 hint: A wide turn to the left.
 = Un giro amplio a la izquierda.
 task reach tom 1100
-slate: The Widow left the lamp on for thirty years. And we don't manage eleven seconds.
+slate, sad: The Widow left the lamp on for thirty years. And we don't manage eleven seconds.
 = La Viuda dejó la luz encendida treinta años. Y nosotros no aguantamos ni once segundos.
 wait done or 90
 forget
 lamps on Cars
-slate: Why are there cars beside the runway?
+slate, wide: Why are there cars beside the runway?
 = ¿Por qué hay coches junto a la pista?
-noor: Because the baker has asked whether you're flying again tonight.
+noor, warm: Because the baker has asked whether you're flying again tonight.
 = Porque el panadero ha preguntado si esta noche vuelas otra vez.
 wait 1.5
-slate: Tell him the car with the dent is standing crooked.
+slate, warm: Tell him the car with the dent is standing crooked.
 = Dile que el coche del golpe está torcido.
 add slate kestrel at -5200,30,238 90 260
 land slate
@@ -69,26 +69,26 @@ goal: Stay near the runway
 hint: Now she flies in front.
 = Ahora va ella delante.
 mark slate
-slate: Two hundred. A hundred and fifty. I'm doing it myself. Don't say anything.
+slate, hard: Two hundred. A hundred and fifty. I'm doing it myself. Don't say anything.
 = Doscientos. Ciento cincuenta. Lo hago yo. Tú no digas nada.
 wait 9
-slate: Sixty. Forty.
+slate, hard: Sixty. Forty.
 = Sesenta. Cuarenta.
 wait 9
-slate: Twenty. Ten.
+slate, hard: Twenty. Ten.
 = Veinte. Diez.
 wait 6
-slate: Zero.
+slate, warm: Zero.
 = Cero.
 music hope
 wait 2
-slate: You want to know what I wished for? With the cake?
+slate, warm: You want to know what I wished for? With the cake?
 = ¿Quieres saber qué pedí? ¿Con la tarta?
-slate: That somebody would leave a lamp on for me.
+slate, sad: That somebody would leave a lamp on for me.
 = Que alguien me dejara una luz encendida.
-noor: If you say it out loud, it doesn't count.
+noor, warm: If you say it out loud, it doesn't count.
 = Si lo dices en voz alta, no se cumple.
-slate: It has already happened, Compass.
+slate, warm: It has already happened, Compass.
 = Ya se ha cumplido, Brújula.
 set slate.dark = 1
 set trust.slate += 14

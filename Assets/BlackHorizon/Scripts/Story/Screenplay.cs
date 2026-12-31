@@ -28,6 +28,13 @@ namespace BlackHorizon.Story
         public Phrase Text;
     }
 
+    /// <summary>Which pictures show somebody, under a condition or always.</summary>
+    public sealed class Portrait
+    {
+        public Condition When;
+        public string Name;
+    }
+
     /// <summary>Somebody who speaks.</summary>
     public sealed class Person
     {
@@ -42,6 +49,8 @@ namespace BlackHorizon.Story
         public string Side = "aeris";
         /// <summary>The fact that says how they feel about the player, or nothing.</summary>
         public string Trust;
+        /// <summary>Their pictures. The first that holds counts; without any it is the one with their own name.</summary>
+        public readonly List<Portrait> Portraits = new List<Portrait>();
         /// <summary>What the page about them says. All that hold are shown, one below the other.</summary>
         public readonly List<Remark> About = new List<Remark>();
     }
@@ -132,6 +141,10 @@ namespace BlackHorizon.Story
         Report,
         /// <summary>What is behind the words: a view, an hour, the weather.</summary>
         Look,
+        /// <summary>A drawn picture or a film in place of the view, until the next look.</summary>
+        Picture,
+        /// <summary>Nothing but the film, until it is over.</summary>
+        Watch,
         Where,
         Meet,
         Learn,
@@ -171,6 +184,16 @@ namespace BlackHorizon.Story
         public int Start;
     }
 
+    /// <summary>What somebody looks like while they speak. The portraits have one picture for each, in this order.</summary>
+    public enum Face
+    {
+        Calm,
+        Warm,
+        Hard,
+        Sad,
+        Wide,
+    }
+
     /// <summary>One step of the story.</summary>
     public sealed class Step
     {
@@ -180,6 +203,7 @@ namespace BlackHorizon.Story
         public string Who;
         /// <summary>How it is said, as a screenplay has it in brackets, or nothing.</summary>
         public Phrase Mood;
+        public Face Face;
         public Phrase Text;
         /// <summary>Everything after the first word, or for <see cref="StepKind.Do"/> all of it.</summary>
         public string[] Words = Array.Empty<string>();
