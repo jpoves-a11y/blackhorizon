@@ -1,496 +1,292 @@
 # Narrative bible
 
-The story, world, factions, characters and campaign of Operation Black Horizon. Spoilers throughout.
+The story of Operation Black Horizon: world, people, chapters, decisions and endings. **Spoilers throughout.**
 Names, places, organisations, insignia and aircraft are invented for this project.
 
-Status: design. No campaign content is implemented yet; it is Milestone 4 in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
-Pronouns, voices and ages in the character profiles are casting proposals and can change without touching the plot.
+The words that are spoken in the game are in `Assets/BlackHorizon/Data/Story`, one screenplay per chapter in English and Spanish. This document
+says what stands behind them: what is true, who knows it, and why a scene is there. Where the two disagree, the screenplay is right and this
+document has to be corrected.
 
-## 1. Premise
+## 1. The story in one page
 
-In March 2034 two aircraft disappear over the Asteria Sea within the same minute. One is a relief flight, the other
-an AERIS early-warning aircraft. There is no wreckage and no distress call. Two hours later the undersea cables that
-carry the region's communications go dark and airbases on both shores stop answering.
+March 2034, the Asteria Sea. A relief flight and a radar aircraft vanish in the same minute. The western alliance, AERIS, has a tape on which
+two fighters of the eastern federation, VARKOS, are there. VARKOS has a tape on which two AERIS fighters are there. **Both tapes are genuine.
+Both are wrong.**
 
-AERIS has a radar recording that shows VARKOS fighters at the scene. VARKOS has a recording that shows AERIS fighters
-at the scene. Both recordings are genuine. Both are wrong.
+You are the newest pilot of the Lamplighters, the least important squadron at the least important base of that sea. In five weeks you learn three
+things, one after the other:
 
-The player is a newly posted pilot in an AERIS squadron, the Lamplighters. They start the campaign with a check flight
-and end it deciding who controls the sky of an entire region.
+1. **Who shot at flight 117?** Nobody.
+2. **Who is Nobody?** A man. Seven years ago the squadron left its best pilot in the water and wrote into the report: *Nobody was left behind.* He
+   has read the report. He took the name.
+3. **What do you do with a machine that can lie to everybody?** It was built by both sides, to prevent a war by mistake. The company that runs it
+   has decided that people cannot be trusted with peace, and stages a war to be asked to end it.
 
-### Themes
+The question under all three: *who switches on the light for whom?*
 
-- **What do you trust when your instruments lie?** The enemy's weapon is false information. Missions repeatedly reward
-  looking out of the canopy over believing the display.
-- **The person beside you, or the objective.** The hard choices put the mission against the squadron or against civilians.
-- **Light and dark.** Lighthouses, runway lights, blacked-out cities. The squadron's name, its callsigns and the last
-  mission all return to this image.
+### Tagline
 
-### Tone
+**Everybody saw the missile. Nobody fired it.** / **Todos vieron el misil. No lo disparó nadie.**
 
-Restrained and human. Pilots are tired, funny and competent. Violence has weight and is never celebrated. Nobody
-explains the theme out loud. Both major factions are right about something, and the player should be able to argue for
-either.
+## 2. How it is told
 
-## 2. Timeline
+The model is the talkative crime film: people who are very good at a dangerous job talk about something else. Nothing is quoted or copied; the
+devices are common property, the scenes and lines are ours.
+
+- **Numbered chapters with titles.** Big letters, a plain colour, a hit of guitar. The title is a joke first and turns out to be the truth.
+- **A cold open.** The game begins in the middle of a stand-off that belongs to chapter 3, stops at the worst moment, and goes back nine days.
+- **One chapter out of order.** Chapter 7 is 2027. The player flies as the commander and has to leave a man behind. Chapter 13 opens with its
+  own ending, forty minutes early. Every jump says so on the screen, in words.
+- **People are introduced by a frozen picture** with name, callsign and one sentence that says who they are.
+- **Long talk about nothing, then not.** Whose is a fish that swims over a border? What is in the thermos? Six ways to leave an aircraft. The
+  small subject carries the large one, and nobody says so.
+- **Things travel.** A matchbox, a stopped watch, a notebook, a thermos, a recorder. Each is introduced as a joke and pays for it later.
+- **Everybody has a code**, and it costs them something exactly once.
+- **Stand-offs.** Three aircraft and a missile that is not there at the beginning; three people and a matchbox at the end.
+- **Violence is short and talk is long.** Nobody enjoys a hit. No blood, no swearing beyond mild words.
+
+### Easy to follow
+
+This is a promise to the player, and it outranks cleverness.
+
+- Every chapter opens with one sentence that says what has happened so far, a date and a place.
+- One new person at a time. Never more than two new names in a chapter.
+- One question, one decision that matters, one consequence for each chapter. The consequence is said in words at the end.
+- Every decision shows what is at stake before the player takes it.
+- Two pages can be opened at any time: **Who is who**, which changes with what has happened, and **What we know**, the proofs in plain words.
+- In the air lines are short, at most about twelve words. Whatever takes longer to say is said on the way, when nothing else happens.
+
+## 3. What is true
 
 | Year | Event |
 | --- | --- |
-| 1998 | The **Meridia Accords** demilitarise the Asteria Sea along a median line. Cables, power links and air traffic control become shared infrastructure. |
-| 2016 | The **Meridian Trunk** is finished: fourteen data cables and two power links meet at Port Meridia. The region prospers and becomes fragile. |
-| 2022 | An AERIS patrol almost fires on a VARKOS airliner because two radar networks disagree. In secret, both governments fund **HORIZON**, a circuit breaker that can isolate both militaries' networks for 72 hours and stop an accidental war. The contractor is SPECTRE. The site is Vesper, a decommissioned gas platform. |
-| 2027 | Two rival governments claim the Zhelan Peninsula. One invites VARKOS peacekeepers, who stay. An aid convoy is destroyed because neither side's command answers its radio. Lamplighter pilot Jonah Vale is shot down and listed as dead. |
-| 2031 | The **Dark Winter**. In a cold snap the shared grid sheds load and eastern VARKOS provinces lose power for nineteen days. 4,112 people die. Western operators are blamed. The real cause was an unannounced HORIZON test. |
-| 2032 | Volunteers from the Dark Winter form **CIVITAS**. |
-| 2033 | HORIZON is cancelled on paper. SPECTRE keeps it running and extends it. Internally the programme is now called **BLACK HORIZON**. |
-| 3 March 2034 | Relief flight CV-117 and early-warning aircraft Lantern 2-1 vanish. The campaign begins. |
+| 2022 | An AERIS patrol almost shoots down a VARKOS airliner because two radar networks disagree. Both governments are so frightened that they do something sensible together, and secretly: they pay for **HORIZON**. If a war is about to start by mistake, the machine blinds both armies for 72 hours. No eyes, no shots. The contractor is SPECTRE. The place is **Vesper**, an old gas platform right on the line |
+| 19 November 2027 | **Zhelan.** Unknown aircraft burn a relief convoy. Each command insists that they belong to the other. The Lamplighters are there and may not shoot. Lieutenant **Jonah Reed** does it anyway, is hit, and goes into the water alive. Seven went out; six come back. Commander Voss is ordered home. Officially nobody was there, so officially nobody was left behind |
+| 20 November 2027 | After nineteen hours in the water Reed is pulled out by the only man who came: **Ansel Reave**, who had been the radio officer of that convoy |
+| 20 to 22 November 2027 | Voss asks eleven times, in writing, for permission to go back. Major **Adrian Cross** refuses eleven times. He knows from the first evening that Reed is alive, and tells her that he is dead, because otherwise she would have gone |
+| Winter 2031 | **The Dark Winter.** A test of HORIZON gets stuck. Eastern VARKOS has no power for nineteen days. 4,112 people die. The west is blamed. Two governments know better and say nothing |
+| 2032 | The volunteers of that winter found **CIVITAS** |
+| 2033 | HORIZON is cancelled. Cross signs the paper, and sees to it that nobody checks whether the machine is off. It is not. It has learned to write as well as to erase: aircraft that do not exist, on every screen. The people who run it now call it **BLACK HORIZON** |
+| February 2034 | Tension on the line. AERIS starts an operation to watch it. Cross is asked for a name and calls it *Black Horizon*, hoping that somebody will ask why. Nobody does |
+| 3 March 2034 | Relief flight **117** sees a dead platform with its lights on. The machine takes it off every screen, and the radar aircraft **Lantern** with it. Both are forced down at Vesper. The crews are alive |
 
-## 3. The truth about Black Horizon
+**What SPECTRE wants.** Reave calls it *Continuity*. Two fleets, face to face, blind, for one night: close enough to be terrified. In the morning both
+governments sign, and the sky over Asteria is closed and run by his company. No more pilots, no more mistakes. He expects a few hundred dead
+and counts them against the next war. He is not mad. That is the difficult thing about him.
 
-HORIZON was built to disconnect networks. BLACK HORIZON can also write to them. It inserts aircraft that do not exist
-into both sides' radar pictures and removes ones that do. CV-117 and Lantern 2-1 were hidden during the first live test,
-collided with nothing, and were forced down at Vesper because their crews had seen the platform operating.
+**What proves it.** The false fighters on the two tapes fly the same path at the same second. If both were real they would have been in one place at one
+time. One tape is an accusation. Two tapes are the truth. That is why nobody may put them on the same table.
 
-SPECTRE's plan has three steps: stage a war that is frightening but survivable, close the region's airspace with
-BLACK HORIZON, then offer to run that airspace as a neutral trustee. They call the offer **Continuity**.
+**Stopping it.** The machine obeys one key. Whoever holds it can switch it off, use it, or open it to everybody. In the last act the key is copied into
+the recorder of the player's aircraft: a card as big as a stamp, which travels in an empty matchbox.
 
-The player learns this in stages. After Act I they know the recordings cannot both be right. After Act II they know a
-third party can blind an airbase. After Act III they know who and how. In Act IV they learn that their own intelligence
-service helped create it.
-
-## 4. Factions
-
-### 4.1 AERIS: Allied Expeditionary Response and Interdiction Service
-
-| | |
-| --- | --- |
-| **What it is** | The standing joint force of the Compact, a coalition of nine western democracies |
-| **History** | Created in 2004 to police the Accords after the Compact's own navies kept colliding with each other's jurisdictions |
-| **Objective** | Keep the sea open, and prove that small island states can rely on a promise of protection |
-| **Honest motive** | When VARKOS peacekeepers stayed in Zhelan, every small state in the region asked whether it was next. AERIS believes that giving way once makes the answer yes |
-| **Blind spot** | It treats its own secrecy as a security measure and not as a cause of the crisis |
-| **Structure** | Theatre Command (Port Meridia) → Air, Naval and Support Groups → squadrons of 12 to 16 aircraft. Mission command: junior leaders are expected to interpret orders |
-| **Look** | Two-tone cool greys, low-contrast markings, one restrained cyan accent. Clean, maintained, slightly worn at the edges |
-| **Insignia** | Open ring broken by a rising chevron |
-| **Aircraft** | AF-7 Kestrel, AF-9 Levanter, AN-11 Stormpetrel, AF-21 Merrow, ATL-4 Drover, ATH-17 Caravan, AE-3 Lantern, AUH-6 Shepherd |
-| **People** | Elena Voss, Daniel Mercer, Adrian Cross, Noor Haddad, Tomas Brandt, Iris Falk |
-
-### 4.2 VARKOS: the Varkos Federation
-
-| | |
-| --- | --- |
-| **What it is** | A federation of eleven republics on the eastern shore, governed by a council that rarely agrees |
-| **History** | Rebuilt from an economic collapse in the 1990s by selling energy to the west through the shared links |
-| **Objective** | Physical control of the interconnects that supply its provinces |
-| **Honest motive** | It has already watched thousands of its citizens freeze because somebody else controlled a switch. It will not allow that again |
-| **Blind spot** | It cannot distinguish wanting safety from wanting obedience, especially in Zhelan |
-| **Structure** | Federal Staff → Air Armies → regiments of 24. Centralised command, with a few officers trusted to improvise |
-| **Look** | Blue-grey and slate splinter camouflage, warm amber instrument lighting, heavy engineering kept in service for decades |
-| **Insignia** | Eleven-pointed star over a horizontal bar |
-| **Aircraft** | VK-35 Zimorodok, VK-27 Korshun, VK-33 Baklan, transports and helicopters |
-| **People** | Viktor Sokolov, Captain Anya Reznik, Marshal Oleg Dratvin |
-
-### 4.3 SPECTRE: Spectre Strategic Group
-
-| | |
-| --- | --- |
-| **What it is** | A private military and infrastructure company that has worked for both governments |
-| **History** | Founded in 2011 by former peacekeepers. Won contracts by doing what states found embarrassing |
-| **Public objective** | "Security where institutions cannot reach" |
-| **Hidden objective** | Continuity: automated control of the region's airspace, with SPECTRE as trustee |
-| **Honest motive** | Its director watched a convoy burn while two commands argued about whose radar was correct. He concluded that people are the failure point |
-| **Structure** | Cells that know their own task and nothing else. Payment on delivery. No ranks, only roles |
-| **Look** | Matt graphite, no national markings, small orange service stencils. Equipment too new for its operators |
-| **Insignia** | A thin vertical line crossing an empty circle |
-| **Aircraft** | SX-0 Wraith, uncrewed drones, aircraft painted as both sides |
-| **People** | Director Ansel Reave, Jonah Vale ("Null"), Mara Kessler (formerly) |
-
-### 4.4 CIVITAS
-
-| | |
-| --- | --- |
-| **What it is** | An international relief organisation running medical, evacuation and supply flights |
-| **History** | Grew from the volunteer pilots who flew heaters and medicine east during the Dark Winter |
-| **Objective** | Keep corridors open to anyone who needs them |
-| **Honest motive** | Neutrality is what gets its crews through checkpoints alive |
-| **Blind spot** | It has been moving sealed SPECTRE cargo under a maintenance contract and did not ask what was inside |
-| **Structure** | Regional coordinators, volunteer crews, elected council |
-| **Look** | White with broad signal-orange bands, hand-repaired, stickers from every deployment |
-| **Insignia** | Two open hands forming a horizon |
-| **Aircraft** | Second-hand Drovers and Shepherds |
-| **People** | Coordinator Samira Osei, pilot Lukas Brenner |
-
-### 4.5 Relations
+## 4. The four sides
 
 | | AERIS | VARKOS | SPECTRE | CIVITAS |
 | --- | --- | --- | --- | --- |
-| **AERIS** | | Rival, tied by treaty | Contractor, then enemy | Relies on it, distrusts its neutrality |
-| **VARKOS** | Blames it for the Dark Winter | | Contractor, then enemy | Grateful since 2031, watches it closely |
-| **SPECTRE** | Customer and target | Customer and target | | Unwitting courier |
-| **CIVITAS** | Needs its protection | Needs its permission | Paid by it, learns why too late | |
+| **What** | The standing force of nine western democracies | A federation of eleven republics on the eastern shore | A private company that has worked for both | Volunteers who fly relief |
+| **Wants** | To show small states that a promise holds | That nobody ever again holds the switch to its heating | To be the switch | To get through |
+| **Is right about** | If one island is given up, every island is next | Its people froze because somebody else decided | Both commands really did argue while the lorries burned | Neutral crews come back |
+| **Is blind to** | Its secrets are not a protection, they are the cause | Safety and obedience are not the same | People who are left out of a decision do not forgive it | It never asked what was in the sealed crates |
+| **Looks like** | Two cool greys, a little cyan; an open ring broken by a rising chevron | Blue-grey splinters, amber light, old and well kept; an eleven-pointed star over a bar | Matt graphite, no marks but one: a thin line through an empty circle | White and orange, mended by hand; two open hands |
+| **People** | Voss, Mercer, Falk, Haddad, Adeyemi, Cross | Sokolov, Reznik; Marshal Dratvin, who is only heard of | Reave, "Nobody", Kessler until she leaves | Brandt; Brenner, the captain of flight 117 |
 
-## 5. Places
+The squadron began long before AERIS: its first aircraft flew oil and wicks to the lighthouses of the islands. Hence the Lamplighters, *los
+Faroleros*. In Spanish a *farolero* is also somebody who bluffs. In English there is another word for making people doubt their eyes. Both
+jokes are made once.
 
-| Region | Character | Story role |
-| --- | --- | --- |
-| **Calder Coast** | Cliffs, pasture and a windy headland | Home: Calder Point Air Station |
-| **Lantern Isles** | Archipelago linked by a chain of old lighthouses | First flight, evacuation, final flight |
-| **Meridia Bay** | Port Meridia, 1.8 million people, bridges, container port, the Exchange | The long night |
-| **Varr Massif** | Snow, dams, the Highgate pass | Emergency landing, hidden relay |
-| **Sarrow Basin** | Desert, dry lakes, abandoned airfields | SPECTRE's hangar |
-| **Eldwood** | Boreal forest and lakes | CIVITAS strips and refugees |
-| **Zhelan Peninsula** | VARKOS bases at Stavrin and Morozna | Parley, joint operations |
-| **Vesper Zone** | Open water, permanent storm, no charts | The platform |
+## 5. The people
 
-## 6. Characters
+What each of them wants, hides and carries, and how it ends for them. Callsigns are translated in the Spanish version, because most of them mean
+something.
 
-### 6.1 Wing Commander Elena Voss, "Keeper"
+### Wing Commander Elena Voss — "Keeper" / «Farera»
 
-- **Role:** commander of the Lamplighters. 44. She/her.
-- **Personality:** experienced, disciplined, protective. Dry. Praises rarely and precisely.
-- **History:** led the 2027 Zhelan mission in which Jonah Vale was lost. She followed the order to leave the area. She has
-  never told the squadron that she disagreed with it.
-- **Wants:** to bring everyone home. **Needs:** to accept that following orders will not guarantee it.
-- **Voice:** low, unhurried, few words. Never raises her volume; the pauses get longer.
-- **Arc:** from enforcing the rules to deciding which rules deserve it. Learns in Act III that Vale is alive.
-- **Sample:** "You have two problems and one aeroplane. Pick the one that's going to kill you first."
+44. Commands the Lamplighters. **Speaks** quietly, in short sentences, and more quietly the worse it gets. Asks questions to which she knows the
+answer. **Carries** a watch that stopped at nineteen past six and that she has never had repaired. Asked for the time she says nineteen past six.
+**Teaches** every new pilot that nobody is left behind, which is, word for word, the lie she signed. **Tells** of Reed that it was quick. Whoever has
+eaten with her knows that she salts the soup twice when she lies. **Becomes** somebody who disobeys, seven years late.
 
-### 6.2 Flight Lieutenant Daniel Mercer, "Match"
+### Flight Lieutenant Daniel Mercer — "Match" / «Cerilla»
 
-- **Role:** the player's wingman and closest friend. 29. He/him.
-- **Personality:** impulsive, ambitious, generous. Fills silences with jokes. Keeps score.
-- **History:** third pilot in his family and the first not to be decorated by thirty, which he mentions as a joke.
-- **Wants:** to matter. **Needs:** to be trusted before he has earned it.
-- **Voice:** quick, warm, speeds up when frightened.
-- **Arc:** the most player-dependent character. Trusted, he becomes the steady one. Sidelined, he accepts SPECTRE's offer
-  and is flying against the player in mission 14.
-- **Sample:** "I'm not saying I was right. I'm saying it's on tape."
+29. Your wingman and friend. **Speaks** too much, about food, bets and rankings; faster when he is frightened. **Carries** a matchbox with one match. It
+was his mother's, the most decorated pilot who ever flew from here. "You'll know when," she said, and he was too proud to ask *when what*. Two Mercers
+hang on the wall of the squadron, mother and brother. He has measured the space for the third. **Hides** that he almost fired on the line because he was
+afraid and not because he was brave. **Becomes** the one who stays when he is trusted with something real, or the one who leaves when he is not. If he is
+there at the end he lights a lighthouse by hand with his mother's last match.
 
-### 6.3 Adrian Cross
+### Adrian Cross
 
-- **Role:** AERIS intelligence officer attached to Calder Point. 51. He/him.
-- **Personality:** courteous, exact, evasive. Tells the truth in an order that misleads.
-- **History:** signed the 2033 paper that let HORIZON continue off the books, believing it was the last guard against an
-  accidental war. He did not know SPECTRE had changed it.
-- **Wants:** to fix it before anyone finds out. **Needs:** to be the one who tells them.
-- **Voice:** soft, careful, answers questions with narrower questions.
-- **Arc:** gatekeeper, then antagonist, then either witness or beneficiary depending on the ending.
-- **Sample:** "I can tell you what I'm allowed to. You'll notice that isn't the same as nothing."
+51. Intelligence. No callsign: "I'm not a pilot. I'm the reason pilots are told to wait." **Speaks** with courtesy and counts, aloud, what he is not
+telling you: "There are four things I'm not telling you. You've just guessed the second." **Carries** the fountain pen with which he signed. **Believes**
+that secrets keep people alive, against all evidence. **Becomes** either a witness or the owner of the sky.
 
-### 6.4 General-Major Viktor Sokolov, "Ledger"
+The four things: **1** the fighters on the tapes never existed; **2** the operation bears the name of the machine, and he chose it; **3** the crews of 117
+and Lantern are alive; **4** so is Jonah Reed, and he has known it for seven years.
 
-- **Role:** commander of the VARKOS 4th Air Army. 58. He/him.
-- **Personality:** strategic, patient, formal, with a precise sense of fairness.
-- **History:** lost his mother and the two neighbours who tried to reach her in the Dark Winter. Keeps the names in a
-  notebook. Still flies.
-- **Wants:** a guarantee that nobody can turn off the lights again. **Needs:** to believe that the other side can want it too.
-- **Voice:** measured, second-language precision, never insults an opponent.
-- **Arc:** adversary, correspondent, possible ally. He doubts his own evidence first: the AERIS fighter on his recording
-  turned tighter than any pilot he has met.
-- **Sample:** "I have your aircraft on my tape. I have also met your aircraft. They are not the same aircraft."
+### General Viktor Sokolov — "The Bookkeeper" / «El Contable»
 
-### 6.5 Mara Kessler, "Datum"
+58. Commands the other side and still flies. **Speaks** a foreign language with great care. Never insults anybody. **Carries** a notebook with the 4,112
+names of the Dark Winter and reads one at breakfast every day; he will be finished in 2042. One is his mother, who taught the piano, and burned it.
+Two are the neighbours who went out for more wood. **Wants** a guarantee that nobody can switch off the heating again. **Would** shoot you down politely
+and write you in. **Becomes**, if he is given reason to, the owner of a second notebook, for the names of those who are still there.
 
-- **Role:** experimental test pilot, flew the SX-0 and AFX-1 programmes. 37. She/her.
-- **Personality:** exact, sardonic, reports disasters as data points.
-- **History:** joined SPECTRE for the flying. Realised what the 3 March test was when she read her own flight log.
-- **Wants:** to put the numbers in front of someone honest. **Needs:** to stop pretending that she only flew the aircraft.
-- **Voice:** flat, fast, technical, sudden humour.
-- **Arc:** a voice on a frequency that should be private, then a defector, then the pilot who knows how to beat the Wraith.
-- **Sample:** "Good news: the aircraft does exactly what it was designed to do. That's also the bad news."
+### Mara Kessler — "Six" / «Seis»
 
-### 6.6 Supporting cast
+37. Test pilot. Has left six aircraft by the emergency exit and reports disasters as if they were weather. "Good news: it does exactly what it was
+designed to do. That's also the bad news." The drones of SPECTRE learned to fly from her: "You're fighting me on a bad day." **Hides** the sixth time,
+which she jokes around: she was the test. She saw the lights of the east go out below her. **Becomes** the one who jumps a seventh time.
 
-| Character | Role | Notes |
-| --- | --- | --- |
-| **Flt Lt Noor Haddad, "Compass"** (she/her) | Controller, later airborne aboard a Lantern | The player's voice from the tower. Calm, superstitious about the number seven |
-| **Sqn Ldr Tomas Brandt, "Anvil"** (he/him) | Drover pilot, oldest in the wing | Flies slowly and lands anywhere. Teaches the transport qualification |
-| **Plt Off Iris Falk, "Slate"** (she/her) | Newest pilot after the player | Quiet, exceptional shot, terrified of night landings |
-| **Chief Ruth Adeyemi** (she/her) | Crew chief of the player's aircraft | Runs the hangar. Judges the player by the state of the jet |
-| **Captain Anya Reznik, "Vesna"** (she/her) | VARKOS pilot, Sokolov's protégée | Recurring opponent, then wingman in the best outcome |
-| **Marshal Oleg Dratvin** (he/him) | VARKOS hardliner | Wants the war Sokolov is trying to understand |
-| **Samira Osei** (she/her) | CIVITAS coordinator | Will trade neutrality for lives exactly once, and the player influences when |
-| **Director Ansel Reave** (he/him) | Head of SPECTRE | Speaks reasonably. Never lies about what he wants when asked directly |
-| **Jonah Vale, "Null", formerly "Harbor"** (he/him) | SPECTRE's best pilot | Voss's lost wingman. Believes AERIS left him; he is correct |
+### "Nobody" / «Nadie» — Jonah Reed, once "Harbor" / «Puerto»
 
-### 6.7 The player
+46. The best pilot the squadron ever had, and dead. **Speaks** like a man who has had seven years to choose his words, and is polite. **Carries** the
+sentence from the report. Uses the squadron's own trick, the one the player is taught in the first hour. **Believes** that Reave came and Voss did not.
+He is right about the first and wrong about the second, and only a piece of paper can tell him so. **Becomes** what the player makes of him; "Nobody comes
+home" can be true in two ways.
 
-Name, callsign, appearance, flight suit, helmet and squadron patch are chosen by the player. Home state is chosen from
-six fictional Compact members, each with one or two extra lines of dialogue: Ardenne Coast, Halvard, Corvina,
-New Solace, Tamarin and Ostrand. The player character is voiced only through chosen text responses, so no recorded
-line contradicts the player's choices.
+### Ansel Reave
 
-## 7. Story state
+60. Director of SPECTRE. Sounds like the manager of a good hotel. Does not lie when he is asked directly, so people should ask. In 2027 he held a radio in
+each hand and heard both sides say the same sentence. He put the two together, mouth to ear. "They said good afternoon. Then the fourth lorry went."
 
-Decisions write to a small set of named values. Missions and dialogue read them. Keeping the list short makes
-consequences testable.
+### Around them
 
-| Value | Range | Moves when |
-| --- | --- | --- |
-| `trust.voss` | −100 to 100 | The player protects the flight, or disobeys without explaining |
-| `trust.mercer` | −100 to 100 | The player backs Mercer, or excludes Mercer |
-| `trust.cross` | −100 to 100 | The player keeps or breaks secrecy |
-| `trust.kessler` | −100 to 100 | The player protects Kessler's autonomy |
-| `respect.sokolov` | −100 to 100 | Restraint, honesty and skill in front of VARKOS |
-| `escalation` | 0 to 100 | Shots fired without identification, leaks, civilian losses |
-| `civilians` | 0 to 100 | Lives protected in missions and open-world events |
-| `evidence` | set of 6 | Proof collected against SPECTRE |
+| | |
+| --- | --- |
+| **Noor Haddad, "Compass" / «Brújula»**, 31 | The voice of the tower. Never says the number after six: says *six plus one*. People think it is superstition. On her first night as a controller, in 2027, she counted the squadron home, "…five, six", and nobody came after that. Her last words to flight one-one-seven were a joke about not saying its name. The runway is called two-seven; she calls it *the usual* |
+| **Chief Ruth Adeyemi**, 55 | Crew chief. "That jet's mine. You're borrowing it." Speaks more kindly to aircraft than to people. Keeps stand seven empty and freshly painted, and does not explain |
+| **Pilot Officer Iris Falk, "Slate" / «Pizarra»**, 23 | The best shot of the wing. Afraid of landing at night. Writes a list on her kneeboard, *Things nobody tells you*. Calms down when she is given numbers and not when she is told that it is easy |
+| **Tomas Brandt, "Anvil" / «Yunque»**, 61 | Flies a white Drover for CIVITAS. Has a thermos that he never opens, and the whole base has a bet on. It is empty. His wife filled it in the Dark Winter; he has not been able to wash it |
+| **Captain Anya Reznik, "Vesna"**, 27 | Sokolov's pilot. As quick to fire as Mercer, and as ashamed of it. The two of them never settle the question of the fish |
+| **Captain Lukas Brenner** | Flight 117. Brandt's brother-in-law, who owes him forty crowns |
+| **Sergeant Owen Pike** | Radio operator of Lantern, found in a raft |
 
-Evidence: **E1** beacon recording (M02), **E2** gun-camera film (M03), **E3** airfield controller log (M04),
-**E4** hangar photographs (M07), **E5** Kessler's test data (M08), **E6** Sokolov's recording (M09).
+### You
 
-## 8. Campaign
+You choose where you come from, your helmet, and which of the callsigns that Mercer proposes sticks. You speak only in the answers you pick. Nobody
+calls you he or she, in either language.
 
-Fifteen missions in five acts. Open-world play is available between all of them, and what happens there feeds back:
-civilian lives, squadron relationships and evidence can all change outside missions.
+## 6. Things that travel
+
+| Thing | First | In between | Last |
+| --- | --- | --- | --- |
+| **The recorder** of your aircraft | Cross takes it on the first evening: "I'll take that." | Each proof goes into the next one | He says the same sentence on the last morning, and you can say no |
+| **Mercer's matchbox** | One match left, a joke | He almost strikes it twice | The match lights a lighthouse. The empty box carries the key to the sky |
+| **Voss's watch** | "Nineteen past six." "It's noon." "Not here." | The player sees it stop | It runs again, or it stays on the table |
+| **The notebook** | Sokolov reads name 1,124 | You give him a name | He opens a second one, with the names from Brandt's passenger lists |
+| **The thermos** | A bet: coffee, soup or spirits | It survives what its owner may not | Somebody makes coffee |
+| **Number seven** | Noor skips it | Stand seven is empty; the seventh aircraft did not come | She says it |
+| **The fish** | Whose is it? | An invitation arrives inside one | It is eaten |
+
+## 7. Chapters
+
+Each chapter is one or two scenes, a briefing, a flight, and what comes of it. Every flight does something that no other does. The whole campaign happens
+on the Calder Coast, in the region that exists.
 
 ### Act I: First contact
 
-#### M01. Checkride
-
-- **Type:** training, formation. **Aircraft:** AF-7 Kestrel. **Conditions:** clear dawn, light wind.
-- **Introduction:** the player arrives at Calder Point by bus with their bag. Voss walks them round the jet before
-  introducing herself.
-- **Briefing:** take off from runway 27, join on Voss, follow the lighthouse chain, land. "Impress me by being boring."
-- **Objectives:** take off; hold formation for sixty seconds; follow four lighthouses below 1,000 ft; land.
-- **Optional:** touch down within 150 m of the aiming point; keep sink rate under 1 m/s; stay inside two wingspans.
-- **Characters:** Voss, Mercer, Haddad.
-- **Events:** CV-117 checks in on the common frequency, cheerfully, and stops mid-word. The navigation display shows
-  nothing for three seconds and then recovers.
-- **Failure:** losing the aircraft; leaving the training area.
-- **Debriefing:** Voss signs the qualification. Cross removes the aircraft's flight recorder without explaining why.
-- **Consequences:** flying quality sets Voss's first impression. Asking Cross about the recorder opens or closes a thread
-  that returns in M12.
-
-#### M02. Dead air
-
-- **Type:** patrol, search and rescue, identification. **Conditions:** overcast, showers, failing light.
-- **Introduction:** the operations room has two silent telephones and a map that no longer updates.
-- **Briefing:** search the last known position. VARKOS will be searching too. Nobody is to fire first.
-- **Objectives:** fly the search pattern; identify the strobe; identify the approaching pair; remain until relieved.
-- **Optional:** record the carrier tone under the static (**E1**); find the second raft.
-- **Characters:** Voss, Mercer, Sokolov (voice only).
-- **Events:** the survivor in the raft is from Lantern 2-1 and is hypothermic. A VARKOS rescue ship is twelve minutes away.
-  The AERIS helicopter is forty.
-- **Decision:** broadcast the position in clear so that VARKOS can reach the raft, or keep it on the secure net.
-- **Failure:** firing without identification; both rafts lost.
-- **Debriefing:** Cross asks who heard the broadcast before he asks whether the survivor lived.
-- **Consequences:** broadcasting saves the survivor, raises `respect.sokolov`, lowers `trust.cross`. Silence does the
-  opposite, and the survivor's testimony is lost.
-
-#### M03. The median line
-
-- **Type:** interception, rules of engagement. **Conditions:** high overcast, strong wind aloft.
-- **Introduction:** Sokolov's recording is broadcast in the east. AERIS broadcasts its own an hour later.
-- **Briefing:** a VARKOS reconnaissance aircraft and two escorts will fly along the line. Escort them out. Weapons safe.
-- **Objectives:** intercept; identify all three aircraft visually; keep them west of the line; bring the flight home.
-- **Optional:** film all three tail numbers (**E2**); keep Mercer from arming.
-- **Characters:** Mercer, Voss, Reznik.
-- **Events:** every display shows an incoming missile. Nothing is there. Mercer breaks formation and reports that he is about
-  to fire.
-- **Decision:** order him to hold, place the player's own aircraft in his line of fire, or let him shoot.
-- **Failure:** losing the wingman; destroying the reconnaissance aircraft.
-- **Debriefing:** both sides announce that the other fired first. If Mercer held, both are lying and Mercer knows it.
-- **Consequences:** large effect on `escalation` and `trust.mercer`. Reznik remembers.
+| | Chapter | Flight | Decision |
+| --- | --- | --- | --- |
+| 0 | **Everybody Saw the Missile** / *Todos vieron el misil*. 12 March, 17:52. Four aircraft along the line, a talk about a fish, and every screen shows a missile. Cut | Formation with the enemy beside you | None. That is the point |
+| 1 | **The Lamplighters** / *Los faroleros*. 3 March. Ruth looks at your hands. Voss shows you four lighthouses and one trick. Flight 117 sees a light where none should be, and stops in mid-word. The lighthouses go dark one after the other | Take-off, following a leader, the trick of the brake, landing | What you tell Cross about the call. Your callsign |
+| 2 | **Nobody Was There** / *Allí no había nadie*. 4 March. A tape shows the enemy at the scene. A beacon still beeps out at sea | Search by a sound that grows louder; a raft | Call the enemy's boat, which is near, or keep the secret |
+| 3 | **A Line Painted on the Water** / *Una raya pintada en el agua*. 12 March. Both sides have shown their tape on television. The scene from the beginning, from its beginning, to its end | Look at the others, do not shoot | Mercer is about to fire: order him, fly in front of him, or say nothing |
 
 ### Act II: Broken shield
 
-#### M04. Blackout
-
-- **Type:** airbase defence, night. **Conditions:** no moon, low cloud, no runway lights.
-- **Introduction:** a birthday cake in the squadron bar. The lights go out before the candles do.
-- **Briefing:** shouted across a dark apron by torchlight.
-- **Objectives:** scramble; protect the airfield from unmarked drones; land without lights or radio aids.
-- **Optional:** save the maintenance hangar; recover the airfield controller's log (**E3**).
-- **Characters:** Adeyemi, Falk, Voss, Haddad with a hand-held radio.
-- **Decision:** the drones split between the fuel depot and the family housing.
-- **Events:** ground crews line the runway with vehicles and switch on their headlights so the player can land.
-- **Failure:** airfield destroyed; aircraft lost on landing.
-- **Debriefing:** the power did not fail. It was switched off, with a valid password.
-- **Consequences:** a lost depot limits fuel in the next two missions; losses in the housing area are permanent and are
-  mentioned for the rest of the game. The base's appearance changes accordingly.
-
-#### M05. Drover
-
-- **Type:** transport protection, adverse weather. **Conditions:** thunderstorm, heavy turbulence.
-- **Introduction:** the Lantern Isles have been without power for four days. Brandt has a plan and a thermos.
-- **Briefing:** cover three transports evacuating the islands to Eldwood.
-- **Objectives:** escort the transports; keep at least two flying; clear the corridor.
-- **Optional:** lose none; guide Drover 3 through the storm with one engine out.
-- **Characters:** Brandt, Osei, Mercer.
-- **Decision:** Drover 3 is damaged and drops behind with ninety civilians aboard. A second group is closing on the other
-  two. The player can stay or go. Mercer will take the other task if `trust.mercer` is high enough.
-- **Failure:** two transports lost.
-- **Debriefing:** in a school gymnasium in Eldwood, among the people who were aboard.
-- **Consequences:** `civilians`, Brandt's survival, CIVITAS support in M13.
-
-#### M06. Highgate
-
-- **Type:** reconnaissance, emergency landing. **Conditions:** snow, mountain wave, icing.
-- **Introduction:** Voss takes the wingman slot herself.
-- **Briefing:** photograph a mast that appears on no map, high in the Varr Massif.
-- **Objectives:** fly the valley below radar; photograph the site; survive.
-- **Optional:** photograph the cable entry; land without collapsing the gear.
-- **Events:** the engine fails. There is one place to land: a disused strip at Highgate, 700 m, uphill.
-- **Characters:** Voss, who lands behind the player to stay with them.
-- **Decision:** none in the air. A night beside a stove, and a conversation about Jonah Vale that depends on `trust.voss`.
-- **Failure:** missing the strip.
-- **Debriefing:** given by Brandt, arriving in a helicopter he is not qualified to fly.
-- **Consequences:** unlocks the Shepherd and mountain flying. Voss's later choices depend on this night.
+| | Chapter | Flight | Decision |
+| --- | --- | --- | --- |
+| 4 | **Happy Birthday, Everybody** / *Cumpleaños feliz*. 14 March. Slate turns 24. The only light left at the base is on the cake: "Don't blow them out." Somebody switched the power off, with a valid password | Night, no lights, drones; landing between headlights | The fuel or the houses. How you talk Slate down. What becomes of Noor's paper log |
+| 5 | **Ninety People and One Thermos** / *Noventa personas y un termo*. 17 March. Three white transports leave the islands | Escort | One falls behind with ninety aboard. Mercer can take the other two, if you have given him reason to |
+| 6 | **Soup at the End of the Runway** / *Sopa al final de la pista*. 20 March. A mast in the hills that is on no map stops your engine. Voss brings you in, and you wait out the storm together in the alert hut | Gliding home without an engine | Whether you ask her for the true story |
+| 7 | **Nobody Was Left Behind** / *Nadie se quedó atrás*. 19 November 2027. You are Voss | A fight in which you may not shoot; circling over a man in the water; turning away | None is offered |
 
 ### Act III: Ghost protocol
 
-#### M07. Ghost protocol
-
-- **Type:** low-level reconnaissance. **Conditions:** desert dawn, haze, radio silence.
-- **Introduction:** the relay's signal ends in the Sarrow Basin, at an airfield that closed in 1989.
-- **Briefing:** no radio, no radar. Hand signals from the cockpit.
-- **Objectives:** reach the airfield undetected; photograph the hangars (**E4**); leave.
-- **Optional:** identify the aircraft painted in AERIS colours; never be detected.
-- **Events:** an unknown pilot speaks on the squadron's encrypted channel and tells the player exactly where the sensors are.
-- **Characters:** Mercer, Kessler (voice only).
-- **Failure:** detected before the photographs are taken.
-- **Debriefing:** Cross recognises a company name on a crate and says that he does not.
-- **Consequences:** first direct proof of SPECTRE.
-
-#### M08. Datum
-
-- **Type:** escort, air combat. **Conditions:** late afternoon, broken cloud.
-- **Introduction:** Kessler names a time, a place and an altitude. Nothing else.
-- **Briefing:** unofficial. Voss is "not telling you to be at 20,000 ft at five o'clock".
-- **Objectives:** meet the AFX-1; protect it; survive the Wraith.
-- **Optional:** damage the Wraith; keep Kessler's aircraft intact.
-- **Events:** the first fight against a clearly superior aircraft. Its pilot uses a Lamplighter manoeuvre. Voss recognises it.
-- **Decision:** deliver Kessler to Calder Point, where Cross will take custody, or to a CIVITAS strip in Eldwood.
-- **Failure:** Kessler lost.
-- **Debriefing:** Kessler's test data (**E5**), and a date: 3 March.
-- **Consequences:** `trust.kessler`, access to the AFX-1, and who can use the evidence in M12.
-
-#### M09. Both tapes
-
-- **Type:** parley, formation, joint combat. **Conditions:** 30,000 ft, sunset over snow.
-- **Introduction:** a handwritten note arrives through CIVITAS. Sokolov proposes to compare recordings, aircraft to aircraft.
-- **Briefing:** Voss leaves the decision to the player and gives her opinion only if asked.
-- **Objectives:** meet Sokolov at the median line; fly in formation with him; survive Dratvin's attempt to end the meeting.
-- **Optional:** protect Reznik; fire on nobody who has not fired.
-- **Decision:** exchange the recordings (**E6**), or refuse.
-- **Characters:** Sokolov, Reznik, Voss.
-- **Failure:** Sokolov lost.
-- **Debriefing:** two recordings on one table. The false aircraft on each fly the same path, mirrored.
-- **Consequences:** opens the possibility of an alliance. Cross learns of it and starts preparing.
+| | Chapter | Flight | Decision |
+| --- | --- | --- | --- |
+| 8 | **The Airfield That Isn't** / *El aeródromo que no existe*. 23 March. Radio silence, and Mercer has bet that he can do it. A stranger on the squadron's own channel says that your map is lying | Low through the fjord, unseen; photographs | Believe the map or the voice |
+| 9 | **Six** / *Seis*. 25 March. The voice has a name, an aircraft that does not belong to her, and six stories. Somebody is after her who knows your trick. "Good evening, Keeper." | Escort, first fight with Nobody | Bring Kessler to Cross or to CIVITAS |
+| 10 | **Two Tapes and a Notebook** / *Dos cintas y un cuaderno*. 28 March. An invitation inside a fish. Sokolov and the piano | Formation with the enemy at sunset, then a fight side by side | Exchange the tapes or refuse. A name for his notebook |
 
 ### Act IV: Black horizon
 
-#### M10. Rough water
-
-- **Type:** carrier operations, night, storm. **Aircraft:** AN-11 Stormpetrel.
-- **Introduction:** the carrier *Perseverance* is the only flat place left with working lights.
-- **Briefing:** qualify on the deck today; defend it tonight.
-- **Objectives:** land aboard; launch; defend the ship; land aboard again in the storm.
-- **Optional:** catch the third wire; no friendly losses.
-- **Events:** half of the attacking aircraft are not real. Firing at every contact wastes weapons, and some of the contacts
-  are friends.
-- **Characters:** Falk, Haddad, the deck crew.
-- **Failure:** ship disabled.
-- **Consequences:** Falk's survival; carrier available in the open world.
-
-#### M11. The long night
-
-- **Type:** city defence, large battle. **Conditions:** Port Meridia without power, fires, sleet.
-- **Introduction:** 1.8 million people and no light but headlamps on the bridges.
-- **Briefing:** hold the Exchange. If it falls, the region cannot talk.
-- **Objectives:** defend the Exchange for four phases; break the last wave.
-- **Optional:** protect the ferries; protect the hospital; identify the aircraft directing the attack.
-- **Decision:** Osei reports ferries under attack while the Exchange is failing. The player can cover one.
-- **Characters:** everyone.
-- **Failure:** the Exchange and the ferries both lost.
-- **Consequences:** the largest change to `civilians` in the campaign, and which networks exist in Act V.
-
-#### M12. Chain of custody
-
-- **Type:** evasion without weapons. **Conditions:** grey morning, no wind.
-- **Introduction:** Cross arrives with a warrant. The evidence is classified and the squadron is grounded.
-- **Briefing:** none. Adeyemi has left the ladder in place.
-- **Decision:** hand the evidence over, or take off with it.
-- **Objectives (if the player leaves):** evade AERIS interceptors flown by colleagues; harm none of them; reach the
-  forest strip.
-- **Objectives (if the player obeys):** escort Cross to Vesper, and see what he helped build.
-- **Events:** Mercer's fork. With high trust he covers the escape. With low trust he is already gone.
-- **Failure:** shooting down a friendly aircraft; interception.
-- **Consequences:** sets the starting position, allies and tone of Act V.
+| | Chapter | Flight | Decision |
+| --- | --- | --- | --- |
+| 11 | **Half of Them Aren't Real** / *La mitad no existe*. 31 March. Twelve enemies on the screen. "A ghost leaves no smoke and never says good morning." One contact does not answer at all | Telling true from false with your eyes | Shoot the silent one or go and look |
+| 12 | **The Long Night** / *La noche más larga*. 2 April. The town is dark. The ferries carry four hundred people; the Exchange is the last line between two governments | Night defence in waves | The ferries or the Exchange. Talking Slate down, if you have listened to her |
+| 13 | **Arrest Me After Lunch** / *Detenme después de comer*. 5 April. Cross has a warrant and accepts a plate of stew. Things three and four | Escape from your own side without hurting anybody, or escort for Cross | Hand over the proofs, or take off with them. Mercer goes the way you have prepared |
 
 ### Act V: Final vector
 
-#### M13. Unlikely formation
+| | Chapter | Flight | Decision |
+| --- | --- | --- | --- |
+| 14 | **An Unlikely Formation** / *Una formación improbable*. 7 April. Two enemies, one kitchen, one fish. Reave telephones and asks to be put on the loudspeaker | Joint strike on three relays | Who takes the worst of the three |
+| 15 | **Nobody Comes Home** / *Nadie vuelve a casa*. 8 April. Vesper. Reed knows every trick you have. Voss has eleven sheets of paper | Duel; formation under fire while the key is copied | Shoot, or let her talk |
+| 16 | **Lights On** / *Enciende la luz*. 9 April, before dawn. No instruments, no radio, two fleets. The first flight, backwards: Mercy, the Drunk, the Widow, Old Tom, home | Flight by lighthouses alone | The matchbox: destroy, hand over, or share |
+| | **Six Plus One** / *Seis y uno*. What became of everybody | | |
 
-- **Type:** joint low-level strike. **Conditions:** sea fog at first light.
-- **Introduction:** a briefing in two languages, or in an empty hangar, depending on what the player has built.
-- **Objectives:** disable the relay ships that shield Vesper.
-- **Optional:** spare the crews; recover the operating keys.
-- **Characters:** Sokolov and Reznik, or CIVITAS volunteers, or Voss alone.
-- **Failure:** the relays survive.
-- **Consequences:** determines who arrives at Vesper.
+### Between chapters
 
-#### M14. Vesper
+Short flights that somebody asks you for. They can be refused.
 
-- **Type:** escort, strike, air combat. **Conditions:** permanent storm.
-- **Objectives:** escort Shepherds with engineers to the platform; suppress its defences; hold the air above it.
-- **Optional:** free the crews of CV-117 and Lantern 2-1.
-- **Events:** the opposing pilot is Vale. If Mercer was lost to SPECTRE, both of them. Voss can talk to one, if she is alive.
-- **Failure:** the engineers do not reach the platform.
-- **Consequences:** who is alive for the last scene.
-
-#### M15. Final vector
-
-- **Type:** flight without instruments. **Conditions:** night clearing towards dawn.
-- **Introduction:** BLACK HORIZON activates. Displays, navigation and radio fail across the region.
-- **Objectives:** reach Calder Point with the operating keys and no instruments; the final decision.
-- **Events:** there is nothing to steer by, until the people of the Lantern Isles relight the old lighthouses one by one.
-  It is the route from the first mission, flown in reverse.
-- **Decision:** destroy the system, give it to AERIS, or share it.
-- **Failure:** the aircraft is lost and BLACK HORIZON stays on, which is an ending and not a retry screen.
-
-## 9. Endings
-
-| Ending | Requires | Result |
-| --- | --- | --- |
-| **Open horizon** | At least four pieces of evidence, system destroyed | The truth is published and the fighting stops. The region must rebuild its networks by hand. The Lamplighters are disbanded for disobedience and honoured by everyone they flew over |
-| **Controlled airspace** | System given to AERIS | Order, quickly. VARKOS is isolated and Sokolov is recalled. Cross is promoted. Voss resigns. The last shot is a radar screen with no unidentified aircraft on it, and one that is not moving |
-| **Dark horizon** | Fewer than two pieces of evidence, or failure at Vesper | The war ends because nothing can fly. SPECTRE administers the silence. Adeyemi covers the player's aircraft with a tarpaulin |
-| **Common frequency** | All six pieces of evidence, `respect.sokolov` ≥ 60, Mercer loyal, Kessler alive | Both governments testify. The system is run by a mixed crew under CIVITAS observation. Final playable flight: the first joint patrol, with Sokolov on the player's wing |
-
-After any ending the open world continues in the state the ending created.
-
-## 10. Stories in the open world
-
-Optional threads of two to four flights each. They use the same story values as the campaign.
-
-1. **Slate in the dark.** Night landing practice with Falk. If completed before M10 she survives it.
-2. **The third brother.** Mercer's family, a museum aircraft and a record he wants to break.
-3. **Post for Highgate.** Brandt's supply runs to mountain villages. Teaches short-field landing.
-4. **What the tide brings.** Wreckage from 2027 surfaces. Leads to Vale's old helmet.
-5. **Ledger entries.** Messages from Sokolov, exchanged through weather reports.
-6. **Cargo 44.** Osei wants to know what CIVITAS has been carrying.
-7. **Old lights.** Restoring the lighthouses of the Lantern Isles. Every light restored is visible in M15.
-8. **Ghost airfield.** Night radio from an abandoned base in Sarrow.
-9. **Vesna.** Four meetings with Reznik over the median line, ending in a duel or a truce.
-10. **Reading the logs.** Test flights with Kessler, each explaining one weakness of the Wraith.
-
-## 11. Radio and dialogue style
-
-- Radio lines are short enough to finish before the next event: twelve words or fewer in combat.
-- Use invented or plain phrasing for tactical calls. Clarity for the player comes before authenticity.
-- Everyone sounds different with the names removed. Test by reading lines without speaker labels.
-- Emergencies make professionals quieter, not louder.
-- No line exists only to repeat the objective text; the interface already shows it.
-- Characters remember: every pilot has at least eight lines that refer to earlier missions or player habits.
-
-## 12. Production estimate
-
-| Item | Volume |
+| | |
 | --- | --- |
-| Campaign script | about 45,000 words, including branches |
-| Reactive and ambient radio | about 6,000 short lines |
-| Recorded roles | 14 principal, 20 supporting |
-| Cinematics | 9 in-engine sequences of 40 to 90 seconds, plus 15 short mission openings |
-| First languages | English and Spanish text; English voice |
+| **Slate in the Dark** / *Pizarra a oscuras* (after 5) | You lead, she follows, at night. Fly so that somebody can trust it |
+| **The Third Mercer** / *El tercer Mercer* (after 8) | His brother's record through the fjord |
+| **Spare Parts for the Widow** / *Recambios para la Viuda* (after 11) | Parcels for the lighthouses, dropped where otherwise the bombs go. Every lamp that gets one burns brighter on the last night |
+
+## 8. The lighthouses
+
+Numbered as in the first flight. Each has a name, a story of one sentence, and a turn on the last night.
+
+| | Name | Story |
+| --- | --- | --- |
+| 1 | **Old Tom** / *el Viejo Tomás* | Burned down twice. Both times it was the light |
+| 2 | **The Widow** / *la Viuda* | The keeper went to buy tobacco in 1911. She kept the lamp lit for him for thirty years, and never let him back in |
+| 3 | **The Drunk** / *el Borracho* | Built two degrees crooked. The light wanders. Sailors learned to walk with it |
+| 4 | **Mercy** / *la Misericordia* | The last one before the open sea. If you can see her, you are not lost yet |
+
+A copper wire from 1911 runs from lighthouse to lighthouse and on to the eastern shore. It is on no map any more and in no network, so the machine does not
+know it. It is the only line on which both fleets can hear one another on the last morning.
+
+## 9. What the game remembers
+
+| Value | Moves when |
+| --- | --- |
+| `trust.voss`, `trust.mercer`, `trust.slate`, `trust.cross`, `trust.kessler`, `respect.sokolov` | You back them, listen, keep your word, or do not. Shown in words, never as a number |
+| `lives` | People who are alive because of where you were. The number that ends the story |
+| `proof.*` | The six proofs, below |
+| Facts | Who is alive, who was where, what was said. For example `slate.gone`, `mercer.gone`, `kessler.with` |
+
+| Proof | Chapter | In plain words |
+| --- | --- | --- |
+| **Lantern's recorder** | 2, or 10 | Somebody polite told them to turn back, and there was nobody on the screen |
+| **The film** | 3 | The display shows a missile. The window behind it shows the evening |
+| **Noor's paper log** | 4 | The power was switched off properly, with one of our own passwords |
+| **The photographs** | 8 | Two aircraft side by side in one hangar, one painted as ours, one as theirs |
+| **Six's flight data** | 9 | How to put an aircraft on a screen that is not in the sky |
+| **The other tape** | 10 | Two genuine tapes that cannot both be true |
+
+## 10. Endings
+
+| Ending | When | What happens |
+| --- | --- | --- |
+| **Open Sky** / *Cielo abierto* | The key is destroyed, and there are at least four proofs | Both fleets hear both tapes over the old wire and turn round. Nobody can lie to the sky any more, and nobody can guard it either. The squadron is dissolved, and lights the lamps |
+| **Somebody's Sky** / *El cielo de alguien* | The key goes to Cross | Order, quickly. On the screens there is never again an unidentified aircraft. Sokolov calls once more: "So now it is your switch." |
+| **Dark Horizon** / *Horizonte oscuro* | The key is destroyed without enough proof. The machine was the proof | Nobody believes a word. Continuity is signed. You go on flying, without marks. Somebody asks who is there, and you say: *Nobody* |
+| **Common Frequency** / *Frecuencia común* | The key is shared: five proofs, Sokolov's respect, Mercer and Kessler both there | One half each. The machine works only if both sides turn at once, so they have to talk every morning. It begins with a fish |
+
+After the ending every person who mattered gets one frozen picture and one sentence, which depends on what the player did. The last number is `lives`.
+
+## 11. Rules for writing it
+
+- Cover the names: everybody must still be recognisable. Voss asks, Mercer lists, Cross counts, Sokolov is exact, Kessler reports, Ruth orders,
+  Noor hums, Slate notes, Brandt shrugs, Reave serves, Reed remembers.
+- A scene is about something small that somebody can hold in the hand.
+- Nobody explains the theme, and nobody explains a joke.
+- Emergencies make professionals quieter.
+- No line only repeats the objective. The screen already says it.
+- Plain words for tactical calls. No real codes, weapons or places.
+- Both languages are originals. A joke that only works in one gets a different joke in the other.
+- In Spanish the player has no gender. Cross, Sokolov and Reave say *usted*.
