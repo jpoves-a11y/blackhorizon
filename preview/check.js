@@ -11,7 +11,9 @@ const folder = path.resolve(process.argv[2] ?? path.join(__dirname, 'dist'));
 const PHONES = { 'phone on its side': [844, 390], 'phone upright': [390, 844], 'small phone': [667, 375] };
 /** What an iPhone calls itself. The page helps its speaker along. */
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' };
+const TYPES = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4',
+};
 
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
@@ -175,6 +177,45 @@ class Phone {
   lesson() {
     return this.page.evaluate(() => window.preview.game.state[window.preview.AT.step]);
   }
+
+  /** What the story shows: how the page calls it, everything that the core says about it, and whether all of it is written. */
+  told() {
+    return this.page.evaluate(() => {
+      const { game, story, screen } = window.preview, page = document.getElementById('page');
+      const look = story.on ? document.getElementById('telling').dataset.kind : 'over';
+      return { ...JSON.parse(game.bridge.StoryPageJson()), look, screen, written: !page.querySelector('.line') || page.classList.contains('written') };
+    });
+  }
+
+  /** Opens the story at a label of its screenplay, "chapter/scene", as if one had come so far. */
+  async tell(label) {
+    await this.page.evaluate(async label => {
+      const { game: { bridge }, story } = window.preview, get = async name => (await fetch(name)).text();
+      const { names, texts } = JSON.parse(await get('data/story.json')), chapter = label.split('/')[0];
+      if (story.on) story.leave();
+      bridge.LoadStory(names, texts, JSON.stringify({ version: 1, begun: true, chapter, label, names: [], values: [], beginnings: [], endings: [] }));
+      bridge.LoadVoices(await get(`${story.folder}/Voices.json`));
+      story.goOn();
+    }, label);
+    await this.until(() => window.preview.story.on, 'page of the story');
+  }
+
+  /** Turns pages faster than anybody reads, until there is one that looks like this. Every question gets its first answer. */
+  async turn(look) {
+    const there = await this.page.evaluate(look => {
+      const { game, story } = window.preview;
+      for (let i = 0; i < 60; i++) {
+        if (document.getElementById('telling').dataset.kind === look) return true;
+        const { answers } = JSON.parse(game.bridge.StoryPageJson());
+        if (answers.length) story.tell('choose', answers.find(a => a.open).index);
+        else story.tell('next');
+      }
+      return false;
+    }, look);
+    expect(`no page of the kind "${look}"`, there);
+    // Whoever taps at once meant the page before.
+    await wait(450);
+  }
 }
 
 const expect = (what, holds) => { if (!holds) throw new Error(what); };
@@ -185,6 +226,8 @@ const ON_THE_GROUND = [2, 3, 4, 5, 6], DEPOT = 5, FIGHTER = 12;
 const CHASE = 0, FROM_THE_BOMB = 5;
 /** Steps of the guided flight, as in GuideStep. */
 const STEP = { raiseGear: 4, steer: 5, cannon: 7, missile: 8, flares: 9, bomb: 10, home: 11, lowerGear: 13, final: 14, brake: 15 };
+/** A flight of the story in which all weapons may be used. */
+const FULLY_ARMED = 'ninety/convoy';
 /** East, up, north: beside the lighthouse, west of the runway in line with it, and its far end. */
 const LIGHTHOUSE = [-8250, 420, 2900], IN_LINE = [-9500, 500, 0], RUNWAY = [1500, 60, 0];
 
@@ -442,6 +485,145 @@ const CHECKS = {
       return [...found];
     });
     expect(covered.join('; '), !covered.length);
+  },
+
+  async 'the story begins in its book, and in its first flight there is a goal and somebody on the radio'(phone) {
+    await phone.page.evaluate(() => window.preview.menu());
+    await phone.page.locator('#go-story').tap();
+    await phone.page.locator('#bookbody .lead').tap();
+    // First it says where one is. Then somebody speaks.
+    await phone.until(() => window.preview.screen === 'flight' && document.querySelector('#radio.show b'), 'voice on the radio', 15000);
+    const there = await phone.page.evaluate(() => ['#wish b', '#radio b', '#radio p'].map(name => document.querySelector(name)?.textContent));
+    expect(`goal, name and words: ${JSON.stringify(there)}`, there.every(Boolean));
+    expect('nobody is to be seen', await phone.page.locator('#radio canvas').count() === 1);
+  },
+
+  async 'whoever speaks has a face and a voice, and a tap ends the line before the next one turns the page'(phone) {
+    await phone.tell('lamps/hands');
+    await phone.turn('talk');
+    expect('nobody stands there', await phone.page.locator('#people canvas').count() > 0);
+    await phone.until(() => window.preview.sound.said?.source, 'voice');
+    const first = await phone.told();
+    expect('everything was written at once', !first.written);
+    await phone.page.locator('#page').tap();
+    await phone.until(() => document.getElementById('page').classList.contains('written'), 'end of the line');
+    expect('the tap turned the page', (await phone.told()).text === first.text);
+    await phone.page.locator('#page').tap();
+    await wait(200);
+    expect('the second tap did not turn the page', (await phone.told()).text !== first.text);
+  },
+
+  async 'a film moves behind the people'(phone) {
+    await phone.tell('lamps/name');
+    await phone.until(() => window.preview.story.films.name, 'film');
+    await phone.until(() => window.preview.story.films.full, 'picture that moves', 10000);
+    const at = () => phone.page.evaluate(() => Math.max(...[...document.querySelectorAll('#picture video')].map(v => v.currentTime)));
+    const before = await at();
+    await wait(500);
+    expect('it stands still', await at() !== before);
+  },
+
+  async 'a menu interrupts a scene, and it goes on at the same word'(phone) {
+    await phone.tell('lamps/hands');
+    await phone.turn('talk');
+    await phone.page.locator('#scenemenu').tap();
+    await phone.until(() => window.preview.screen === 'pause', 'menu');
+    const written = () => phone.page.evaluate(() => window.preview.game.state[window.preview.AT.story + 8]);
+    const before = await phone.told(), letters = await written();
+    await wait(700);
+    expect('somebody goes on speaking behind the menu', await written() === letters);
+    await phone.press('Continuar');
+    await phone.until(() => window.preview.screen === 'scene', 'way back');
+    expect('it is another page', (await phone.told()).text === before.text);
+  },
+
+  async 'every answer has room, and is answered'(phone) {
+    await phone.tell('lamps/hands');
+    await phone.turn('choice');
+    const outside = await phone.page.evaluate(() => [...document.querySelectorAll('.answers button, .question p')].filter(e => {
+      const r = e.getBoundingClientRect();
+      return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight;
+    }).map(e => e.textContent));
+    expect(`outside of the screen: ${outside.join('; ')}`, !outside.length);
+    // Where one comes from: "De Halvard."
+    const { answers } = await phone.told();
+    await phone.page.locator('.answers button').nth(1).tap();
+    await phone.until(() => document.getElementById('telling').dataset.kind === 'talk', 'reply');
+    const { text } = await phone.told();
+    expect(`"${answers[1].text}" was answered with "${text}"`, text.startsWith(answers[1].text.split(' ').pop()));
+  },
+
+  async 'what is said and wanted in the flights of the story covers no button'(phone) {
+    await phone.tell(FULLY_ARMED);
+    await phone.turn('none');
+    await phone.until(() => window.preview.game.bridge.Control('Cannon').length, 'button for the cannon', 20000);
+    const covered = await phone.page.evaluate(async () => {
+      const { bridge } = window.preview.game, $ = id => document.getElementById(id), stage = $('stage'), found = new Set();
+      const names = ['Stick', 'Throttle', 'Brake', 'Gear', 'Pause', 'Camera', 'Cannon', 'Missile', 'Bomb', 'Flares'];
+      // Everything between "flight" and its "end", in both languages: the Spanish stands under the English.
+      const said = [], wanted = [], { texts } = await (await fetch('data/story.json')).json();
+      for (const lines of texts.map(t => t.split('\n'))) {
+        let deep = 0;
+        lines.forEach((line, i) => {
+          if (deep || line.startsWith('flight ')) deep += /^(flight|choice|if|on)\b/.test(line) ? 1 : line === 'end' ? -1 : 0;
+          const [, who, text] = /^([a-z_]+)[^:]*: (.+)$/.exec(line) ?? [];
+          if (deep && text) (['goal', 'hint', 'extra'].includes(who) ? wanted : said).push(text, ...lines[i + 1].startsWith('= ') ? [lines[i + 1].slice(2)] : []);
+        });
+      }
+      const longest = texts => texts.sort((a, b) => b.length - a.length).slice(0, 40);
+      const test = (box, text) => {
+        const x = box.offsetLeft, r = box.getBoundingClientRect(), turned = stage.classList.contains('turned'), s = stage.getBoundingClientRect();
+        // Seen by somebody who holds the phone on its side.
+        const [left, right, top, bottom] = turned ? [r.top - s.top, r.bottom - s.top, s.right - r.right, s.right - r.left] : [r.left, r.right, r.top, r.bottom];
+        const high = stage.offsetHeight;
+        if (left < 0 || right > stage.offsetWidth || top < 0 || bottom > high) found.add(`the edge: ${text}`);
+        for (const name of names) {
+          const [cx, cy, wide, tall] = bridge.Control(name);
+          if (cx + wide / 2 > left && cx - wide / 2 < right && high - cy + tall / 2 > top && high - cy - tall / 2 < bottom) found.add(`${name}: ${text}`);
+        }
+        return x;
+      };
+      $('radio').classList.add('show');
+      for (const text of longest(said)) {
+        $('radio').innerHTML = '<div><b>Ruth</b><p></p></div>';
+        $('radio').querySelector('p').textContent = text;
+        test($('radio').firstChild, text);
+      }
+      $('wish').hidden = false;
+      for (const text of longest(wanted)) {
+        $('wish').innerHTML = '<b></b>';
+        $('wish').firstChild.textContent = text;
+        test($('wish').firstChild, text);
+      }
+      return [said.length > 200 && wanted.length > 40 ? '' : `only ${said.length} lines and ${wanted.length} goals`, ...found].filter(Boolean);
+    });
+    expect(covered.slice(0, 5).join('; '), !covered.length);
+  },
+
+  async 'after a crash the flight can be begun again'(phone) {
+    await phone.tell('lamps/round');
+    await phone.turn('none');
+    await phone.page.evaluate(() => { for (let part = 0; part < 6; part++) window.preview.game.bridge.Harm(part, 1); });
+    await phone.until(() => document.getElementById('telling').dataset.kind === 'failed', 'page after the crash', 15000);
+    await phone.page.locator('#page .lead').tap();
+    await phone.until(() => window.preview.screen === 'flight' && !window.preview.game.state[window.preview.AT.lost], 'new flight');
+  },
+
+  async 'a story that was left goes on from the main menu, also another day'(phone) {
+    await phone.tell('soup/broom');
+    await phone.turn('talk');
+    await phone.page.locator('#scenemenu').tap();
+    await phone.until(() => window.preview.screen === 'pause', 'menu');
+    await phone.page.locator('#cardbuttons button').last().tap();
+    await phone.until(() => !window.preview.story.on, 'end of the story');
+    await phone.page.evaluate(() => window.preview.menu());
+    expect('the main menu does not say where it stands', await phone.page.locator('#standing').textContent());
+    const kept = await phone.page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('black-horizon-preview')).story));
+    expect(`kept: ${JSON.stringify(kept).slice(0, 200)}`, kept.begun && kept.chapter === 'soup');
+    await phone.page.locator('#go-story').tap();
+    await phone.page.locator('#bookbody .lead').tap();
+    await phone.until(() => window.preview.story.on, 'way back into the story');
+    await phone.page.evaluate(() => { window.preview.story.leave(); window.preview.menu(); });
   },
 
   async 'the display can be changed in the settings'(phone) {
