@@ -58,7 +58,7 @@ face you_white [you.helmet = 0]
 face you_blue [you.helmet = 1]
 face you_red [you.helmet = 2]
 face you_green [you.helmet = 3]
-face you_yellow [you.helmet = 4]
+face you_yellow
 name: {you.call}
 ==
 role: Pilot of the Lamplighters

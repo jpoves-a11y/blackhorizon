@@ -51,6 +51,8 @@ namespace BlackHorizon.Tests
             Assert.That(Listed("main.js", "WEATHERS"), Is.EqualTo(Names(typeof(WeatherKind)).Take((int)WeatherKind.Storm)));
             Assert.That(Listed("main.js", "STARTS").Length, Is.EqualTo((int)StartPoint.Apron));
             Assert.That(Listed("main.js", "SCHEMES").Length, Is.EqualTo(Enum.GetNames(typeof(ControlScheme)).Length));
+            Assert.That(Listed("story.js", "KINDS"), Is.EqualTo(Names(typeof(PageKind))));
+            Assert.That(Listed("story.js", "GAUGES").Skip(1), Is.EqualTo(Names(typeof(GaugeKind)).Skip(1)));
         }
 
         [Test]

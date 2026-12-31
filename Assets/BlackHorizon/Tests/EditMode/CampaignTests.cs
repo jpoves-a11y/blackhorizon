@@ -295,6 +295,44 @@ end
         }
 
         [Test]
+        public void Whoever_knows_a_scene_can_hurry_to_whatever_has_to_be_decided_or_flown()
+        {
+            Create();
+            _campaign.Begin();
+            _campaign.Hurry();
+            Assert.That((_campaign.Page, _campaign.Show().title), Is.EqualTo((PageKind.Title, "Before")), "a title is not left out");
+            _campaign.Next();
+            _campaign.Hurry();
+            _campaign.Next();
+            _campaign.Hurry();
+            StoryPage page = _campaign.Show();
+            Assert.That((page.kind, page.text), Is.EqualTo(((int)PageKind.Choice, "Your name?")));
+            Assert.That(page.sounds, Is.Empty, "nothing is heard of what was left out");
+            Assert.That(_campaign.Facts["met.ada"], Is.EqualTo(1), "but it has happened");
+            _campaign.Hurry();
+            Assert.That(_campaign.Page, Is.EqualTo(PageKind.Choice), "nobody else decides");
+            _campaign.Choose(1);
+            _campaign.Hurry();
+            Assert.That((_campaign.Page, _campaign.Facts["proof.tape"]), Is.EqualTo((PageKind.Brief, 1)));
+        }
+
+        [Test]
+        public void The_aircraft_waits_in_silence_until_the_briefing_is_over()
+        {
+            Create();
+            _campaign.Begin();
+            ReadUpTo(PageKind.Brief, 1);
+            Assert.That(_session.StandsStill);
+            var before = _session.Position;
+            Run(3);
+            Assert.That(_session.Position, Is.EqualTo(before));
+            ReadUpTo(PageKind.Flight);
+            Assert.That(_session.StandsStill, Is.False);
+            Run(1);
+            Assert.That((_session.Position - before).Magnitude, Is.GreaterThan(100));
+        }
+
+        [Test]
         public void A_flight_is_flown_and_the_story_goes_on()
         {
             Create();
