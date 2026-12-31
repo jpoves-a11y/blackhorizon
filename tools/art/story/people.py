@@ -320,6 +320,36 @@ def ball(center, radii, rows=24, columns=36, power=(1.0, 1.0)):
     return p.reshape(-1, 3) * np.asarray(radii) + center, grid(p, True)
 
 
+def cut(faces, field):
+    """
+    Cuts a mesh cleanly where `field` (one number for each point) goes through zero, and keeps what is above it. Gives the
+    faces, and for every new point the two points between which it lies and how far it is from the first.
+    """
+    inside = field > 0
+    many = inside[faces].sum(axis=1)
+    kept, new, number = [tuple(f) for f in faces[many == 4]], [], {}
+    for f in faces[(many > 0) & (many < 4)]:
+        ring, out = [a for i, a in enumerate(f) if a != f[i - 1]], []
+        for i, a in enumerate(ring):
+            b = ring[(i + 1) % len(ring)]
+            if inside[a]:
+                out.append(a)
+            if inside[a] != inside[b]:
+                p, q = min(a, b), max(a, b)
+                k = field[p] / (field[p] - field[q])
+                if min(k, 1 - k) < .10:                     # no slivers: a point so near is taken itself
+                    out.append(p if k < .5 else q)
+                    continue
+                if (p, q) not in number:
+                    number[p, q] = len(field) + len(new)
+                    new.append((p, q, k))
+                out.append(number[p, q])
+        out = [a for i, a in enumerate(out) if a != out[i - 1]]
+        for i in range(1, len(out) - 1, 2):
+            kept.append((out[0], out[i], out[i + 1], out[min(i + 2, len(out) - 1)]))
+    return np.array(kept, faces.dtype), new
+
+
 def join(*parts):
     points, faces, n = [], [], 0
     for p, f in parts:
@@ -523,7 +553,10 @@ class Person:
     # .. clothes ..
 
     def cloth(self, name, color, offset, where, times=10, wrinkle=0.0035, seed=1, bump=0.35, subdivide=2, gloss=0.0, paint=None, rough=.5):
-        """The body once more, larger and smoothed until only cloth is left of it. `where` chooses the points."""
+        """
+        The body once more, larger and smoothed until only cloth is left of it. `where` chooses the points; if it is not only
+        yes or no but a distance from the edge, the edge is cut cleanly there.
+        """
         b, body = self.body, len(group("body"))
         away = self.n.of_head + self.n.of_neck
         base = self.chest if self.chest is not None else b.rest
@@ -534,17 +567,29 @@ class Person:
         s = s + folds(b.rest, wrinkle, seed)[:, None] * self.normal
         d = ((s - base) * self.normal).sum(axis=1)
         s = s + self.normal * np.maximum(offset - d, 0)[:, None]
-        faces = self.faces[where[self.faces].min(axis=1)]
+        if where.dtype == bool:
+            faces, new = self.faces[where[self.faces].min(axis=1)], []
+        else:
+            faces, new = cut(self.faces, where)
+            where = where > 0
         c = np.repeat(rgb(color)[None], len(s), axis=0)
         if paint:
             for share, to in paint:
                 share = share(self.n.points) if callable(share) else share
                 c = c + (rgb(to) - c) * np.clip(share, 0, 1)[:, None]
-        self.layers.append(Layer(name, s, faces, c, (f"cloth{bump}{gloss}", CLOTH, dict(bump=bump, bump_scale=38.0, gloss=gloss, rough=rough)), b.bone, b.share, subdivide))
+        rest, bone, share = s, b.bone, b.share
+        if new:
+            p, q, k = (np.array(v) for v in zip(*new))
+            between_ = lambda v: np.concatenate([v, v[p] * (1 - k[:, None]) + v[q] * k[:, None]])
+            rest, c = between_(s), between_(c)
+            more, part = self.weights(rest[len(s):])
+            bone, share = np.concatenate([bone, more]), np.concatenate([share, part])
+        self.layers.append(Layer(name, rest, faces, c, (f"cloth{bump}{gloss}", CLOTH, dict(bump=bump, bump_scale=38.0, gloss=gloss, rough=rough)), bone, share, subdivide))
         if name not in ("gloves", "boots"):
             self.sleeves.append((self.layers[-1], where, color))
-        keep = np.zeros(len(s), bool)
+        keep = np.zeros(len(rest), bool)
         keep[np.unique(faces)] = True
+        keep = keep[:len(s)]
         self.chest = np.where(keep[:, None], s, base)
         self.over = normals(self.chest, self.faces)
         return s
@@ -569,8 +614,9 @@ class Person:
         p = n.points
         z, w = np.array([o[0] for o in opening]), np.array([o[1] for o in opening])
         gap = np.interp(p[:, 2], z, w, left=-1)
-        front = (n.normal[:, 1] < 0.2) & (np.abs(p[:, 0]) < gap)
-        where = (n.of_head + n.of_neck < 0.55) & (n.of_hand["L"] + n.of_hand["R"] < 0.35) & (p[:, 2] > low) & ~front
+        open_ = np.abs(p[:, 0]) - gap + np.clip(n.normal[:, 1] - .15, 0, None) * .5
+        edge = np.minimum(np.minimum((.55 - n.of_head - n.of_neck) * .12, p[:, 2] - low), open_)
+        where = np.where(n.of_hand["L"] + n.of_hand["R"] < 0.35, edge, -1.0)
         self.cloth(name, color, offset, where, **how)
         self.lapels, self.low = (z, w), low
 
@@ -611,6 +657,7 @@ class Person:
                 arm = np.full((len(p), 1), b.index[f"lowerarm02.{side}"]), np.ones((len(p), 1))         # stiff: the hand turns inside of it
                 self.add("cuff", p, grid(p.reshape(len(rows), columns, 3), True), rgb(color) * (.80 if k == len(worn) - 1 else 1.0), layer.material, subdivide=1, bones=arm)
                 beyond = near & (high > -.030)                  # what lies there would follow the hand and look out
+                beyond = np.r_[beyond, np.zeros(len(layer.rest) - len(beyond), bool)]
                 layer.faces = layer.faces[~beyond[layer.faces].any(axis=1)]
             self.shown |= (near & (high > -.032) & (high < .03))[self.faces].all(axis=1)
         for layer in self.layers:

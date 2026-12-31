@@ -240,14 +240,11 @@ def plate(s):
         meal.place(dish)
         held = dish - (0, 0, .016 * ease(t, 1.7, 1.95))        # her thumb lies on the rim, the fingers are under it
         b = swing(t, 3, (.6, 1, 0))
-        me = (.56 + .06 * go, -.40 - .10 * go)
+        me = (.575 + .045 * go, -.415 - .085 * go)
         put = lambda: Act(p, mood("neighbour", "warm", blink=blink(t, 1.2, 3.7))).stand(me, 212 + 4 * go, floor=-.18).lean(22 + 22 * into * (1 - .85 * go) + b, side=5 * (1 - go))
         a = put().dish("L", held, rim, gap=.009 + .022 * round(10 * ease(t, 1.7, 1.95)) / 10, elbow=(.7, -.6, .1))
-        if go > 0:                                              # then she folds her hands before her
-            f, k = np.array((np.sin(np.radians(216)), -np.cos(np.radians(216)), 0)), np.array((np.cos(np.radians(216)), np.sin(np.radians(216)), 0))
-            belly = np.array((*me, .83 + .002 * b)) + f * .235
-            still = put().hand("L", belly + k * .085, -k + f * .25 - (0, 0, .25), -f, "loose", elbow=k - f * .4 - (0, 0, .6)).hand("R", belly - k * .085 + (0, 0, .035) - f * .02, k + f * .2 - (0, 0, .30), -f, "loose", elbow=-k - f * .4 - (0, 0, .6))
-            a.hang("R").mix(still, go)
+        if go > 0:                                              # then she lets her arms hang, and looks at it
+            a.hang("R").mix(put().hang("L", out=.03, ahead=.10).hang("R"), go)
         a.look(dish + (0, 0, .02), eyes=.35).do()
         flicker = 1 + swing(t, 1.5, (.05, 1, .2), (.03, 2, .6))
         s.others[warm][3] = 3.4 * flicker
@@ -447,7 +444,7 @@ def slosh(t, period):
 def jam(s):
     """The jar, laid out like a body. Slate points at Mercer, Mercer points at Slate."""
     ruth, slate, mercer = (s.who(n) for n in ("ruth", "slate", "mercer"))
-    sets.kitchen("noon", photos=photos(), chairs=(), lamp=False)
+    sets.kitchen("noon", photos=photos(), chairs=(), lamp=False, far=1.09)
     y0 = -.46
     sets.put("cloth", sets.box((.42, .20, .004), (0, y0, .754), rotation(z=2)), "#f1ede0", "cloth", False)
     sets.jar((0, y0 + .01, .756), rotation(z=6), full=.0, lid=False)
@@ -463,7 +460,7 @@ def jam(s):
 
     def at(t):
         b = lambda k: swing(t, 4, (.004, 1, k))
-        Act(ruth, mood("ruth", "hard", blink=blink(t, 1.2))).stand((0, 1.27), 0).lean(25 + 200 * b(0)).hand("L", (.27, .985, .853), (.12, -.22, -1), (-.8, .7, 0), "fist", elbow=(1, .6, .1)).hand("R", (-.27, .985, .853), (-.12, -.22, -1), (.8, .7, 0), "fist", elbow=(-1, .6, .1)) \
+        Act(ruth, mood("ruth", "hard", blink=blink(t, 1.2))).stand((0, 1.27), 0).lean(25 + 200 * b(0)).hand("L", (.27, .985, .860), (.12, -.22, -1), (-.8, .7, 0), "fist", elbow=(1, .6, .1)).hand("R", (-.27, .985, .860), (-.12, -.22, -1), (.8, .7, 0), "fist", elbow=(-1, .6, .1)) \
             .look((.05, -1.0, .95), eyes=.3).do()
         q = swing(t, 4, (.010, 2, .2))
         Act(slate, mood("slate", "hard", blink=blink(t, 2.6))).stand((-1.00, .42), 78).lean(6).hand("R", (-.60, .17, 1.27 + q), (1, .10, .05), (0, .3, -1), "point", elbow=(-.2, -.9, -.6)).look((.95, .30, 1.62), eyes=.2).do()
@@ -498,7 +495,7 @@ def mercer(s):
 def cake(s):
     """She takes a deep breath, and the light goes out. All of it."""
     slate, mercer, ruth, noor = (s.who(n) for n in ("slate", "mercer", "ruth", "noor"))
-    sets.kitchen("dark", photos=photos(), chairs=())
+    sets.kitchen("dark", photos=photos(), chairs=(), near=-1.9, far=.03)
     tops = sets.cake((0, -.62, .755))
     s.camera((.0, -2.05, 1.30), (.0, .10, 1.135), 31)
     c = np.array((0, -.62, .755))
@@ -575,21 +572,22 @@ def thermos(s):
     """A thermos, and behind it a man who guards it."""
     p = s.who("brandt")
     sets.kitchen("day", photos=photos(), chairs=(0, 1, 2, 3, 4, 5), lamp=False)
-    sets.thermos((0, -.55, .752), rotation(z=20))
+    end = 1.17                                                                      # he sits at the far end of the table
+    sets.thermos((0, end - .55, .752), rotation(z=20))
     rng = np.random.default_rng(2)
     for k in range(5):
         for i in range(1 + k % 3):
-            sets.put("coin", sets.lathe([(0, 0), (.0125, 0), (.0125, .002), (0, .002)], (.13 + .045 * k + rng.uniform(-.004, .004), -.72 + .02 * (k % 2), .754 + i * .0022), None, 28), "#c9a24a" if k % 2 else "#b9bec0", "metal")
-    s.camera((-.16, -1.62, 1.13), (.03, .30, 1.10), 33)
+            sets.put("coin", sets.lathe([(0, 0), (.0125, 0), (.0125, .002), (0, .002)], (.13 + .045 * k + rng.uniform(-.004, .004), end - .72 + .02 * (k % 2), .754 + i * .0022), None, 28), "#c9a24a" if k % 2 else "#b9bec0", "metal")
+    s.camera((-.16, end - 1.62, 1.13), (.03, end + .30, 1.10), 33)
     daylight(s, 4.6)
-    s.light("key", (-.6, -1.6, 1.9), (0, 0, 1.1), 26, shadow=False)
+    s.light("key", (-.6, end - 1.6, 1.9), (0, end, 1.1), 26, shadow=False)
     s.look.exposure = 1.1
 
     def at(t):
         b = swing(t, 5, (1.2, 1, 0))
-        a = Act(p, mood("brandt", "warm", blink=blink(t, 1.1, 3.6))).sit((0, .28), 0, seat=.50).lean(10 + b)
-        a.hand("L", (.175, -.20, .795), (-.95, -.30, 0), (0, 0, -1), "rest", elbow=(.9, .5, -.2)).hand("R", (-.165, -.24, .800), (.95, -.24, 0), (0, 0, -1), "rest", elbow=(-.9, .5, -.2))
-        a.look((-.3 + .25 * ease(np.sin(2 * np.pi * t / 5), -.3, .3), -1.7, 1.18), eyes=.5).do()
+        a = Act(p, mood("brandt", "warm", blink=blink(t, 1.1, 3.6))).sit((0, end + .30), 0, seat=.50).lean(10 + b)
+        a.hand("L", (.175, end - .20, .803), (-.95, -.30, 0), (0, 0, -1), "rest", elbow=(.9, .5, -.2)).hand("R", (-.165, end - .24, .809), (.95, -.24, 0), (0, 0, -1), "rest", elbow=(-.9, .5, -.2))
+        a.look((-.3 + .25 * ease(np.sin(2 * np.pi * t / 5), -.3, .3), end - 1.7, 1.18), eyes=.5).do()
     return at
 
 
@@ -716,7 +714,7 @@ def salting(s):
     """She salts her soup a second time."""
     p = s.who("voss", hair=None)
     sets.hut("storm")
-    sets.table((0, -.06), .9, .92, .72, "#8a6340")
+    sets.table((0, -.16), .9, .72, .72, "#8a6340")
     c = np.array((0, -.10, .722))
     sets.plate(c, soup="#b9803a")
     sets.spoon(c + (.185, .02, .005), 176)
@@ -1116,7 +1114,7 @@ def kessler(s):
     lamplight(s, at=(0, .15), rim=66)
     s.look.key_color = (1.0, .92, .78)
     with sets.Group() as crust:
-        sets.put("crust", sets.soft((.060, .040, .022), power=.6), "#c9964f", "cloth")
+        sets.put("crust", sets.soft((.066, .046, .018), power=.6), "#c9964f", "cloth")
 
     def at(t):
         a = 2 * np.pi * 2 * t / 5
@@ -1126,7 +1124,7 @@ def kessler(s):
         b = swing(t, 5, (.8, 1, 0))
         q = Act(p, mood("kessler", "calm", blink=blink(t, 1.3, 4.1))).sit((x + .02, y - .02), turn - 6).lean(15 + b)
         q.rest("L", .75, out=.24, ahead=.30)
-        q.between("R", c + (0, 0, .010), (.82, .30, -.50), (.20, .10, -1), "pinch", elbow=(-.3, -.9, -.4), much=.8)
+        q.between("R", c + (0, 0, .010), (.82, .30, -.50), (.20, .10, -1), "pinch", elbow=(-.3, -.9, -.4), much=.8, gap=.018)
         up = ease(np.sin(2 * np.pi * t / 5 + .4), .2, .7)
         q.look(np.array((-.30, .0, .80)) * (1 - up) + np.array((.60, -.9, 1.25)) * up, eyes=.5, tilt=3).do()
     return at
@@ -1299,16 +1297,17 @@ def letter(s):
     """Inside the fish is a small bag, and in the bag a sheet of paper."""
     p = s.who("ruth", hair=None)
     c = np.array((0, -.30, .752))
-    sets.put("table", sets.box((3.2, 1.8, .05), (0, -.55, .727)), "#9c6b42", "wood", False)
-    news = sets.box((.86, .52, .002), c + (.02, .02, .001), rotation(z=4))
+    sets.put("table", sets.box((1.95, 1.8, .05), (-.625, -.55, .727)), "#9c6b42", "wood", False)
+    sets.put("floor", *sets.tiles((-2, 2), (-2, 2.5), .36, ("#c9c3ad", "#5d7a78")), "wall", False)
+    news = sets.box((.74, .52, .002), c + (-.06, .02, .001), rotation(z=4))
     sets.put("newspaper", news, "#d9d3c2", "plain", False)
     rng, m, words = np.random.default_rng(6), rotation(z=4), []
     for col in range(5):
         for row in range(22):
             if row < 3 and col < 3:
                 continue
-            words.append(sets.shift(sets.box((.145 * rng.uniform(.75, 1), .0065, .0004), (-.34 + col * .17, .23 - row * .0215, .0025)), c + (.02, .02, 0), m))
-    words.append(sets.shift(sets.box((.46, .035, .0004), (-.17, .205, .0025)), c + (.02, .02, 0), m))
+            words.append(sets.shift(sets.box((.125 * rng.uniform(.75, 1), .0065, .0004), (-.29 + col * .145, .23 - row * .0215, .0025)), c + (-.06, .02, 0), m))
+    words.append(sets.shift(sets.box((.40, .035, .0004), (-.145, .205, .0025)), c + (-.06, .02, 0), m))
     sets.put("words", sets.join(*words), "#6f6b62", "plain", False)
     fish(c + (-.03, .075, 0), rotation(z=-5))
     slit = np.stack((np.linspace(-.115, .10, 20), -.077 - .004 * np.sin(np.linspace(0, np.pi, 20)), np.full(20, .046)), axis=1)
@@ -1344,7 +1343,7 @@ def letter(s):
         where = c + np.array((-.02, .030, .046)) + np.array((.055, -.075, .012)) * slide + np.array((-.045, -.055, .085)) * lift + (0, 0, swing(t, 2.5, (.002, 1, .1)) * lift)
         bag.place(where, turn @ rotation(z=swing(t, 2.5, (2.0, 1, .3)) * lift))
         hold = where + turn @ np.array((0, .044, 0))
-        a = Act(p).stand((.57, -.33), -92, floor=-.38).lean(14)
+        a = Act(p).stand((.555, -.32), -92, floor=-.36).lean(15 + 6 * (1 - slide))
         a.take("L", hold, (.68, .72, -.23), (-.72, .68, -.30), gap=.010, much=.8, elbow=(.5, -.6, -.6)).do()
     return at
 
@@ -1353,8 +1352,9 @@ def letter(s):
 def twoplates(s):
     """The table is the sea, the glass is the airliner. Two plates do not fit in the same place."""
     slate, mercer = s.who("slate", hair=None), s.who("mercer", hair=None)
-    s1, c1 = sets.boards(3.4, 1.9, 9, .05, "#9c6b42", (0, 0, .725))
+    s1, c1 = sets.boards(2.25, 1.9, 9, .05, "#9c6b42", (-.575, 0, .725))
     sets.put("table", s1, c1, "wood", False)
+    sets.put("floor", *sets.tiles((-2, 2.5), (-2, 2.5), .36, ("#c9c3ad", "#5d7a78")), "wall", False)
     sets.glass((-.26, .02, .752), high=.120, r=.038)
     spot = np.array((.12, .06, .752))
     with sets.Group() as one:
@@ -1370,11 +1370,14 @@ def twoplates(s):
     def at(t):
         # Her plate is put down, and her hand goes.
         down = ease(t, .1, .9)
-        a = spot + np.array((-.03, .02, .20)) * (1 - down)
-        one.place(a)
         out, gone = ease(t, 1.0, 1.35), ease(t, 1.2, 1.9)
         side = unit3(np.array((-.085, .080, 0)))
-        Act(slate).stand((-.36, .72), -28, floor=-.28).lean(16).dish("L", a + side * (.10 * out + .50 * gone) + (0, 0, .16 * gone), side, gap=.009 + .020 * round(8 * out) / 8, elbow=(.6, .6, -.3)).do()
+        high = .0105 * ease(t, .4, .9) * (1 - ease(t, 1.02, 1.22))
+        a = spot + np.array((-.03, .02, .20)) * (1 - down) + (0, 0, high)
+        x, y = side[:2]                                               # turned round what lies across `side`, by as much as the rim is higher there
+        v = high / .118
+        one.place(a, np.array(((1, 0, -x * v), (0, 1, -y * v), (x * v, y * v, 1))))
+        Act(slate).stand((-.36, .72), -28, floor=-.28).lean(16).dish("L", a + side * (.10 * out + .50 * gone) + (0, 0, high + .16 * gone), side, gap=.009 + .020 * round(8 * out) / 8, elbow=(.6, .6, -.3)).do()
         # His plate looks for the same place, and there is one already.
         if t < 2.0:
             b = np.array((.62, .30, .98))
@@ -1583,27 +1586,29 @@ def forks(s):
 def asleep(s):
     """Slate sleeps between the salt and the bread. Two fingers are still counting."""
     p = s.who("slate")
-    sets.kitchen("night", photos=photos(), chairs=(0, 1, 3, 4), lamp=False)
-    sets.salt((-.30, -.72, .752))
-    loaf((.34, -.70, .752), 30)
-    sets.put("list", sets.box((.21, .29, .0016), (.13, -.99, .753), rotation(z=-14)), "#efe9d8", "plain", False)
+    sets.kitchen("night", photos=photos(), chairs=(0, 1, 3, 4), lamp=False, far=1.19)
+    o = np.array((0, 1.60, 0))                                                      # she sits at the far end of the table
+    sets.salt(o + (-.30, -.72, .752))
+    loaf(tuple(o + (.385, -.69, .752)), 30)
+    sheet = o + (.13, -.99, .753)
+    sets.put("list", sets.box((.21, .29, .0016), sheet, rotation(z=-14)), "#efe9d8", "plain", False)
     rng, m, words = np.random.default_rng(5), rotation(z=-14), []
     for k in range(17):
-        words.append(sets.shift(sets.box((rng.uniform(.07, .15), .0036, .0004), (-.085 + .06, .125 - k * .0145, .0018)), (.13, -.99, .753), m))
+        words.append(sets.shift(sets.box((rng.uniform(.07, .15), .0036, .0004), (-.085 + .06, .125 - k * .0145, .0018)), sheet, m))
     sets.put("words", sets.join(*words), "#4a5259", "plain", False)
-    sets.put("pencil", sets.bar((-.03, -1.10, .758), (.08, -1.16, .758), .0038), "#e9b52c", "plain")
-    s.camera((-.10, -1.86, 1.12), (.03, -.52, .855), 38)
-    s.light("key", (-.75, -.95, 1.75), (0, -.7, .8), 26, 120, soft=.4)
-    s.light("key", (.2, -1.5, 1.4), power=4.5, shadow=False)
-    s.light("rim", (.9, .5, 1.6), (0, -.5, .8), 38)
-    s.light("fill", (0, -2.4, 1.8), (0, -.5, .8), 14, shadow=False)
+    sets.put("pencil", sets.bar(o + (-.03, -1.10, .758), o + (.08, -1.16, .758), .0038), "#e9b52c", "plain")
+    s.camera(o + (-.10, -1.86, 1.12), o + (.03, -.52, .855), 38)
+    s.light("key", o + (-.75, -.95, 1.75), o + (0, -.7, .8), 26, 120, soft=.4)
+    s.light("key", o + (.2, -1.5, 1.4), power=4.5, shadow=False)
+    s.light("rim", o + (.9, .5, 1.6), o + (0, -.5, .8), 38)
+    s.light("fill", o + (0, -2.4, 1.8), o + (0, -.5, .8), 14, shadow=False)
     s.look = type(s.look)(line=1.6 * s.small, exposure=1.7, key_color=(1.0, .90, .70), accent=(.50, .66, .95), accent_power=.6)
 
     def at(t):
         b = swing(t, 5, (.0035, 1, 0))
-        a = Act(p, dict(mood("slate", "calm"), blink=1.0)).sit((.02, -.07), 0, seat=.44).lean(66 + 260 * b, side=4)
-        a.hand("R", (.10, -.70, .795), (.96, -.22, -.10), (0, 0, -1), "rest", elbow=(-.9, .1, -.1))
-        a.hand("L", (.045, -.750, .800), (-.62, -.76, -.08), (.0, .0, -1), "rest", elbow=(.9, -.1, -.1))
+        a = Act(p, dict(mood("slate", "calm"), blink=1.0)).sit((.02, o[1] - .07), 0, seat=.44).lean(66 + 260 * b, side=4)
+        a.hand("R", o + (.10, -.70, .815), (.96, -.22, -.10), (0, 0, -1), "rest", elbow=(-.9, .1, -.1))
+        a.hand("L", o + (.045, -.750, .808), (-.62, -.76, -.08), (.0, .0, -1), "rest", elbow=(.9, -.1, -.1))
         tap = lambda k: max(0.0, np.sin(2 * np.pi * (t / 1.25 + k)))
         for f, k in ((2, 0), (3, .35)):
             a.turns[f"finger{f}-1.L"] = about(a._hand("L").knuckle, -16 * tap(k) + 6) @ a.turns.get(f"finger{f}-1.L", np.eye(3))
@@ -1785,7 +1790,7 @@ def eleven(s):
         wide = .109 + .022 * off + knock
         a = Act(p).sit((0, .10), 0, seat=.44).lean(14)
         for side, k in (("L", 1), ("R", -1)):
-            a.hand(side, c + (k * (wide + .035), .150, .040), (-k * .16, -.97, -.18), (-k, -.05, -.25), "flat", elbow=(k * .8, .5, .1), much=.6)
+            a.hand(side, c + (k * (wide + .032), .150, .062), (-k * .14, -.97, -.20), (-k, -.05, -.25), "flat", elbow=(k * .8, .5, .1), much=.6)
         a.do()
     return at
 
@@ -2133,11 +2138,9 @@ def nails(s):
         parts[0].place(n, turn)
         come = ease(t, .1, .8)
         head = n + turn @ np.array((0, -.002, 0))
-        back = turn @ np.array((0, 1.0, 0))                          # from the head to the tip
         hand = head + np.array((-.05, -.20, -.27)) * (1 - come)
-        across = np.array((-.85, 0, -.35)) * (1 - away) + np.array((-.05, 0, -1.0)) * away
-        thumb = unit3(across - back * (across @ back))
-        Act(p).stand((-.73, .14), 180 - 16, floor=.14).lean(4).take("R", hand, tuple(thumb), tuple(back), gap=.020 + .020 * round(8 * (1 - come)) / 8, much=.8, elbow=(-.2, -.5, -.9)).do()
+        thumb, along = turn @ np.array((-.92, 0, -.38)), turn @ np.array((-.13, -.94, .32))
+        Act(p).stand((-.73, .14), 180 - 16, floor=.14).lean(4).take("R", hand, tuple(thumb), tuple(along), gap=.020 + .020 * round(8 * (1 - come)) / 8, much=.8, elbow=(-.2, -.5, -.9)).do()
     return at
 
 
@@ -2580,9 +2583,9 @@ def standing(s):
     c = np.array((.35, 1.30, .885))
     m = sets.Matchbox()
     m.place(c + (0, 0, .007), rotation(z=62), 0)
-    s.camera(c + (.0, .47, .125), c + (0, -.55, .262), 18)
-    s.light("key", (.35, 1.00, 2.45), c + (0, -.4, 0), 62, 160, soft=.25)
-    s.light("key", (.35, 1.25, 1.30), power=9, shadow=False)
+    s.camera(c + (.0, .47, .085), c + (0, -.55, .286), 18)
+    s.light("key", (.10, 1.95, 2.30), c + (0, -.6, .55), 72, 120, soft=.3)
+    s.light("key", (.35, 1.25, 1.30), power=6, shadow=False)
     s.light("rim", (-1.2, 1.7, 1.75), (.3, .6, 1.4), 44, spot=80, soft=.7)
     s.light("rim", (2.1, 1.5, 1.9), (.4, .6, 1.4), 30, spot=80, soft=.7)
     s.light("fill", (.35, 1.8, 1.4), (.35, .4, 1.4), 26, shadow=False)

@@ -363,8 +363,8 @@ def sky(hour, wide=3.0, high=2.0, at=(0, 0, 0), sea=.42, lamps=False, turn=None,
             put("far lamp", shift(ball((x * (apart or wide), -.02, (sea - .5 + y) * high), (.014, .004, .014), 10, 14), at, turn), "#ffe9b0", "lamp")
 
 
-def kitchen(hour="evening", chairs=range(7), photos=None, door="shut", lamps=False, seventh="#8a4b2c", lamp=True, seats=None):
-    """The kitchen of the Lamplighters. Everything else is up to the scene."""
+def kitchen(hour="evening", chairs=range(7), photos=None, door="shut", lamps=False, seventh="#8a4b2c", lamp=True, seats=None, near=-1.25, far=1.25):
+    """The kitchen of the Lamplighters. Everything else is up to the scene. The table reaches from `near` to `far`."""
     rng = np.random.default_rng(8)
     w, y0, y1, h = 2.15, -4.6, 2.6, 2.75
     s, c = tiles((-w, w), (y0, y1), .36, ("#c9c3ad", "#5d7a78"), rng=rng)
@@ -384,21 +384,22 @@ def kitchen(hour="evening", chairs=range(7), photos=None, door="shut", lamps=Fal
         if b > top:
             parts.append(box((.1, d1 - d0, b - max(a, top)), (w + .05, (d0 + d1) / 2, (b + max(a, top)) / 2)))
         put(name + " wall", join(*parts), color, "wall", False)
-    put("band", join(box((2 * w, .012, .035), (0, y1 - .004, 1.0)), box((.012, y1 - y0, .035), (-w + .004, (y0 + y1) / 2, 1.0)), box((.012, y1 - d1, .035), (w - .004, (y1 + d1) / 2, 1.0)),
-                     box((.012, d0 - y0, .035), (w - .004, (y0 + d0) / 2, 1.0))), "#2b4b4c", "plain", False)
+    # The band between the two colours is only a front: the top of a real one would be thinner than a point, and flicker.
+    band = lambda long, at, turn: shift((np.array([(-long / 2, 0, -.0175), (long / 2, 0, -.0175), (long / 2, 0, .0175), (-long / 2, 0, .0175)]), np.array([(0, 1, 2, 3)])), (*at, 1.0), rotation(z=turn))
+    put("band", join(band(2 * w, (0, y1 - .006), 0), band(y1 - y0, (-w + .006, (y0 + y1) / 2), 90), band(y1 - d1, (w - .006, (y1 + d1) / 2), -90), band(d0 - y0, (w - .006, (y0 + d0) / 2), -90)), "#2b4b4c", "plain", False)
     put("ceiling", box((2 * w, y1 - y0, .05), (0, (y0 + y1) / 2, h + .025)), "#b9b196", "plain", False)
     m = .045
     put("window frame", join(box((x1 - x0 + 2 * m, .06, m), ((x0 + x1) / 2, y1 - .01, z1 + m / 2)), box((x1 - x0 + .16, .16, m), ((x0 + x1) / 2, y1 - .04, z0 - m / 2)), box((m, .06, z1 - z0), (x0 - m / 2, y1 - .01, (z0 + z1) / 2)),
                             box((m, .06, z1 - z0), (x1 + m / 2, y1 - .01, (z0 + z1) / 2)), box((.03, .04, z1 - z0), ((x0 + x1) / 2, y1 + .02, (z0 + z1) / 2)), box((x1 - x0, .04, .03), ((x0 + x1) / 2, y1 + .02, z0 + .64))), "#e8e0c8", "wood", False)
     sky(hour, 3.4, 2.3, ((x0 + x1) / 2, y1 + 1.0, 1.42), lamps=lamps)
-    put("door frame", join(box((.14, .06, 2.10), (w + .03, d0 - .03, 1.05)), box((.14, .06, 2.10), (w + .03, d1 + .03, 1.05)), box((.14, d1 - d0 + .12, .06), (w + .03, (d0 + d1) / 2, 2.08))), "#e8e0c8", "wood", False)
+    put("door frame", join(box((.14, .06, 2.10), (w + .03, d0 - .026, 1.05)), box((.14, .06, 2.10), (w + .03, d1 + .026, 1.05)), box((.14, d1 - d0 + .12, .06), (w + .03, (d0 + d1) / 2, 2.076))), "#e8e0c8", "wood", False)
     if door == "shut":
         put("door", join(box((.05, d1 - d0, 2.05), (w + .05, (d0 + d1) / 2, 1.025)), box((.02, d1 - d0 - .24, .72), (w + .02, (d0 + d1) / 2, 1.5)), box((.02, d1 - d0 - .24, .72), (w + .02, (d0 + d1) / 2, .55))), "#7c9a95", "wood", False)
         put("handle", ball((w - .02, d0 + .09, 1.02), (.03, .02, .02), 10, 16), "#c9b27a", "metal")
     else:
         put("behind", join(box((.05, 2.6, 2.8), (w + 1.5, 1.0, 1.4)), box((1.5, 2.6, .02), (w + .8, 1.0, -.005))), "#4a5557", "wall", False)
     furniture(photos)
-    table()
+    table((0, (near + far) / 2), long=far - near)
     for i in (chairs if seats is None else ()):
         x, y, turn = SEATS[i]
         chair((x, y), turn, seventh if i == 6 else "#7d5a3c", slats=4 if i == 6 else 3, name=f"chair {i}")

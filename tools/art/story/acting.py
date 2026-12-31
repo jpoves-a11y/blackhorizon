@@ -415,11 +415,25 @@ class Act:
         return self
 
     def rest(self, side, on, out=.16, ahead=.30, palm=(0, 0, -1), how="rest"):
-        """Lays a forearm on something as high as `on`, before the person."""
+        """Lays a forearm on something as high as `on`, before the person: the lowest point of the hand touches it."""
         whole, off = self.root
         k = 1 if side == "L" else -1
-        p = whole @ np.array((k * out, -ahead, 0)) + off * (1, 1, 0) + (0, 0, on + .035)
-        return self.hand(side, p, whole @ np.array((-k * .55, -.8, -.02)), palm, how, whole @ np.array((k * .9, .3, -.25)))
+        way, elbow = whole @ np.array((-k * .55, -.8, -.02)), whole @ np.array((k * .9, .3, -.25))
+        p = whole @ np.array((k * out, -ahead, 0)) + off * (1, 1, 0)
+        self.hand(side, p + (0, 0, on), way, palm, how, elbow)
+        b, wrist, turn = self.p.body, np.asarray(self.reach[side][0], float), self.hold[side]
+        low = np.inf
+        for j in range(1, 6):                                       # every joint and tip, with the flesh round it
+            at, last = b.head[b.index[f"finger{j}-1.{side}"]], np.eye(3)
+            for i in (1, 2, 3):
+                m = b.index[f"finger{j}-{i}.{side}"]
+                last = last @ self.turns.get(f"finger{j}-{i}.{side}", np.eye(3))
+                end = b.head[b.index[f"finger{j}-{i + 1}.{side}"]] if i < 3 else b.tail[m]
+                low = min(low, (wrist + turn @ (at - b.head[b.index[f"wrist.{side}"]]))[2] - (.011 if i == 1 else .009))
+                at = at + last @ (end - b.head[m])
+            low = min(low, (wrist + turn @ (at - b.head[b.index[f"wrist.{side}"]]))[2] - .006)
+        low = min(low, wrist[2] - .026)
+        return self.hand(side, p + (0, 0, 2 * on - low), way, palm, how, elbow)
 
     def hang(self, side, out=.05, ahead=.05):
         """Lets an arm hang down, whatever the back does, with the hand at the thigh. Arms that have nothing to do hang by themselves."""
