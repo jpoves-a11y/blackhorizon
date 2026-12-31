@@ -112,6 +112,17 @@ namespace BlackHorizon.Gameplay
                 case "mark":
                     _marked = who == "none" ? "" : who;
                     break;
+                case "map":
+                    // For the page before the flight, see Campaign.Chart.
+                    for (int i = who == "by" ? 2 : 1; i < words.Length; i++)
+                    {
+                        if (_teller.Play.Where(words[i]) == null)
+                        {
+                            throw new FormatException($"there is no place \"{words[i]}\"");
+                        }
+                    }
+
+                    break;
                 case "point":
                     Pointed = Enum.TryParse(who, true, out WidgetId control) ? control : WidgetId.None;
                     break;

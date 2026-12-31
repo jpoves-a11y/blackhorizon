@@ -11,6 +11,7 @@ sofar: On the wall of the kitchen hang two Mercers: the mother and the brother. 
 flight race
 sky 17.4 clear
 start -3300,7800,240 86 720
+map mouth bend1 bend2 bend3 bend4 bend5 bend6 strip
 weapons off
 add mercer kestrel beside you -90,70,10
 brief: From the mouth of the fjord to its end in less than one minute thirty-one. You fly in front. He says that he needs somebody to look at.

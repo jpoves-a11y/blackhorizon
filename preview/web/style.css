@@ -164,7 +164,7 @@ canvas.face.there { opacity: 1; }
 #page .where { left: calc(var(--l) + 4cqw); top: var(--t); height: var(--bar); display: flex; align-items: center; font-weight: 500; font-size: .86em; letter-spacing: .02em; color: var(--ink); }
 #page .face { left: calc(var(--l) + 1cqw); bottom: 0; height: 86cqh; pointer-events: none; }
 #page .words { left: calc(var(--l) + 15cqw); right: calc(var(--r) + 15cqw); bottom: calc(var(--b) + 5cqh); min-height: 27cqh; }
-#page .face ~ .words { left: calc(var(--l) + 2cqw + 64cqh); right: calc(var(--r) + 7cqw); }
+#page .face ~ .words { left: calc(var(--l) + 3.5cqw + 69cqh); right: calc(var(--r) + 7cqw); }
 #page .name { font: 600 1.5em/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--side); margin-bottom: .22em; }
 #page .name i { font: 400 .62em/1 Barlow, sans-serif; color: var(--soft); margin-left: .7em; }
 #page .line { font-size: 1.2em; }
@@ -243,6 +243,7 @@ canvas.face.there { opacity: 1; }
 #page[data-kind=end] .lead { margin-top: 1.4em; }
 #page .count { color: var(--soft); }
 #page[data-kind=fate] { cursor: pointer; }
+#page[data-kind=fate] .face ~ .words { top: 50%; bottom: auto; transform: translateY(-50%); min-height: 0; }
 
 #page[data-kind=failed] { background: rgb(var(--night) / .66); }
 #page[data-kind=failed] .words { left: calc(var(--l) + 9cqw); right: auto; width: min(66cqw, 30em); top: 50%; bottom: auto; transform: translateY(-50%); min-height: 0; }
@@ -256,10 +257,13 @@ canvas.face.there { opacity: 1; }
 .chart .pin { fill: #f3bd12; }
 .chart .start { fill: #0f1b23; stroke: #f3bd12; }
 .chart text { font-family: Barlow, sans-serif; font-weight: 500; fill: var(--ink); stroke: #0f1b23; paint-order: stroke; stroke-linejoin: round; }
+.chart .here { fill: #f3bd12; }
 #page .chart { right: calc(var(--r) + 4cqw); top: calc(var(--t) + 10cqh); height: 48cqh; width: 72cqh; border-radius: 3px; }
 
 /* In flight. */
 #wish { left: 50%; transform: translateX(-50%); width: max-content; max-width: 52cqw; text-align: center; line-height: 1.2; text-shadow: 0 1px 4px rgb(0 0 0 / .75), 0 0 1px rgb(0 0 0 / .9); }
+/* A soft shade behind the words: there are white clouds, and there is snow. */
+#wish::before, #asked > p::before { content: ""; position: absolute; z-index: -1; inset: -2.2em -7em; background: radial-gradient(closest-side, rgb(var(--night) / .5), rgb(var(--night) / .42) 30%, rgb(var(--night) / .24) 55%, rgb(var(--night) / .09) 78%, transparent); }
 #wish b { font-weight: 600; font-size: 1.12em; }
 #wish p { font-size: .9em; }
 #wish .extra { opacity: .85; }
@@ -282,7 +286,7 @@ canvas.face.there { opacity: 1; }
 #radio p { font-weight: 500; }
 #radio .face { flex: none; align-self: flex-end; height: 5.8em; margin: -1em -.3em 0 0; }
 #asked { transform: translateX(-50%); pointer-events: auto; }
-#asked > p { font-weight: 500; font-size: 1.08em; text-align: center; text-wrap: balance; margin-bottom: .45em; text-shadow: 0 1px 5px rgb(0 0 0 / .9); }
+#asked > p { position: relative; font-weight: 500; font-size: 1.08em; text-align: center; text-wrap: balance; margin-bottom: .45em; text-shadow: 0 1px 5px rgb(0 0 0 / .9); }
 #asked .answers button { background: rgb(var(--night) / .8); }
 #asked .answers button:active { background: #f3bd12; }
 

@@ -66,6 +66,10 @@ hint: Go to bed.
 = Vete a dormir.
 end
 shot far 1000,2000,300 0,0,30 40 2
+place tower 2000,-8000,60
+name: The tower
+= La torre
+place bend 4000,-7000,60
 
 chapter zero 0 0
 title: Before
@@ -110,6 +114,7 @@ learn tape
 flight hop
 sky 9 clear
 start 0,-9000,900 90 700
+map bend tower
 brief: Fly.
 = Vuela.
 ada: Far.
@@ -259,6 +264,8 @@ end
             page = Next();
             Assert.That((page.kind, page.text, page.last), Is.EqualTo(((int)PageKind.Brief, "Fly.", false)));
             Assert.That(_session.Story.State, Is.EqualTo(MissionState.Ready));
+            Assert.That((page.start.name, page.start.east, page.start.north, page.route), Is.EqualTo(("You", 0.0, -9000.0, true)));
+            Assert.That(page.marks.Select(m => (m.name, m.east, m.north)), Is.EqualTo(new[] { ("", 4000.0, -7000.0), ("The tower", 2000.0, -8000.0) }), "a place without a name is a bend on the way");
             page = Next();
             Assert.That((page.name, page.text, page.last), Is.EqualTo(("Ada Lum", "Far.", false)), "whatever is said before \"fly\" belongs to the briefing");
             page = Next();

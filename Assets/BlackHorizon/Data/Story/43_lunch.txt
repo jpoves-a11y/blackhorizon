@@ -250,6 +250,7 @@ end
 flight courier
 sky 13.6 breezy
 start 1500,500,520 78 480
+map by base town
 weapons free
 add cross drover at 2300,700,480 80 380
 route cross 380 9000,2600,620 17500,3800,760 26000,5000,800
@@ -381,6 +382,7 @@ goto sheets
 flight hunted
 sky 13.3 clear
 start 600,900,320 284 640
+map by base widow
 weapons locked
 add voss kestrel beside you 160,-120,30
 brief: Your own side is after you. They are not bad people. Nobody gets hurt.

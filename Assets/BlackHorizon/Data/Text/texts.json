@@ -334,6 +334,7 @@
   { "key": "story.nobodyYet", "en": "You do not know anybody yet.", "es": "Todavía no conoces a nadie." },
   { "key": "story.evidence", "en": "Evidence", "es": "Prueba" },
   { "key": "story.fly", "en": "Fly", "es": "A volar" },
+  { "key": "story.here", "en": "You", "es": "Tú" },
   { "key": "story.next", "en": "Turn the page", "es": "Pasar página" },
   { "key": "story.closeBook", "en": "Close the book", "es": "Cerrar el libro" },
   { "key": "story.retry", "en": "Once more", "es": "Otra vez" },

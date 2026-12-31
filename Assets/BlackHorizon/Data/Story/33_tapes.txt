@@ -65,6 +65,7 @@ ruth, hard: It's evidence until I say that it's dinner.
 flight sunset
 sky 17.55 clear
 start -13300,12900,760 190 540
+map by line drunk
 weapons locked
 add sokolov korshun at -14500,9800,820 183 430
 route sokolov 430 -15600,-2000,880 -16600,-15000,900

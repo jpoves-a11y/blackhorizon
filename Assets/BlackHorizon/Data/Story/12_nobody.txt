@@ -95,6 +95,7 @@ end
 flight beacon
 sky 9.2 breezy
 start -12500,-1500,620 285 640
+map by mercy drunk
 weapons locked
 add slate kestrel beside you -190,260,120
 add pike raft at -23500,5300,0

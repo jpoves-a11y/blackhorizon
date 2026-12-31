@@ -28,8 +28,14 @@ namespace BlackHorizon.Hud
         private const double Letters = 9.5;
         private const double BarWidth = 38;
         private const double BarHeight = 3.4;
+        /// <summary>From one line to the next.</summary>
+        private const double Line = Letters + 4;
         /// <summary>Farther away than this a name is only one more thing in the picture, metres.</summary>
         private const double NamesWithin = 9000;
+
+        /// <summary>Where names stand already: the middle of the line, and half its width.</summary>
+        private readonly (double x, double y, double half)[] _written = new (double, double, double)[16];
+        private int _count;
 
         public HudWords Words { get; set; } = HudWords.None;
 
@@ -41,6 +47,7 @@ namespace BlackHorizon.Hud
             }
 
             canvas.ClearClip();
+            _count = 0;
             for (int i = 0; i < count; i++)
             {
                 ref readonly CastSign s = ref signs[i];
@@ -88,8 +95,37 @@ namespace BlackHorizon.Hud
             {
                 canvas.Color = color;
                 canvas.Width = 1.5;
-                PlaceMark.Label(canvas, f, s.name, x, over, Letters);
+                Write(canvas, f, s.name, x, over);
             }
+        }
+
+        // Those who fly side by side have their names one above the other, never one on top of the other.
+        private void Write(VectorCanvas canvas, in HudFrame f, string name, double x, double y)
+        {
+            double half = 0.5 * StrokeFont.Measure(name, Letters) + 2;
+            for (int line = 0; line < 3 && _count < _written.Length && (line == 0 || y + Letters < f.free.news); line++, y += Line)
+            {
+                double at = f.free.Aside(x, y + 0.5 * Letters, half, 0.5 * Letters + 2);
+                if (Free(at, y, half))
+                {
+                    _written[_count++] = (at, y, half);
+                    canvas.Text(name, at, y, Letters, TextAlign.Centre);
+                    return;
+                }
+            }
+        }
+
+        private bool Free(double x, double y, double half)
+        {
+            for (int i = 0; i < _count; i++)
+            {
+                if (Math.Abs(x - _written[i].x) < half + _written[i].half && Math.Abs(y - _written[i].y) < Line)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

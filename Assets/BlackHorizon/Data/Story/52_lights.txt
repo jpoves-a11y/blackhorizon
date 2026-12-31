@@ -93,6 +93,7 @@ display off
 lamps off all
 lamps on Mercy
 start -10900,-3500,240 350 520
+map drunk widow tom base
 weapons off
 add voss kestrel beside you -420,-130,20
 add sokolov korshun beside you -640,170,40

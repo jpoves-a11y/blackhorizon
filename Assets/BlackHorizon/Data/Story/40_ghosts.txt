@@ -85,6 +85,7 @@ cross, sad: He got a reprimand. For the delay. I wrote it.
 flight straw
 sky 8.3 clear
 start -5200,1200,880 281 620
+map by drunk widow base
 weapons locked
 add mercer kestrel beside you -60,130,20
 add slate kestrel beside you -140,-170,40

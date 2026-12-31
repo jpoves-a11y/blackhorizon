@@ -110,9 +110,11 @@ namespace BlackHorizon.Gameplay
         public bool hurry;
         /// <summary>The last page before something begins: a flight after the briefing, or the next chapter.</summary>
         public bool last;
-        /// <summary>Before a flight: where it begins, and the places that it is about, in the order in which they come up.</summary>
+        /// <summary>Before a flight: where it begins, and what else is on the map. A place without a name is only a bend on the way.</summary>
         public StoryMark start = new StoryMark();
         public StoryMark[] marks = Array.Empty<StoryMark>();
+        /// <summary>The flight leads from one of these places to the next. Otherwise they only show where one is.</summary>
+        public bool route;
         /// <summary>The player may do without this flight.</summary>
         public bool skip;
         /// <summary>In flight: what to do, how, and what one may do as well.</summary>

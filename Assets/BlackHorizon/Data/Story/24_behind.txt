@@ -11,6 +11,7 @@ sofar: Seven years earlier. The squadron still has seven pilots, and nobody has 
 flight zhelan
 sky 17.62 breezy
 start -15800,-15400,760 322 600
+map zhelan
 weapons locked
 add harbor kestrel beside you 80,72,8
 add two kestrel beside you -110,-150,20

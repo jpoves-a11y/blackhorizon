@@ -111,6 +111,7 @@ end
 flight line
 sky 17.72 clear
 start -24380,-15500,1150 0 600
+map line
 weapons locked
 add voss kestrel beside you 190,-42,14
 add mercer kestrel beside you 125,72,4

@@ -699,8 +699,8 @@ namespace BlackHorizon.Gameplay
                 case PageKind.Brief:
                     Say(page, _mission.Briefing[_line]);
                     page.last = _line == _mission.Briefing.Count - 1;
-                    page.start = new StoryMark { east = Math.Round(_session.Position.y), north = Math.Round(_session.Position.x) };
-                    page.marks = Chart(Play.Labels[_flight.Label], _flight.To);
+                    page.start = new StoryMark { name = _texts["story.here"], east = Math.Round(_session.Position.y), north = Math.Round(_session.Position.x) };
+                    page.marks = Chart(Play.Labels[_flight.Label], _flight.To, out page.route);
                     break;
                 case PageKind.Flight:
                     ShowFlight(page);
@@ -776,21 +776,24 @@ namespace BlackHorizon.Gameplay
         }
 
         // Every place with a name that somebody has to fly to, stand at or look for between two steps.
-        private StoryMark[] Chart(int from, int to)
+        // What the screenplay wants on the map: "map a b c" for the way that a flight takes, "map by a b c" only to know where one is.
+        private StoryMark[] Chart(int from, int to, out bool route)
         {
             var marks = new List<StoryMark>();
+            route = false;
             for (int i = from; i < to; i++)
             {
                 Step step = Play.Steps[i];
-                if (step.Kind != StepKind.Do || Array.IndexOf(OnTheMap, step.Words[0]) < 0)
+                if (step.Kind != StepKind.Do || step.Words[0] != "map")
                 {
                     continue;
                 }
 
+                route |= step.Words[1] != "by";
                 foreach (string word in step.Words)
                 {
                     Place place = Play.Where(word);
-                    if (place != null && place.Name.En.Length > 0 && marks.Find(m => m.east == place.East && m.north == place.North) == null)
+                    if (place != null && !marks.Exists(m => m.east == place.East && m.north == place.North))
                     {
                         marks.Add(new StoryMark { name = Text(place.Name), east = place.East, north = place.North });
                     }
@@ -799,8 +802,6 @@ namespace BlackHorizon.Gameplay
 
             return marks.ToArray();
         }
-
-        private static readonly string[] OnTheMap = { "task", "mark", "lead", "route", "add" };
 
         private void Say(StoryPage page, Step step)
         {
@@ -921,7 +922,7 @@ namespace BlackHorizon.Gameplay
                 book.chapters[i] = new StoryBook.Chapter
                 {
                     id = c.Id, number = Number(c), title = Text(c.Title), when = Text(c.When), act = c.Act, side = c.Side, seen = seen,
-                    now = Save.begun && c == now, changed = Remembered(Was, c), marks = seen ? Chart(c.Start, c.End) : Array.Empty<StoryMark>(),
+                    now = Save.begun && c == now, changed = Remembered(Was, c), marks = seen ? Chart(c.Start, c.End, out _) : Array.Empty<StoryMark>(),
                 };
             }
 

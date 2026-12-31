@@ -12,6 +12,7 @@ flight crates
 sky 18.1 clear
 lamps off Tom Widow Drunk Mercy
 start 1500,900,380 268 430
+map tom widow drunk base
 weapons parcels
 brief: Three crates for three lighthouses. It works like a bomb, only the other way round. Nothing may break.
 = Tres cajas para tres faros. Funciona como una bomba, pero al revés. No se puede romper nada.

@@ -364,6 +364,7 @@ flight masts
 sky 17.55 clear
 targets
 start 3200,-900,300 247 640
+map tall small base
 weapons free
 add vesna korshun beside you -40,150,16
 brief: Three masts, six o'clock sharp. Vesna flies with you. Don't get used to each other.

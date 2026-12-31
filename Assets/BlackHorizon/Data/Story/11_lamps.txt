@@ -117,6 +117,7 @@ ruth, warm (proudly | con orgullo): The least important squadron of the whole al
 flight round
 sky 17.55 clear
 start runway
+map tom widow drunk mercy
 weapons off
 add voss kestrel at -700,60,30 270 0
 brief: Take off, follow Voss past the four lighthouses and come home. You carry no weapons. You will not need any.

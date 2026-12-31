@@ -275,6 +275,27 @@ namespace BlackHorizon.Tests
         }
 
         [Test]
+        public void Names_of_those_who_fly_side_by_side_stand_one_above_the_other()
+        {
+            TouchControls touch = Glass(ScreenLayout.Phone, ControlScheme.Arcade, false);
+            HudFrame frame = Frame(ScreenLayout.Phone, touch.Widgets);
+            var display = new CastDisplay();
+            (float low, float high, int points) Names(params double[] east)
+            {
+                var canvas = new VectorCanvas(4096);
+                display.Draw(canvas, frame, east.Select(y => new CastSign { position = new Vec3d(900, y, -900), name = "SLATE", health = -1 }).ToArray(), east.Length);
+                return (Vertices(canvas).Min(v => v.y), Vertices(canvas).Max(v => v.y), canvas.VertexCount);
+            }
+
+            (float low, float high, int points) one = Names(0), apart = Names(-200, 200), close = Names(-8, 8), three = Names(-8, 0, 8), crowd = Names(-9, -3, 3, 9);
+            Assert.That(apart.high, Is.EqualTo(one.high).Within(0.5), "there is room for both");
+            Assert.That(close.high, Is.GreaterThan(one.high + 9));
+            Assert.That(close.low, Is.EqualTo(one.low).Within(0.5), "the first one stays where it is");
+            Assert.That(three.high, Is.GreaterThan(close.high + 9));
+            Assert.That(crowd.points, Is.EqualTo(three.points), "a tower of names helps nobody");
+        }
+
+        [Test]
         public void Figures_follow_the_display()
         {
             TextTable es = TestData.Texts("es"), en = TestData.Texts("en");

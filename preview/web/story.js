@@ -20,7 +20,7 @@ const COVERS = 65536;           // Metres from edge to edge of the picture of th
 function el(tag, name = '', ...inside) {
   const e = document.createElement(tag);
   if (name) e.className = name;
-  e.append(...inside.filter(x => x || x === 0));
+  e.append(...inside.filter(Boolean));
   return e;
 }
 
@@ -171,6 +171,7 @@ export class Story {
       this.#typed = this.#single = null;
       this.sound.voice('');
       this.#voice = 0;
+      box.dataset.key = '';
       box.replaceChildren();
       this.show('ended');
       return;
@@ -183,7 +184,7 @@ export class Story {
     }
     this.#radio(p);
     const introduced = this.flying && p.last, look = this.flying ? (introduced ? MEET : NONE) : this.#kind;
-    const key = [look, p.who, p.name, p.text, p.where, p.lines.length, p.last].join('|');
+    const key = [look, p.title, p.who, p.name, p.text, p.where, p.lines.length, p.last].join('|');
     if (box.dataset.key === key && look !== NONE) {
       return;                   // Only the news has changed.
     }
@@ -239,7 +240,7 @@ export class Story {
   }
 
   #brief(p) {
-    return [el('p', 'where', p.title), this.#chart(p.marks, p.start), this.#face(p, true), el('div', 'words', this.#speaker(p), this.#type(p.text)),
+    return [el('p', 'where', p.title), this.#chart(p.marks, p.start, p.route), this.#face(p, true), el('div', 'words', this.#speaker(p), this.#type(p.text)),
       p.last && button('lead', t('story.fly'), () => this.tell('next'))];
   }
 
@@ -250,8 +251,8 @@ export class Story {
   }
 
   #report(p) {
-    return [el('div', 'words', el('p', 'number', p.chapter), el('h2', '', p.title), p.lines.length && el('h3', '', t('story.came')), list(p.lines),
-      p.changed.length && el('h3', '', t('story.remember')), list(p.changed, 'changed')), button('lead', t('story.next'), () => this.tell('next'))];
+    return [el('div', 'words', el('p', 'number', p.chapter), el('h2', '', p.title), p.lines.length > 0 && el('h3', '', t('story.came')), list(p.lines),
+      p.changed.length > 0 && el('h3', '', t('story.remember')), list(p.changed, 'changed')), button('lead', t('story.next'), () => this.tell('next'))];
   }
 
   #fate(p) { return [this.#face(p, false), el('div', 'words', this.#speaker(p), this.#type(p.text))]; }
@@ -349,8 +350,8 @@ export class Story {
 
   // ---- The map --------------------------------------------------------------------------------------------------------------------
 
-  /** The part of the region in which all this takes place, with a pin for every place and a line from where one starts. */
-  #chart(marks, start) {
+  /** The part of the region in which all this takes place, with a pin for every place, and with a line if the flight leads from one to the next. */
+  #chart(marks, start, route) {
     const points = start ? [start, ...marks] : marks, ratio = 1.5;
     const range = (key, whole) => points.length ? [Math.min(...points.map(m => m[key])), Math.max(...points.map(m => m[key]))] : whole;
     const [west, east] = range('east', [-30000, 26000]), [south, north] = range('north', [-24000, 26000]);
@@ -364,11 +365,11 @@ export class Story {
     };
     const map = svg('svg', { class: 'chart', viewBox: `${left} ${top} ${wide} ${high}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': true });
     map.append(svg('image', { href: 'art/map.jpg', x: -COVERS / 2, y: -COVERS / 2, width: COVERS, height: COVERS }));
-    if (start && marks.length) map.append(svg('polyline', { points: points.map(m => `${m.east},${-m.north}`).join(' '), 'stroke-width': 0.5 * unit, 'stroke-dasharray': `${1.6 * unit} ${1.2 * unit}` }));
+    if (route) map.append(svg('polyline', { points: points.map(m => `${m.east},${-m.north}`).join(' '), 'stroke-width': 0.5 * unit, 'stroke-dasharray': `${1.6 * unit} ${1.2 * unit}` }));
     if (start) map.append(svg('circle', { cx: start.east, cy: -start.north, r: 1.3 * unit, class: 'start', 'stroke-width': 0.55 * unit }));
     // Names go where no other name is yet: to the right, to the left, below or above.
     const size = 4.1 * unit, taken = [];
-    for (const m of marks) {
+    for (const m of points.filter(m => m.name)) {
       const x = m.east, y = -m.north, long = m.name.length * size * 0.5;
       const spots = [[x + 2 * unit, y + size * 0.35, 'start'], [x - 2 * unit, y + size * 0.35, 'end'], [x, y + size * 1.35, 'middle'], [x, y - size * 0.7, 'middle']].map(([tx, ty, anchor]) => {
         const from = anchor === 'start' ? tx : anchor === 'end' ? tx - long : tx - long / 2;
@@ -376,11 +377,11 @@ export class Story {
       });
       const fits = ({ box: [a, b, c, d] }) => a > left + unit && c < left + wide - unit && b > top && d < top + high && !taken.some(o => a < o[2] && c > o[0] && b < o[3] && d > o[1]);
       const spot = spots.find(fits);
-      map.append(svg('circle', { cx: x, cy: y, r: 1.1 * unit, class: 'pin' }));
+      if (m !== start) map.append(svg('circle', { cx: x, cy: y, r: 1.1 * unit, class: 'pin' }));
       taken.push([x - 1.4 * unit, y - 1.4 * unit, x + 1.4 * unit, y + 1.4 * unit]);
       if (!spot) continue;
       taken.push(spot.box);
-      map.append(svg('text', { x: spot.tx, y: spot.ty, 'font-size': size, 'text-anchor': spot.anchor, 'stroke-width': 0.9 * unit }, m.name));
+      map.append(svg('text', { x: spot.tx, y: spot.ty, 'font-size': size, 'text-anchor': spot.anchor, 'stroke-width': 0.9 * unit, class: m === start ? 'here' : '' }, m.name));
     }
     return map;
   }
@@ -420,7 +421,7 @@ export class Story {
     if (!b.begun) {
       return [el('h3', '', t('story.name')), el('p', 'pitch', t('story.pitch')), el('div', 'buttons', button('lead', t(b.finished ? 'story.again' : 'story.begin'), () => this.begin()))];
     }
-    return [el('p', 'number', b.chapter), el('h3', 'big', b.title), b.soFar.length && el('p', 'label', t('story.soFar')), ...b.soFar.map(l => el('p', '', l)),
+    return [el('p', 'number', b.chapter), el('h3', 'big', b.title), b.soFar.length > 0 && el('p', 'label', t('story.soFar')), ...b.soFar.map(l => el('p', '', l)),
       el('div', 'buttons', button('lead', t('story.goOn'), () => this.goOn()), button('', t('story.again'), () => { this.#chosen = 'again'; this.book(); }))];
   }
 

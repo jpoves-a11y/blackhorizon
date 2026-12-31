@@ -11,6 +11,7 @@ sofar: Nobody fired it.
 flight standoff
 sky 17.86 clear
 start -24380,-9000,1150 0 610
+map by line
 weapons locked
 display on
 add voss kestrel beside you 190,-42,14

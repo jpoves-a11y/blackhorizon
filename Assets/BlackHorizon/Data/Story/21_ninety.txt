@@ -81,6 +81,7 @@ slate, hard [fuel.hit]: And I stay on the ground. Because somebody has burned my
 flight convoy
 sky 11.2 breezy
 start -15600,8100,700 125 480
+map base
 weapons free
 add brandt drover at -14900,7500,520 124 380
 add second drover at -14350,7300,560 124 380

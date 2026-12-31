@@ -79,6 +79,7 @@ flight dark
 sky 22.4 clear
 lamps off all
 start 900,-2600,560 8 560
+map by harbour exchange
 weapons free
 add voss kestrel beside you 120,-110,20
 add slate kestrel beside you -120,150,20

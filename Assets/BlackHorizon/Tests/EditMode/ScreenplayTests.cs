@@ -242,6 +242,11 @@ namespace BlackHorizon.Tests
                 Assert.That(page.text, Is.Not.Empty, at);
             }
 
+            if (kind == PageKind.Brief)
+            {
+                Assert.That(page.marks.Count(m => m.name.Length > 0), Is.InRange(1, 5), "whoever takes off knows where to: " + at);
+            }
+
             if (kind == PageKind.Choice)
             {
                 Assert.That(page.answers.Count(a => a.open), Is.GreaterThan(1), "a decision has at least two answers: " + at);

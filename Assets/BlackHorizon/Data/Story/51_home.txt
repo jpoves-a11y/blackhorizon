@@ -110,6 +110,7 @@ voss: I'm early.
 flight vesper
 sky 17.75 clear
 start -16800,-3300,650 259 640
+map vesper
 weapons free
 add voss kestrel beside you 90,-120,24
 add vesna korshun beside you -90,150,20

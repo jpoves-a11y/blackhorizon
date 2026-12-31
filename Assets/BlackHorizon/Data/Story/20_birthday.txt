@@ -68,6 +68,7 @@ flight candles
 sky 21.4 clear
 lamps off Field Houses Tom Widow Drunk Mercy
 start runway
+map by town base
 weapons free
 add voss kestrel at -300,40,30 270 0
 add mercer kestrel at -420,-20,30 270 0
