@@ -81,7 +81,7 @@ LOOKS = {
         hair=dict(kind="down", color="#e6d9b4", length=.128, cut=lambda u: np.where((u[:, 1] < -.35) & (u[:, 2] > .2), .60, 1.0), count=20000, lift=.22, volume=(.002, .009), weight=1.1, clump=.22, much=.07, wild=.02, vary=(.95, 1.03),
                   line=dict(forehead=1.706)),
         wears=[("suit", dict(color="#566c79", seed=17)), ("collar", dict(kind="stand", color="#647b89", gap=16, high=.36)), ("zip", dict(top=1.428)),
-               ("strap", dict(start=(.096, 1.13), end=(.085, 1.20), width=.034, color="#22292e")),
+               ("strap", dict(width=.034, color="#22292e")),
                ("patch", dict(x=.110, z=1.335, size=(.020, .020), color="#8fd6e8", inner="#1d2830")), ("line", dict(xz=[(-.092, 1.330), (-.128, 1.327)], width=.015, color="#d5dde1"))]),
 
     # Intelligence, 53. Not a pilot.
@@ -119,7 +119,7 @@ LOOKS = {
         brows=dict(thick=1.05, arch=1.5),
         hair=dict(kind="back", color="#16131a", length=.165, count=16000, lift=.18, volume=(.001, .009), weight=.1, clump=.35, tie=(.030, .092, -.050), much=.2, wild=.03),
         wears=[("suit", dict(color="#4d5c70", seed=27)), ("collar", dict(kind="stand", color="#f4b63c", gap=30, high=.26)),
-               ("zip", dict(top=1.428)), ("strap", dict(start=(.096, 1.13), end=(.085, 1.20), width=.034, color="#1f242b")), ("braid", {}),
+               ("zip", dict(top=1.428)), ("strap", dict(width=.034, color="#1f242b")), ("braid", {}),
                ("patch", dict(x=-.105, z=1.335, size=(.020, .020), color="#f4b63c", inner="#232c3a"))]),
 
     # Pilot of CIVITAS, 57. A big man who has never been in a hurry.
@@ -142,7 +142,7 @@ LOOKS = {
         brows=dict(thick=.9, arch=.9),
         hair=dict(kind="forward", color="#ded9cb", length=.026, cut=sides(1.25, .25, .3), count=15000, lift=1.0, volume=(.002, .012), weight=.0, clump=.55, clumps=420, wild=.34, much=.10),
         grey=dict(color="#6d635a", much=.55),
-        wears=[("suit", dict(color="#4a5055", seed=33)), ("collar", dict(kind="stand", color="#3a4045", gap=34, high=.30)), ("zip", dict(top=1.428)), ("strap", dict(start=(.096, 1.13), end=(.085, 1.20), width=.030, color="#23272b")),
+        wears=[("suit", dict(color="#4a5055", seed=33)), ("collar", dict(kind="stand", color="#3a4045", gap=34, high=.30)), ("zip", dict(top=1.428)), ("strap", dict(width=.030, color="#23272b")),
                ("patch", dict(x=.108, z=1.330, size=(.022, .022), color="#5c6368", shape="square"))]),
 
     # Jonah Reed, 40, eight years after everybody stopped looking for him.
@@ -152,7 +152,7 @@ LOOKS = {
         brows=dict(thick=1.15, arch=.8),
         hair=dict(kind="part0.005", color="#40312a", length=.150, cut=sides(1.0, 1.0, .95), count=15000, lift=.35, volume=(.002, .013), weight=.8, clump=.72, clumps=170, grey=.16, wild=.08, curl=.0022, turns=1.6),
         beard=dict(color="#443229", long=.024, count=8000, cheek=1.606, hang=.75, spread=.26, radius=.00032),
-        wears=[("suit", dict(color="#3d4246", seed=37)), ("collar", dict(kind="stand", color="#33383c", gap=30, high=.34)), ("strap", dict(start=(.096, 1.13), end=(.085, 1.20), width=.032, color="#1d2023")),
+        wears=[("suit", dict(color="#3d4246", seed=37)), ("collar", dict(kind="stand", color="#33383c", gap=30, high=.34)), ("strap", dict(width=.032, color="#1d2023")),
                ("patch", dict(x=.108, z=1.330, size=(.022, .022), color="#ccd6da", inner="#3d4246"))]),
 
     # The same man in 2026.
@@ -279,7 +279,7 @@ LOOKS = {
 # Nobody's face: only helmets.
 def pilot(side, suit, helmet, stripe=None, visor="#141a22", mark=None, seed=5):
     return dict(side=side, man=.6, age=30, muscle=.55, weight=.40, seed=seed, skin="#c79a80", brows=False,
-                wears=[("suit", dict(color=suit, seed=seed)), ("collar", dict(kind="stand", color=suit, gap=20, high=.30)), ("zip", dict(top=1.428)), ("strap", dict(start=(.096, 1.13), end=(.085, 1.20), width=.036, color="#1f2428")),
+                wears=[("suit", dict(color=suit, seed=seed)), ("collar", dict(kind="stand", color=suit, gap=20, high=.30)), ("zip", dict(top=1.428)), ("strap", dict(width=.036, color="#1f2428")),
                        ("helmet", dict(color=helmet, stripe=stripe, visor=visor, mark=mark)), ("patch", dict(x=.108, z=1.335, color=SIDE[side], inner="#1d2830"))])
 
 

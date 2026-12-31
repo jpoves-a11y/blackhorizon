@@ -85,7 +85,7 @@ def thumb(s):
     def at(t):
         out = ease(t, .2, 1.7)
         tremble = out * swing(t, 3, (.020, 7, .1), (.016, 11, .4), (.010, 19, .8))
-        a = Act(p).around("R", m, (.05, -1, -.04), (1, .05, .05), "grip", elbow=(-.6, .5, -.5), much=.96)
+        a = Act(p).stand((.02, .0), 0, floor=-.20).around("R", m + (-.007, .003, 0), (.05, -1, -.04), (1, .05, .05), "grip", elbow=(-.5, .5, -.7), much=.96)
         rest = np.array(((.30, -.85, .42), (.42, -.88, .05), (.45, -.85, -.25)))
         over = np.array(((.16, -.62, .80), (.10, -.98, .34), (.04, -.95, -.10)))
         way = rest * (1 - out) + over * out
@@ -378,7 +378,8 @@ film(9.5, loop=6, name="radarours")(tape(False))
 def washday(hour):
     """The briefing room is also the laundry."""
     def make(s):
-        sets.laundry(hour)
+        aside = -.68 if hour != "day" else 0                                       # on the last morning it has been pushed away from what is behind it
+        sets.laundry({"candle": "dark"}.get(hour, hour), moved=aside)
         for k, (x, c) in enumerate(((-1.60, "#c9c2ae"), (-.84, "#3f5563"), (1.10, "#e6e2d4"), (1.84, "#c9c2ae"))):
             with sets.Group() as g:
                 sets.shirt((0, 0, 0), c, seed=k + 3, name=f"shirt {k}")
@@ -390,6 +391,16 @@ def washday(hour):
             s.light("rim", (1.9, -.4, 1.5), (.35, 1.4, .6), 60, spot=26, soft=.7)
             s.light("fill", (0, -3, 2.2), (0, 1, 1), 60, shadow=False)
             s.look.exposure = 1.35
+        elif hour == "candle":              # nothing that has a plug works: a candle on the washing machine
+            q, top = sets.candle((.35 + aside + .12, 1.46, .876), .15, .017, "#efe6cf")
+            sets.put("candle", q, "#efe6cf", "plain")
+            sets.put("saucer", sets.lathe([(0, 0), (.05, .001), (.065, .012), (.062, .013), (.05, .004), (0, .004)], (.35 + aside + .12, 1.46, .874)), "#5f8f9c", "china")
+            s.light("key", top + np.array((0, -.03, .06)), power=34)
+            s.light("key", top + np.array((.3, -1.1, .35)), power=15, shadow=False)
+            s.light("rim", (-1.25, 1.80, 1.75), (.4, .2, .6), 34, spot=60, soft=.9)
+            s.light("fill", (0, -3, 2.2), (0, 1, 1), 20, shadow=False)
+            s.look = type(s.look)(line=s.look.line, exposure=1.5, key_color=(1.0, .80, .48), accent=(.62, .70, .95), shadow=(.09, .11, .19), fill_power=.5)
+            flame = s.spot([top])
         else:                               # one lamp on the ceiling, and the morning is still outside
             s.light("key", (.1, -.9, 2.1), power=64, shadow=False)
             s.light("key", (.35, .9, 2.5), (.35, 1.0, 0), 46, 110, soft=.5)
@@ -399,13 +410,19 @@ def washday(hour):
 
         def at(t):
             q = s.spot([(.35, 1.21, .46)])[0]
-            s.after = [suds(t, 4, q, .118 * q[2])]
+            if hour == "day":
+                s.after = [suds(t, 4, q, .118 * q[2])]
+            if hour == "candle":
+                f = 1 + swing(t, 4, (.04, 5, .1), (.03, 8, .5), (.02, 13, .8))
+                s.look.exposure = 1.5 * f
+                s.after = [glow(flame[0] - (0, 8, 0), 210 * s.small, (1.0, .66, .28), .40 * f), flames(t, 4, flame, flame[:, 2] * .095)]
         return at
     return make
 
 
 film(4, name="laundry", stage=True)(washday("day"))
 film(4, name="laundrydawn", stage=True)(washday("dawn"))
+film(4, name="candle", stage=True)(washday("candle"))
 
 
 def suds(t, period, at, r, dark=(.16, .30, .35), light=(.84, .91, .93), cloth_color=(.78, .30, .22), mask=None):
@@ -841,15 +858,11 @@ def unit3(v):
 @film(7, loop=6)
 def sign(s):
     """The report has one page. You sign."""
-    import cast
-    from people import Person
-    p = Person({k: v for k, v in cast.LOOKS["voss"].items() if k not in ("hair", "hairs")})
-    watch(p)
-    p.build()
+    p = s.who("you_white", hair=None, brows=False, wears=[("suit", dict(color="#5f7683", seed=5))])
     c = np.array((0, -.46, .76))
     sets.put("table", sets.box((3, 1.6, .05), (0, -.70, .735)), "#5a4330", "wood", False)
-    sets.put("sheet", sets.box((.21, .29, .0008), c + (0, .01, .0010), rotation(z=-7)), "#f1eee2", "plain", False)
-    rng, m = np.random.default_rng(8), rotation(z=-7)
+    rng, m = np.random.default_rng(8), rotation(z=180 - 9)                          # it is the right way up for the one who signs, and so are we
+    sets.put("sheet", sets.box((.21, .29, .0008), c + (0, .01, .0010), m), "#f1eee2", "plain", False)
     words = []
     for k in range(10):
         x = -.082
@@ -872,9 +885,9 @@ def sign(s):
         sets.put("pen", sets.lathe([(0, .004), (.0030, .018), (.0048, .026), (.0056, .050), (.0060, .10), (.0056, .135), (.003, .142), (0, .143)], (0, 0, 0), None, 24), "#1f2a33", "shiny")
         sets.put("nib", sets.lathe([(0, 0), (.0011, .004), (.0030, .018), (0, .020)], (0, 0, 0), None, 16), "#d8b45a", "metal")
         sets.put("ring", sets.lathe([(.0061, .094), (.0066, .096), (.0066, .100), (.0061, .102)], (0, 0, 0), None, 24), "#d8b45a", "metal")
-    s.camera(c + (.10, -.30, .52), c + (.03, -.005, .010), 54)
-    s.light("key", c + (-.5, .1, .6), c, 11)
-    s.light("rim", c + (.7, .3, .3), c, 8)
+    s.camera(c + (.015, .125, .50), c + (.015, .040, .0), 44)
+    s.light("key", c + (.42, -.30, .60), c, 11)
+    s.light("rim", c + (-.7, -.25, .3), c, 8)
     s.light("fill", c + (0, -.5, .7), c, 3, shadow=False)
     s.look = type(s.look)(line=1.7 * s.small, exposure=1.45, key_color=(1.0, .90, .72), accent=(.52, .70, .95), accent_power=.5)
 
@@ -886,7 +899,7 @@ def sign(s):
         up = .030 * (1 - ease(t, .3, 1.3)) + (.006 * (1 - ease(t, 2.4, 2.6)) if t < 2.6 else 0) + .035 * ease(t, 5.1, 5.7)
         nib = now + (0, 0, up) + np.array((swing(t, 1, (.0006, 3, .1)), swing(t, 1, (.0006, 4, .4)), 0)) * (1 if t < 2.5 or t > 5 else .2)
         a = Act(p).sit((0, -.05), 0, seat=.44).lean(12)
-        a.hand("L", c + (.215, .075, .030), (-.95, -.30, -.03), (0, .05, -1), "rest", elbow=(.8, .5, .1))
+        a.hand("L", c + (.165, .115, .030), (-.72, -.70, -.03), (0, .05, -1), "rest", elbow=(.8, .5, .1))
         lean = a.pen("R", nib, (.62, -.62, -.42), (.62, .55, -.42), elbow=(-.7, .5, -.1))
         side = unit3(np.cross((0, 1.0, 0), lean))
         pen.place(nib, np.stack((side, np.cross(lean, side), lean), axis=1))
@@ -1195,7 +1208,7 @@ def spectacles(kind):
         size, square = (.0285, .0255), .92
         people = []
         for who, x, y, turn, color in (("voss", -.150, .0, 7, "#8fd6e8"), ("sokolov", .155, .035, -7, "#f4b63c")):
-            p = s.who(who, wears=[w for w in cast.LOOKS[who]["wears"]] + [("glasses", dict(color=color, size=size, square=square, lens=0, bar=.0021, metal=False))])
+            p = s.who(who, wears=[w for w in cast.LOOKS[who]["wears"]] + [("glasses", dict(color=color, size=size, square=square, lens=0, bar=.0021, metal=False, out=.009))])
             people.append((p, x, y, turn))
         s.camera((0, -1.46, 1.655), (0, .0, 1.633), 85)
         s.light("key", (-.9, -1.3, 2.2), (0, 0, 1.6), 44)
@@ -1219,7 +1232,7 @@ def spectacles(kind):
                 for side in (-1, 1):
                     x0 = side * (abs(p.eye["l"][0]) + .001)
                     u = x0 + f(np.cos(a)) * size[0] * .985
-                    ring = np.stack((u, p.eye["l"][1] - .026 + u ** 2 * 5.5, e[2] - .003 + f(np.sin(a)) * size[1] * .985), axis=1)
+                    ring = np.stack((u, p.eye["l"][1] - .035 + u ** 2 * 5.5, e[2] - .003 + f(np.sin(a)) * size[1] * .985), axis=1)
                     rings.append((s.spot(np.array([p.of("head", q) for q in ring]))[:, :2], k))
             s.before = None
 
@@ -2180,7 +2193,7 @@ def nails(s):
         out = ease(t, 1.0, 1.5)
         away = ease(t, 1.7, 2.6)
         since = max(t - 1.45, 0)
-        fall = 1 - np.exp(-since * 2.6) * np.cos(since * 7.5)
+        fall = 1 - np.exp(-since * 2.6) * np.cos(since * 7.5) * (1 - ease(since, 2.0, 3.0))
         # It turns round the nail on the right; the free corner comes forward.
         a = 11.5 * fall if since > 0 else 0.0
         q = rest - pins[1]

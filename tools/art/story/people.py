@@ -473,14 +473,6 @@ class Person:
             jaw = m["jaw"] * ease(marks()["around"], 118, 92) + 0
             c = mix(c, jaw * look["stubble"], base * 0.52 + 0.03)
         c = mix(c, m["lips"] * look.get("lipstick", 0.75), lips)
-        if look.get("freckles"):
-            r = np.random.default_rng(4)
-            spots = (r.random(len(c)) < .42) * (m["cheek"] + m["nose"] * .9 + m["under"] * .5) * r.uniform(.4, 1, len(c))
-            c = mix(c, spots * look["freckles"], base * (.70, .50, .40))
-        if look.get("scar"):                   # through the left brow and down the cheek
-            p = n.points
-            far = np.abs((p[:, 0] - .040) - (p[:, 2] - 1.64) * .28)
-            c = mix(c, (far < .0035) * (p[:, 2] > 1.603) * (p[:, 2] < 1.684) * (p[:, 1] < -.10) * .9, base * (1.05, .80, .78))
         if look.get("hair") and "under" not in look["hair"]:        # the skin below the hair is darker, or every gap would shine
             c = mix(c, hairline(**(look["hair"].get("line") or {})) * .72, rgb(look["hair"]["color"]) * .8)
         if "grey" in look:                     # a short shadow of hair on a shaved head
@@ -490,9 +482,42 @@ class Person:
             shown |= n.of_hand[s][self.faces].min(axis=1) > 0.35
         self.shown = shown
         self.layers.append(Layer("skin", self.body.rest, self.faces[shown], c, ("skin", SKIN, dict(gloss=.05, rough=.36)), follow="skin", subdivide=1))
+        if look.get("freckles"):
+            self.freckles(base * (.74, .53, .43), int(64 * look["freckles"]))
+        if look.get("scar"):                   # through the left brow and down the cheek
+            for way in (((.0265, 1.6860), (.0305, 1.6720), (.0350, 1.6590)), ((.0410, 1.6190), (.0440, 1.6080), (.0465, 1.5970))):
+                self.scratch(way, .0026, base * (1.05, .76, .73))
         dark = rgb("#c9b8ae")
         for part, color in (("helper-upper-teeth", (.90, .88, .82)), ("helper-lower-teeth", (.80, .78, .74)), ("helper-tongue", (.62, .28, .28))):
             self.layers.append(Layer(part, self.body.rest, self.body.faces[self.body.parts == part], color, ("teeth", PLAIN, {}), follow="skin"))
+
+    def mark(self, name, xz, faces, color, off=.0007):
+        """Something small that is painted on the face and moves with it; its corners by their coordinates on the front of the neutral body."""
+        spot = self.n.front(xz)
+        rest = self.n.at(self.body.rest, spot) + unit(self.n.at(self.normal, spot)) * off
+        self.layers.append(Layer(name, rest, faces, color, ("skin", SKIN, dict(gloss=.05, rough=.36)), follow="mark"))
+        self.layers[-1].spot, self.layers[-1].off = spot, off
+
+    def freckles(self, color, count):
+        rng, m, n = np.random.default_rng(4), marks(), self.n
+        front = ease(-n.normal[:, 1], .25, .55)
+        at = n.scatter(np.clip(m["cheek"] * .8 + m["nose"] + m["under"] * .5, 0, 1) * front, count, rng)
+        root, up = n.at(n.points, at), unit(n.at(n.normal, at))
+        u = unit(np.cross(up, (0, 0, 1.0)))
+        a = np.linspace(0, 2 * np.pi, 9)[:-1]
+        size = rng.uniform(.00045, .00105, count)
+        ring = root[:, None] + (np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * np.cross(up, u)[:, None] * rng.uniform(.7, 1, count)[:, None, None]) * size[:, None, None]
+        points = np.concatenate([root[:, None], ring], axis=1)
+        fan = np.array([(0, 1, 2, 3), (0, 3, 4, 5), (0, 5, 6, 7), (0, 7, 8, 1)])
+        self.mark("freckles", points.reshape(-1, 3)[:, [0, 2]], (fan[None] + np.arange(count)[:, None, None] * 9).reshape(-1, 4), color)
+
+    def scratch(self, way, wide, color):
+        """A thin line on the skin that gets thinner towards its ends."""
+        p = resample(np.c_[np.asarray(way, float), np.zeros(len(way))], 16)[:, :2]
+        side = np.gradient(p, axis=0) @ np.array(((0, 1.0), (-1.0, 0)))
+        half = unit(side) * (wide / 2 * np.sin(np.linspace(.12, np.pi - .12, 16)) ** .6)[:, None]
+        rows = np.stack((p - half, p, p + half), axis=1)
+        self.mark("scar", rows.reshape(-1, 2), grid(np.zeros((16, 3, 3))), color)
 
     def eyes(self):
         look = self.look
@@ -667,12 +692,10 @@ class Person:
 
     def suit(self, color="#5d6d78", offset=0.007, legs=True, boots="#1b1c20", gloves=None, sleeve=1.0, **how):
         n = self.n
-        free = n.of_head + n.of_neck < 0.62
         hands = n.of_hand["L"] + n.of_hand["R"]
-        feet = n.of_foot["L"] + n.of_foot["R"]
-        where = free & (hands < 0.5)
+        where = np.where(hands < 0.5, n.below_neck(n.points) + .012, -1.0)              # a clean edge at the neck; the cuffs hide the one at the wrists
         if not legs:
-            where &= n.points[:, 2] > 0.86
+            where = np.minimum(where, n.points[:, 2] - 0.86)
         self.cloth("suit", color, offset, where, **how)
         if legs and boots:
             self.cloth("boots", boots, 0.012, n.points[:, 2] < 0.25, times=6, wrinkle=0, bump=0, gloss=.25, subdivide=1)
@@ -793,23 +816,21 @@ class Person:
         up = unit(self.n.at(over, spot))
         return self.n.at(base, spot) + up * off, up
 
-    def around(self, start, end, count=16, side=0.115, off=0.004):
-        """A way over the shoulder: from a place in front to one behind (x, z on the neutral body)."""
-        n = self.n
-        t = np.linspace(0, 1, count)
-        a = t * np.pi
-        x = start[0] + (end[0] - start[0]) * t
-        z0 = start[1] + (end[1] - start[1]) * t
-        aim = np.stack((x, np.full(count, -0.02), np.maximum(z0, 0) * 0 + 1.36), axis=1)
-        ends = np.array([[start[0], -0.6, start[1]], [end[0], 0.6, end[1]]])
-        far = np.stack((x, -np.cos(a) * 0.6, 1.36 + np.sin(a) * 0.6), axis=1)
-        aim[0], aim[-1] = (start[0], 0, start[1]), (end[0], 0, end[1])
-        far[0], far[-1] = ends
+    def around(self, across, low, count=72, off=0.0):
+        """A way over the shoulder, from the height `low` in front to the same height behind; `across` is its x below and on the shoulder in front, on the shoulder and below behind."""
+        n, third = self.n, count // 3
+        a = np.linspace(0, np.pi, count - 2 * third)
+        x = np.interp(np.arange(count), (0, third, count - third - 1, count - 1), across)
+        z = np.concatenate((np.linspace(low, 1.36, third, endpoint=False), 1.36 + np.sin(a) * .6, np.linspace(1.36, low, third + 1)[1:]))
+        far = np.stack((x, np.concatenate((np.full(third, -.6), -np.cos(a) * .6, np.full(third, .6))), z), axis=1)
+        aim = np.stack((x, np.concatenate((np.zeros(third), np.full(len(a), -.02), np.zeros(third))), np.minimum(z, 1.36)), axis=1)
         k, w, _ = hit(n.points, n.trunk, far, unit(aim - far))
-        spot = (k, w)
         base, over = (self.chest, self.over) if self.chest is not None else (self.body.rest, self.normal)
-        up = unit(n.at(over, spot, n.trunk))
-        return n.at(base, spot, n.trunk) + up * off, up
+        up, on = unit(n.at(over, (k, w), n.trunk)), n.at(base, (k, w), n.trunk)
+        step = np.linalg.norm(np.diff(on, axis=0), axis=1)
+        if step.max() > .05:                   # through the hole where the neck is, for example
+            raise ValueError(f"the way over the shoulder is broken at x {x[step.argmax()]:.3f}, z {z[step.argmax()]:.2f}")
+        return on + up * off, up
 
     def ribbon(self, path, up, width, color, name="ribbon", thick=0.0025, count=40, ends=None, index=CLOTH, only=None, gloss=0.0):
         """A band that lies on something: `up` are the directions away from it."""
@@ -820,10 +841,33 @@ class Person:
         rows = np.stack((p - side * w - u * thick, p - side * w * .94 + u * thick, p + u * thick * 1.3, p + side * w * .94 + u * thick, p + side * w - u * thick), axis=1)
         return self.add(name, rows.reshape(-1, 3), grid(rows), rgb(color), (f"band{gloss}", index, dict(gloss=gloss)), only=only, flat=False)
 
-    def strap(self, start, end, width=0.040, color="#24282c", **how):
+    def band(self, name, ways, color, thick=.0035, closed=False):
+        """A belt with its whole width on the clothes: `ways` are lines beside each other (places, directions outwards). It is taut: it bridges hollows."""
+        p, u = (np.stack([w[k] for w in ways], axis=1) for k in (0, 1))
+        q = p.copy()
+        for _ in range(60):
+            m = np.concatenate((q[-1:], q, q[:1])) if closed else np.concatenate((q[:1], q, q[-1:]))
+            q = (m[:-2] + 2 * q + m[2:]) / 4
+            q = q + u * np.maximum(((p - q) * u).sum(axis=2, keepdims=True), 0)
+        rows = np.concatenate((q[:, :1] - u[:, :1] * .004, q + u * thick * np.array((.8, 1.15, 1.25, 1.15, .8))[:, None], q[:, -1:] - u[:, -1:] * .004), axis=1)
+        faces = grid(rows.transpose(1, 0, 2), True)[:, ::-1] if closed else grid(rows)
+        if closed:
+            rows = rows.transpose(1, 0, 2)
+        return self.add(name, rows.reshape(-1, 3), faces, rgb(color), ("band0.0", CLOTH, dict(gloss=0.0)))
+
+    def strap(self, across=(.078, .116, .116, .066), width=0.040, color="#24282c", belt=1.035):
+        """A harness: a strap over each shoulder, and a belt round the waist that they are sewn to."""
+        beside = (-.5, -.25, 0, .25, .5)
         for s in (1, -1):
-            p, u = self.around((s * start[0], start[1]), (s * end[0], end[1]))
-            self.ribbon(p, u, width, color, name=f"strap{s}", thick=.004, **how)
+            self.band(f"strap{s}", [self.around([s * x + k * width for x in across], belt) for k in beside], color)
+        n, a = self.n, np.linspace(0, 2 * np.pi, 96, endpoint=False)
+        out = np.stack((np.sin(a), -np.cos(a), 0 * a), axis=1)
+        base, over = (self.chest, self.over) if self.chest is not None else (self.body.rest, self.normal)
+        ways = []
+        for k in beside:
+            t, w, _ = hit(n.points, n.trunk, out * .3 + (0, 0, belt + k * width), -out)
+            ways.append((n.at(base, (t, w), n.trunk), unit(n.at(over, (t, w), n.trunk))))
+        self.band("belt", ways, color, .0045, closed=True)
 
     def line(self, xz, width, color, off=0.003, **how):
         p, u = self.on_chest(resample(np.c_[np.array(xz, float), np.zeros(len(xz))], 14)[:, :2], off)
@@ -1007,9 +1051,9 @@ class Person:
         q, f = join(*parts)
         self.add("knot", q, f, rgb(color) * 1.04, ("collar", CLOTH, dict(bump=.2, bump_scale=60.0)), only="head", subdivide=1)
 
-    def glasses(self, color="#22262b", size=(0.0222, 0.0168), bar=0.0010, square=0.72, tilt=0.0, lens=0.05, up=0.0, metal=True):
-        """Two rings before the eyes, a bridge, and two arms to the ears."""
-        parts, front = [], self.eye["l"][1] - 0.026
+    def glasses(self, color="#22262b", size=(0.0222, 0.0168), bar=0.0010, square=0.72, tilt=0.0, lens=0.05, up=0.0, metal=True, out=0.0):
+        """Two rings before the eyes, a bridge, and two arms to the ears. Large ones have to stand a little further `out`, before the nose."""
+        parts, front = [], self.eye["l"][1] - 0.026 - out
         a = np.linspace(0, 2 * np.pi, 40)
         f = lambda v: np.sign(v) * np.abs(v) ** square
         z0 = self.mid[2] - 0.003 + up
@@ -1247,6 +1291,8 @@ class Person:
         for l in self.layers:
             if l.follow == "skin":
                 p = skin[l.pick]
+            elif l.follow == "mark":
+                p = self.n.at(skin, l.spot) + unit(self.n.at(normals(skin, self.faces), l.spot)) * l.off
             elif l.follow == "lash":
                 p = b.skin(l.rest + moved[l.pick], turn, place, b.bone[l.pick], b.share[l.pick])
             elif l.follow and l.follow.startswith("eye"):
