@@ -436,7 +436,7 @@ def furniture(photos=None):
     if photos is not None:
         for k, image in enumerate(photos):
             frame((-.98 + k * .42, 2.585, 1.66), image, name=f"photo {k}")
-        put("nail", ball((-.14, 2.585, 1.80), (.006, .014, .006), 8, 12), "#5c6064", "metal")
+        put("nail", ball((-.14, 2.583, 1.80), (.0095, .018, .0095), 10, 16), "#5c6064", "metal")
 
 
 # --- The laundry, which is also the briefing room ----------------------------------------------------------------------
@@ -465,9 +465,9 @@ def laundry(hour="day", box_open=False, moved=0.0, line=True, screen=False):
     put("wall", join(*parts), "#b7c4bd", "wall", False)
     rows = []
     for z in np.arange(.16, 1.16, .16):
-        rows.append(box((2 * w, .006, .006), (0, y1 - .002, z)))
+        rows.append(box((2 * w, .006, .010), (0, y1 - .002, z)))
         for x in np.arange(-w + (.15 if int(z / .16) % 2 else 0), w, .30):
-            rows.append(box((.006, .006, .15), (x, y1 - .002, z - .08)))
+            rows.append(box((.010, .006, .15), (x, y1 - .002, z - .08)))
     put("joints", join(*rows), "#7d8d88", "plain", False)
     put("window frame", join(box((x1 - x0 + .1, .06, .045), ((x0 + x1) / 2, y1 - .01, z1 + .02)), box((x1 - x0 + .14, .14, .045), ((x0 + x1) / 2, y1 - .03, z0 - .02)), box((.03, .04, z1 - z0), ((x0 + x1) / 2, y1 + .02, (z0 + z1) / 2))), "#e8e0c8", "wood", False)
     sky(hour, 3.0, 2.0, ((x0 + x1) / 2, y1 + 1.2, 1.8), sea=.1)

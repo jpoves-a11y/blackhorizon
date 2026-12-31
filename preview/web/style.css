@@ -138,6 +138,12 @@ dd { text-align: right; font-weight: 500; }
 .civitas { --side: #ff8d50; }
 #fade { inset: 0; background: #000; opacity: 0; }
 
+/* Films lie over the live view. They are as wide as the picture of an old cinema: on a phone they fill it, on other screens they get bars. */
+#picture { inset: 0; overflow: hidden; }
+#picture video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #05070a; opacity: 0; transition: opacity .35s; }
+#picture video.there { opacity: 1; }
+@container (max-aspect-ratio: 7/4) { #picture video { object-fit: contain; object-position: 50% 40%; } }
+
 /* The people in the scene. How they move while they breathe and speak comes from portrait.js. */
 #people { inset: 0; overflow: hidden; }
 #people::before { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(0deg, rgb(var(--night) / .9) 4cqh, rgb(var(--night) / .55) 34%, rgb(var(--night) / 0) 70%); transition: opacity .3s; }
@@ -172,6 +178,13 @@ canvas.face.there { opacity: 1; }
 
 /* A film: bars above and below, and the words where the picture gets dark. */
 #page:is([data-kind=talk], [data-kind=choice], [data-kind=brief], [data-kind=failed]) { background: linear-gradient(0deg, rgb(var(--night) / .92), rgb(var(--night) / .72) 24%, rgb(var(--night) / 0) 47%), linear-gradient(180deg, rgb(var(--night)) calc(var(--t) + var(--bar)), transparent 0); }
+
+/* A film that tells something itself: nobody stands in front of it, and what is said lies under it as in a cinema. */
+#people { transition: opacity .25s; }
+#telling[data-film=alone] #people { opacity: 0; }
+#telling[data-film=alone] #page[data-kind=talk] { background: linear-gradient(0deg, rgb(var(--night) / .9), rgb(var(--night) / .62) 17%, rgb(var(--night) / 0) 37%), linear-gradient(180deg, rgb(var(--night) / .66), rgb(var(--night) / 0) calc(var(--t) + var(--bar) * 1.5)); }
+#telling[data-film=alone] #page[data-kind=talk] .words { left: calc(var(--l) + 13cqw); right: calc(var(--r) + 13cqw); bottom: calc(var(--b) + 4cqh); min-height: 0; text-align: center; text-wrap: balance; text-shadow: 0 1px 5px rgb(0 0 0 / .8); }
+#page[data-kind=watch] { background: linear-gradient(180deg, rgb(var(--night) / .5), rgb(var(--night) / 0) calc(var(--t) + var(--bar) * 1.4)); }
 
 #page .question { left: 50%; bottom: calc(var(--b) + 5cqh); transform: translateX(-50%); width: min(82cqw, 40em); }
 #page .question > p { font-size: 1.2em; font-weight: 500; text-align: center; margin-bottom: .7em; text-wrap: balance; }

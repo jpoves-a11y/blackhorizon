@@ -33,7 +33,7 @@ LOOKS = {
         brows=dict(thick=.95, arch=.85),
         hair=dict(kind="part-0.02", color="#3a3431", length=.165, cut=sides(1.0, .98, .85), count=17000, lift=.62, volume=(.002, .017), weight=.55, clump=.55, clumps=340, grey=.14,
                   streak=("#cfd2d4", lambda r: np.clip(1.25 - np.abs(r[:, 0] + .052) / .022, 0, 1) * (r[:, 1] < .02) * .85)),
-        wears=[("suit", dict(color="#4f5f6b", seed=3)), ("jacket", dict(color="#2f3942", opening=((1.18, .0), (1.36, .036), (1.45, .070)), seed=4)), ("collar", dict(kind="stand", color="#55666f", gap=30, high=.30)),
+        wears=[("suit", dict(color="#4f5f6b", seed=3)), ("jacket", dict(color="#2f3942", opening=((1.18, .0), (1.36, .036), (1.45, .055)), seed=4)), ("collar", dict(kind="stand", color="#55666f", gap=30, high=.30)),
                ("lapel", dict(color="#3a4650", width=.052, notch=False)), ("patch", dict(x=.100, z=1.335, color="#8fd6e8", inner="#1d2830")),
                ("line", dict(xz=[(-.072, 1.330), (-.118, 1.328)], width=.016, color="#c9d3d8"))]),
     # Your wingman, 26. Everything about him is a little too fast, his hair as well.
@@ -55,7 +55,7 @@ LOOKS = {
         skin="#8a5638", lips="#7a3f34", iris="#3b2415", brow="#1f1714", blush=.15, sockets=.5, tired=.4, lashes=.6,
         brows=dict(thick=.75, arch=1.2),
         hair=dict(kind="out", color="#6e6a68", length=.022, count=5000, lift=1.0, curl=.004, turns=3.5, clump=.3, wild=.5, grey=.45, under=lambda p: (p[:, 2] < 1.70) * 1.0, volume=(.002, .008)),
-        wears=[("suit", dict(color="#c9c2ae", seed=9)), ("jacket", dict(color="#3f5563", opening=((1.16, .0), (1.34, .040), (1.45, .058)), seed=5, low=.24)), ("collar", dict(kind="fold", color="#4b6373", gap=60, high=.22)),
+        wears=[("suit", dict(color="#c9c2ae", seed=9)), ("jacket", dict(color="#3f5563", opening=((1.16, .0), (1.34, .040), (1.45, .054)), seed=5, low=.24)), ("collar", dict(kind="fold", color="#4b6373", gap=60, high=.22, over=True)),
                ("lapel", dict(color="#4b6373", width=.038, notch=False)), ("scarf", dict(color="#d2542c")),
                ("patch", dict(x=.098, z=1.325, color="#8fd6e8", inner="#1d2830"))]),
 
@@ -93,7 +93,7 @@ LOOKS = {
         brows=dict(thick=.9, arch=.7),
         hair=dict(kind="part0.030", color="#1f1d20", length=.066, cut=sides(1.0, .30, .35), count=16000, lift=.32, volume=(.001, .010), weight=.25, clump=.45, clumps=300, grey=.10, wild=.03,
                   streak=("#b9bdc2", temple(.070, .02)), line=dict(forehead=1.716, temple=1.690, recede=.007)),
-        wears=[("suit", dict(color="#dfe3e4", seed=19, wrinkle=.0015, bump=.15)), ("jacket", dict(color="#23272d", opening=((1.12, .0), (1.32, .040), (1.45, .060)), seed=6, bump=.25, low=.10)), ("collar", dict(kind="shirt", color="#e9ecec", gap=20)),
+        wears=[("suit", dict(color="#dfe3e4", seed=19, wrinkle=.0015, bump=.15)), ("jacket", dict(color="#23272d", opening=((1.12, .0), (1.32, .040), (1.45, .055)), seed=6, bump=.25, low=.10)), ("collar", dict(kind="shirt", color="#e9ecec", gap=20)),
                ("tie", dict(color="#3b5866")), ("lapel", dict(color="#2b3037", width=.062)), ("glasses", dict(color="#1b1f24", lens=0))]),
 
     # General of VARKOS, 71.
@@ -130,7 +130,7 @@ LOOKS = {
         brows=dict(thick=1.5, arch=.7, long=.010),
         hair=dict(kind="down", color="#a98f69", length=.050, count=6000, lift=.4, weight=.5, clump=.4, grey=.35, under=lambda p: (p[:, 2] < 1.69) * 1.0),
         beard=dict(color="#a98d66", long=.034, count=9000, moustache=1.0, cheek=1.612, hang=.72, spread=.30, radius=.00034),
-        wears=[("suit", dict(color="#d9dad4", seed=29, bump=.5)), ("jacket", dict(color="#e2662f", opening=((1.22, .0), (1.38, .040), (1.45, .068)), seed=8, offset=.015)), ("collar", dict(kind="turtle", color="#c9cac4")),
+        wears=[("suit", dict(color="#d9dad4", seed=29, bump=.5)), ("jacket", dict(color="#e2662f", opening=((1.22, .0), (1.38, .040), (1.45, .056)), seed=8, offset=.015)), ("collar", dict(kind="turtle", color="#c9cac4")),
                ("lapel", dict(color="#f0ece2", width=.040, notch=False)), ("knit", dict(color="#34424f", band="#2b3742")), ("line", dict(xz=[(.070, 1.300), (.150, 1.296)], width=.030, color="#f4f2ec"))]),
 
     # Test pilot, 44. Has left six aircraft before they landed.
@@ -172,7 +172,7 @@ LOOKS = {
         skin="#e3b08f", lips="#b37566", iris="#a9b4b8", brow="#8e8d8c", blush=.25, sockets=.3,
         brows=dict(thick=1.0, arch=1.15),
         hair=dict(kind="back", color="#c6c8ca", length=.105, cut=sides(1.0, .72, .75), count=18000, lift=.30, volume=(.001, .012), weight=.05, clump=.42, clumps=420, much=.10, wild=.02, line=dict(forehead=1.718, temple=1.690, recede=.008)),
-        wears=[("suit", dict(color="#eceae4", seed=43, wrinkle=.001, bump=.1)), ("jacket", dict(color="#2a2d31", opening=((1.06, .0), (1.26, .046), (1.45, .072)), seed=10, bump=.2, wrinkle=.0015, low=.10)), ("collar", dict(kind="shirt", color="#f3f1ec", gap=20)), ("tie", dict(color="#7a1f26")),
+        wears=[("suit", dict(color="#eceae4", seed=43, wrinkle=.001, bump=.1)), ("jacket", dict(color="#2a2d31", opening=((1.06, .0), (1.26, .046), (1.45, .058)), seed=10, bump=.2, wrinkle=.0015, low=.10)), ("collar", dict(kind="shirt", color="#f3f1ec", gap=20)), ("tie", dict(color="#7a1f26")),
                ("lapel", dict(color="#33373c", width=.064)), ("line", dict(xz=[(.098, 1.318), (.136, 1.322)], width=.018, color="#f3f1ec", name="square"))]),
 
     # Captain of relief flight 117, 59.
@@ -183,7 +183,7 @@ LOOKS = {
         brows=dict(thick=1.3, arch=1.0),
         hair=dict(kind="down", color="#8b8781", length=.022, count=5000, lift=.4, weight=.4, grey=.4, under=lambda p: (p[:, 2] < 1.70) * 1.0),
         beard=dict(color="#7d7872", long=.017, count=2600, moustache=1.0, chin=0.0, hang=.85, radius=.00036),
-        wears=[("suit", dict(color="#f0f1ee", seed=47, wrinkle=.0015, bump=.12)), ("jacket", dict(color="#27313d", opening=((1.12, .0), (1.32, .040), (1.45, .062)), seed=12, bump=.2, low=.10)), ("collar", dict(kind="shirt", color="#f5f5f2", gap=20)),
+        wears=[("suit", dict(color="#f0f1ee", seed=47, wrinkle=.0015, bump=.12)), ("jacket", dict(color="#27313d", opening=((1.12, .0), (1.32, .040), (1.45, .055)), seed=12, bump=.2, low=.10)), ("collar", dict(kind="shirt", color="#f5f5f2", gap=20)),
                ("tie", dict(color="#d8622c")), ("lapel", dict(color="#303c4a", width=.056)), ("cap", {})]),
 
     # Radio operator, 24. Sixteen hours in the water.
@@ -204,7 +204,7 @@ LOOKS = {
         hair=dict(kind="down", color="#dddbd4", length=.045, count=5500, lift=.5, weight=.5, clump=.5, under=lambda p: (p[:, 2] < 1.70) * 1.0, much=.07),
         beard=dict(color="#e0ded6", long=.040, count=9000, cheek=1.610, hang=.70, spread=.30, radius=.00036),
         wears=[("suit", dict(color="#27343f", seed=57, bump=.6)), ("collar", dict(kind="turtle", color="#2f3e4a")), ("cap", dict(color="#2a3743", band="#1f2932", badge=None, soft=True, peak="#151b21")),
-               ("jacket", dict(color="#c9962c", opening=((1.10, .0), (1.34, .050), (1.45, .080)), offset=.014, seed=15)), ("lapel", dict(color="#d8a53a", width=.036, notch=False)),
+               ("jacket", dict(color="#c9962c", opening=((1.10, .0), (1.34, .050), (1.45, .062)), offset=.014, seed=15)), ("lapel", dict(color="#d8a53a", width=.036, notch=False)),
                ("ring", dict(heights=(-.62, -.40, -.05, .16, .20, .10), offs=(.046, .034, .026, .026, .020, .012), color="#d8a53a", name="hoodcollar", gap=70, back=.01))]),
 
     # The new man on the white transport, 22. The cap was Brandt's, and it is too big for him.
@@ -214,7 +214,7 @@ LOOKS = {
         skin="#d9a27c", lips="#a5665a", iris="#4a3524", brow="#33241a", blush=.6, sockets=.35, freckles=.5,
         brows=dict(thick=1.0, arch=1.25),
         hair=dict(kind="forward", color="#3a291e", length=.050, count=7000, lift=.4, volume=(.001, .006), weight=.8, clump=.7, clumps=140, wild=.15, curl=.002, turns=1.4, under=lambda p: (p[:, 2] < 1.700) * 1.0),
-        wears=[("suit", dict(color="#d9dad4", seed=61, bump=.5)), ("jacket", dict(color="#e2662f", opening=((1.22, .0), (1.38, .040), (1.45, .068)), seed=8, offset=.019)), ("collar", dict(kind="fold", color="#c9cac4", gap=44, high=.22)),
+        wears=[("suit", dict(color="#d9dad4", seed=61, bump=.5)), ("jacket", dict(color="#e2662f", opening=((1.22, .0), (1.38, .040), (1.45, .056)), seed=8, offset=.019)), ("collar", dict(kind="fold", color="#c9cac4", gap=44, high=.22)),
                ("lapel", dict(color="#f0ece2", width=.040, notch=False)), ("knit", dict(color="#34424f", band="#2b3742", line=1.674))]),
 
     # Military police since Monday. Before that he was in the band.
@@ -254,7 +254,7 @@ LOOKS = {
         skin="#e4ab88", lips="#b3675a", iris="#7a5a34", brow="#4a3020", blush=.4, sockets=.3,
         brows=dict(thick=.95, arch=1.3),
         hair=dict(kind="back", color="#6a452a", length=.120, count=14000, lift=.6, volume=(.003, .020), weight=.3, clump=.55, clumps=200, curl=.002, turns=1.4, wild=.12),
-        wears=[("suit", dict(color="#5a5244", seed=81)), ("jacket", dict(color="#5b3a26", opening=((1.18, .0), (1.36, .045), (1.45, .072)), seed=4)), ("collar", dict(kind="fold", color="#6d4a30", gap=52, high=.26)),
+        wears=[("suit", dict(color="#5a5244", seed=81)), ("jacket", dict(color="#5b3a26", opening=((1.18, .0), (1.36, .045), (1.45, .058)), seed=4)), ("collar", dict(kind="fold", color="#6d4a30", gap=52, high=.26, over=True)),
                ("lapel", dict(color="#6d4a30", width=.050, notch=False)), ("goggles", {})]),
     # Somebody in the town who keeps a plate warm. Nobody asks her name.
     "neighbour": dict(
@@ -263,7 +263,7 @@ LOOKS = {
         skin="#dca183", lips="#a5665a", iris="#6f7f86", brow="#a9a49c", blush=.6, sockets=.45, tired=.4,
         brows=dict(thick=.8, arch=1.2),
         hair=dict(kind="back", color="#bdb9b2", length=.128, count=15000, lift=.25, volume=(.001, .011), weight=.1, clump=.35, tie=(0, .100, -.006), much=.18, wild=.04, steps=12),
-        wears=[("suit", dict(color="#7d4a55", seed=91, bump=.5)), ("jacket", dict(color="#6f8068", opening=((1.12, .0), (1.32, .040), (1.45, .066)), seed=14, bump=.6, low=.22)), ("collar", dict(kind="fold", color="#ece7da", gap=40, high=.20)),
+        wears=[("suit", dict(color="#7d4a55", seed=91, bump=.5)), ("jacket", dict(color="#6f8068", opening=((1.12, .0), (1.32, .040), (1.45, .055)), seed=14, bump=.6, low=.22)), ("collar", dict(kind="fold", color="#ece7da", gap=40, high=.20)),
                ("bun", dict(color="#bdb9b2"))]),
 
     # Her elder son. The one with the teeth.

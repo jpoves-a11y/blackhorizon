@@ -25,6 +25,7 @@ namespace BlackHorizon.Gameplay
         public const string You = "you";
         /// <summary>So many portraits have room beside each other.</summary>
         private const int Places = 2;
+        private const int Films = 2;
 
         private readonly FlightSession _session;
         private readonly Mission _mission;
@@ -207,7 +208,13 @@ namespace BlackHorizon.Gameplay
                 Note(music);
             }
 
-            _picture = picture == null ? "" : picture.Words[0];
+            _picture = picture == null ? "" : Film(picture);
+        }
+
+        // "picture off" ends a film, and the place where the scene is can be seen again.
+        private static string Film(Step step)
+        {
+            return step.Words[0] == "off" ? "" : step.Words[0];
         }
 
         private void Write(string label)
@@ -262,10 +269,10 @@ namespace BlackHorizon.Gameplay
                         Look(step.Words);
                         break;
                     case StepKind.Picture:
-                        _picture = step.Words[0];
+                        _picture = Film(step);
                         break;
                     case StepKind.Watch:
-                        _picture = step.Words[0];
+                        _picture = Film(step);
                         _stage.Clear();
                         Turn(PageKind.Watch);
                         return;
@@ -642,7 +649,7 @@ namespace BlackHorizon.Gameplay
             {
                 kind = (int)Page, music = _music, news = Text(_news), sounds = _sounds.ToArray(), where = Text(_where?.Text),
                 chapter = _chapter == null ? "" : Number(_chapter), title = Text(_chapter?.Title), when = Text(_chapter?.When),
-                picture = _picture,
+                picture = _picture, ahead = Ahead(),
             };
             _sounds.Clear();
             switch (Page)
@@ -715,6 +722,22 @@ namespace BlackHorizon.Gameplay
             }
 
             return page;
+        }
+
+        // Whatever is to be seen further down, whether the story goes there or not.
+        private string[] Ahead()
+        {
+            var films = new List<string>();
+            for (int i = _strand?.At ?? 0; _chapter != null && i < _chapter.End && films.Count < Films; i++)
+            {
+                Step step = Play.Steps[i];
+                if ((step.Kind == StepKind.Picture || step.Kind == StepKind.Watch) && Film(step) != "" && !films.Contains(Film(step)))
+                {
+                    films.Add(Film(step));
+                }
+            }
+
+            return films.ToArray();
         }
 
         private void ShowFlight(StoryPage page)

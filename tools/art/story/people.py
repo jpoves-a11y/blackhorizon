@@ -7,6 +7,8 @@ the brow and a collar always round the neck, whoever wears it. `cast.py` says wh
 from functools import lru_cache
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator, griddata
+from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
 import body as human
@@ -48,7 +50,10 @@ class Neutral:
     def __init__(self):
         self.body = b = human.Body(macro(0.5, 30, 0.5, 0.5, {"caucasian": 1}))
         lift = 1.635 - b.eye["l"][2]
-        self.points = b.rest + [0, -0.13 - b.eye["l"][1], lift]
+        move = np.array((0, -0.13 - b.eye["l"][1], lift))
+        self.points = b.rest + move
+        self.neck = b.head[b.index["neck01"]] + move
+        self.up = unit(b.head[b.index["head"]] - b.head[b.index["neck01"]])
         self.faces = b.faces[b.parts == "body"]
         self.tri = np.concatenate((self.faces[:, [0, 1, 2]], self.faces[:, [0, 2, 3]]))
         self.normal = normals(self.points, self.faces)
@@ -61,6 +66,10 @@ class Neutral:
         self.of_arm = {s: share(f"upperarm01.{s}", f"upperarm02.{s}", f"lowerarm01.{s}", f"lowerarm02.{s}") + self.of_hand[s] for s in "LR"}
         self.of_leg = {s: share(f"upperleg01.{s}", f"upperleg02.{s}", f"lowerleg01.{s}", f"lowerleg02.{s}", f"foot.{s}", f"toe") for s in "LR"}
         self.of_foot = {s: share(f"foot.{s}", *(f"toe{i}-{j}.{s}" for i in range(1, 6) for j in range(1, 4))) for s in "LR"}
+
+    def below_neck(self, p):
+        """How far below a ring round the root of the neck something is: a plane, higher behind than in front."""
+        return .0055 - (p - self.neck) @ self.up
 
     def size(self, target):
         i, d = human._target(target)
@@ -239,6 +248,18 @@ def smooth(points, faces, times, keep=None):
     return p
 
 
+@lru_cache(None)
+def fine():
+    """Where the front of the trunk is made of much smaller faces than the rest of it."""
+    n = neutral()
+    e = np.concatenate([n.faces[:, [k, (k + 1) % 4]] for k in range(4)])
+    e = np.unique(np.sort(e[e[:, 0] != e[:, 1]], axis=1), axis=0)
+    a, b, p = np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]], n.points
+    long = np.bincount(a, np.linalg.norm(p[a] - p[b], axis=1), len(p)) / np.maximum(np.bincount(a, minlength=len(p)), 1)
+    small = (long < .010) & (p[:, 1] < -.10) & (np.abs(p[:, 0]) < .15) & (p[:, 2] > 1.0) & (p[:, 2] < 1.42)
+    return small | (np.bincount(a, small[b], len(p)) > 0)
+
+
 def folds(points, size, seed, scale=(14, 14, 7)):
     """Soft noise for wrinkles: a few waves in random directions."""
     rng = np.random.default_rng(seed)
@@ -348,6 +369,19 @@ def cut(faces, field):
         for i in range(1, len(out) - 1, 2):
             kept.append((out[0], out[i], out[i + 1], out[min(i + 2, len(out) - 1)]))
     return np.array(kept, faces.dtype), new
+
+
+def even(points, faces, first, times=12):
+    """A cut edge as a tailor would make it: its points (those from `first` on) are drawn into a smooth line that is as long as before."""
+    e = np.sort(np.concatenate([np.stack((faces[:, i], faces[:, i - 1]), axis=1) for i in range(faces.shape[1])]), axis=1)
+    e, uses = np.unique(e[e[:, 0] != e[:, 1]], axis=0, return_counts=True)
+    e = e[(uses == 1) & (e[:, 0] >= first)]
+    p, q = np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]]
+    inner = np.bincount(p, minlength=len(points)) == 2
+    for much in (.5, -.53) * times:
+        mean = np.stack([np.bincount(p, points[q, i], len(points)) for i in range(3)], axis=1) / 2
+        points = np.where(inner[:, None], points + (mean - points) * much, points)
+    return points
 
 
 def join(*parts):
@@ -552,7 +586,44 @@ class Person:
 
     # .. clothes ..
 
-    def cloth(self, name, color, offset, where, times=10, wrinkle=0.0035, seed=1, bump=0.35, subdivide=2, gloss=0.0, paint=None, rough=.5):
+    def drape(self, points, deep=.004, fall=.22):
+        """
+        In front, cloth goes straight across from one side of the chest to the other, and from there it falls: `fall` says
+        how much it comes back to the body on its way down (0 = like a curtain, 1 = at 45 degrees). It is as smooth as a
+        map of it with a point every five millimetres, however fine the body is made there; nothing sinks by more than `deep`.
+        """
+        n = self.n.points
+        free = (np.abs(n[:, 0]) < .20) & (n[:, 2] > .79) & (n[:, 2] < 1.47) & (self.n.of_head + self.n.of_neck < .5)
+        plain = smooth(points, self.faces, 200, keep=~(free & fine()))                               # what the body has there in small folds is ironed out
+        ny = normals(smooth(plain, self.faces, 60, keep=~free), self.faces)[:, 1]                    # whether a place is in front, whatever small things there look to
+        ny = np.where(fine(), np.minimum(ny, -.6), ny)
+        used = free & (ny < -.10)
+        used[len(group("body")):] = False
+        x, z = np.linspace(-.24, .24, 97), np.linspace(points[used, 2].max(), points[used, 2].min(), 130)
+        gx, gz = np.meshgrid(x, z)
+        flat = np.stack((points[used, 0], points[used, 2]), axis=1)
+        first = griddata(flat, -points[used, 1], (gx, gz), "linear")
+        near = griddata(flat, -points[used, 1], (gx, gz), "nearest")
+        known = ~np.isnan(first)
+        first = np.where(known, first, near - .05)
+        d = first.copy()
+        for k in range(1, len(z)):
+            d[k] = np.maximum(d[k], d[k - 1] - fall * (z[k - 1] - z[k]))
+        for row in d:                                            # the shortest way round: nothing hangs into a hollow
+            top = [0]
+            for k in range(1, len(x)):
+                while len(top) > 1 and (row[top[-1]] - row[top[-2]]) * (k - top[-2]) <= (row[k] - row[top[-2]]) * (top[-1] - top[-2]):
+                    top.pop()
+                top.append(k)
+            row[:] = np.interp(np.arange(len(x)), top, row[top])
+        soft = gaussian_filter(d, 4, mode="nearest")
+        inner = known & (np.abs(gx) < .14) & (gz > z.min() + .06) & (gz < z.max() - .06)
+        soft = soft + max((first - soft)[inner].max() - deep, 0)
+        plain[:, 1] = -map_coordinates(soft, [np.interp(plain[:, 2], z[::-1], np.arange(len(z))[::-1]), np.interp(plain[:, 0], x, np.arange(len(x)))], order=1, mode="nearest")
+        much = ease(-ny, .12, .45) * free * ease(-np.abs(n[:, 0]), -.20, -.15) * ease(n[:, 2], .80, .91) * ease(-n[:, 2], -1.46, -1.38)
+        return points + (plain - points) * much[:, None]
+
+    def cloth(self, name, color, offset, where, times=10, wrinkle=0.0035, seed=1, bump=0.35, subdivide=2, gloss=0.0, paint=None, rough=.5, fall=.22):
         """
         The body once more, larger and smoothed until only cloth is left of it. `where` chooses the points; if it is not only
         yes or no but a distance from the edge, the edge is cut cleanly there.
@@ -566,7 +637,7 @@ class Person:
         s = smooth(s, self.faces, times, keep=away > 0.8)
         s = s + folds(b.rest, wrinkle, seed)[:, None] * self.normal
         d = ((s - base) * self.normal).sum(axis=1)
-        s = s + self.normal * np.maximum(offset - d, 0)[:, None]
+        s = self.drape(s + self.normal * np.maximum(offset - d, 0)[:, None], offset * .6, fall)
         if where.dtype == bool:
             faces, new = self.faces[where[self.faces].min(axis=1)], []
         else:
@@ -581,7 +652,7 @@ class Person:
         if new:
             p, q, k = (np.array(v) for v in zip(*new))
             between_ = lambda v: np.concatenate([v, v[p] * (1 - k[:, None]) + v[q] * k[:, None]])
-            rest, c = between_(s), between_(c)
+            rest, c = even(between_(s), faces, len(s)), between_(c)
             more, part = self.weights(rest[len(s):])
             bone, share = np.concatenate([bone, more]), np.concatenate([share, part])
         self.layers.append(Layer(name, rest, faces, c, (f"cloth{bump}{gloss}", CLOTH, dict(bump=bump, bump_scale=38.0, gloss=gloss, rough=rough)), bone, share, subdivide))
@@ -614,11 +685,41 @@ class Person:
         p = n.points
         z, w = np.array([o[0] for o in opening]), np.array([o[1] for o in opening])
         gap = np.interp(p[:, 2], z, w, left=-1)
-        open_ = np.abs(p[:, 0]) - gap + np.clip(n.normal[:, 1] - .15, 0, None) * .5
-        edge = np.minimum(np.minimum((.55 - n.of_head - n.of_neck) * .12, p[:, 2] - low), open_)
+        open_ = np.abs(p[:, 0]) - gap + np.clip(p[:, 1] + .045, 0, None) * 1.2          # only in front
+        edge = np.minimum(np.minimum(n.below_neck(p), p[:, 2] - low), open_)
         where = np.where(n.of_hand["L"] + n.of_hand["R"] < 0.35, edge, -1.0)
         self.cloth(name, color, offset, where, **how)
-        self.lapels, self.low = (z, w), low
+        self.lapels, self.low, self.coat = (z, w), low, self.layers[-1]
+        for layer in self.layers:
+            if layer.name == "collar":
+                self.tuck(layer)
+
+    def tuck(self, layer, gap=.004):
+        """A collar goes under the jacket: two cloths that go through each other have no clean edge."""
+        coat = self.coat
+        a, b, c = (coat.faces[:, k] for k in range(3))
+        k = np.array([(i, j) for i in range(6) for j in range(6 - i)]) / 5
+        mix_ = lambda v: (v[a][:, None] * (1 - k.sum(axis=1))[None, :, None] + v[b][:, None] * k[None, :, :1] + v[c][:, None] * k[None, :, 1:]).reshape(-1, 3)
+        spots, up = mix_(coat.rest), unit(mix_(smooth(normals(coat.rest, coat.faces), coat.faces, 6)))
+        p, q = np.concatenate([np.stack((layer.faces[:, i], layer.faces[:, i - 1]), axis=1) for i in range(layer.faces.shape[1])]).T
+        p, q = np.r_[p, q], np.r_[q, p]
+        count = np.maximum(np.bincount(p, minlength=len(layer.rest)), 1)
+        round_ = lambda v: np.stack([np.bincount(p, v[q, i], len(v)) / count for i in range(v.shape[1])], axis=1)
+        tree = cKDTree(spots)
+        for _ in range(3):
+            away, at = tree.query(layer.rest)
+            u = up[at]
+            h = ((layer.rest - spots[at]) * u).sum(axis=1)
+            beside = np.sqrt(np.maximum(away ** 2 - h ** 2, 0))
+            need = np.where((beside < .012) & (np.abs(h) < .05), np.clip(h + gap - np.clip(beside - .004, 0, None) * .8, 0, None), 0)
+            much = need[:, None]
+            for _ in range(40):
+                much = np.maximum(need[:, None], (much + round_(much)) / 2)
+            push = -u * much
+            for _ in range(12):
+                push = (push + round_(push)) / 2
+            layer.rest = layer.rest + push * ease(-away, -.05, -.02)[:, None]
+        return float(np.where(beside < .002, h, -1).max())
 
     def cuffs(self, long=.046):
         """
@@ -754,7 +855,9 @@ class Person:
         metres outside of the skin. `gap` degrees stay open in front; `points` pulls the corners of a collar down.
         """
         b = self.body
-        low, high = b.rest[group("joint-neck")].mean(axis=0) if False else b.head[b.index["neck01"]], b.head[b.index["head"]]
+        fine_ = hasattr(self, "coat")                            # what has to go under a jacket is finely woven, or it comes out at the edge in teeth
+        columns *= 2 if fine_ else 1
+        low, high = b.head[b.index["neck01"]], b.head[b.index["head"]]
         axis = unit(high - low)
         a = np.radians(np.linspace(gap / 2, 360 - gap / 2, columns) if gap else np.linspace(0, 360, columns, endpoint=False))
         flat = np.stack((np.sin(a), -np.cos(a), np.zeros(columns)), axis=1)              # 0 in front
@@ -775,14 +878,17 @@ class Person:
             fall = np.exp(-(np.minimum(np.degrees(a), 360 - np.degrees(a)) - gap / 2) / points[1])
             grow_ = np.linspace(0, 1, len(rows))[:, None]
             rows[..., 2] -= fall[None] * points[0] * np.where(grow_ > .5, (grow_ - .5) * 2, 0)
+        if fine_:
+            rows = PchipInterpolator(np.arange(len(rows)), rows, axis=0)(np.linspace(0, len(rows) - 1, len(rows) * 5 - 4))
         p = rows.reshape(-1, 3)
         return self.add(name, p, grid(rows, closed=not gap), rgb(color), mat or ("collar", CLOTH, dict(bump=.2, bump_scale=60.0)), bones=bones or self.weights(p), subdivide=1)
 
-    def collar(self, kind="stand", color="#4a5863", gap=26.0, high=0.42, **how):
+    def collar(self, kind="stand", color="#4a5863", gap=26.0, high=0.42, over=False, **how):
         if kind == "stand":
             self.ring((-.42, -.1, high * .6, high, high * 1.02, high * .6), (.030, .012, .010, .012, .007, .003), color, gap=gap, **how)
         elif kind == "fold":
-            self.ring((-.30, .05, high, high + .05, high - .02, .0, -.28), (.012, .007, .007, .011, .017, .024, .036), color, gap=gap, points=(.020, 22.0), **how)
+            off = np.array((.012, .007, .007, .011, .017, .024, .036)) + (np.array((0, 0, .003, .005, .010, .012, .012)) if over else 0)       # the jacket's own collar lies on the jacket
+            self.ring((-.30, .05, high, high + .05, high - .02, .0, -.28), off, color, gap=gap, points=(.020, 22.0), **how)
         elif kind == "turtle":
             wave = lambda a, h: 0.0009 * np.sin(np.radians(a) * 60)
             self.ring((-.45, -.05, .25, .52, .62, .58, .40, .15, .02, .0), (.026, .010, .008, .009, .013, .018, .019, .018, .013, .006), color, bulge=wave, columns=240, **how)
@@ -792,6 +898,8 @@ class Person:
             self.ring((-.75, -.55, -.2, .0, .06, -.02, .18, .40, .46, .36), (.050, .040, .034, .030, .022, .030, .030, .022, .012, .006), color, bulge=wave, back=.012, **how)
         elif kind == "shirt":
             self.ring((-.30, .05, .34, .38, .31, .06, -.10), (.008, .005, .005, .008, .011, .014, .019), color, gap=gap, points=(.030, 13.0), **how)
+        if hasattr(self, "coat") and not over:
+            self.tuck(self.layers[-1])
 
     def lapel(self, color="#30373f", width=0.060, notch=True):
         """The turned edges of a jacket that is open in front."""
@@ -826,8 +934,10 @@ class Person:
                 self.add("star", b @ between(np.array((0, 0, 1.0)), up[4]).T + p[int(t * 8)] + up[4] * .006, f, rgb(band), ("badge", CLOTH, {}))
 
     def tie(self, color="#7c2f2a", top=1.424, bottom=1.12, width=0.056):
-        xz = [(0, z) for z in np.linspace(top - .012, bottom, 9)]
-        p, u = self.on_chest(xz, .009)
+        z = np.linspace(top - .012, bottom, 9)
+        p, u = self.on_chest([(0, h) for h in z])
+        off = np.interp(np.interp(z, *self.lapels), (.012, .030), (-.002, .009)) if hasattr(self, "lapels") else np.full(9, .009)      # it goes under the jacket where that closes
+        p = p + u * off[:, None]
         self.ribbon(p, u, (width * .50, width * .62, width * .8, width), color, name="tie", thick=.0016)
         k, u = self.on_chest([(0, top + .002), (0, top - .014)], .012)
         knot, faces = ball((0, 0, 0), (.0165, .007, .0150), 12, 18, (.55, .7))
@@ -876,6 +986,7 @@ class Person:
         full = lambda u: unit(u) * 0.006 * ease(u[:, 2], 0.05, 0.12)[:, None] + np.outer(ease(u[:, 2], .06, .12) * .010, (0, .4, 1))
         self.shell("knit", rgb(color)[None] * rib[:, None], .010, (p[:, 2] > edge) & (n.of_head > .5), shape=full, subdivide=2, bump=.5)
         self.crown("band", (line - .006, line - .018, line - .046, line - .084), (-.002, .000, .012, .024, .034, .036, .030), (.004, .015, .018, .018, .015, .010, .006), band, columns=288, ribs=.0012)
+        self.crown("lining", (line - .006, line - .018, line - .046, line - .084), (.008, .010), (-.030, .012), rgb(band) * .6)          # the ears hold it away from the head
 
     def scarf(self, color="#c8502f"):
         """A cloth tied round the hair, with a knot above the forehead."""

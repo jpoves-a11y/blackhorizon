@@ -139,24 +139,60 @@ def hands(s):
     return at
 
 
-@film(4)
-def kitchen(s):
-    """The kitchen in the evening. Seven chairs."""
-    sets.kitchen("night", photos=photos(), lamps=True)
-    for x, y in ((-.28, .85), (-.28, .05), (.28, .85), (.28, .05), (-.28, -.75)):
-        sets.plate((x, y, .752), soup="#c7702f", name=f"plate {x} {y}")
-        sets.spoon((x + .16, y - .03, .757), 180, name=f"spoon {x} {y}")
-    sets.pot((.02, .48, .752))
-    sets.salt((.10, -.12, .752))
-    s.camera((-.10, -3.55, 1.70), (.02, .4, 1.02), 25)
-    lamplight(s)
-    s.look.fill_power, s.look.key_color = .5, (1.0, .90, .72)
-    q = s.spot([(.02, .48, .90)])[0]
+def mugs(places, z=.752):
+    """Coffee for everybody."""
+    for k, (x, y) in enumerate(places):
+        r = rotation(z=70 + 97 * k)
+        sets.put("mug", sets.join(sets.lathe([(0, 0), (.036, 0), (.040, .085), (.036, .085), (.033, .010), (0, .010)], (x, y, z), None, 28), sets.shift(sets.tube([(.036, 0, .068), (.062, 0, .064), (.064, 0, .032), (.037, 0, .022)], .006), (x, y, z), r)),
+                 ("#c4452d", "#e6decb", "#4f7f86", "#d8a23a")[k % 4], "china")
+        sets.put("coffee", sets.disc(.034, (x, y, z + .066)), "#2b1a12", "shiny", False)
 
-    def at(t):
-        s.look.exposure = 1.15 * (1 + swing(t, 4, (.012, 3, .1), (.010, 7, .4)))
-        s.after = [steam(t, 4, q, 46 * s.small, 170 * s.small, turns=1)]
-    return at
+
+def place(hour, corner=False):
+    """The kitchen with nobody in it: seven chairs. The people of a scene stand in front of it. `corner`: towards the photographs."""
+    def make(s):
+        sets.kitchen(hour, photos=photos(), lamps=hour == "night", chairs=(0, 1, 2) if corner else range(7))
+        if hour == "night":
+            for x, y in ((-.28, .85), (-.28, .05), (.28, .85), (.28, .05), (-.28, -.75)):
+                sets.plate((x, y, .752), soup="#c7702f", name=f"plate {x} {y}")
+                sets.spoon((x + .16, y - .03, .757), 180, name=f"spoon {x} {y}")
+            sets.pot((.02, .48, .752))
+            sets.salt((.10, -.12, .752))
+        else:
+            mugs(((-.27, .80), (.29, .92), (-.24, .02), (.30, .16), (-.30, -.72)))
+            sets.pot((.02, .48, .752), "#4f7f86", size=.8)
+            sets.salt((.08, -.10, .752))
+        if corner:
+            s.camera((1.02, -1.80, 1.48), (-.34, 2.60, 1.38), 27)
+        else:
+            s.camera((-.10, -3.55, 1.70), (.02, .4, 1.02), 25)
+        if hour == "day":
+            daylight(s, 4.6)
+            s.light("key", (-.6, -2.2, 2.1), (0, 0, 1.0), 70, shadow=False)
+            s.look.exposure = light = 1.15
+        else:
+            lamplight(s, power=95 if hour == "night" else 62)
+            s.look.fill_power, s.look.key_color = .5, (1.0, .90, .72)
+            light = 1.15
+            if hour == "dawn":              # and from the window comes the first light
+                s.light("rim", (1.0, 2.5, 1.5), (0, -.4, .7), 120, spot=70, soft=.9)
+                s.look.accent, light = (1.0, .62, .42), 1.05
+        q = s.spot([(.02, .48, .90)])[0]
+
+        def at(t):
+            if hour == "day":
+                s.emit = {9: .25}
+            else:
+                s.look.exposure = light * (1 + swing(t, 4, (.012, 3, .1), (.010, 7, .4)))
+            s.after = [steam(t, 4, q, .21 * q[2], .78 * q[2], much=.42 if hour == "night" else .3)]
+        return at
+    return make
+
+
+for name, hour in (("kitchen", "night"), ("kitchenday", "day"), ("kitchendawn", "dawn")):
+    film(4, name=name, stage=True)(place(hour))
+for name, hour in (("corner", "night"), ("cornerday", "day"), ("cornerdawn", "dawn")):
+    film(4, name=name, stage=True)(place(hour, True))
 
 
 @film(9, loop=5)
@@ -339,26 +375,37 @@ film(9.5, loop=6, name="radar")(tape(True))
 film(9.5, loop=6, name="radarours")(tape(False))
 
 
-@film(4)
-def laundry(s):
+def washday(hour):
     """The briefing room is also the laundry."""
-    sets.laundry("day")
-    for k, (x, c) in enumerate(((-1.60, "#c9c2ae"), (-.84, "#3f5563"), (1.10, "#e6e2d4"), (1.84, "#c9c2ae"))):
-        with sets.Group() as g:
-            sets.shirt((0, 0, 0), c, seed=k + 3, name=f"shirt {k}")
-        g.place((x, .55, 2.13))
-    s.camera((-.55, -3.0, 1.62), (.05, 1.2, 1.02), 25)
-    s.sun("key", (.75, -1.25, -1.05), 4.2)
-    s.light("key", (.1, -.5, 1.7), power=62, shadow=False)
-    s.light("rim", (1.9, -.4, 1.5), (.35, 1.4, .6), 60, spot=26, soft=.7)
-    s.light("fill", (0, -3, 2.2), (0, 1, 1), 60, shadow=False)
-    s.look.exposure = 1.35
+    def make(s):
+        sets.laundry(hour)
+        for k, (x, c) in enumerate(((-1.60, "#c9c2ae"), (-.84, "#3f5563"), (1.10, "#e6e2d4"), (1.84, "#c9c2ae"))):
+            with sets.Group() as g:
+                sets.shirt((0, 0, 0), c, seed=k + 3, name=f"shirt {k}")
+            g.place((x, .55, 2.13))
+        s.camera((-.55, -3.0, 1.62), (.05, 1.2, 1.02), 25)
+        if hour == "day":
+            s.sun("key", (.75, -1.25, -1.05), 4.2)
+            s.light("key", (.1, -.5, 1.7), power=62, shadow=False)
+            s.light("rim", (1.9, -.4, 1.5), (.35, 1.4, .6), 60, spot=26, soft=.7)
+            s.light("fill", (0, -3, 2.2), (0, 1, 1), 60, shadow=False)
+            s.look.exposure = 1.35
+        else:                               # one lamp on the ceiling, and the morning is still outside
+            s.light("key", (.1, -.9, 2.1), power=64, shadow=False)
+            s.light("key", (.35, .9, 2.5), (.35, 1.0, 0), 46, 110, soft=.5)
+            s.light("rim", (-1.25, 1.95, 1.75), (.4, .2, .6), 90, spot=60, soft=.9)
+            s.light("fill", (0, -3, 2.2), (0, 1, 1), 40, shadow=False)
+            s.look = type(s.look)(line=s.look.line, exposure=1.2, key_color=(1.0, .90, .74), accent=(1.0, .66, .46))
 
-    def at(t):
-        q = s.spot([(.35, 1.21, .46)])[0]
-        r = .118 * q[2]
-        s.after = [suds(t, 4, q, r)]
-    return at
+        def at(t):
+            q = s.spot([(.35, 1.21, .46)])[0]
+            s.after = [suds(t, 4, q, .118 * q[2])]
+        return at
+    return make
+
+
+film(4, name="laundry", stage=True)(washday("day"))
+film(4, name="laundrydawn", stage=True)(washday("dawn"))
 
 
 def suds(t, period, at, r, dark=(.16, .30, .35), light=(.84, .91, .93), cloth_color=(.78, .30, .22), mask=None):
@@ -522,7 +569,7 @@ def cake(s):
             return dict(p, light=light)
         s.before = mix
         s.emit = {9: 1 - off, 12: 1 - off, 10: 1.0}
-        s.look = type(s.look)(line=1.6 * s.small, exposure=1.0, key_color=(1.0, 1 - .12 * off, 1 - .42 * off), fill_power=.45, shadow=tuple(np.array((.17, .19, .29)) * (1 - .55 * off)))
+        s.look = type(s.look)(line=1.6 * s.small, exposure=1.0, shine=.12, key_color=(1.0, 1 - .12 * off, 1 - .42 * off), fill_power=.45, shadow=tuple(np.array((.17, .19, .29)) * (1 - .55 * off)))
         wide = "wide" if t > 2.1 else "warm"
         k = lambda i: swing(t, 4, (.004, 1, i))
         see = lambda a, first, then: np.array(first) * (1 - ease(t, a, a + .4)) + np.array(then) * ease(t, a, a + .4)
@@ -606,8 +653,9 @@ def empty(s):
         sets.put("mark", sets.box((.020, .003, .001), (0, 0, -.002)), "#3a4246", "plain", False)
     s.camera((0, 0, .172), (0, .0, 1), 21)
     sets.put("sky", sets.box((6, 6, .02), (0, 0, 4)), "#8fc3d6", "window", False)
-    s.light("key", (.5, -.9, .9), (0, .1, .55), 13)
-    s.light("rim", (-.7, .5, .7), (0, .1, .55), 13)
+    s.light("key", (.40, -.52, .20), (0, 0, .6), 7, shadow=False)                   # he looks down: what lights his face comes from below
+    s.light("key", (.10, -.16, .40), (0, .02, .05), 1.6, spot=24)                   # into the flask, and not onto him
+    s.light("rim", (-.6, .5, .30), (0, 0, .6), 8, shadow=False)
     s.light("fill", (0, 0, .26), (0, .05, .6), 1.2, shadow=False)
     s.look = type(s.look)(line=1.7 * s.small, exposure=2.6, accent=(1.0, .72, .46), fill_power=.7)
 
@@ -673,40 +721,46 @@ def broom(s):
     return at
 
 
-def hut_table(empty=False):
-    sets.hut("storm")
+def hut_table(hour="storm"):
+    sets.hut(hour)
     sets.table((-.15, .10), .72, .98, .72, "#8a6340")
     sets.chair((-.72, .12), 90, "#6d4d33", name="chair a")
     sets.chair((.42, .12), -90, "#6d4d33", name="chair b")
 
 
-@film(4)
-def hut(s):
+def hut(hour):
     """The hut at the end of the runway: a stove, two chairs, a pot."""
-    hut_table()
-    for k, x in enumerate((-.33, .06)):
-        sets.plate((x, .02, .722), soup="#b9803a", name=f"plate {k}")
-        sets.spoon((x + .15, -.02, .727), 180, name=f"spoon {k}")
-    sets.salt((-.13, .24, .722))
-    sets.put("bread", sets.soft((.26, .13, .11), (-.02, .42, .775), rotation(z=22), power=.55), "#a8713a", "cloth")
-    sets.put("lamp", sets.join(sets.lathe([(0, 0), (.06, 0), (.065, .03), (.03, .05), (.03, .06)], (-.36, .42, .722)), sets.lathe([(.034, .21), (.040, .23), (.02, .25), (0, .25)], (-.36, .42, .722))), "#c9a24a", "metal")
-    sets.put("lamp glass", sets.lathe([(.030, .06), (.048, .10), (.044, .17), (.032, .21)], (-.36, .42, .722)), "#ffd98a", "flame")
-    s.camera((-.42, -2.35, 1.42), (.08, .55, .93), 28)
-    s.light("key", (-.36, .42, 1.02), power=15)
-    s.light("key", (.86, .62, .34), power=9, shadow=False)
-    s.light("key", (-.2, -.5, 1.7), power=11, shadow=False)
-    s.light("rim", (-.55, 1.35, 1.45), (-.1, 0, .7), 26, spot=70, soft=.9)
-    s.light("fill", (0, -2.5, 1.9), (0, .5, 1), 15, shadow=False)
-    s.look = type(s.look)(line=1.6 * s.small, exposure=1.35, key_color=(1.0, .84, .58), accent=(.62, .78, .95), accent_power=.5)
-    pot = s.spot([(1.02, .95, .79)])[0]
-    plates = s.spot([(-.33, .02, .76), (.06, .02, .76)])
+    def make(s):
+        hut_table(hour)
+        for k, x in enumerate((-.33, .06)):
+            sets.plate((x, .02, .722), soup="#b9803a", name=f"plate {k}")
+            sets.spoon((x + .15, -.02, .727), 180, name=f"spoon {k}")
+        sets.salt((-.13, .24, .722))
+        sets.put("bread", sets.soft((.26, .13, .11), (-.02, .42, .775), rotation(z=22), power=.55), "#a8713a", "cloth")
+        sets.put("lamp", sets.join(sets.lathe([(0, 0), (.06, 0), (.065, .03), (.03, .05), (.03, .06)], (-.36, .42, .722)), sets.lathe([(.034, .21), (.040, .23), (.02, .25), (0, .25)], (-.36, .42, .722))), "#c9a24a", "metal")
+        sets.put("lamp glass", sets.lathe([(.030, .06), (.048, .10), (.044, .17), (.032, .21)], (-.36, .42, .722)), "#ffd98a", "flame")
+        s.camera((-.42, -2.35, 1.42), (.08, .55, .93), 28)
+        s.light("key", (-.36, .42, 1.02), power=15)
+        s.light("key", (.86, .62, .34), power=9, shadow=False)
+        s.light("key", (-.2, -.5, 1.7), power=11, shadow=False)
+        s.light("rim", (-.55, 1.35, 1.45), (-.1, 0, .7), 26, spot=70, soft=.9)
+        s.light("fill", (0, -2.5, 1.9), (0, .5, 1), 15, shadow=False)
+        s.look = type(s.look)(line=1.6 * s.small, exposure=1.35, key_color=(1.0, .84, .58), accent=(.62, .78, .95), accent_power=.5)
+        pot = s.spot([(1.02, .95, .79)])[0]
+        plates = s.spot([(-.33, .02, .76), (.06, .02, .76)])
 
-    def at(t):
-        f = 1 + swing(t, 4, (.05, 5, .1), (.04, 9, .5), (.03, 14, .8))
-        s.look.exposure = 1.35 * f
-        s.emit = {11: f}
-        s.after = [rain(t, 2, s.mask(10), much=.55, slant=.55, long=(10, 34), size=s.small, count=900, speed=(5, 9)), steam(t, 4, pot, 34 * s.small, 130 * s.small), steam(t, 4, plates[0], 20 * s.small, 70 * s.small, much=.3, seed=3), steam(t, 4, plates[1], 20 * s.small, 70 * s.small, much=.3, seed=5)]
-    return at
+        def at(t):
+            f = 1 + swing(t, 4, (.05, 5, .1), (.04, 9, .5), (.03, 14, .8))
+            s.look.exposure = 1.35 * f
+            s.emit = {11: f}
+            wet = [rain(t, 2, s.mask(10), much=.55, slant=.55, long=(10, 34), size=s.small, count=900, speed=(5, 9))] if hour == "storm" else []
+            s.after = wet + [steam(t, 4, pot, 34 * s.small, 130 * s.small), steam(t, 4, plates[0], 20 * s.small, 70 * s.small, much=.3, seed=3), steam(t, 4, plates[1], 20 * s.small, 70 * s.small, much=.3, seed=5)]
+        return at
+    return make
+
+
+film(4, name="hut", stage=True)(hut("storm"))
+film(4, name="hutnight", stage=True)(hut("night"))
 
 
 @film(6, loop=4)
@@ -944,9 +998,9 @@ def sweep(t, period, at, r, color=(.45, .95, .80)):
     return lay
 
 
-film(4, name="tower")(looking_out("night"))
-film(4, name="towerday")(looking_out("day"))
-film(4, name="towerstorm")(looking_out("storm"))
+film(4, name="tower", stage=True)(looking_out("night"))
+film(4, name="towerday", stage=True)(looking_out("day"))
+film(4, name="towerstorm", stage=True)(looking_out("storm"))
 
 
 STAR = [(np.sin(a) * r, np.cos(a) * r) for a, r in zip(np.radians(np.arange(0, 360, 36)), [1, .42] * 5)]
@@ -1276,8 +1330,11 @@ def fish(at, turn=None, long=.56, name="fish"):
     c = np.repeat(c, n, axis=0) if c.shape[0] == 1 else c
     spots = (np.sin(x[:, None] * 190 + 3 * np.cos(a)[None] * 4) * np.sin(np.cos(a)[None] * 14 + x[:, None] * 40) > .72) & (back[None] > .55)
     c = np.where(spots[..., None], rgb("#2c4048"), c)
-    gill = np.abs(np.hypot((u[:, None] - .06) * long, high[:, None] * np.cos(a)[None]) - .085) < .0028
-    c = np.where(gill[..., None], rgb("#7d5a52"), c)
+
+    def skin(v, y, off=0.0):                               # a place on the side that looks up: v along the fish, y from belly (-1) to back (1)
+        h = np.interp(v, u, high)
+        return ((v - .45) * long, h * y, np.interp(v, u, thick) * np.sqrt(1 - y * y) + .040 + off)
+
     put = lambda k, shape, color, kind="shiny", **h: sets.put(f"{name} {k}", sets.shift(shape, at, turn), color, kind, **h)
     put("body", (q.reshape(-1, 3), sets.grid(q, True)), c.reshape(-1, 3))
     tail = np.array([(.93, .020), (1.10, .105), (1.05, .0), (1.10, -.105), (.93, -.020)])
@@ -1286,9 +1343,10 @@ def fish(at, turn=None, long=.56, name="fish"):
     top = [(u0, h0) for u0, h0 in ((.26, .076), (.32, .128), (.46, .115), (.62, .062), (.44, .078))]
     put("fin", fan(top), "#4d6870", "plain", smooth=False)
     put("side fin", sets.shift(sets.ball((0, 0, 0), (.040, .016, .003), 8, 20), ((.25 - .45) * long, -.010, .080), rotation(z=-24, y=-6)), "#8ba0a2", "plain")
-    eye = ((.075 - .45) * long, .014, .040 + .0265)
-    put("eye", sets.ball(eye, (.0095, .0095, .004), 12, 20), "#e8d9a0")
-    put("pupil", sets.ball(np.add(eye, (0, 0, .003)), (.0050, .0050, .0025), 10, 16), "#14171a")
+    put("gill", sets.tube([skin(.165 + .055 * (1 - y * y), y, .0004) for y in np.linspace(-.78, .72, 24)], .0015 * np.sin(np.linspace(.25, np.pi - .25, 24)), 6), "#7d5a52", "plain")
+    eye = np.array(skin(.088, .10, -.0005))
+    put("eye", sets.ball(eye, (.0095, .0095, .0032), 12, 20), "#e8d9a0")
+    put("pupil", sets.ball(eye + (0, 0, .0022), (.0050, .0050, .0022), 10, 16), "#14171a")
     put("mouth", sets.tube([((.0 - .45) * long, 0, .046), ((.035 - .45) * long, -.012, .060), ((.055 - .45) * long, -.020, .066)], .0016, 6), "#4d3b36", "plain")
 
 
@@ -1328,7 +1386,7 @@ def letter(s):
     s.light("key", c + (-.6, .15, .85), c, 17)
     s.light("rim", c + (.7, .5, .35), c, 11)
     s.light("fill", c + (0, -.7, .6), c, 5, shadow=False)
-    s.look = type(s.look)(line=1.8 * s.small, exposure=1.75, key_color=(1.0, .95, .86), accent=(.66, .84, .95), accent_power=.6)
+    s.look = type(s.look)(line=1.8 * s.small, exposure=1.75, key_color=(1.0, .95, .86), accent=(.66, .84, .95), accent_power=.6, shine=.18)
 
     def frame(y, z):                                      # its neck looks to y, its flat side to z
         y = unit3(np.asarray(y, float))
@@ -2583,12 +2641,12 @@ def standing(s):
     c = np.array((.35, 1.30, .885))
     m = sets.Matchbox()
     m.place(c + (0, 0, .007), rotation(z=62), 0)
-    s.camera(c + (.0, .47, .085), c + (0, -.55, .286), 18)
-    s.light("key", (.10, 1.95, 2.30), c + (0, -.6, .55), 72, 120, soft=.3)
-    s.light("key", (.35, 1.25, 1.30), power=6, shadow=False)
-    s.light("rim", (-1.2, 1.7, 1.75), (.3, .6, 1.4), 44, spot=80, soft=.7)
-    s.light("rim", (2.1, 1.5, 1.9), (.4, .6, 1.4), 30, spot=80, soft=.7)
-    s.light("fill", (.35, 1.8, 1.4), (.35, .4, 1.4), 26, shadow=False)
+    s.camera(c + (.0, .47, .078), c + (0, -.55, .296), 19)
+    s.light("key", (.15, 1.95, 2.05), c + (0, -.6, .62), 60, shadow=False)              # nobody throws a shadow on the others
+    s.light("key", c + (-.45, .10, .60), c, 5)                                          # but the box does, on the machine
+    s.light("rim", (-1.5, -.5, 1.75), (.1, .6, 1.25), 46, spot=60, soft=.6)
+    s.light("rim", (2.2, -.5, 1.75), (.6, .6, 1.25), 46, spot=60, soft=.6)
+    s.light("fill", (.35, -1.9, 1.3), (.35, -4.2, 1.1), 40, shadow=False)
     s.look = type(s.look)(line=1.7 * s.small, exposure=1.25, accent=(1.0, .72, .48), accent_power=.6, key_color=(1.0, .96, .88))
     places = {"sokolov": (-.30, .68, 134, "hard", -.16), "cross": (.11, .50, 163, "sad", -.12), "voss": (.59, .50, 197, "hard", -.02), "noor": (1.00, .70, 226, "wide", -.02)}
 

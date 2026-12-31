@@ -90,8 +90,8 @@ const fingers = new Fingers(canvas, {
   lost: n => bridge?.TouchLost(n),
 });
 for (const type of ['gesturestart', 'contextmenu', 'dblclick']) stage.addEventListener(type, e => e.preventDefault());
-// A phone lets a page start its sound when a finger lifts, not when it lands.
-for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, () => sound.unlock(), { capture: true, passive: true });
+// A phone lets a page start its sound when a finger lifts, not when it lands. The same goes for films while it saves power.
+for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, () => { sound.unlock(); story?.films.free(); }, { capture: true, passive: true });
 
 let hintTimer;
 function hint(text) {
@@ -556,7 +556,7 @@ async function boot(kept = {}) {
 
     renderer = new Renderer(canvas);
     const started = loadLibrary('shaders/').then(library => G.startPrograms(buildSources(library)));
-    const screenplay = files.json('data/story.json'), faces = files.json('data/Faces.json');
+    const screenplay = files.json('data/story.json'), faces = files.json('data/Faces.json'), films = files.json('data/Films.json');
     const [aircraft, rig, weapons] = await Promise.all(['kestrel', 'kestrel_rig', 'weapons'].map(name => files.text(`data/${name}.json`)));
     const [textures, models, blob, core] = await Promise.all([
       loadTextures(renderer.gl, files), files.json('art/models.json'), files.raw('art/models.txt'),
@@ -578,7 +578,10 @@ async function boot(kept = {}) {
     setLanguage(settings.language);
     const { names, texts: lines } = await screenplay, wrong = bridge.LoadStory(names, lines, saved.story ?? '');
     if (wrong) console.error(wrong);
-    story = new Story({ game, sound, faces: new Faces(await faces), show: tell, keep: save, goesOn: () => settings.storyGoesOn, setGoesOn: on => { settings.storyGoesOn = on; apply(); } });
+    story = new Story({
+      game, sound, faces: new Faces(await faces), films: await films, show: tell, keep: save,
+      goesOn: () => settings.storyGoesOn, setGoesOn: on => { settings.storyGoesOn = on; apply(); },
+    });
     story.listen(name => files.text(name));
     story.place(unit, size.h);
     wire();

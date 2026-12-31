@@ -4,6 +4,7 @@
     python3 preview/build.py web        only the page, scripts and shaders
     python3 preview/build.py art        only textures, models and sounds
     python3 preview/build.py voices     only what is spoken in the story
+    python3 preview/build.py films      only the films of the story
     python3 preview/build.py runtime    only the C# core, compiled to WebAssembly
 
 Needs Python 3.10+ with numpy and pillow, ffmpeg, and for the runtime the .NET 10 SDK with the wasm-tools workload.
@@ -48,6 +49,7 @@ def web():
     story = sorted((DATA / "Story").glob("*.txt"))
     (folder / "story.json").write_text(json.dumps({"names": [f.name for f in story], "texts": [f.read_text("utf-8") for f in story]}, ensure_ascii=False), "utf-8")
     shutil.copy(ART / "Story/Faces/Faces.json", folder / "Faces.json")
+    shutil.copy(ART / "Story/Films/Films.json", folder / "Films.json")
     check_texts()
     folder = fresh("fonts")
     for f in ["Barlow-Regular.ttf", "Barlow-Medium.ttf", "BarlowCondensed-SemiBold.ttf", "Barlow-OFL.txt"]:
@@ -173,6 +175,12 @@ def voices():
                 shutil.copy(f, folder / language.name / f.name)
 
 
+def films():
+    folder = fresh("films")
+    for f in sorted((ART / "Story/Films").glob("*.mp4")):
+        shutil.copy(f, folder / f.name)
+
+
 def manifest():
     """Sizes let the page show how much is left to load."""
     files = {str(f.relative_to(DIST)): f.stat().st_size for f in sorted(DIST.rglob("*")) if f.is_file() and f.name != "manifest.json"}
@@ -181,7 +189,7 @@ def manifest():
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or ["web", "art", "voices", "runtime"]
+    wanted = sys.argv[1:] or ["web", "art", "voices", "films", "runtime"]
     for step in wanted:
-        {"web": web, "art": art, "voices": voices, "runtime": runtime}[step]()
+        {"web": web, "art": art, "voices": voices, "films": films, "runtime": runtime}[step]()
     manifest()

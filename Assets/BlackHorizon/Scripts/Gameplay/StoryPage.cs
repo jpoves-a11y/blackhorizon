@@ -95,6 +95,8 @@ namespace BlackHorizon.Gameplay
         public StoryActor[] stage = Array.Empty<StoryActor>();
         /// <summary>A drawn picture or a film behind the words, or nothing for the view of the world.</summary>
         public string picture = "";
+        /// <summary>The next films that may come, so that nobody has to wait for them.</summary>
+        public string[] ahead = Array.Empty<string>();
         /// <summary>The names of the voices that say what is written here, one after the other. Some may not have been spoken.</summary>
         public string[] voices = Array.Empty<string>();
         /// <summary>What has happened so far, or what came of the chapter.</summary>

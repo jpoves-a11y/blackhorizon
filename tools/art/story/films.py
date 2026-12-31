@@ -20,9 +20,10 @@ WIDE, HIGH, RATE = 1280, 576, 12
 FILMS = {}
 
 
-def film(seconds, loop=0.0, size=(WIDE, HIGH), name=None):
+def film(seconds, loop=0.0, size=(WIDE, HIGH), name=None, stage=False):
+    """`loop`: from here on it goes round and round. `stage`: only a place, and the portraits of people stand in front of it."""
     def keep(f):
-        FILMS[name or f.__name__] = dict(make=f, seconds=seconds, loop=loop, size=size)
+        FILMS[name or f.__name__] = dict(make=f, seconds=seconds, loop=loop, size=size, stage=stage)
         return f
     return keep
 
@@ -375,10 +376,11 @@ def pack(folder, names):
         if len(list((folder / name).glob("*.jpg"))) != count:
             print(f"{name}: not finished")
             continue
+        first = int(f["loop"] * RATE + .01)                    # the picture where it begins again: one that needs none of those before it
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(RATE), "-i", str(folder / name / "%04d.jpg"), "-an", "-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", "25",
-                        "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-bf", "2", "-force_key_frames", str(f["loop"]), "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                        "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-bf", "2", "-force_key_frames", f"{first / RATE - .01:.4f}", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
                         "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", "-movflags", "+faststart", str(HOME / f"{name}.mp4")], check=True)
-        old[name] = dict(name=name, seconds=count / RATE, loop=f["loop"])
+        old[name] = dict(name=name, seconds=round(count / RATE, 4), loop=round(first / RATE, 4), stage=f["stage"])
         print(f"{name}: {count} pictures, {(HOME / f'{name}.mp4').stat().st_size // 1024} KB")
     lines = ",\n".join("  " + json.dumps(old[n]) for n in sorted(old))
     index.write_text(f'{{ "wide": {WIDE}, "high": {HIGH}, "rate": {RATE}, "films": [\n{lines}\n] }}\n')

@@ -24,7 +24,7 @@ namespace BlackHorizon.Tests
         private static string[] _problems;
         private static readonly Screenplay Play = Load();
 
-        private static Screenplay Load()
+        internal static Screenplay Load()
         {
             string[] files = Directory.GetFiles(Path.Combine(TestData.Root, "Assets/BlackHorizon/Data/Story"), "*.txt").OrderBy(f => f, StringComparer.Ordinal).ToArray();
             return ScreenplayReader.Read(files.Select(Path.GetFileName).ToArray(), files.Select(File.ReadAllText).ToArray(), out _problems);

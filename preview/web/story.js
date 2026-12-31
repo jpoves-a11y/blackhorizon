@@ -4,6 +4,7 @@
 import { t, language } from './texts.js';
 import { AT } from './game.js';
 import { Portrait, Stage } from './portrait.js';
+import { Films } from './films.js';
 
 const $ = id => document.getElementById(id);
 // PageKind of the core.
@@ -42,10 +43,14 @@ export class Story {
   #voice = 0;
   #single = null;
 
-  /** `faces` draws the people, `show(screen)` changes the screen and `keep()` saves. `goesOn` says whether pages turn by themselves, and `setGoesOn` changes that. */
-  constructor({ game, sound, faces, show, keep, goesOn, setGoesOn }) {
+  /**
+   * `faces` draws the people, `films` is the list of films, `show(screen)` changes the screen and `keep()` saves. `goesOn` says whether pages turn
+   * by themselves, and `setGoesOn` changes that.
+   */
+  constructor({ game, sound, faces, films, show, keep, goesOn, setGoesOn }) {
     Object.assign(this, { game, bridge: game.bridge, sound, faces, show, keep, goesOn, setGoesOn });
     this.stage = new Stage($('people'), faces);
+    this.films = new Films($('picture'), films);
     $('goeson').addEventListener('click', e => { e.stopPropagation(); this.setGoesOn(!this.goesOn()); this.#light(); });
     $('page').addEventListener('click', () => this.tap());
     $('scenemenu').addEventListener('click', e => { e.stopPropagation(); this.show('menu'); });
@@ -62,8 +67,8 @@ export class Story {
   get flying() { return this.#kind === FLIGHT; }
   /** Scenes one may leave out: whatever has nothing to decide and nothing to fly. */
   get skippable() { return [TALK, CARD, MEET, LEARN, WATCH].includes(this.#kind); }
-  /** The picture behind the page does not have to be drawn again. */
-  get covered() { return this.#still > 2; }
+  /** The live view behind the page does not have to be drawn again. */
+  get covered() { return this.#still > 2 || (this.on && this.films.full); }
 
   tell(wish, what = '') {
     this.bridge.Tell(wish, String(what));
@@ -90,6 +95,7 @@ export class Story {
 
   #wait() {
     this.bridge.HoldStory(this.#held, this.#waits);
+    this.films.hold(this.#held || this.#kind === MEET);         // Whoever is introduced makes the picture stand still.
     if (this.#held) {
       this.sound.voice('');
       this.#voice = 0;
@@ -122,6 +128,7 @@ export class Story {
       this.keep();
     }
     this.#age += dt;
+    this.films.update(dt);
     if (state[at] !== this.#kind || state[at + 1] !== this.#revision || !this.#page) this.#turn(JSON.parse(this.bridge.StoryPageJson()));
     if (!this.on) return;
     const [, , share, dark, gauge, value, frozen, , letters, lips, voice, heard] = state.subarray(at, at + 12), hurry = document.querySelectorAll('#telling .hurry i');
@@ -139,6 +146,8 @@ export class Story {
     $('fade').style.opacity = this.flying ? dark : 0;
     this.#still = COVERING.has(this.#kind) || (this.flying && frozen) ? this.#still + 1 : 0;
     if (this.flying) this.#measure(gauge, value);
+    if ($('telling').dataset.film !== this.films.place) $('telling').dataset.film = this.films.place;
+    if (this.#kind === WATCH && !this.#held && this.films.over) this.tell('next');
   }
 
   // ---- Pages -------------------------------------------------------------------------------------------------------------------
@@ -155,6 +164,8 @@ export class Story {
     $('news').textContent = p.news || $('news').textContent;
     $('news').classList.toggle('show', !!p.news);
     this.stage.show(p.stage);
+    this.films.show(p.picture);
+    this.films.expect(p.ahead);
     if (!this.on) {
       this.#typed = this.#single = null;
       this.sound.voice('');
