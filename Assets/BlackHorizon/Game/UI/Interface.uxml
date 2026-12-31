@@ -1,8 +1,25 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <!-- A text that starts with @ is a key of Data/Text/texts.json; UI/LiveTexts.cs fills it in and changes it with the language.
-         Rows of choices, switches and results are added by UI/GameMenus.cs. One unit is one point on every phone. -->
+         Rows of choices, switches and results are added by UI/GameMenus.cs, and what the story shows by Telling/StoryScreens.cs and
+         Telling/StoryBookPanel.cs. One unit is one point on every phone. -->
     <Style src="Interface.uss" />
     <ui:VisualElement name="interface" class="interface" picking-mode="Ignore">
+        <!-- The story lies right over the picture, and every menu over the story. It has units of its own, 400 from top to bottom on a phone. -->
+        <ui:VisualElement name="telling" class="telling" picking-mode="Ignore">
+            <ui:VisualElement name="films" class="cover" picking-mode="Ignore" />
+            <ui:VisualElement name="darkness" class="cover darkness" picking-mode="Ignore" />
+            <ui:VisualElement name="people" class="cover people" picking-mode="Ignore" />
+            <ui:VisualElement name="wish-place" class="wish-place" picking-mode="Ignore" />
+            <ui:VisualElement name="radio-place" class="radio-place" picking-mode="Ignore" />
+            <ui:VisualElement name="asked-place" class="asked-place" picking-mode="Ignore" />
+            <ui:VisualElement name="page" class="cover page" focusable="true" />
+            <ui:Label name="news" class="news" picking-mode="Ignore" />
+            <ui:VisualElement name="scene-bar" class="scene-bar" picking-mode="Ignore">
+                <ui:Button name="story-auto" text="@story.auto" />
+                <ui:Button name="story-menu" text="@story.menu" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="shade" class="cover" picking-mode="Ignore" />
 
         <!-- Panels reach the edge of the screen. Their content keeps clear of the notch. -->
@@ -72,6 +89,11 @@
                     <ui:Label name="effects-value" class="value" />
                 </ui:VisualElement>
                 <ui:Slider name="effects" low-value="0" high-value="1" class="slide" />
+                <ui:VisualElement class="caption">
+                    <ui:Label text="@settings.voiceVolume" class="legend" />
+                    <ui:Label name="voices-value" class="value" />
+                </ui:VisualElement>
+                <ui:Slider name="voices" low-value="0" high-value="1" class="slide" />
                 <ui:Label text="@settings.picture" class="legend" />
                 <ui:VisualElement name="qualities" class="choices" />
                 <ui:Label text="@settings.frameRate" class="legend" />
@@ -87,6 +109,14 @@
             <ui:ScrollView class="body" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
                 <ui:VisualElement name="figures" />
             </ui:ScrollView>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="book" class="panel book">
+            <ui:VisualElement class="header">
+                <ui:VisualElement name="book-tabs" class="book-tabs" />
+                <ui:Button text="@menu.back" class="back" />
+            </ui:VisualElement>
+            <ui:VisualElement name="book-body" class="book-body" />
         </ui:VisualElement>
 
         <ui:VisualElement name="credits" class="panel">
@@ -106,7 +136,11 @@
         <ui:VisualElement name="safe" class="cover" picking-mode="Ignore">
             <ui:VisualElement name="menu" class="menu" picking-mode="Ignore">
                 <ui:Label text="Black Horizon" class="title" />
-                <ui:Button name="go-first" class="lead" />
+                <ui:Button name="go-story" class="lead">
+                    <ui:Label text="@menu.story" picking-mode="Ignore" />
+                    <ui:Label name="standing" class="standing" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="go-first" class="entry" />
                 <ui:Button name="go-free" text="@menu.free" class="entry" />
                 <ui:Button name="go-record" text="@menu.record" class="entry" />
                 <ui:Button name="go-settings" text="@menu.settings" class="entry" />

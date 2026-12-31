@@ -13,6 +13,27 @@
     --accent: #9fd8e6;
     --accent-touched: #b9e6f1;
     --accent-pressed: #86c6d5;
+    --night: #070a0d;
+    --pulp: #f3bd12;
+    --on-pulp: #14110a;
+    --side: #f2f0ea;
+}
+
+/* Whose people they are. */
+.aeris {
+    --side: #8fd6e8;
+}
+
+.varkos {
+    --side: #f4b63c;
+}
+
+.spectre {
+    --side: #ccd6da;
+}
+
+.civitas {
+    --side: #ff8d50;
 }
 
 .interface {
@@ -132,8 +153,14 @@
     -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
 }
 
-.menu .lead {
+.interface .menu .lead {
+    justify-content: center;
     margin-bottom: 6px;
+}
+
+.interface .standing {
+    font-size: 14px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Regular.ttf");
 }
 
 /* The entries line up with the title, not their invisible frames. */
@@ -425,6 +452,887 @@
 
 .interface .shown {
     opacity: 1;
+}
+
+/* --- The story: pages over the live picture ----------------------------------------------------------------------------------- */
+
+/* A phone is 400 of these units high. Telling/StoryScreens.cs makes them larger on larger screens, and Telling/PageView.cs places
+   what depends on the shape of the screen. */
+.telling {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+    font-size: 18px;
+}
+
+.film {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #05070a;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.darkness {
+    background-color: #000000;
+    opacity: 0;
+}
+
+/* The people in the scene. How they move while they breathe and speak comes from Telling/PortraitView.cs. */
+.people {
+    overflow: hidden;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+
+.people-shade {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.with-people .people-shade {
+    opacity: 1;
+}
+
+.portrait {
+    position: absolute;
+    left: -2%;
+    bottom: 0;
+    height: 98%;
+}
+
+.portrait.right {
+    left: auto;
+    right: -2%;
+}
+
+/* A film that tells something itself: nobody stands in front of it, and what is said lies under it as in a cinema. */
+.film-alone .people, .only-alone {
+    opacity: 0;
+}
+
+.film-alone .only-alone {
+    opacity: 1;
+}
+
+.film-alone .not-alone {
+    opacity: 0;
+}
+
+.interface .film-alone .page-talk .words {
+    left: 13%;
+    right: 13%;
+    bottom: 4%;
+    min-height: 0;
+    align-items: center;
+}
+
+.interface .film-alone .page-talk .line {
+    -unity-text-align: upper-center;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+}
+
+.page {
+    overflow: hidden;
+}
+
+.interface .telling .big {
+    font-size: 30px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.middle {
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+}
+
+.bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    background-color: var(--night);
+}
+
+.interface .where {
+    position: absolute;
+    left: 4%;
+    top: 0;
+    height: 36px;
+    font-size: 15px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.words {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 5%;
+    min-height: 27%;
+}
+
+.speaker {
+    flex-direction: row;
+    align-items: flex-end;
+    margin-bottom: 4px;
+}
+
+.interface .speaker-name {
+    font-size: 27px;
+    color: var(--side);
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .speaker-mood {
+    margin-left: 12px;
+    margin-bottom: 4px;
+    font-size: 16px;
+    color: var(--soft);
+}
+
+.interface .line {
+    font-size: 21px;
+}
+
+.line-more {
+    position: absolute;
+    right: -20px;
+    bottom: 6px;
+    width: 9px;
+    height: 12px;
+    color: var(--side);
+}
+
+.more {
+    position: absolute;
+    right: 4%;
+    bottom: 6%;
+    width: 11px;
+    height: 15px;
+    color: var(--side);
+}
+
+/* Somebody asks, and time runs out while a bar gets shorter. */
+.question {
+    position: absolute;
+    left: 9%;
+    right: 9%;
+    bottom: 5%;
+    align-items: center;
+}
+
+.interface .question-text {
+    margin-bottom: 12px;
+    font-size: 21px;
+    -unity-text-align: upper-center;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.asked {
+    width: 100%;
+    max-width: 720px;
+}
+
+.answers.many {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.interface .answer {
+    margin-bottom: 7px;
+    padding: 8px 17px 9px 15px;
+    border-left-width: 3px;
+    border-left-color: var(--pulp);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    background-color: rgba(242, 240, 234, 0.12);
+    justify-content: center;
+}
+
+.interface .many .answer {
+    width: 49.4%;
+}
+
+.interface .answer:active:enabled {
+    background-color: var(--pulp);
+    color: var(--on-pulp);
+}
+
+.interface .answer.locked {
+    border-left-color: var(--rule);
+    background-color: rgba(242, 240, 234, 0.05);
+}
+
+.interface .answer-text {
+    font-size: 19px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface .answer-note {
+    margin-top: 2px;
+    font-size: 15px;
+    opacity: 0.75;
+}
+
+.hurry {
+    height: 4px;
+    margin-bottom: 9px;
+    background-color: var(--pulp);
+}
+
+/* The picture stands still, and somebody has a name. */
+.colour {
+    color: var(--side);
+}
+
+.page-meet .portrait {
+    left: 1%;
+}
+
+.interface .page-meet .words {
+    right: 5%;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+}
+
+.interface .telling .page-meet .big {
+    font-size: 62px;
+}
+
+.interface .call {
+    margin-top: 4px;
+    font-size: 34px;
+    color: var(--side);
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .role {
+    margin-top: 5px;
+    color: var(--soft);
+}
+
+.interface .says {
+    max-width: 432px;
+    margin-top: 13px;
+    font-size: 21px;
+}
+
+/* Printed cards. */
+.page-title {
+    background-color: var(--pulp);
+    color: var(--on-pulp);
+}
+
+.interface .number {
+    font-size: 27px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .telling .page-title .big {
+    margin: -4px 0 6px 0;
+    font-size: 82px;
+    letter-spacing: -1px;
+}
+
+.interface .when {
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.so-far {
+    max-width: 612px;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top-width: 2px;
+    border-top-color: var(--on-pulp);
+}
+
+.interface .so-far-line {
+    margin-bottom: 4px;
+}
+
+.page-title .more {
+    color: var(--on-pulp);
+}
+
+.page-card {
+    background-color: #0a0806;
+}
+
+.page-card .middle {
+    right: 14%;
+}
+
+.interface .telling .page-card .big {
+    font-size: 60px;
+    color: var(--pulp);
+}
+
+.page-card .more {
+    color: var(--pulp);
+}
+
+.page-learn {
+    background-color: rgba(7, 10, 13, 0.72);
+}
+
+.centred {
+    align-items: center;
+    justify-content: center;
+}
+
+.paper {
+    width: 66%;
+    max-width: 540px;
+    padding: 23px 29px 25px 29px;
+    background-color: #ece5d3;
+    color: #1b1712;
+    rotate: -1.2deg;
+}
+
+.interface .stamp {
+    align-self: flex-start;
+    padding: 3px 9px 4px 9px;
+    border-width: 2px;
+    border-color: #b3271c;
+    color: #b3271c;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .telling .paper .big {
+    margin: 13px 0 7px 0;
+}
+
+.interface .paper-text {
+    font-size: 19px;
+}
+
+.interface .paper-count {
+    margin-top: 15px;
+    font-size: 15px;
+    color: #6b6354;
+}
+
+/* Before a flight. */
+.page-brief .portrait, .page-fate .portrait {
+    left: 1%;
+    height: 86%;
+}
+
+.page-brief .words {
+    right: 7%;
+}
+
+.chart {
+    overflow: hidden;
+    border-radius: 3px;
+    background-color: #0f1b23;
+}
+
+.page-brief .chart {
+    position: absolute;
+    right: 4%;
+    top: 10%;
+    height: 48%;
+}
+
+.interface .chart-name {
+    position: absolute;
+    white-space: nowrap;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: #0f1b23;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface .chart-here {
+    color: var(--pulp);
+}
+
+.interface .telling Button.lead {
+    background-color: var(--pulp);
+    color: var(--on-pulp);
+}
+
+.interface .telling Button.lead:hover:enabled {
+    background-color: #ffd046;
+}
+
+.interface .telling Button.lead:active:enabled {
+    background-color: #d6a50c;
+}
+
+.interface .corner-button {
+    position: absolute;
+    right: 5%;
+    bottom: 7%;
+    min-width: 126px;
+}
+
+/* What came of it. */
+.page-report, .page-end, .page-fate {
+    background-color: #0b0d0f;
+}
+
+.page-report .middle, .page-end .middle {
+    right: 26%;
+}
+
+.interface .report-head {
+    margin-top: 19px;
+    color: var(--pulp);
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface .page-fate .words {
+    right: 7%;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+}
+
+.interface .telling .page-end .big {
+    margin: 4px 0 10px 0;
+    font-size: 68px;
+    color: var(--pulp);
+}
+
+.interface .count {
+    color: var(--soft);
+}
+
+.page-failed {
+    background-color: rgba(7, 10, 13, 0.66);
+}
+
+.page-failed .middle {
+    right: auto;
+    width: 66%;
+    max-width: 540px;
+}
+
+.interface .failed-text {
+    margin-top: 7px;
+    font-size: 20px;
+}
+
+.buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.interface .buttons Button {
+    margin: 0 6px 6px 0;
+}
+
+.interface .buttons Button:enabled {
+    background-color: rgba(242, 240, 234, 0.1);
+}
+
+.interface .buttons Button.lead:enabled {
+    background-color: var(--pulp);
+    color: var(--on-pulp);
+}
+
+.list-line {
+    flex-direction: row;
+    margin-top: 5px;
+}
+
+.interface .list-text {
+    flex-shrink: 1;
+}
+
+.diamond {
+    width: 8px;
+    height: 8px;
+    margin: 8px 10px 0 2px;
+    flex-shrink: 0;
+    background-color: var(--pulp);
+    rotate: 45deg;
+}
+
+/* In flight. */
+.wish-place {
+    position: absolute;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.wish {
+    max-width: 52%;
+    align-items: center;
+}
+
+.soft-spot {
+    position: absolute;
+    left: -126px;
+    right: -126px;
+    top: -40px;
+    bottom: -40px;
+}
+
+.goal-row {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.interface .goal, .interface .clock {
+    font-size: 20px;
+    -unity-text-align: upper-center;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface .clock {
+    display: none;
+    margin-left: 11px;
+    color: var(--pulp);
+}
+
+.interface .late {
+    color: #ff7a5c;
+}
+
+.gauge {
+    display: none;
+    width: 198px;
+    height: 5px;
+    margin: 5px 0;
+    border-radius: 2px;
+    background-color: rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.gauge-fill {
+    height: 100%;
+    background-color: var(--accent);
+}
+
+.gauge-seen {
+    background-color: #ff7a5c;
+}
+
+.gauge-signal {
+    background-color: #a6e08a;
+}
+
+.wish-more {
+    align-items: center;
+}
+
+.interface .wish-hint {
+    font-size: 16px;
+    -unity-text-align: upper-center;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.wish-extra {
+    flex-direction: row;
+    align-items: center;
+}
+
+.wish-mark {
+    width: 8px;
+    height: 8px;
+    margin-right: 9px;
+    border-width: 1.5px;
+    border-color: var(--pulp);
+    rotate: 45deg;
+}
+
+.radio-place {
+    position: absolute;
+    flex-direction: row;
+    justify-content: center;
+    opacity: 0;
+}
+
+.radio {
+    max-width: 100%;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.radio .portrait {
+    position: relative;
+    left: 0;
+    height: 104px;
+    margin: -18px -5px 0 0;
+    flex-shrink: 0;
+}
+
+.radio-words {
+    flex-shrink: 1;
+    padding: 6px 15px 8px 15px;
+    border-left-width: 3px;
+    border-left-color: var(--side);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+    background-color: rgba(7, 10, 13, 0.68);
+}
+
+.interface .radio-name {
+    color: var(--side);
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .radio-text {
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.asked-place {
+    position: absolute;
+}
+
+.asked-text {
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+.interface .asked-place .question-text {
+    margin-bottom: 6px;
+    font-size: 19px;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+}
+
+.interface .asked-place .answer {
+    background-color: rgba(7, 10, 13, 0.8);
+}
+
+.interface .news {
+    position: absolute;
+    max-width: 34%;
+    padding: 7px 16px 8px 16px;
+    border-right-width: 3px;
+    border-right-color: var(--pulp);
+    font-size: 17px;
+    background-color: rgba(7, 10, 13, 0.82);
+    opacity: 0;
+    translate: 16px 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.3s;
+}
+
+.interface .news-shown {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* The words stand in the bar above the film. Below them there is room for a finger. */
+.scene-bar {
+    position: absolute;
+    height: 48px;
+    flex-direction: row;
+}
+
+.interface .scene-bar Button {
+    min-height: 0;
+    padding: 0 14px 12px 14px;
+    font-size: 16px;
+    color: var(--soft);
+}
+
+.interface .scene-bar #story-auto {
+    padding-left: 27px;
+}
+
+.auto-arrow {
+    position: absolute;
+    left: 13px;
+    top: 13px;
+    width: 8px;
+    height: 10px;
+}
+
+.interface .scene-bar #story-auto.on {
+    color: var(--pulp);
+}
+
+.interface .on-paper Button, .interface .scene-bar.on-paper #story-auto.on {
+    color: var(--on-pulp);
+}
+
+.on-paper #story-auto {
+    opacity: 0.5;
+}
+
+.on-paper #story-auto.on {
+    opacity: 1;
+}
+
+/* --- The book of the story -------------------------------------------------------------------------------------------------- */
+
+.book {
+    width: 84%;
+    max-width: 1000px;
+}
+
+.book-tabs {
+    flex-direction: row;
+    flex-shrink: 1;
+}
+
+.interface .tab {
+    margin-right: 2px;
+    padding: 0 12px;
+}
+
+.book-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+}
+
+.book-list {
+    width: 43%;
+    margin-right: 18px;
+}
+
+.book-page {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    padding-right: 20px;
+}
+
+.interface .book-title {
+    margin-bottom: 10px;
+    font-size: 48px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .chapter {
+    min-height: 0;
+    margin-bottom: 1px;
+    padding: 5px 13px 6px 13px;
+}
+
+.interface .book .chart {
+    height: 160px;
+    margin-bottom: 11px;
+}
+
+.interface .pairs .unity-scroll-view__content-viewport .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.person, .thing {
+    width: 48%;
+    margin-right: 2%;
+    margin-bottom: 14px;
+}
+
+.person {
+    flex-direction: row;
+}
+
+.person-words {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.person-names {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.interface .person-name {
+    margin-right: 9px;
+    font-size: 18px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface .person-call {
+    color: var(--side);
+}
+
+.interface .person-role {
+    font-size: 14px;
+    color: var(--soft);
+}
+
+.interface .person-line {
+    margin-top: 3px;
+    font-size: 15px;
+}
+
+.still {
+    width: 83px;
+    height: 104px;
+    margin-right: 13px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background-color: #6c6e6e;
+    background-repeat: no-repeat;
+}
+
+.aeris .still {
+    background-color: #42636d;
+}
+
+.varkos .still {
+    background-color: #6d5625;
+}
+
+.spectre .still {
+    background-color: #5c6367;
+}
+
+.civitas .still {
+    background-color: #71442d;
+}
+
+.interface .no-face {
+    align-items: center;
+    justify-content: center;
+    background-color: var(--side);
+}
+
+.interface .no-face-letter {
+    font-size: 38px;
+    color: var(--ground);
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/BarlowCondensed-SemiBold.ttf");
+}
+
+.interface .feeling {
+    font-size: 15px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
+.interface .feeling0 {
+    color: #ff7a5c;
+}
+
+.interface .feeling1 {
+    color: #f0a58c;
+}
+
+.interface .feeling3 {
+    color: #a9d9a0;
+}
+
+.interface .feeling4 {
+    color: #8fe08a;
+}
+
+.missing {
+    opacity: 0.62;
 }
 
 /* --- Loading ---------------------------------------------------------------------------------------------------------------- */

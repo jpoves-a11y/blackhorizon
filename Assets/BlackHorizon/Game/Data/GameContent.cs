@@ -66,5 +66,8 @@ namespace BlackHorizon.Game.Data
 
         [Header("Sound")]
         public SoundSet sounds;
+
+        [Header("Story")]
+        public StorySet story;
     }
 }

@@ -15,6 +15,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using UnityEngine.Video;
 using Object = UnityEngine.Object;
 
 namespace BlackHorizon.Game.Editor
@@ -22,7 +23,8 @@ namespace BlackHorizon.Game.Editor
     /// <summary>
     /// Creates what only the Unity Editor can write: the content assets with their references to models, textures and sounds, the panel
     /// of the menus, and the scene. Runs by itself when the project is opened for the first time. Later runs only fill what is empty, so
-    /// everything that was exchanged by hand in the Inspector stays.
+    /// everything that was exchanged by hand in the Inspector stays. Only the lists of the story are written anew each time: they hold whatever
+    /// lies in their folders.
     /// </summary>
     internal static class ProjectSetup
     {
@@ -33,6 +35,8 @@ namespace BlackHorizon.Game.Editor
         private const string PanelPath = Root + "Content/Panel.asset";
         private const string KestrelArt = "Art/Aircraft/Kestrel/";
         private const string Surroundings = "Art/Environment/";
+        private const string StoryArt = "Art/Story/";
+        private const string Voices = "Audio/Voices/";
 
         [InitializeOnLoadMethod]
         private static void OnEditorLoaded()
@@ -159,6 +163,28 @@ namespace BlackHorizon.Game.Editor
 
             Fill(ref content.sounds.theme, "Audio/Theme.ogg");
             FillByName<AudioClip>(content.sounds, "Audio/{0}.wav");
+
+            content.story ??= new StorySet();
+            Fill(content.story);
+        }
+
+        private static void Fill(StorySet story)
+        {
+            story.screenplay = LoadAll<TextAsset>("Data/Story", ".txt");
+            Fill(ref story.map, StoryArt + "Map.jpg");
+            Fill(ref story.faces, StoryArt + "Faces/Faces.json");
+            Fill(ref story.smallPortraits, StoryArt + "Faces/Small.png");
+            story.portraits = LoadAll<Texture2D>(StoryArt + "Faces", ".png").Where(p => p != story.smallPortraits).ToArray();
+            Fill(ref story.films, StoryArt + "Films/Films.json");
+            story.clips = LoadAll<VideoClip>(StoryArt + "Films", ".mp4");
+            story.sounds = LoadAll<AudioClip>("Audio/Story", ".wav").Concat(LoadAll<AudioClip>("Audio/Story", ".ogg")).ToArray();
+            // One folder for each language, with its name.
+            story.voices = Directory.GetDirectories(Root + Voices).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal).Select(language => new VoiceSet
+            {
+                language = language,
+                index = Load<TextAsset>($"{Voices}{language}/Voices.json"),
+                chapters = LoadAll<AudioClip>(Voices + language, ".mp3"),
+            }).ToArray();
         }
 
         private static void Fill<T>(ref T field, string path) where T : Object
@@ -229,6 +255,10 @@ namespace BlackHorizon.Game.Editor
         }
 
         private static T Load<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>(Root + path);
+
+        // Every file of one kind in a folder, in the order of their names.
+        private static T[] LoadAll<T>(string folder, string ending) where T : Object => !Directory.Exists(Root + folder) ? Array.Empty<T>()
+            : Directory.GetFiles(Root + folder, "*" + ending).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal).Select(name => Load<T>($"{folder}/{name}")).ToArray();
 
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject
         {

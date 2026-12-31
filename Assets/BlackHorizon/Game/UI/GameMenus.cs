@@ -5,6 +5,7 @@ using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Game.Boot;
 using BlackHorizon.Game.Controls;
+using BlackHorizon.Game.Telling;
 using BlackHorizon.Gameplay;
 using BlackHorizon.Hud;
 using BlackHorizon.Localisation;
@@ -15,7 +16,8 @@ namespace BlackHorizon.Game.UI
 {
     /// <summary>
     /// Shows the open screen of <see cref="GameFlow"/> over the picture: main menu, panels, pause and results, and in flight the lesson.
-    /// Layout and look are in Interface.uxml and Interface.uss. The flight display is not here; the core draws it as lines.
+    /// Layout and look are in Interface.uxml and Interface.uss. The flight display is not here; the core draws it as lines. The pages of the
+    /// story are not here either; see <see cref="StoryScreens"/>.
     /// </summary>
     internal sealed class GameMenus
     {
@@ -32,12 +34,14 @@ namespace BlackHorizon.Game.UI
         private readonly VisualElement _lessonPlace;
         private readonly Label _hint;
         private readonly Button _first;
+        private readonly Label _standing;
+        private readonly StoryBookPanel _book;
         private readonly Dictionary<GameScreen, VisualElement> _screens = new Dictionary<GameScreen, VisualElement>();
         private readonly List<Action> _refresh = new List<Action>();
         private ScreenLayout _screen;
         private float _hintUntil;
 
-        public GameMenus(VisualElement document, GameFlow flow)
+        public GameMenus(VisualElement document, GameFlow flow, PortraitLibrary faces, Texture2D map)
         {
             _flow = flow;
             _root = document.Q("interface");
@@ -50,12 +54,15 @@ namespace BlackHorizon.Game.UI
             _lessonPlace = _root.Q("lesson-place");
             _hint = _root.Q<Label>("hint");
             _first = _root.Q<Button>("go-first");
+            _standing = _root.Q<Label>("standing");
+            _book = new StoryBookPanel(_root.Q("book"), flow, faces, map);
 
             _screens.Add(GameScreen.Loading, _root.Q("loading"));
             _screens.Add(GameScreen.Menu, _root.Q("menu"));
             _screens.Add(GameScreen.FreeFlight, _root.Q("free"));
             _screens.Add(GameScreen.Settings, _root.Q("settings"));
             _screens.Add(GameScreen.Record, _root.Q("record"));
+            _screens.Add(GameScreen.Book, _root.Q("book"));
             _screens.Add(GameScreen.Credits, _root.Q("credits"));
             _screens.Add(GameScreen.Arranging, _root.Q("arrange-place"));
 
@@ -135,6 +142,10 @@ namespace BlackHorizon.Game.UI
             {
                 ShowRecord();
             }
+            else if (screen == GameScreen.Book)
+            {
+                _book.Open();
+            }
 
             foreach (KeyValuePair<GameScreen, VisualElement> s in _screens)
             {
@@ -155,11 +166,21 @@ namespace BlackHorizon.Game.UI
         {
             _texts.Use(table);
             Refresh();
+            if (_flow.Screen == GameScreen.Book)
+            {
+                _book.Refresh();
+            }
         }
 
         private void Refresh()
         {
             _first.text = _texts[_flow.Settings.firstFlightDone ? "menu.again" : "menu.first"];
+            if (_flow.Screen == GameScreen.Menu)
+            {
+                _standing.text = _book.Standing;
+                Show(_standing, _standing.text.Length > 0);
+            }
+
             foreach (Action refresh in _refresh)
             {
                 refresh();
@@ -174,6 +195,7 @@ namespace BlackHorizon.Game.UI
 
         private void BuildMenu()
         {
+            _root.Q<Button>("go-story").clicked += () => _flow.Open(GameScreen.Book);
             _first.clicked += _flow.FlyLesson;
             _root.Q<Button>("go-free").clicked += () => _flow.Open(GameScreen.FreeFlight);
             _root.Q<Button>("go-record").clicked += () => _flow.Open(GameScreen.Record);
@@ -227,6 +249,7 @@ namespace BlackHorizon.Game.UI
             AddSlider("master", 0.05f, () => (float)s.masterVolume, v => s.masterVolume = v, Share);
             AddSlider("engine", 0.05f, () => (float)s.engineVolume, v => s.engineVolume = v, Share);
             AddSlider("effects", 0.05f, () => (float)s.effectsVolume, v => s.effectsVolume = v, Share);
+            AddSlider("voices", 0.05f, () => (float)s.voiceVolume, v => s.voiceVolume = v, Share);
             Add(new ChoiceRow<QualityTier>(_root.Q("qualities"), _texts, () => s.quality, q => Change(() => s.quality = q), false,
                 (QualityTier.Automatic, "@settings.automatic"), (QualityTier.Low, "@settings.low"), (QualityTier.Medium, "@settings.medium"),
                 (QualityTier.High, "@settings.high"), (QualityTier.Ultra, "@settings.ultra")));
@@ -273,9 +296,29 @@ namespace BlackHorizon.Game.UI
 
         // --- Pause and results ---------------------------------------------------------------------------------------------------
 
-        private void ShowPause() => ShowCard(_texts["pause.title"], "", Array.Empty<(string, string)>(),
-            ("pause.resume", _flow.Resume), ("pause.again", _flow.FlyAgain), ("menu.settings", () => _flow.Open(GameScreen.Settings)),
-            ("settings.arrange", _flow.Arrange), ("pause.leave", _flow.OpenMenu));
+        // A flight can be begun again, in the story from its last safe place. A scene can be left out if nothing has to be decided in it.
+        private void ShowPause()
+        {
+            bool told = _flow.Telling, flown = !told || _flow.Story.Page == PageKind.Flight;
+            var buttons = new List<(string, Action)> { ("pause.resume", _flow.Resume) };
+            if (flown)
+            {
+                buttons.Add((told ? "story.lastPlace" : "pause.again", _flow.FlyAgain));
+            }
+            else if (_flow.MayHurry)
+            {
+                buttons.Add(("story.skip", _flow.Hurry));
+            }
+
+            buttons.Add(("menu.settings", () => _flow.Open(GameScreen.Settings)));
+            if (flown)
+            {
+                buttons.Add(("settings.arrange", _flow.Arrange));
+            }
+
+            buttons.Add(told ? ("story.leave", _flow.LeaveStory) : ("pause.leave", (Action)_flow.OpenMenu));
+            ShowCard(_texts["pause.title"], "", Array.Empty<(string, string)>(), buttons.ToArray());
+        }
 
         private void ShowLanding()
         {

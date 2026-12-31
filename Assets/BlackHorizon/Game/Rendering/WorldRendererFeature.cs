@@ -33,7 +33,7 @@ namespace BlackHorizon.Game.Rendering
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
-            if (WorldRenderer.Active != null && renderingData.cameraData.cameraType == CameraType.Game)
+            if (WorldRenderer.Active is { Covered: false } && renderingData.cameraData.cameraType == CameraType.Game)
             {
                 renderer.EnqueuePass(_pass);
             }

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using BlackHorizon.Game.Data;
 using BlackHorizon.Game.Rendering;
+using BlackHorizon.Story;
 using BlackHorizon.World;
 using UnityEditor;
 using UnityEngine;
@@ -71,6 +72,7 @@ namespace BlackHorizon.Game.Editor
 
             FindMisplacedModels(problems);
             FindBrokenShaders(content.shaders, problems);
+            FindGapsInStory(content.story, problems);
             CheckPipeline(problems);
             return problems;
         }
@@ -116,6 +118,27 @@ namespace BlackHorizon.Game.Editor
                     problems.Add($"{shader.name} does not compile. Select it to see why.");
                 }
             }
+        }
+
+        // The screenplay finds films, faces and voices by their names.
+        private static void FindGapsInStory(StorySet story, List<string> problems)
+        {
+            if (story.films == null || story.faces == null || story.screenplay.Contains(null))
+            {
+                return;             // That has been said already.
+            }
+
+            ScreenplayReader.Read(story.screenplay.Select(f => f.name).ToArray(), story.screenplay.Select(f => f.text).ToArray(), out string[] mistakes);
+            problems.AddRange(mistakes);
+            Compare("film", JsonUtility.FromJson<FilmIndex>(story.films.text).films.Select(f => f.name), story.clips);
+            Compare("portrait", JsonUtility.FromJson<FaceIndex>(story.faces.text).faces.Select(f => f.id), story.portraits);
+            foreach (VoiceSet voices in story.voices.Where(v => v.index != null))
+            {
+                Compare($"sound of voices in {voices.language}", JsonUtility.FromJson<VoiceIndex>(voices.index.text).lines.Select(l => l.pack).Distinct(), voices.chapters);
+            }
+
+            void Compare(string kind, IEnumerable<string> wanted, IEnumerable<Object> there)
+                => problems.AddRange(wanted.Except(there.Where(o => o != null).Select(o => o.name)).Select(name => $"There is no {kind} called {name}."));
         }
 
         private static void CheckPipeline(List<string> problems)

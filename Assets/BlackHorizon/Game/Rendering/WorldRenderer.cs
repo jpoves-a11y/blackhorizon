@@ -78,6 +78,9 @@ namespace BlackHorizon.Game.Rendering
             Active = this;
         }
 
+        /// <summary>Something opaque lies over the whole picture, such as a film. Then it is prepared as always, but not drawn.</summary>
+        public bool Covered { get; set; }
+
         internal FrameState Frame { get; } = new FrameState();
         internal ShadowMaps Shadows => _shadows;
         internal View Mirror => _mirrorShare > 0 ? _mirror : null;

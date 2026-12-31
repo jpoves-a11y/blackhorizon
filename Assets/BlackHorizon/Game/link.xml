@@ -8,5 +8,6 @@
   <assembly fullname="BlackHorizon.Hud" preserve="all"/>
   <assembly fullname="BlackHorizon.World" preserve="all"/>
   <assembly fullname="BlackHorizon.Saving" preserve="all"/>
+  <assembly fullname="BlackHorizon.Story" preserve="all"/>
   <assembly fullname="BlackHorizon.Gameplay" preserve="all"/>
 </linker>

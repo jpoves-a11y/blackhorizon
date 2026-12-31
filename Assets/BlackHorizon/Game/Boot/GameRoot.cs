@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using BlackHorizon.AircraftSystems;
@@ -8,9 +9,11 @@ using BlackHorizon.Game.Controls;
 using BlackHorizon.Game.Data;
 using BlackHorizon.Game.Performance;
 using BlackHorizon.Game.Rendering;
+using BlackHorizon.Game.Telling;
 using BlackHorizon.Game.UI;
 using BlackHorizon.Gameplay;
 using BlackHorizon.Localisation;
+using BlackHorizon.Story;
 using BlackHorizon.World;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,7 +22,7 @@ namespace BlackHorizon.Game.Boot
 {
     /// <summary>
     /// The one object of the game scene. Creates every part of the game, connects them, and runs them once per frame in a fixed order:
-    /// input, flight, screens, picture, sound.
+    /// input, flight, story, screens, picture, sound.
     /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
@@ -35,6 +38,7 @@ namespace BlackHorizon.Game.Boot
         private DeviceInput _input;
         private GameFlow _flow;
         private GameMenus _menus;
+        private StoryScreens _story;
         private SoundscapePlayer _sound;
         private PanelSettings _panel;
 
@@ -60,15 +64,19 @@ namespace BlackHorizon.Game.Boot
             _session.EventRaised += _events.Add;
             _picture = new PictureQuality(profile.Settings);
             _world = new WorldRenderer(content, content.fighter, rig, terrain);
-            _flow = new GameFlow(_session, profile, _picture, JsonUtility.FromJson<TextFile>(content.texts.text));
+            _flow = new GameFlow(_session, new Campaign(_session, ReadScreenplay(content.story), profile.Story, TextTable.None), profile, _picture,
+                JsonUtility.FromJson<TextFile>(content.texts.text));
 
             // A copy, because its scale changes while the game runs and the original is a file of the project.
             _panel = Instantiate(interfaceDocument.panelSettings);
             interfaceDocument.panelSettings = _panel;
-            _menus = new GameMenus(interfaceDocument.rootVisualElement, _flow);
+            VisualElement document = interfaceDocument.rootVisualElement;
+            var faces = new PortraitLibrary(content.story);
+            _sound = new SoundscapePlayer(content.sounds, content.story, profile.Settings, view.transform);
+            _story = new StoryScreens(document, _flow, content.story, faces, _sound, gameObject);
+            _menus = new GameMenus(document, _flow, faces, content.story.map);
             _input = new DeviceInput(_session, _screen, _menus.Covers);
             _input.CommandRaised += _flow.Command;
-            _sound = new SoundscapePlayer(content.sounds, profile.Settings, view.transform);
             _flow.ChooseLanguage(profile.Settings.language);
             FitScreen();
             _flow.OpenBackdrop();
@@ -91,6 +99,7 @@ namespace BlackHorizon.Game.Boot
             }
 
             _session.Update(input, dt);
+            _flow.Tell(dt);
             foreach (SessionEvent e in _events)
             {
                 _sound.Play(e);
@@ -100,10 +109,12 @@ namespace BlackHorizon.Game.Boot
 
             _events.Clear();
             _flow.Update(dt);
+            _story.Update(dt);
             _picture.Update(_flow.Flying, Time.unscaledDeltaTime);
+            _world.Covered = _story.Covered;
             _world.Prepare(_session, _picture.Level, _screen.Size, _picture.Scale, Time.timeAsDouble, dt, _flow.Screen == GameScreen.Loading);
             _world.Place(view);
-            _sound.Update(_session, _flow.InMenu, dt);
+            _sound.Update(_session, _flow.InMenu, _story.InScene, dt);
             _menus.Update();
             if (_flow.Screen == GameScreen.Loading)
             {
@@ -116,7 +127,7 @@ namespace BlackHorizon.Game.Boot
             if (!focused && _flow != null)
             {
                 _input.Release();
-                if (_flow.Flying)
+                if (_flow.Flying || _flow.Reading)
                 {
                     _flow.Pause();
                 }
@@ -135,6 +146,7 @@ namespace BlackHorizon.Game.Boot
         private void OnDestroy()
         {
             _input?.Dispose();
+            _story?.Dispose();
             _world?.Dispose();
             Destroy(_panel);
         }
@@ -146,7 +158,16 @@ namespace BlackHorizon.Game.Boot
                 _panel.scale = _screen.PixelsPerPoint;
                 _session.SetLayout(_screen.Layout);
                 _menus.SetLayout(_screen.Layout);
+                _story.SetLayout(_screen.Layout);
             }
+        }
+
+        // What is wrong with it is told here as well, but the tests find it earlier.
+        private static Screenplay ReadScreenplay(StorySet story)
+        {
+            Screenplay play = ScreenplayReader.Read(Array.ConvertAll(story.screenplay, f => f.name), Array.ConvertAll(story.screenplay, f => f.text), out string[] problems);
+            Array.ForEach(problems, Debug.LogError);
+            return play;
         }
 
         // The first pictures are drawn behind the loading screen, while the ground around the airfield is being built.
@@ -184,6 +205,9 @@ namespace BlackHorizon.Game.Boot
                 case SessionCue.AircraftHit: Device.Tap(TapWeight.Heavy, 1); break;
                 case SessionCue.FightersComing: Device.Tap(TapWeight.Medium, 0.8f); break;
                 case SessionCue.FlyBy: Device.Tap(TapWeight.Light, Mathf.Clamp01((float)e.loudness)); break;
+                case SessionCue.Photo: Device.Tap(TapWeight.Light, 0.7f); break;
+                case SessionCue.Vanished: Device.Tap(TapWeight.Medium, 0.7f); break;
+                case SessionCue.ParcelLanded: Device.Tap(TapWeight.Medium, 0.6f); break;
             }
         }
     }

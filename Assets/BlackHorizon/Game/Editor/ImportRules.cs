@@ -10,17 +10,20 @@ namespace BlackHorizon.Game.Editor
 {
     /// <summary>
     /// Import settings of the art and sound folders, written as code: a new or replaced file gets the right settings by itself. Aircraft
-    /// textures are recognised by the end of their names, all others by their whole name. Files that match nothing keep Unity's settings.
+    /// textures are recognised by the end of their names, faces and voices by their folders, all others by their whole name. Files that match
+    /// nothing keep Unity's settings.
     /// </summary>
     internal sealed class ImportRules : AssetPostprocessor
     {
         private const string Art = "Assets/BlackHorizon/Art/";
+        private const string Faces = Art + "Story/Faces/";
         private const string Sounds = "Assets/BlackHorizon/Audio/";
+        private const string Voices = Sounds + "Voices/";
         // The ground strips are this wide. Every iPhone that the game supports can load twice as much.
         private const int LargestTexture = 8192;
 
         /// <summary>Raise this when a rule changes, so that Unity imports everything again.</summary>
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         // --- Textures ------------------------------------------------------------------------------------------------------------
 
@@ -34,6 +37,8 @@ namespace BlackHorizon.Game.Editor
             string name = Path.GetFileNameWithoutExtension(assetPath);
             switch (name)
             {
+                case string _ when assetPath.StartsWith(Faces): SetCutOut(); break;
+                case "Map": SetTexture(true, 0, TextureImporterFormat.ASTC_6x6, TextureWrapMode.Clamp); break;
                 case "Ground_Color": SetTexture(true, 8, TextureImporterFormat.ASTC_6x6, TextureWrapMode.Repeat, TextureImporterShape.Texture2DArray, 8); break;
                 case "Ground_Detail": SetTexture(false, 4, TextureImporterFormat.ASTC_6x6, TextureWrapMode.Repeat, TextureImporterShape.Texture2DArray, 8); break;
                 case "Buildings_Color": SetTexture(true, 4, TextureImporterFormat.ASTC_5x5, TextureWrapMode.Repeat, TextureImporterShape.Texture2DArray, 16); break;
@@ -91,6 +96,28 @@ namespace BlackHorizon.Game.Editor
                 format = phoneFormat,
                 compressionQuality = 50,
             });
+        }
+
+        // A picture for the interface with a real alpha channel, always shown at about its own size.
+        private void SetCutOut()
+        {
+            SetTexture(true, 0, TextureImporterFormat.ASTC_6x6, TextureWrapMode.Clamp);
+            var importer = (TextureImporter)assetImporter;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+        }
+
+        // --- Films ---------------------------------------------------------------------------------------------------------------
+
+        // They are played as they are: H.264 is what every iPhone and every Mac or Windows computer plays by itself.
+        private void OnPreprocessAsset()
+        {
+            if (assetPath.StartsWith(Art) && assetImporter is VideoClipImporter importer)
+            {
+                importer.importAudio = false;
+                importer.sRGBClip = true;
+            }
         }
 
         // --- Models --------------------------------------------------------------------------------------------------------------
@@ -226,8 +253,23 @@ namespace BlackHorizon.Game.Editor
             }
 
             var importer = (AudioImporter)assetImporter;
-            bool music = assetPath.EndsWith(".ogg");
             importer.forceToMono = false;
+            if (assetPath.StartsWith(Voices))
+            {
+                // Up to eleven minutes of speech for each chapter. They stay packed, are read when the chapter begins, and start at any second.
+                importer.loadInBackground = true;
+                importer.defaultSampleSettings = new AudioImporterSampleSettings
+                {
+                    loadType = AudioClipLoadType.CompressedInMemory,
+                    compressionFormat = AudioCompressionFormat.Vorbis,
+                    quality = 0.6f,
+                    sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate,
+                    preloadAudioData = false,
+                };
+                return;
+            }
+
+            bool music = assetPath.EndsWith(".ogg");
             importer.loadInBackground = music;
             importer.defaultSampleSettings = new AudioImporterSampleSettings
             {

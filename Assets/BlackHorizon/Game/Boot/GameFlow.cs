@@ -16,8 +16,12 @@ namespace BlackHorizon.Game.Boot
         FreeFlight,
         Settings,
         Record,
+        /// <summary>The story, and everything one can look up in it.</summary>
+        Book,
         Credits,
         Flight,
+        /// <summary>A page of the story over the picture.</summary>
+        Scene,
         Paused,
         Landed,
         Lost,
@@ -25,8 +29,9 @@ namespace BlackHorizon.Game.Boot
     }
 
     /// <summary>
-    /// What the player sees and what happens next: from the menu into a flight, to its result, and back. Knows nothing about how the
-    /// screens look; <see cref="UI.GameMenus"/> shows the screen that is open and calls the methods here.
+    /// What the player sees and what happens next: from the menu into a flight, to its result, and back, or into the story, which then says
+    /// itself what comes next. Knows nothing about how the screens look; <see cref="UI.GameMenus"/> and <see cref="Telling.StoryScreens"/>
+    /// show what is open and call the methods here.
     /// </summary>
     internal sealed class GameFlow
     {
@@ -36,17 +41,22 @@ namespace BlackHorizon.Game.Boot
         private readonly Profile _profile;
         private readonly PictureQuality _picture;
         private readonly TextFile _texts;
+        private readonly Campaign _story;
+        private PageKind _page;
         private bool _settingsFromPause;
         private float _secondsToReport;
         private FlightPlan _plan = new FlightPlan { start = StartPoint.Runway, hour = 17, weather = WeatherKind.Clear };
 
-        public GameFlow(FlightSession session, Profile profile, PictureQuality picture, TextFile texts)
+        public GameFlow(FlightSession session, Campaign story, Profile profile, PictureQuality picture, TextFile texts)
         {
             _session = session;
+            _story = story;
             _profile = profile;
             _picture = picture;
             _texts = texts;
             _session.Difficulty = Settings.difficulty;
+            _story.Saved += Save;
+            _story.Narration.GoesOn = Settings.storyGoesOn;
         }
 
         /// <summary>The screen changed, or its content did.</summary>
@@ -62,6 +72,13 @@ namespace BlackHorizon.Game.Boot
         /// <summary>The flight being prepared or flown.</summary>
         public FlightPlan Plan => _plan;
         public FlightSession Session => _session;
+        public Campaign Story => _story;
+        /// <summary>A story is being told, whether one sees a page of it, a flight, or the pause card in front of them.</summary>
+        public bool Telling => _story.Page != PageKind.None;
+        /// <summary>The same without a menu in front of it.</summary>
+        public bool Reading => Telling && (Flying || Screen == GameScreen.Scene);
+        /// <summary>Every text in the language of the player.</summary>
+        public TextTable Texts { get; private set; } = TextTable.None;
         public GameSettings Settings => _profile.Settings;
         public PilotLog Log => _profile.Log;
 
@@ -74,15 +91,7 @@ namespace BlackHorizon.Game.Boot
             FrameAircraft();
         }
 
-        public void OpenMenu()
-        {
-            Save();
-            _settingsFromPause = false;
-            _secondsToReport = 0;
-            _plan.start = StartPoint.Runway;
-            ShowStart();
-            Show(GameScreen.Menu);
-        }
+        public void OpenMenu() => ComeBack(GameScreen.Menu);
 
         public void Open(GameScreen screen)
         {
@@ -138,8 +147,8 @@ namespace BlackHorizon.Game.Boot
 
         public void Resume()
         {
-            _session.SetPaused(false);
-            Show(GameScreen.Flight);
+            _session.SetPaused(Stands(_page));
+            Show(_page == PageKind.None || _page == PageKind.Flight ? GameScreen.Flight : GameScreen.Scene);
         }
 
         public void FlyAgain()
@@ -182,9 +191,10 @@ namespace BlackHorizon.Game.Boot
             {
                 switch (Screen)
                 {
+                    case GameScreen.Scene: Pause(); break;
                     case GameScreen.Paused: Resume(); break;
                     case GameScreen.Arranging: FinishArranging(); break;
-                    case GameScreen.FreeFlight: case GameScreen.Settings: case GameScreen.Record: case GameScreen.Credits: Back(); break;
+                    case GameScreen.FreeFlight: case GameScreen.Settings: case GameScreen.Record: case GameScreen.Book: case GameScreen.Credits: Back(); break;
                 }
             }
         }
@@ -194,7 +204,7 @@ namespace BlackHorizon.Game.Boot
             switch (e.cue)
             {
                 case SessionCue.PauseRequested when Flying: Pause(); break;
-                case SessionCue.Landed: _secondsToReport = SecondsToLandingReport; break;
+                case SessionCue.Landed when !Telling: _secondsToReport = SecondsToLandingReport; break;
                 case SessionCue.GuideStep when (GuideStep)(int)e.value == GuideStep.Finished:
                     Settings.firstFlightDone = true;
                     Save();
@@ -205,7 +215,8 @@ namespace BlackHorizon.Game.Boot
         /// <summary>Call once per frame.</summary>
         public void Update(float dt)
         {
-            if (!Flying)
+            // In the story a flight does not end with a card: it says itself what comes of it.
+            if (!Flying || Telling)
             {
                 return;
             }
@@ -231,6 +242,62 @@ namespace BlackHorizon.Game.Boot
                 }
             }
         }
+
+        // --- The story ---------------------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Lets the story go on, unless a menu lies in front of it. Call it once per frame, right after the session. When a page of another kind
+        /// comes, the screen changes with it.
+        /// </summary>
+        public void Tell(float dt)
+        {
+            if (!Telling || Reading)
+            {
+                _story.Update(dt);
+            }
+
+            PageKind page = _story.Page;
+            if (page == _page)
+            {
+                return;
+            }
+
+            _page = page;
+            if (page == PageKind.None)
+            {
+                ComeBack(GameScreen.Book);
+                return;
+            }
+
+            _session.SetPaused(Stands(page));
+            _session.HudVisible = page == PageKind.Flight;
+            Show(page == PageKind.Flight ? GameScreen.Flight : GameScreen.Scene);
+        }
+
+        /// <summary>These pages cover the picture, so nothing has to move behind them.</summary>
+        public static bool Covers(PageKind page) => page == PageKind.Title || page == PageKind.Card || page == PageKind.Report || page == PageKind.Fate || page == PageKind.End;
+
+        /// <summary>A scene in which nothing has to be decided or flown: whoever knows it may leave it out.</summary>
+        public bool MayHurry => _page == PageKind.Talk || _page == PageKind.Card || _page == PageKind.Meet || _page == PageKind.Learn || _page == PageKind.Watch;
+
+        /// <summary>From the pause card straight to the next decision, flight or chapter.</summary>
+        public void Hurry()
+        {
+            Resume();
+            _story.Hurry();
+        }
+
+        /// <summary>The player closes the book. The story stays where this scene or flight began.</summary>
+        public void LeaveStory() => _story.Leave();
+
+        public void LetStoryGoOn(bool byItself)
+        {
+            Settings.storyGoesOn = _story.Narration.GoesOn = byItself;
+            Save();
+        }
+
+        // Nothing flies on by itself into a mountain while somebody reads. A lost aircraft may fall.
+        private bool Stands(PageKind page) => Covers(page) || (page == PageKind.Failed && !_session.Lost);
 
         // --- Settings ----------------------------------------------------------------------------------------------------------
 
@@ -258,9 +325,9 @@ namespace BlackHorizon.Game.Boot
         public void ChooseLanguage(LanguageChoice choice)
         {
             Settings.language = choice;
-            var table = new TextTable(_texts, TextTable.Choose(choice, Application.systemLanguage.ToString()));
-            _session.Texts = table;
-            LanguageChanged?.Invoke(table);
+            Texts = new TextTable(_texts, TextTable.Choose(choice, Application.systemLanguage.ToString()));
+            _session.Texts = _story.Texts = Texts;
+            LanguageChanged?.Invoke(Texts);
         }
 
         public void Save()
@@ -290,6 +357,17 @@ namespace BlackHorizon.Game.Boot
             Show(GameScreen.Flight);
         }
 
+        // To a menu before the standing aircraft, with nothing left of the last flight.
+        private void ComeBack(GameScreen screen)
+        {
+            Save();
+            _settingsFromPause = false;
+            _secondsToReport = 0;
+            _plan.start = StartPoint.Runway;
+            ShowStart();
+            Show(screen);
+        }
+
         // The standing aircraft, or the place in the air where the flight will start.
         private void ShowStart()
         {
@@ -302,8 +380,8 @@ namespace BlackHorizon.Game.Boot
         private void Show(GameScreen screen)
         {
             Screen = screen;
-            // In flight the screen stays on without being touched.
-            UnityEngine.Device.Screen.sleepTimeout = Flying ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
+            // In flight and while somebody tells a story the screen stays on without being touched.
+            UnityEngine.Device.Screen.sleepTimeout = Flying || screen == GameScreen.Scene ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
             if (InMenu)
             {
                 FrameAircraft();
