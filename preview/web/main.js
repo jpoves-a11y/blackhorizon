@@ -460,7 +460,8 @@ function wire() {
 // --- Frames ----------------------------------------------------------------------------------------------------------------------
 
 const BUZZ = { click: 8, throttleGate: 12, throttleGateThrough: 22, gearLocked: 14, touchdown: 30, scrape: 40, crash: 180, partLost: 90, repaired: 14,
-  cannonShot: 6, missileAway: 24, bombAway: 18, flaresAway: 10, lockedOn: 10, targetDestroyed: 35, aircraftHit: 80, rearmed: 14, fightersComing: 30, flyBy: 12 };
+  cannonShot: 6, missileAway: 24, bombAway: 18, flaresAway: 10, lockedOn: 10, targetDestroyed: 35, aircraftHit: 80, rearmed: 14, fightersComing: 30, flyBy: 12,
+  photo: 10, vanished: 20, parcelLanded: 24 };
 
 function react(e) {
   sound.play(e);
@@ -602,6 +603,7 @@ async function boot(kept = {}) {
     } else {
       menu();
     }
+    sound.loadStory(files).catch(error => console.warn('The story has no sound:', error.message));
   } catch (error) {
     failed(error);
   }

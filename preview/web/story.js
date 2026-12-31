@@ -50,7 +50,7 @@ export class Story {
   constructor({ game, sound, faces, films, show, keep, goesOn, setGoesOn }) {
     Object.assign(this, { game, bridge: game.bridge, sound, faces, show, keep, goesOn, setGoesOn });
     this.stage = new Stage($('people'), faces);
-    this.films = new Films($('picture'), films);
+    this.films = new Films($('picture'), films, (name, loud) => sound.shot(name, loud));
     $('goeson').addEventListener('click', e => { e.stopPropagation(); this.setGoesOn(!this.goesOn()); this.#light(); });
     $('page').addEventListener('click', () => this.tap());
     $('scenemenu').addEventListener('click', e => { e.stopPropagation(); this.show('menu'); });
@@ -130,6 +130,7 @@ export class Story {
     this.#age += dt;
     this.films.update(dt);
     if (state[at] !== this.#kind || state[at + 1] !== this.#revision || !this.#page) this.#turn(JSON.parse(this.bridge.StoryPageJson()));
+    this.sound.setAir(this.films.air ?? this.#page.air);
     if (!this.on) return;
     const [, , share, dark, gauge, value, frozen, , letters, lips, voice, heard] = state.subarray(at, at + 12), hurry = document.querySelectorAll('#telling .hurry i');
     if (this.#typed) this.#write(letters);

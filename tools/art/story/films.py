@@ -5,7 +5,8 @@
     python3 tools/art/story/films.py <folder> pack [name ...]                            puts what has been drawn into the project
 
 A film first runs from its beginning to `loop`, and from there it goes round and round until the page is turned. Where nothing
-moves but steam, light or rain, the scene is measured once and only printed anew, so such a film takes a minute.
+moves but steam, light or rain, the scene is measured once and only printed anew, so such a film takes a minute. The films are
+silent: what is to be heard, and when, stands in sounds.py and is written into the list beside them.
 """
 
 import json
@@ -14,6 +15,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+import sounds
 
 HOME = Path(__file__).resolve().parents[3] / "Assets/BlackHorizon/Art/Story/Films"
 WIDE, HIGH, RATE = 1280, 576, 12
@@ -382,7 +385,7 @@ def pack(folder, names):
                         "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", "-movflags", "+faststart", str(HOME / f"{name}.mp4")], check=True)
         old[name] = dict(name=name, seconds=round(count / RATE, 4), loop=round(first / RATE, 4), stage=f["stage"])
         print(f"{name}: {count} pictures, {(HOME / f'{name}.mp4').stat().st_size // 1024} KB")
-    lines = ",\n".join("  " + json.dumps(old[n]) for n in sorted(old))
+    lines = ",\n".join("  " + json.dumps({**old[n], **sounds.heard(n, old[n]["seconds"])}) for n in sorted(old))
     index.write_text(f'{{ "wide": {WIDE}, "high": {HIGH}, "rate": {RATE}, "films": [\n{lines}\n] }}\n')
 
 

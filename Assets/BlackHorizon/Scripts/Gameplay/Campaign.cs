@@ -46,6 +46,7 @@ namespace BlackHorizon.Gameplay
         private double _clock;
         private string _music = "";
         private string _picture = "";
+        private string _air = "";
         private Voices _voices;
         private object _read;
         private Phrase _news;
@@ -149,6 +150,7 @@ namespace BlackHorizon.Gameplay
             _step = null;
             _music = "";
             _picture = "";
+            _air = "";
             _stage.Clear();
             Turn(PageKind.None);
         }
@@ -183,6 +185,7 @@ namespace BlackHorizon.Gameplay
             _where = null;
             _news = null;
             _picture = "";
+            _air = "";
             _stage.Clear();
         }
 
@@ -372,6 +375,13 @@ namespace BlackHorizon.Gameplay
             double hour = words.Length > 1 && double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double h) ? h : _session.Sky.Hour;
             WeatherKind weather = words.Length > 2 && Enum.TryParse(words[2], true, out WeatherKind w) ? w : WeatherKind.Clear;
             _session.ShowScene(shot, hour, weather);
+            _air = Air(hour, weather);
+        }
+
+        // Every scene is seen from outside: rain, crickets after dark, or nothing but the wind.
+        private static string Air(double hour, WeatherKind weather)
+        {
+            return weather == WeatherKind.Storm ? "AirRain" : hour < 6 || hour >= 20 ? "AirField" : "AirWind";
         }
 
         // Something that has to be written down, on the ground or in the air.
@@ -416,6 +426,7 @@ namespace BlackHorizon.Gameplay
         {
             _flight = flight;
             _picture = "";
+            _air = "";
             _stage.Clear();
             Write(flight.Label);
             _mission.Prepare(_teller, flight);
@@ -649,7 +660,7 @@ namespace BlackHorizon.Gameplay
             {
                 kind = (int)Page, music = _music, news = Text(_news), sounds = _sounds.ToArray(), where = Text(_where?.Text),
                 chapter = _chapter == null ? "" : Number(_chapter), title = Text(_chapter?.Title), when = Text(_chapter?.When),
-                picture = _picture, ahead = Ahead(),
+                picture = _picture, air = _air, ahead = Ahead(),
             };
             _sounds.Clear();
             switch (Page)

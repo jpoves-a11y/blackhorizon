@@ -12,8 +12,9 @@ const SHOTS = {
 };
 /** What a page of the story may ask for. */
 const PAGES = { title: 'PageTitle', card: 'PageCard', meet: 'PageMeet', proof: 'PageProof', remember: 'PageRemember', dark: 'PageDark' };
-/** The music of the story and how long one round of it is, seconds. A file has a little more at both ends, so that no decoder can leave a gap. */
-const SONGS = { calm: ['SongCalm', 1], dark: ['SongDark', 1], sad: ['SongSad', 1], hope: ['SongHope', 1] };
+/** The music of the story. */
+const SONGS = { calm: 'SongCalm', dark: 'SongDark', sad: 'SongSad', hope: 'SongHope' };
+/** A loop of the story has this much more of itself at both ends, seconds, so that no decoder can leave a gap. As in build.py. */
 const LEAD = 0.25;
 const RUN_UP = 2;               // Frames of a voice that a decoder needs before the first one that is right.
 const PACKS = 2;                // Chapters whose voices stay in memory.
@@ -39,20 +40,37 @@ export class Sound {
     this.data = {};
     this.buffers = {};
     this.packed = {};             // Music stays packed until it is wanted: all of it together would fill a phone.
+    this.rounds = {};             // How long one round of every loop of the story is, seconds.
+    this.playing = {};            // The loop on each channel.
     this.nextWhoop = 0;
     this.song = '';
+    this.air = '';
     this.voices = null;           // Where every line of the story is, and the files of the last chapters.
     this.packs = new Map();
     this.said = null;
   }
 
   async load(files) {
-    const names = [...new Set([...LOOPS, ...Object.values(SHOTS), ...Object.values(PAGES), 'Splash', 'PullUp'])], there = files.names('sound/');
+    const names = [...new Set([...LOOPS, ...Object.values(SHOTS), 'Splash', 'PullUp'])], there = files.names('sound/');
     await Promise.all([
       ...names.filter(n => there.has(n)).map(async n => { this.data[n] = await files.binary(`sound/${n}.wav`); }),
-      ...['Theme', ...Object.values(SONGS).map(s => s[0])].filter(n => there.has(n)).map(async n => { this.packed[n] = await files.binary(`sound/${n}.mp3`); }),
+      files.binary('sound/Theme.mp3').then(data => { this.packed.Theme = data; }),
     ]);
     this.loaded = true;
+  }
+
+  /** What only the story needs, once everything else is there: its music, its places and its single sounds. */
+  async loadStory(files) {
+    this.rounds = await files.json('sound/story/rounds.json');
+    await Promise.all([...files.names('sound/story/')].filter(n => n !== 'rounds').map(async n => {
+      this.packed[n] = await files.binary(`sound/story/${n}.mp3`);
+      if (n === SONGS[this.song] || n === this.air) this.#change();
+    }));
+  }
+
+  /** The original goes away while it is unpacked, so it gets a copy. */
+  #unpack(bytes) {
+    return new Promise((done, failed) => this.context.decodeAudioData(bytes.slice(0), done, failed)).catch(() => null);
   }
 
   /** Browsers only allow sound after a tap, and a phone takes it away again after a call or a look at another app. So this runs at every tap. */
@@ -78,7 +96,7 @@ export class Sound {
     this.music = bus();
     this.speech = bus();
     await Promise.all(Object.entries(this.data).map(async ([name, bytes]) => {
-      this.buffers[name] = await new Promise((done, failed) => c.decodeAudioData(bytes, done, failed)).catch(() => null);
+      this.buffers[name] = await this.#unpack(bytes);
     }));
     this.data = {};
     this.layers = LOOPS.map(name => {
@@ -148,13 +166,13 @@ export class Sound {
     }
     const c = this.context, mine = this.said = { source: null }, { frame, rate, bytes } = this.voices, from = Math.max(0, line.at - RUN_UP);
     this.#mix(0.08);
-    new Promise((done, failed) => c.decodeAudioData(pack.data.slice(from * bytes, (line.at + line.count + 1) * bytes), done, failed)).then(buffer => {
-      if (this.said !== mine) return;
+    this.#unpack(pack.data.slice(from * bytes, (line.at + line.count + 1) * bytes)).then(buffer => {
+      if (!buffer || this.said !== mine) return;
       mine.source = c.createBufferSource();
       mine.source.buffer = buffer;
       mine.source.connect(this.speech);
       mine.source.start(0, (line.at - from) * frame / rate + at);
-    }).catch(() => {});
+    });
     return true;
   }
 
@@ -169,25 +187,36 @@ export class Sound {
     this.#change();
   }
 
-  /** One piece at a time: the last one fades out while the next one begins. */
-  async #change() {
+  /** What the place sounds like in which the story is just now: rain, an old fridge, nothing. */
+  setAir(name) {
+    if (name === this.air) return;
+    this.air = name;
+    this.#change();
+  }
+
+  #change() {
     if (!this.layers) return;
-    const c = this.context, [name, round] = this.inMenu ? ['Theme', 0] : SONGS[this.song] ?? ['', 0], last = this.playing;
+    this.#round('music', this.inMenu ? 'Theme' : SONGS[this.song] ?? '', this.music, this.inMenu ? 0.8 : 0.3, 0.45);
+    this.#round('air', this.inMenu ? '' : this.air, this.effects, 0.25, 0.25);
+  }
+
+  /** One loop at a time on every channel: the last one fades out while the next one begins. */
+  async #round(channel, name, bus, rise, fall) {
+    const c = this.context, last = this.playing[channel];
     if (name === (last?.name ?? '')) return;
-    last?.gain.gain.setTargetAtTime(0, c.currentTime, 0.45);
-    last?.source?.stop(c.currentTime + 3);
-    this.playing = null;
+    last?.gain.gain.setTargetAtTime(0, c.currentTime, fall);
+    last?.source?.stop(c.currentTime + 6 * fall);
+    this.playing[channel] = null;
     if (!this.packed[name]) return;
-    const mine = this.playing = { name, gain: c.createGain(), source: null };
-    const buffer = await new Promise((done, failed) => c.decodeAudioData(this.packed[name].slice(0), done, failed)).catch(() => null);
-    if (!buffer || this.playing !== mine) return;
-    const source = mine.source = c.createBufferSource();
+    const mine = this.playing[channel] = { name, gain: c.createGain(), source: null }, buffer = await this.#unpack(this.packed[name]);
+    if (!buffer || this.playing[channel] !== mine) return;
+    const source = mine.source = c.createBufferSource(), round = this.rounds[name];
     source.buffer = buffer;
     source.loop = true;
     if (round) [source.loopStart, source.loopEnd] = [LEAD, LEAD + round];
     mine.gain.gain.value = 0;
-    mine.gain.gain.setTargetAtTime(1, c.currentTime, this.inMenu ? 0.8 : 0.3);
-    source.connect(mine.gain).connect(this.music);
+    mine.gain.gain.setTargetAtTime(1, c.currentTime, rise);
+    source.connect(mine.gain).connect(bus);
     source.start(0, round ? LEAD : 0);
   }
 
@@ -215,8 +244,11 @@ export class Sound {
     if (name) this.shot(name, loudness);
   }
 
-  shot(name, gain = 1) {
-    if (!this.layers || !this.buffers[name]) return;
+  /** One sound, once. Those of the story are unpacked when they are wanted for the first time. */
+  async shot(name, gain = 1) {
+    if (!this.layers) return;
+    if (!this.buffers[name] && this.packed[name]) this.buffers[name] = await this.#unpack(this.packed[name]);
+    if (!this.buffers[name]) return;
     const source = this.context.createBufferSource(), level = this.context.createGain();
     source.buffer = this.buffers[name];
     level.gain.value = gain;

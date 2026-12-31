@@ -25,6 +25,7 @@ ART = ROOT / "Assets/BlackHorizon/Art"
 DATA = ROOT / "Assets/BlackHorizon/Data"
 SHADERS = ROOT / "Assets/BlackHorizon/Shaders/Library"
 DIST = HERE / "dist"
+LEAD = 0.25                  # Seconds of a loop that are there twice. As in web/sound.js.
 
 
 def fresh(name):
@@ -163,6 +164,31 @@ def art():
         shutil.copy(f, folder / f.name)
     # Safari does not play Ogg Vorbis.
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(ART.parent / "Audio/Theme.ogg"), "-c:a", "libmp3lame", "-b:a", "128k", str(folder / "Theme.mp3")], check=True)
+    story_sounds(folder / "story")
+
+
+def story_sounds(folder):
+    """
+    Music, places and single sounds of the story. An encoder adds a little silence at both ends, and a loop would stumble over it: so a loop begins
+    and ends with a piece of itself, and the page is told how long one round really is.
+    """
+    import numpy as np
+    folder.mkdir()
+    rounds = {}
+    for f in sorted((ART.parent / "Audio/Story").iterdir()):
+        if f.suffix not in (".wav", ".ogg"):
+            continue
+        rate, channels = map(int, subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=sample_rate,channels", "-of", "csv=p=0", str(f)],
+                                                 check=True, capture_output=True, text=True).stdout.strip().split(","))
+        raw = ["-f", "f32le", "-ar", str(rate), "-ac", str(channels)]
+        a = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), *raw, "-"], check=True, capture_output=True).stdout, np.float32).reshape(-1, channels)
+        if f.suffix == ".ogg":
+            rounds[f.stem] = len(a) / rate
+            lead = int(LEAD * rate)
+            a = np.concatenate((a[-lead:], a, a[:lead]))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *raw, "-i", "-", "-c:a", "libmp3lame", "-b:a", "128k" if channels == 2 else "64k", "-map_metadata", "-1",
+                        str(folder / f"{f.stem}.mp3")], check=True, input=a.tobytes())
+    (folder / "rounds.json").write_text(json.dumps(rounds))
 
 
 def voices():

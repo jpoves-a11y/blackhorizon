@@ -3,7 +3,7 @@
 import * as G from './gl.js';
 
 /** These are only fetched once the story comes to them. */
-const LATER = /^(art\/faces|voices|films)\//;
+const LATER = /^(art\/faces|voices|films|sound\/story)\//;
 
 export class Files {
   constructor(sizes, onProgress) {

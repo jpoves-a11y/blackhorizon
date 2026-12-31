@@ -12,9 +12,23 @@ namespace BlackHorizon.Story
         public double loop;
         /// <summary>A place with nobody in it: whoever speaks stands in front of it. Without this it is shown alone.</summary>
         public bool stage;
+        /// <summary>What the place sounds like: a loop for as long as the film is to be seen.</summary>
+        public string air = "";
+        /// <summary>What is heard at one moment, in the order of the film. In the part that goes round it is heard in every round.</summary>
+        public FilmSound[] sounds = Array.Empty<FilmSound>();
     }
 
-    /// <summary>All films of the story. tools/art/story/films.py draws them and writes this list.</summary>
+    /// <summary>A match, a plate, a key.</summary>
+    [Serializable]
+    public sealed class FilmSound
+    {
+        /// <summary>Seconds from the beginning of the film.</summary>
+        public double at;
+        public string name = "";
+        public double loud = 1;
+    }
+
+    /// <summary>All films of the story. tools/art/story/films.py draws them and writes this list; what they sound like stands in sounds.py there.</summary>
     [Serializable]
     public sealed class FilmIndex
     {

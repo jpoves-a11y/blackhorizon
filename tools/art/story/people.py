@@ -400,7 +400,7 @@ class Layer:
 
     def __init__(self, name, rest, faces, color, material, bone=None, share=None, subdivide=0, follow=None, plain=False):
         self.name, self.rest, self.faces, self.color, self.material = name, np.asarray(rest, float), faces, color, material
-        self.bone, self.share, self.subdivide, self.follow, self.object, self.flat = bone, share, subdivide, follow, None, plain
+        self.bone, self.share, self.subdivide, self.follow, self.object, self.flat, self.shadow = bone, share, subdivide, follow, None, plain, True
 
 
 class Person:
@@ -1135,8 +1135,10 @@ class Person:
             to = self.body.head[self.body.index["neck01"]] + (0, -.050, -.004)
             q, r = ((v - c) @ turn.T * (.92, 1.0, 1.0) + to for v in (q, r))
         only = "spine01" if neck else "head"
-        self.add("headset", q, f, rgb(color), ("frame", METAL, dict(gloss=.25)), only=only)
-        self.add("cups", r, g, rgb(accent), ("frame", METAL, dict(gloss=.25)), only=only)
+        parts = [self.add("headset", q, f, rgb(color), ("frame", METAL, dict(gloss=.25)), only=only), self.add("cups", r, g, rgb(accent), ("frame", METAL, dict(gloss=.25)), only=only)]
+        if not neck:
+            for p in parts:                                    # the shadow of a cup would lie on the shoulder all by itself, like a hole
+                p.shadow = False
 
     def cap(self, color="#f1f0ea", band="#22262c", peak="#15171a", badge="#f08a4b", tilt=-6.0, soft=False):
         """A captain's cap, or with `soft` that of a fisherman."""
@@ -1284,6 +1286,7 @@ class Person:
             color = np.asarray(l.color)
             color = color[l.pick] if color.ndim == 2 and len(color) > len(l.pick) else color
             l.object = ink.mesh(l.name, l.rest, l.faces, color, ink.material(name, index, **how), smooth=not l.flat, subdivide=min(l.subdivide, FINEST))
+            l.object.visible_shadow = l.shadow
         for h in self.hairs:
             if "spot" in h:
                 k = h["steps"]

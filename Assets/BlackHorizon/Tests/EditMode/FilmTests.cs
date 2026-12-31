@@ -12,6 +12,8 @@ namespace BlackHorizon.Tests
     /// <summary>When a drawn film is shown instead of the place, how it ends, and that every film of the story is there.</summary>
     public sealed class FilmTests
     {
+        private const string Films = "Assets/BlackHorizon/Art/Story/Films";
+        private const string Sounds = "Assets/BlackHorizon/Audio/Story";
         private static readonly CalderCoast Terrain = new CalderCoast();
         private const string Story = @"
 person ada
@@ -157,9 +159,66 @@ _: Home.
         }
 
         [Test]
+        public void A_place_that_can_be_seen_sounds_like_its_weather_and_its_hour()
+        {
+            const string Places = @"
+shot far 1000,2000,300 0,0,30 40 2
+
+chapter first 1 1
+title: Outside
+= Fuera
+when: Now
+= Ahora
+scene hall
+look far 11 clear
+_: Noon.
+= Mediodía.
+look far 21.5 breezy
+_: Night.
+= Noche.
+look far 21.5 storm
+_: Rain.
+= Lluvia.
+flight hop
+start 0,-9000,900 90 700
+fly
+wait 2
+end
+";
+            Create();
+            _campaign = new Campaign(_session, ScreenplayReader.Read(new[] { "small" }, new[] { Places }, out _), new CampaignSave(), TestData.Texts("en"));
+            _campaign.Begin();
+            Assert.That(_campaign.Show().air, Is.Empty, "the title is only paper");
+            Assert.That(To("Noon.").air, Is.EqualTo("AirWind"));
+            Assert.That(To("Night.").air, Is.EqualTo("AirField"));
+            Assert.That(To("Rain.").air, Is.EqualTo("AirRain"));
+            Assert.That((Next().kind, _campaign.Show().air), Is.EqualTo(((int)PageKind.Flight, "")), "in flight one hears the aircraft");
+            foreach (string air in new[] { "AirWind", "AirField", "AirRain" })
+            {
+                Assert.That(File.Exists(Path.Combine(TestData.Root, Sounds, air + ".ogg")), air);
+            }
+        }
+
+        [Test]
+        public void Whatever_is_heard_in_a_film_is_there_and_comes_while_it_runs()
+        {
+            foreach (Film film in TestData.Read<FilmIndex>(File.ReadAllText(Path.Combine(TestData.Root, Films, "Films.json"))).films)
+            {
+                Assert.That(File.Exists(Path.Combine(TestData.Root, Sounds, film.air + ".ogg")), $"{film.name}: {film.air}");
+                Assert.That(film.sounds.Select(s => s.at), Is.Ordered, film.name);
+                foreach (FilmSound sound in film.sounds)
+                {
+                    Assert.That(File.Exists(Path.Combine(TestData.Root, Sounds, sound.name + ".wav")), $"{film.name}: {sound.name}");
+                    Assert.That(sound.at, Is.InRange(0, film.seconds - 0.05), $"{film.name}: {sound.name}");
+                    Assert.That(sound.loud, Is.InRange(0.1, 1), $"{film.name}: {sound.name}");
+                }
+            }
+        }
+
+        [Test]
         public void Every_film_of_the_story_is_there_and_every_one_that_is_there_is_shown()
         {
-            string folder = Path.Combine(TestData.Root, "Assets/BlackHorizon/Art/Story/Films");
+            string folder = Path.Combine(TestData.Root, Films);
             FilmIndex films = TestData.Read<FilmIndex>(File.ReadAllText(Path.Combine(folder, "Films.json")));
             string[] there = films.films.Select(f => f.name).ToArray();
             string[] shown = ScreenplayTests.Load().Steps.Where(s => (s.Kind == StepKind.Picture || s.Kind == StepKind.Watch) && s.Words[0] != "off").Select(s => s.Words[0]).Distinct().ToArray();

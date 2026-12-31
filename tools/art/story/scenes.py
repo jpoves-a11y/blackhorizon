@@ -276,11 +276,13 @@ def plate(s):
         meal.place(dish)
         held = dish - (0, 0, .016 * ease(t, 1.7, 1.95))        # her thumb lies on the rim, the fingers are under it
         b = swing(t, 3, (.6, 1, 0))
-        me = (.575 + .045 * go, -.415 - .085 * go)
+        me = (.575 + .150 * go, -.415 - .085 * go)
         put = lambda: Act(p, mood("neighbour", "warm", blink=blink(t, 1.2, 3.7))).stand(me, 212 + 4 * go, floor=-.18).lean(22 + 22 * into * (1 - .85 * go) + b, side=5 * (1 - go))
         a = put().dish("L", held, rim, gap=.009 + .022 * round(10 * ease(t, 1.7, 1.95)) / 10, elbow=(.7, -.6, .1))
         if go > 0:                                              # then she lets her arms hang, and looks at it
-            a.hang("R").mix(put().hang("L", out=.03, ahead=.10).hang("R"), go)
+            a.hang("R").mix(put().hang("L", out=.03, ahead=.06).hang("R"), go)
+            w, e = a.reach["L"]
+            a.reach["L"] = (w + np.array((.05, 0, .15)) * np.sin(np.pi * go), e)              # out of the oven first, then down beside its door
         a.look(dish + (0, 0, .02), eyes=.35).do()
         flicker = 1 + swing(t, 1.5, (.05, 1, .2), (.03, 2, .6))
         s.others[warm][3] = 3.4 * flicker

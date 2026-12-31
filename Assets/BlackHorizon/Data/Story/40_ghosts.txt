@@ -300,23 +300,23 @@ picture radio
 _: The far shore is broadcasting a concert. Noor has found it on the old set.
 = La otra orilla retransmite un concierto. Noor lo ha encontrado en la radio vieja.
 if silent.saved
-music hope
 news: The orchestra thanks some aircraft whose names it unfortunately could not hear.
 = La orquesta da las gracias a unos aviones cuyos nombres, por desgracia, no pudo oír.
 _: They are playing something slow. Mercer says nothing for eleven minutes. Ruth lets the potatoes burn.
 = Tocan algo lento. Mercer no dice nada en once minutos. A Ruth se le queman las patatas.
 picture kitchen
+music hope
 slate: There's no piano in it.
 = No lleva piano.
 noor, sad: They haven't had one since the winter of 2031.
 = No tienen piano desde el invierno de 2031.
 else
-music sad
 _: They have not asked anybody to stand in. Where the second horn should come, there is nothing. Then the others go on.
 = No han buscado sustitutos. Donde tendría que entrar la segunda trompa no hay nada. Luego los demás siguen.
 _: It happens five times. Nobody in the kitchen moves.
 = Pasa cinco veces. En la cocina no se mueve nadie.
 picture kitchen
+music sad
 slate, sad: Number nineteen.
 = Número diecinueve.
 _: She does not say how it goes on.

@@ -160,7 +160,7 @@ LOOKS = {
         side="aeris", man=1, age=27, muscle=.6, weight=.42, height=.65, seed=111, shape=dict(REED, **{"mouth/mouth-angles-up": .3}),
         skin="#e0ab8a", lips="#ad7466", iris="#7fa3b8", brow="#3c2d25", blush=.35, sockets=.3, stubble=.18,
         brows=dict(thick=1.15, arch=.95),
-        hair=dict(kind="part0.030", color="#49352a", length=.056, cut=sides(1.0, .30, .4), count=15000, lift=.45, volume=(.002, .010), weight=.2, clump=.6, clumps=220, wild=.10),
+        hair=dict(kind="part0.030", color="#49352a", length=.056, cut=sides(1.0, .20, .3), count=15000, lift=.34, volume=(.002, .006), weight=.55, clump=.6, clumps=220, wild=.08),
         wears=[("suit", dict(color="#65808e", seed=39)), ("collar", dict(kind="fold", color="#7690a0", gap=50, high=.24)), ("zip", dict(top=1.428)),
                ("patch", dict(x=.098, z=1.335, color="#8fd6e8", inner="#1d2830")), ("line", dict(xz=[(-.068, 1.330), (-.114, 1.328)], width=.016, color="#d5dde1"))]),
 

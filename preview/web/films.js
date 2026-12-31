@@ -16,10 +16,15 @@ export class Films {
   #held = false;
   #asleep = 0;
   #free = false;
+  #heard = -1;
 
-  /** `box` is where they are to be seen, `index` says how long they are and where they go round. */
-  constructor(box, index) {
+  /**
+   * `box` is where they are to be seen, `index` says how long they are, where they go round and what they sound like, and `play(name, loudness)`
+   * lets one of these sounds be heard. The films themselves are silent: so they may begin without a tap.
+   */
+  constructor(box, index, play) {
     this.rate = index.rate;
+    this.play = play;
     this.index = new Map(index.films.map(f => [f.name, f]));
     // Two of them, so that one film can fade into the next, and always the same two: see free().
     this.#videos = [0, 1].map(() => {
@@ -41,6 +46,8 @@ export class Films {
 
   /** The film that is to be seen, even if it is still on its way. */
   get name() { return this.#film?.name ?? ''; }
+  /** What the place sounds like, or null where there is no film. */
+  get air() { return this.#film ? this.#film.air : null; }
   /** Nothing of the live view can be seen any more. */
   get full() { return this.#seen > FADE; }
   /** What the page has to leave room for: nothing, a film "behind" the people, or one that tells something itself and is "alone". */
@@ -84,6 +91,7 @@ export class Films {
     if (name === this.name) return;
     const film = this.#film = this.index.get(name) ?? null;
     this.#age = this.#seen = 0;
+    this.#heard = -1;
     if (!film) return this.#clear();
     const kept = this.#fetch(name);
     kept.ready.then(() => {
@@ -139,6 +147,15 @@ export class Films {
     this.wake();
   }
 
+  // Everything between the last moment and this one. When the film has gone round, that is its end and the beginning of the part that goes round.
+  #hear(now) {
+    const before = this.#heard, { sounds, loop } = this.#film;
+    this.#heard = now;
+    for (const { at, name, loud } of sounds) {
+      if (now >= before ? at > before && at <= now : at > before || (at >= loop && at <= now)) this.play(name, loud);
+    }
+  }
+
   /** A phone that saves power only lets a film begin after a tap. What has begun once in that way may go on with other films. */
   free() {
     if (this.#free) return;
@@ -169,6 +186,7 @@ export class Films {
     if (!this.#seen) return;
     this.#seen += dt;
     const video = this.#now;
+    this.#hear(video.currentTime);
     if (video.currentTime > this.#film.seconds - 0.03) this.#round();
     // Something has stopped it, such as a look at another app. Ask again, but not in every frame.
     this.#asleep = video.paused ? this.#asleep + dt : 0;

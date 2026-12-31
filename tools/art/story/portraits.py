@@ -36,6 +36,7 @@ MOODS = {
 # The mood that a person has when nothing else is said about it.
 REST = {"mercer": dict(smile=.18), "reave": dict(smile=.30, **{"raise": .1}), "voss": dict(frown=.15), "sokolov": dict(frown=.10), "vesna": {"raise.L": .25, "frown": .15}, "kessler": {"raise.R": .35, "smile": .10},
         "ruth": {"raise.L": .3, "squint": .15}, "slate": dict(squint=.2), "cross": {"raise.R": .15}, "brandt": dict(smile=.15), "boy": dict(wide=.3)}
+GAP = 10                                # what lies around a mouth on the sheet belongs to it as well: otherwise its neighbours bleed into it when the sheet is squeezed
 LOOKS = [(1.0, (-9, 0)), (0.45, (-9, -2)), (None, (17, -3))]            # shut, half shut, looking away
 masked = lambda who: who.startswith("you_") or who == "reed_mask"
 
@@ -123,8 +124,9 @@ def sheet(who, folder):
     if masked(who):
         ink.save(folder / f"{who}.png", *[(a := s.draw())[..., :3], a[..., 3]])
         return dict(id=who, wide=WIDE, high=HIGH, moods=1, mouth=[], eyes=[], mouths=[], looks=[])
-    mouth, eyes = s.windows()
+    mouth, eyes = ((l - GAP, t - GAP, r + GAP, b + GAP) for l, t, r, b in s.windows())
     size = lambda w: (w[2] - w[0], w[3] - w[1])
+    inside = lambda w: [w[0] + GAP, w[1] + GAP, w[2] - w[0] - 2 * GAP, w[3] - w[1] - 2 * GAP]
     many = WIDE // size(mouth)[0]
     rows = -(-len(MOUTHS) // many)
     wide = WIDE // size(eyes)[0]
@@ -136,14 +138,14 @@ def sheet(who, folder):
         for k, letter in enumerate(MOUTHS):
             x, y = m * WIDE + k % many * size(mouth)[0], HIGH + k // many * size(mouth)[1]
             out[y:y + size(mouth)[1], x:x + size(mouth)[0]] = s.draw(mood, letter, border=mouth)
-            mouths += [x, y]
+            mouths += [x + GAP, y + GAP]
         for k, (shut, gaze) in enumerate(LOOKS):
             x, y = m * WIDE + k % wide * size(eyes)[0], HIGH + rows * size(mouth)[1] + k // wide * size(eyes)[1]
             out[y:y + size(eyes)[1], x:x + size(eyes)[0]] = s.draw(mood, "x", shut, gaze, border=eyes)
-            looks += [x, y]
+            looks += [x + GAP, y + GAP]
     ink.save(folder / f"{who}.png", out[..., :3], out[..., 3])
     print(f"{who}: {out.shape[1]} x {out.shape[0]} in {time.time() - start:.0f} s", flush=True)
-    return dict(id=who, wide=WIDE, high=HIGH, moods=len(MOODS), mouth=[mouth[0], mouth[1], *size(mouth)], eyes=[eyes[0], eyes[1], *size(eyes)], mouths=mouths, looks=looks)
+    return dict(id=who, wide=WIDE, high=HIGH, moods=len(MOODS), mouth=inside(mouth), eyes=inside(eyes), mouths=mouths, looks=looks)
 
 
 def few_colours(rgba, count=256, rounds=14, seed=5):
