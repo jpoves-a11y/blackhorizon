@@ -23,10 +23,8 @@ namespace BlackHorizon.Game.Telling
         private readonly PortraitLibrary _faces;
         private readonly Texture2D _map;
         private readonly VisualElement _page;
-        /// <summary>What reaches the edge of the screen: shades and colours.</summary>
+        /// <summary>What reaches the edge of the screen: shades, colours and people.</summary>
         private readonly VisualElement _ground = Make.Box("cover");
-        /// <summary>People stand on the lower edge, but clear of the notch.</summary>
-        private readonly VisualElement _stand = Make.Box("cover");
         /// <summary>Whatever has to be read keeps clear of everything.</summary>
         private readonly VisualElement _room = Make.Box("cover");
         private VisualElement _words;
@@ -35,6 +33,8 @@ namespace BlackHorizon.Game.Telling
         private int _letters;
         private VisualElement _arrow;
         private VisualElement _hurry;
+        private Facet _colour;
+        private MapView _chart;
         private PortraitView _face;
         private bool _speaks;
         private string _key = "";
@@ -49,7 +49,6 @@ namespace BlackHorizon.Game.Telling
             _faces = faces;
             _map = map;
             page.Add(_ground);
-            page.Add(_stand);
             page.Add(_room);
             page.RegisterCallback<ClickEvent>(e =>
             {
@@ -97,15 +96,11 @@ namespace BlackHorizon.Game.Telling
             _size = size;
             _left = (float)insets.insetLeft / scale;
             float right = (float)insets.insetRight / scale;
-            foreach (VisualElement part in new[] { _stand, _room })
-            {
-                part.style.left = _left;
-                part.style.right = right;
-            }
-
+            _room.style.left = _left;
+            _room.style.right = right;
             _room.style.top = (float)insets.insetTop / scale;
             _room.style.bottom = (float)insets.insetBottom / scale;
-            PlaceWords();
+            Arrange();
         }
 
         /// <summary>Shows a page, in the manner of <paramref name="look"/>. In flight that is nothing, or the introduction of somebody.</summary>
@@ -124,8 +119,9 @@ namespace BlackHorizon.Game.Telling
             _age = 0;
             _line = null;
             _arrow = _hurry = _words = null;
+            _colour = null;
+            _chart = null;
             _ground.Clear();
-            _stand.Clear();
             _room.Clear();
             Make.Show(_page, look != PageKind.None);
             Side(_page, p.side);
@@ -145,12 +141,12 @@ namespace BlackHorizon.Game.Telling
                 case PageKind.Watch: _ground.Add(new Shade(true, (0, 0.5f), (0.13f, 0), (1, 0))); break;
             }
 
-            if (_face != null && _face.parent != _stand)
+            if (_face != null && _face.parent != _ground)
             {
                 _face = null;
             }
 
-            PlaceWords();
+            Arrange();
             if (look != PageKind.None)
             {
                 // Where a keyboard or a game controller goes on. Nobody should decide something by going on.
@@ -244,7 +240,7 @@ namespace BlackHorizon.Game.Telling
 
         private void Choice(StoryPage p)
         {
-            _ground.Add(new Shade(true, (0, 0.15f), (0.4f, 0.6f), (1, 0.9f)));
+            _ground.Add(new Shade(true, (0, 0.66f), (0.14f, 0.3f), (0.4f, 0.6f), (1, 0.9f)));
             Make.Fill(_room, "", Make.Text("where", p.where));
             VisualElement answers = Answers(p, Choose, out _hurry);
             Fill("question", Make.Text("question-text", p.text), answers);
@@ -261,7 +257,8 @@ namespace BlackHorizon.Game.Telling
         private void Meet(StoryPage p)
         {
             _ground.Add(new Shade(false, (0, 0.2f), (0.3f, 0.2f), (0.52f, 0.86f), (1, 0.86f)));
-            _ground.Add(new Facet("cover colour", Vector2.zero, new Vector2(0.47f, 0), new Vector2(0.35f, 1), Vector2.up));
+            _colour = new Facet("cover colour");
+            _ground.Add(_colour);
             Face(p, false);
             Fill("words", Heading(p.name.ToUpperInvariant()), Make.Text("call", p.call.Length > 0 ? "“" + p.call + "”" : ""), Make.Text("role", p.role), Make.Text("says", p.text));
             More();
@@ -276,7 +273,8 @@ namespace BlackHorizon.Game.Telling
         private void Brief(StoryPage p)
         {
             Cinema(p.title);
-            _room.Add(new MapView(_map, p.start, p.marks, p.route));
+            _chart = new MapView(_map, p.start, p.marks, p.route);
+            _room.Add(_chart);
             Face(p, true);
             Fill("words", Speaker(p), Line(p.text));
             if (p.last)
@@ -313,7 +311,7 @@ namespace BlackHorizon.Game.Telling
         // A dark bar above, with the place in it, and night from below, where the words are.
         private void Cinema(string where)
         {
-            VisualElement bar = Make.Box("bar not-alone");
+            VisualElement bar = Make.Box("scene-band not-alone");
             bar.style.height = Bar;
             _ground.Add(bar);
             _ground.Add(Make.Fill(new Shade(true, (0, 0), (0.53f, 0), (0.76f, 0.72f), (1, 0.92f)), "not-alone"));
@@ -357,31 +355,54 @@ namespace BlackHorizon.Game.Telling
                 return;
             }
 
-            if (_face?.Name != p.portrait)
+            if (_face?.Name != p.portrait || _face.Edge != null)
             {
                 _face = _faces.Create(p.portrait, p.face, false);
             }
 
             _face.Mood = p.face;
             _speaks = speaks;
-            _stand.Add(_face);
+            _ground.Add(_face);
         }
 
-        // Beside a picture that is as wide as it is high, and so depends on the shape of the screen.
-        private void PlaceWords()
+        // Pictures of people reach the edge of the screen, under the notch as well: their shoulders end there. How wide they are depends on how
+        // high they are, so what stands beside them depends on the shape of the screen.
+        private void Arrange()
         {
-            if (_words == null)
+            float part = 0.01f * _size.y;
+            if (_chart != null)
             {
-                return;
+                _chart.style.width = 72 * part;
+                _chart.style.height = 48 * part;
             }
 
             if (Look == PageKind.Meet)
             {
+                // On a screen that is not wide they are smaller, so that there is room for the name.
+                part = Mathf.Min(part, 0.0047f * _size.x);
+                var above = new Vector2(70 * part + 0.12f * _size.x, 0);
+                var below = new Vector2(70 * part, _size.y);
+                _colour.Reshape(Vector2.zero, above / _size, below / _size, Vector2.up);
                 _words.style.left = 0.47f * _size.x - _left;
+                PlaceFace(-2 * part, 98 * part);
+                if (_face != null)
+                {
+                    _face.Edge = (above, below);
+                }
             }
             else if (_face != null && (Look == PageKind.Brief || Look == PageKind.Fate))
             {
-                _words.style.left = 0.69f * _size.y + 0.035f * _size.x;
+                PlaceFace(-4 * part, 86 * part);
+                _words.style.left = 69 * part + 0.035f * _size.x - _left;
+            }
+        }
+
+        private void PlaceFace(float left, float height)
+        {
+            if (_face != null)
+            {
+                _face.style.left = left;
+                _face.style.height = height;
             }
         }
     }

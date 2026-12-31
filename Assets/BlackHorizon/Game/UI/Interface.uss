@@ -499,16 +499,17 @@
     opacity: 1;
 }
 
+/* They reach the edge of the screen, under the notch as well, because their shoulders are cut there. */
 .portrait {
     position: absolute;
-    left: -2%;
+    left: -2.4%;
     bottom: 0;
     height: 98%;
 }
 
 .portrait.right {
     left: auto;
-    right: -2%;
+    right: -2.4%;
 }
 
 /* A film that tells something itself: nobody stands in front of it, and what is said lies under it as in a cinema. */
@@ -555,7 +556,7 @@
     justify-content: center;
 }
 
-.bar {
+.scene-band {
     position: absolute;
     left: 0;
     right: 0;
@@ -696,10 +697,6 @@
     color: var(--side);
 }
 
-.page-meet .portrait {
-    left: 1%;
-}
-
 .interface .page-meet .words {
     right: 5%;
     top: 0;
@@ -825,11 +822,6 @@
 }
 
 /* Before a flight. */
-.page-brief .portrait, .page-fate .portrait {
-    left: 1%;
-    height: 86%;
-}
-
 .page-brief .words {
     right: 7%;
 }
@@ -844,7 +836,6 @@
     position: absolute;
     right: 4%;
     top: 10%;
-    height: 48%;
 }
 
 .interface .chart-name {
@@ -1140,6 +1131,7 @@
 
 .interface .scene-bar Button {
     min-height: 0;
+    justify-content: center;
     padding: 0 14px 12px 14px;
     font-size: 16px;
     color: var(--soft);
@@ -1191,6 +1183,7 @@
 }
 
 .book-body {
+    margin-top: 6px;
     flex-grow: 1;
     flex-shrink: 1;
     flex-direction: row;
@@ -1221,7 +1214,7 @@
 }
 
 .interface .book .chart {
-    height: 160px;
+    height: 138px;
     margin-bottom: 11px;
 }
 

@@ -151,8 +151,9 @@ dd { text-align: right; font-weight: 500; }
 .face { transform-origin: 50% 100%; }
 canvas.face { opacity: 0; transition: opacity .2s; }
 canvas.face.there { opacity: 1; }
-#people .face { position: absolute; bottom: 0; left: calc(var(--l) - 2cqw); height: 98cqh; transition: opacity .24s, filter .24s, translate .24s; animation: enter .26s ease-out; }
-#people .face.right { left: auto; right: calc(var(--r) - 2cqw); animation-name: enterright; }
+/* They reach the edge of the screen, under the notch as well, because their shoulders are cut there. */
+#people .face { position: absolute; bottom: 0; left: -5cqh; height: 98cqh; transition: opacity .24s, filter .24s, translate .24s; animation: enter .26s ease-out; }
+#people .face.right { left: auto; right: -5cqh; animation-name: enterright; }
 #people .face.quiet { filter: brightness(.46) saturate(.8); }
 #people .face.gone { opacity: 0; translate: -3cqw 0; }
 #people .face.right.gone { translate: 3cqw 0; }
@@ -162,9 +163,9 @@ canvas.face.there { opacity: 1; }
 #page { inset: 0; pointer-events: auto; cursor: pointer; overflow: hidden; }
 #page > * { position: absolute; }
 #page .where { left: calc(var(--l) + 4cqw); top: var(--t); height: var(--bar); display: flex; align-items: center; font-weight: 500; font-size: .86em; letter-spacing: .02em; color: var(--ink); }
-#page .face { left: calc(var(--l) + 1cqw); bottom: 0; height: 86cqh; pointer-events: none; }
+#page .face { position: absolute; left: -4cqh; bottom: 0; height: 86cqh; pointer-events: none; }
 #page .words { left: calc(var(--l) + 15cqw); right: calc(var(--r) + 15cqw); bottom: calc(var(--b) + 5cqh); min-height: 27cqh; }
-#page .face ~ .words { left: calc(var(--l) + 3.5cqw + 69cqh); right: calc(var(--r) + 7cqw); }
+#page .face ~ .words { left: calc(3.5cqw + 69cqh); right: calc(var(--r) + 7cqw); }
 #page .name { font: 600 1.5em/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--side); margin-bottom: .22em; }
 #page .name i { font: 400 .62em/1 Barlow, sans-serif; color: var(--soft); margin-left: .7em; }
 #page .line { font-size: 1.2em; }
@@ -188,7 +189,7 @@ canvas.face.there { opacity: 1; }
 
 #page .question { left: 50%; bottom: calc(var(--b) + 5cqh); transform: translateX(-50%); width: min(82cqw, 40em); }
 #page .question > p { font-size: 1.2em; font-weight: 500; text-align: center; margin-bottom: .7em; text-wrap: balance; }
-#page[data-kind=choice] { cursor: default; background: linear-gradient(0deg, rgb(var(--night) / .9), rgb(var(--night) / .6) 60%, rgb(var(--night) / .15)); }
+#page[data-kind=choice] { cursor: default; background: linear-gradient(180deg, rgb(var(--night) / .6), rgb(var(--night) / 0) calc(var(--t) + var(--bar) * 1.5)), linear-gradient(0deg, rgb(var(--night) / .9), rgb(var(--night) / .6) 60%, rgb(var(--night) / .15)); }
 .answers { display: grid; gap: .4em; }
 .answers.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .answers button { padding: .5em 1em .55em; line-height: 1.22; background: rgb(242 240 234 / .12); border-left: 3px solid var(--pulp); border-radius: 0 3px 3px 0; }
@@ -203,9 +204,10 @@ canvas.face.there { opacity: 1; }
 
 /* The picture stands still, and somebody has a name. */
 #page[data-kind=meet] { background: linear-gradient(90deg, rgb(var(--night) / .2) 30%, rgb(var(--night) / .86) 52%); }
-#page .colour { inset: 0; background: var(--side); clip-path: polygon(0 0, 47% 0, 35% 100%, 0 100%); animation: come .22s ease-out; }
-#page[data-kind=meet] .face { left: calc(var(--l) + 1cqw); height: 98cqh; animation: enter .32s ease-out; }
-#page[data-kind=meet] .words, #page[data-kind=meet] .face ~ .words { left: 47cqw; right: calc(var(--r) + 5cqw); bottom: auto; top: 50%; transform: translateY(-50%); min-height: 0; }
+/* How wide somebody is depends on how high they are. On a screen that is not wide they are smaller, so that there is room for the name. */
+#page .colour { --part: min(1cqh, .47cqw); inset: 0; background: var(--side); clip-path: polygon(0 0, calc(70 * var(--part) + 12cqw) 0, calc(70 * var(--part)) 100%, 0 100%); animation: come .22s ease-out; }
+#page .colour .face { left: calc(-2 * var(--part)); height: calc(98 * var(--part)); animation: enter .32s ease-out; }
+#page[data-kind=meet] .words { left: 47cqw; right: calc(var(--r) + 5cqw); bottom: auto; top: 50%; transform: translateY(-50%); min-height: 0; }
 #page[data-kind=meet] h2 { font-size: clamp(38px, 15.5cqh, 100px); line-height: .9; text-transform: uppercase; }
 #page .call { font: 600 1.9em/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: var(--side); margin-top: .25em; }
 #page .call::before { content: "“"; }

@@ -231,7 +231,7 @@ export class Story {
   }
 
   #meet(p) {
-    return [el('div', 'colour'), this.#face(p, false), el('div', 'words', el('h2', '', p.name), p.call && el('p', 'call', p.call), p.role && el('p', 'role', p.role), el('p', 'says', p.text)),
+    return [el('div', 'colour', this.#face(p, false, true)), el('div', 'words', el('h2', '', p.name), p.call && el('p', 'call', p.call), p.role && el('p', 'role', p.role), el('p', 'says', p.text)),
       this.#more()];
   }
 
@@ -264,9 +264,9 @@ export class Story {
   #more() { return el('i', 'more'); }
 
   /** Somebody who is alone on a page. The picture goes on moving from one page to the next. */
-  #face({ portrait, face }, speaks) {
+  #face({ portrait, face }, speaks, whole = false) {
     if (!this.faces.has(portrait)) return '';
-    if (this.#single?.name !== portrait) this.#single = new Portrait(this.faces, portrait, face);
+    if (this.#single?.name !== portrait || this.#single.whole !== whole) this.#single = new Portrait(this.faces, portrait, face, false, whole);
     Object.assign(this.#single, { mood: face, speaks });
     return this.#single.canvas;
   }

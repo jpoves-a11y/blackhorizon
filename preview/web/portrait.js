@@ -6,6 +6,7 @@ const SHUT = 0, HALF = 1, AWAY = 2;
 const BLEND = 0.16;             // Seconds from one mood to the next.
 const KEEP = 4;                 // Sheets in memory. Each of them is as large as a whole screen.
 const LEAVES = 260;             // Milliseconds in which somebody goes, as in style.css.
+const SOFT = 0.07;              // Share of the width on which each side fades away: that is where the shoulders are cut.
 
 const between = (low, high) => low + Math.random() * (high - low);
 
@@ -64,9 +65,9 @@ export class Portrait {
   #talk = 0;
   #size = 1;
 
-  /** `right`: they stand on the right side and look to the left. */
-  constructor(faces, name, mood = 0, right = false) {
-    Object.assign(this, { faces, name, right, shape: faces.shapes.get(name) });
+  /** `right`: they stand on the right side and look to the left. `whole`: the sides do not fade away, because something else cuts them off. */
+  constructor(faces, name, mood = 0, right = false, whole = false) {
+    Object.assign(this, { faces, name, right, whole, shape: faces.shapes.get(name) });
     this.#mood = this.#before = this.#known(mood);
     this.canvas = Object.assign(document.createElement('canvas'), { width: faces.wide, height: faces.high, className: 'face' });
     this.canvas.setAttribute('aria-hidden', 'true');
@@ -110,6 +111,20 @@ export class Portrait {
     } else {
       this.#paint(c, this.#mood, mouth, eyes);
     }
+    if (!this.whole) this.#soften(c);
+  }
+
+  #soften(c) {
+    const { wide, high } = this.faces, side = SOFT * wide;
+    c.globalCompositeOperation = 'destination-out';
+    for (const [from, to] of [[0, side], [wide, wide - side]]) {
+      const away = c.createLinearGradient(from, 0, to, 0);
+      away.addColorStop(0, '#000');
+      away.addColorStop(1, '#0000');
+      c.fillStyle = away;
+      c.fillRect(Math.min(from, to), 0, side, high);
+    }
+    c.globalCompositeOperation = 'source-over';
   }
 
   // They breathe, and whoever speaks moves the head with it. A helmet hides the rest, so it has to nod more.

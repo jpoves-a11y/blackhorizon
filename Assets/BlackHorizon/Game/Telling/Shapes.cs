@@ -121,14 +121,20 @@ namespace BlackHorizon.Game.Telling
     /// <summary>A surface with straight edges in the colour of its text. Corners are shares of its width and height, clockwise.</summary>
     internal sealed class Facet : VisualElement
     {
-        private readonly Vector2[] _corners;
+        private Vector2[] _corners;
 
         public Facet(string look, params Vector2[] corners)
         {
             _corners = corners;
             pickingMode = PickingMode.Ignore;
-            AddToClassList(look);
+            Make.Fill(this, look);
             generateVisualContent += Draw;
+        }
+
+        public void Reshape(params Vector2[] corners)
+        {
+            _corners = corners;
+            MarkDirtyRepaint();
         }
 
         /// <summary>Points to the right: it goes on.</summary>

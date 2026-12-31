@@ -15,7 +15,10 @@
             <ui:VisualElement name="page" class="cover page" focusable="true" />
             <ui:Label name="news" class="news" picking-mode="Ignore" />
             <ui:VisualElement name="scene-bar" class="scene-bar" picking-mode="Ignore">
-                <ui:Button name="story-auto" text="@story.auto" />
+                <!-- A button that holds something else is no longer as wide as its own text. -->
+                <ui:Button name="story-auto">
+                    <ui:Label text="@story.auto" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:Button name="story-menu" text="@story.menu" />
             </ui:VisualElement>
         </ui:VisualElement>

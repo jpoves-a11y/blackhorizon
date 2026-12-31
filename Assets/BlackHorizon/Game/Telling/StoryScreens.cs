@@ -34,7 +34,6 @@ namespace BlackHorizon.Game.Telling
         private readonly PageView _pages;
         private readonly FlightWords _words;
         private readonly VisualElement _telling;
-        private readonly VisualElement _peopleRoom = Make.Box("cover");
         private readonly VisualElement _darkness;
         private readonly VisualElement _bar;
         private readonly Button _auto;
@@ -55,8 +54,7 @@ namespace BlackHorizon.Game.Telling
             _films = new FilmPlayer(content, holder, _telling.Q("films"), sound.Film);
             VisualElement people = _telling.Q("people");
             people.Add(Make.Fill(new Shade(true, (0, 0), (0.3f, 0), (0.66f, 0.55f), (0.96f, 0.9f), (1, 0.9f)), "people-shade"));
-            people.Add(_peopleRoom);
-            _people = new PortraitStage(_peopleRoom, faces);
+            _people = new PortraitStage(people, faces);
             _darkness = _telling.Q("darkness");
             _pages = new PageView(_telling.Q("page"), flow, faces, content.map);
             _words = new FlightWords(_telling.Q("wish-place"), _telling.Q("radio-place"), _telling.Q("asked-place"), flow, faces);
@@ -84,9 +82,7 @@ namespace BlackHorizon.Game.Telling
             _telling.style.width = size.x;
             _telling.style.height = size.y;
             _telling.style.scale = new Scale(new Vector2(scale, scale));
-            float left = (float)screen.insetLeft / scale, right = (float)screen.insetRight / scale, top = (float)screen.insetTop / scale;
-            _peopleRoom.style.left = left;
-            _peopleRoom.style.right = right;
+            float right = (float)screen.insetRight / scale, top = (float)screen.insetTop / scale;
             _bar.style.right = right + 6;
             _bar.style.top = top;
             _news.style.right = right + 0.03f * size.x;
