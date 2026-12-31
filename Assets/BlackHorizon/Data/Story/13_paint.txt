@@ -1,0 +1,387 @@
+// The prologue again, from its beginning to its end. First a crime with two witnesses, which is about jam.
+
+chapter paint 1 3
+title: A Line Painted on the Water
+= Una raya pintada en el agua
+when: 12 March 2034
+= 12 de marzo de 2034
+sofar: Two tapes of the same minute. On ours, two of their fighters bring down flight 117. On theirs, it is Voss and you.
+= Dos cintas del mismo minuto. En la nuestra, dos cazas suyos derriban el vuelo 117. En la suya, sois Voss y tú.
+
+scene jam
+look kitchen 13.1 clear
+music calm
+where: The kitchen, lunchtime
+= La cocina, a la hora de comer
+ruth: Somebody has eaten my plum jam.
+= Alguien se ha comido mi mermelada de ciruela.
+_: On the table stands an empty jar. Ruth has laid it out like a body.
+= En la mesa hay un bote vacío. Ruth lo ha colocado como si fuera el cadáver.
+slate: I saw Match. With the jar in his hand.
+= Yo vi a Cerilla. Con el bote en la mano.
+mercer: I saw Slate. With the spoon.
+= Yo vi a Pizarra. Con la cuchara.
+ruth: So one of you is lying.
+= O sea que uno de los dos miente.
+mercer: She is.
+= Ella.
+slate: He is.
+= Él.
+mercer: I was throwing it away! It was already empty!
+= ¡Yo lo iba a tirar! ¡Ya estaba vacío!
+slate: I was washing up! Somebody has to!
+= ¡Yo estaba fregando! ¡Alguien tiene que fregar!
+voss: Then both of you saw something true.
+= Entonces los dos visteis algo verdadero.
+ruth: And my jam?
+= ¿Y mi mermelada?
+voss: Is gone.
+= Ya no está.
+_: On the television two tapes are running, side by side. Nobody is looking.
+= En la televisión ponen dos cintas, una al lado de la otra. Nadie las mira.
+slate: Why is it called Black Horizon, this operation?
+= ¿Y por qué se llama Black Horizon esta operación?
+mercer: There are people who get paid for such names.
+= Hay gente que cobra por poner esos nombres.
+voss: Cross chose it. Ask him. Nobody ever does.
+= Lo eligió Cross. Preguntádselo. No se lo pregunta nunca nadie.
+voss: At half past five we fly along the line. They will fly on the other side of it.
+= A las cinco y media volamos a lo largo de la raya. Ellos volarán al otro lado.
+slate: Where is it, exactly? The line?
+= ¿Dónde está exactamente la raya?
+voss: On a map. Somebody drew it with a ruler. The water hasn't been told.
+= En un mapa. Alguien la trazó con una regla. Al agua no se lo han dicho.
+mercer: And what do we do out there?
+= ¿Y qué hacemos allí?
+voss: Nothing, for forty minutes. There is nothing more difficult.
+= Nada, durante cuarenta minutos. No hay nada más difícil.
+voss: Nobody turns away first. Nobody shoots first. Otherwise it's in every newspaper by midnight.
+= Nadie se da la vuelta primero. Nadie dispara primero. O a medianoche sale en todos los periódicos.
+
+scene five
+look wing 16.9 clear
+where: Beside the aircraft
+= Junto a los aviones
+mercer: Five reasons why I'm not nervous. One: I slept. Two: I ate. Three: all we do is fly straight ahead.
+= Cinco razones por las que no estoy nervioso. Una: he dormido. Dos: he comido. Tres: solo hay que volar recto.
+mercer: Four: my mother did it with a toothache. Five.
+= Cuatro: mi madre lo hizo con dolor de muelas. Y cinco.
+_: He opens the matchbox and closes it again. There is no five.
+= Abre la caja de cerillas y la vuelve a cerrar. No hay cinco.
+choice
+ask: And you? Are you scared?
+= ¿Y tú? ¿Tienes miedo?
+> Very.
+= Mucho.
+~ The truth, for a change.
+= La verdad, para variar.
+set trust.mercer += 12
+mercer: Thank God.
+= Menos mal.
+mercer: Five: {you.call} is scared too.
+= Cinco: {you.call} también tiene miedo.
+> Show me the match.
+= Enséñame la cerilla.
+~ He never shows it to anybody.
+= No se la enseña a nadie.
+set trust.mercer += 9
+_: He opens the box. The match is a little crooked. He holds it as if it could hear you.
+= Abre la caja. La cerilla está un poco torcida. La sujeta como si os pudiera oír.
+mercer: Thirty years in the air, and she never needed it.
+= Treinta años volando, y a ella nunca le hizo falta.
+> You'll be fine.
+= Todo irá bien.
+~ What people say.
+= Lo que se dice siempre.
+set trust.mercer -= 4
+mercer: Sure.
+= Claro.
+_: He talks about sandwiches until he has closed the canopy.
+= Habla de bocadillos hasta que cierra la cabina.
+end
+
+flight line
+sky 17.72 clear
+start -24380,-15500,1150 0 600
+weapons locked
+add voss kestrel beside you 190,-42,14
+add mercer kestrel beside you 125,72,4
+add vesna korshun beside you 250,-160,20
+add sokolov korshun beside you 330,-235,34
+brief: Fly along the line and do nothing. Do it for as long as they do.
+= Vuela a lo largo de la raya y no hagas nada. Hazlo mientras lo hagan ellos.
+fly
+where: The line. Eight minutes before the missile.
+= La raya. Ocho minutos antes del misil.
+goal: Fly straight ahead and do nothing
+= Vuela recto y no hagas nada
+voss: Hands off everything.
+= Las manos quietas.
+vesna: You are on our side of the line.
+= Estáis en nuestro lado de la raya.
+meet vesna
+mercer: By how much?
+= ¿Por cuánto?
+vesna: Forty metres.
+= Cuarenta metros.
+mercer: That's not an invasion. That's bad parking.
+= Eso no es una invasión. Eso es aparcar mal.
+voss: Match. Move over.
+= Cerilla. Apártate.
+sokolov: Good evening, Commander Voss.
+= Buenas tardes, comandante Voss.
+meet sokolov
+voss: General. You still fly yourself.
+= General. Todavía vuela usted.
+sokolov: My doctor is against it. He is not here.
+= Mi médico está en contra. No ha venido.
+sokolov [pike.alive]: Your radio operator sends his regards. He does not like our soup.
+= Su operador de radio les manda recuerdos. No le gusta nuestra sopa.
+sokolov: Did your people bring down flight 117?
+= ¿Ha derribado su gente el vuelo 117?
+voss: No. Did yours?
+= No. ¿Y la suya?
+sokolov: No.
+= No.
+voss: Then we have a problem, General.
+= Entonces tenemos un problema, general.
+sokolov: Yes. I would have preferred you to lie.
+= Sí. Habría preferido que me mintiera.
+wait 2.5
+mercer: Say a fish swims over this line. From them to us.
+= Un pez cruza esta raya. De su lado al nuestro.
+mercer: Whose fish is it?
+= ¿De quién es el pez?
+sokolov: The fish belongs to the fish.
+= El pez es del pez.
+mercer: Damn. I like him.
+= Vaya. Me cae bien.
+checkpoint
+alarm 34
+vesna: Missile! Missile!
+= ¡Misil! ¡Misil!
+mercer: It's theirs! It's coming straight at us!
+= ¡Es suyo! ¡Viene derecho!
+voss (very quietly | en voz muy baja): Nobody fires. I said nobody.
+= Que no dispare nadie. He dicho que nadie.
+mercer: I've got her. I've got a clean shot.
+= La tengo. La tengo a tiro.
+_: The display shows a missile. In front of you there is only the evening.
+= La pantalla enseña un misil. Delante de ti solo está el atardecer.
+choice 14
+ask: Mercer is about to fire at Vesna.
+= Mercer va a disparar a Vesna.
+> [trust.mercer >= 8] "Daniel. Look out of the window. Now."
+= «Daniel. Mira por la ventana. Ahora mismo.»
+~ Seven words. He has to believe them.
+= Siete palabras. Se las tiene que creer.
+locked: He would have to trust you for that.
+= Para eso tendría que fiarse de ti.
+set line.words = 1
+> Fly in front of him.
+= Ponerte delante de él.
+~ He can't fire without hitting you.
+= No puede disparar sin darte a ti.
+goal: Get in front of Mercer
+= Ponte delante de Mercer
+hint: Throttle up. Fly to the mark.
+= Dale potencia. Ve hacia la marca.
+clock 24
+route mercer 620 you^9000,60,0
+route voss 620 you^9000,-60,10
+route vesna 620 you^9000,-160,16
+route sokolov 620 you^9000,-235,30
+task near mercer^300,-60,0 170
+on done
+set line.between = 1
+end
+mercer: What are you doing? Get out of the way!
+= ¿Qué haces? ¡Quítate de en medio!
+wait fact line.between or time
+clock off
+> Say nothing.
+= No decir nada.
+~ Somebody else will stop him.
+= Ya lo parará alguien.
+end
+if line.words
+wait 1.2
+mercer: There is nothing there.
+= No hay nada.
+mercer: {you.call}. There's nothing there!
+= {you.call}. ¡Ahí no hay nada!
+voss: Again. Louder. For everybody.
+= Otra vez. Más alto. Para todos.
+mercer: There is no missile! Look out of the window, all of you!
+= ¡No hay ningún misil! ¡Mirad todos por la ventana!
+set trust.mercer += 12
+set respect.sokolov += 10
+changed: Seven words, and Mercer did not fire.
+= Siete palabras, y Mercer no disparó.
+end
+if line.between
+mercer: I can't shoot! You're in the way!
+= ¡No puedo disparar! ¡Estás en medio!
+voss: Yes. I think that is the idea.
+= Sí. Creo que esa es la idea.
+vesna: You are all mad.
+= Estáis todos locos.
+wait 1
+mercer: Wait. Where's the missile?
+= Espera. ¿Y el misil?
+set respect.sokolov += 15
+set trust.voss += 6
+set trust.mercer += 4
+changed: You flew between Mercer and Vesna. Nobody fired.
+= Te pusiste entre Mercer y Vesna. No disparó nadie.
+end
+if line.words or line.between
+alarm 0
+vesna: There is only the evening.
+= Solo está el atardecer.
+sokolov: Commander. Can you see a missile?
+= Comandante. ¿Usted ve algún misil?
+voss: No.
+= No.
+sokolov: Neither can I. It is a very well made nothing.
+= Yo tampoco. Es una nada muy bien hecha.
+sokolov: We turn round on three. All of us at once. Nobody is first.
+= A la de tres damos la vuelta. Todos a la vez. Nadie el primero.
+sokolov: One.
+= Uno.
+voss: Two.
+= Dos.
+vesna: Three.
+= Tres.
+goal: Turn round, together
+= Da la vuelta, a la vez
+hint: Turn right, towards home.
+= Vira a la derecha, hacia casa.
+route sokolov 640 -34000,2000,1300 -40000,0,1300
+beside vesna sokolov -60,70,-8
+lead voss 230 -17000,1000,900 -9000,500,700
+task far vesna 3000
+wait done or 60
+vesna: It is still our fish.
+= El pez sigue siendo nuestro.
+mercer: I heard that!
+= ¡Eso lo he oído!
+wait 1.5
+else
+mercer: Firing!
+= ¡Disparo!
+wait 0.8
+hurt vesna 0.55
+boom vesna
+route vesna 420 -32000,3000,700 -40000,3000,700
+vesna: I'm hit! I'm hit!
+= ¡Me han dado! ¡Me han dado!
+alarm 0
+set mercer.fired = 1
+set vesna.hurt = 1
+set respect.sokolov -= 10
+sokolov: Captain. Can you fly?
+= Capitana. ¿Puede volar?
+vesna: On one engine.
+= Con un motor.
+sokolov: Then fly home. My people saw it, Commander. I cannot hold them.
+= Entonces vuelva a casa. Mi gente lo ha visto, comandante. No puedo sujetarla.
+route sokolov 640 -34000,2000,1300 -40000,0,1300
+weapons free
+enemies 2 korshun gives 0.55 ahead
+goal: Hold them off
+= Aguanta
+hint: Hit them until they give up. Nobody has to die here.
+= Dales hasta que se rindan. Aquí no tiene que morir nadie.
+fight voss
+fight mercer
+wait clear or 110
+sokolov: Enough. All of you. Enough.
+= Basta. Todos. Basta.
+home
+voss: We're going home. Match. Not a word.
+= Nos vamos a casa. Cerilla. Ni una palabra.
+changed: Mercer fired. A pilot called Vesna lost an engine because of a missile that was not there.
+= Mercer disparó. Una piloto llamada Vesna perdió un motor por un misil que no existía.
+wait 2
+end
+fade out 2
+wait 2.4
+end
+
+scene camera
+look hangar 19.1 clear
+music dark
+where: In front of the hangar
+= Delante del hangar
+cross: I'll take that.
+= Esto me lo quedo yo.
+_: He takes the recorder. Ruth waits until the grey coat has gone round the corner.
+= Se lleva la grabadora. Ruth espera a que el abrigo gris doble la esquina.
+ruth: He always takes the recorder. He never asks about the camera.
+= Siempre se lleva la grabadora. Por la cámara no pregunta nunca.
+if mercer.fired
+_: The film shows one single missile. It is ours.
+= En la película se ve un solo misil. Es el nuestro.
+_: Nobody thought of filming the window.
+= A nadie se le ocurrió filmar la ventana.
+voss: So that was the only one. Of the whole evening.
+= O sea que ese fue el único. De toda la tarde.
+look kitchen 23.2 clear
+where: The kitchen, late
+= La cocina, tarde
+mercer: I saw it. I swear to you, I saw it.
+= Lo vi. Te juro que lo vi.
+mercer: Everybody thinks I'm a hero or an idiot. My thumb was scared. That's all it was.
+= Todos creen que soy un héroe o un idiota. Mi pulgar tenía miedo. No fue más que eso.
+choice
+ask: He is looking at his thumb.
+= Se está mirando el pulgar.
+> Mine was scared too.
+= El mío también tenía miedo.
+~ He is not alone.
+= Que no se quede a solas con eso.
+set trust.mercer += 10
+mercer: Thanks. That doesn't help. Thanks.
+= Gracias. No sirve de nada. Gracias.
+> She's alive, Daniel.
+= Está viva, Daniel.
+~ It is the only good news there is.
+= Es la única buena noticia que hay.
+set trust.mercer += 8
+mercer: One engine. I took one of her engines. I don't even know her name.
+= Un motor. Le quité un motor. Y ni sé cómo se llama.
+> You almost started a war.
+= Casi empiezas una guerra.
+~ True. He knows.
+= Es verdad. Ya lo sabe.
+set trust.mercer -= 8
+mercer: Yes.
+= Sí.
+_: He does not make a list.
+= No hace ninguna lista.
+end
+else
+learn film
+noor: Somebody turns down the lamps and tells two armies that they're seeing things.
+= Alguien se está marcando un farol. Y con dos ejércitos a la vez.
+voss: Gaslight. There is a word for it.
+= Un farol. Muy bueno, además.
+mercer: Well, now they've met the lamplighters.
+= Pues ha ido a dar con los Faroleros.
+look kitchen 23.2 clear
+where: The kitchen, late
+= La cocina, tarde
+mercer: My thumb was already on it.
+= Yo ya tenía el pulgar encima.
+mercer: That wasn't courage. My thumb was scared. Don't put that on a wall.
+= No era valor. Mi pulgar tenía miedo. Eso no lo cuelgues en ninguna pared.
+_: He puts the matchbox on the table between you. After a while he takes it back.
+= Deja la caja de cerillas en la mesa, entre los dos. Al rato la recoge.
+end
+report: Everybody saw the missile. Nobody fired it.
+= Todos vieron el misil. No lo disparó nadie.
+report: Neither side brought down flight 117. Somebody is lying to both of them.
+= Ninguno de los dos bandos derribó el vuelo 117. Alguien está mintiendo a los dos.
+report [mercer.fired]: The only missile of that evening was ours.
+= El único misil de aquella tarde fue el nuestro.

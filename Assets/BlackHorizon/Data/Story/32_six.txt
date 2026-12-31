@@ -1,0 +1,324 @@
+// The voice gets a face. So does Nobody.
+
+chapter six 3 9
+title: Six
+= Seis
+when: 25 March 2034
+= 25 de marzo de 2034
+sofar: On a hidden airfield false fighters are being painted, one as ours and one as theirs. A stranger on the squadron's old channel wants to resign.
+= En un aeródromo escondido pintan cazas falsos, uno como los nuestros y otro como los suyos. Una desconocida, en el viejo canal del escuadrón, quiere dimitir.
+
+scene call
+look tower 16.2 clear
+music calm
+where: The tower
+= La torre
+_: At ten past four the old channel crackles. Noor drops her pencil.
+= A las cuatro y diez cruje el canal viejo. A Noor se le cae el lápiz.
+voice: Good afternoon. I'm leaving my employer tonight. I'd like somebody to see me home.
+= Buenas tardes. Esta noche dejo a mi empresa. Me gustaría que alguien me acompañara a casa.
+voss: Where is home?
+= ¿Y dónde está su casa?
+voice: That's the part I wanted to discuss with you.
+= Esa es la parte que quería comentaros.
+mercer: How will we recognise you?
+= ¿Cómo la vamos a reconocer?
+voice: I'll be the one they're shooting at.
+= Seré a la que disparan.
+noor: And who is after you?
+= ¿Y quién la persigue?
+voice: Nobody.
+= Nadie.
+mercer: Then what do you need us for?
+= ¿Entonces para qué nos necesita?
+voice: That's his name.
+= Es que se llama así.
+_: Mercer laughs. After a while he notices that he is the only one.
+= Mercer se ríe. Al rato se da cuenta de que se ríe solo él.
+voss: {you.call}. We take off in twenty minutes.
+= {you.call}. Despegamos en veinte minutos.
+
+flight home
+sky 17.7 clear
+start -15000,2600,820 284 640
+weapons free
+add voss kestrel beside you 170,-90,20
+add kessler wraith at -25200,5000,620 104 690
+named kessler off
+route kessler 690 -9000,2500,520 -2700,500,420
+brief: Somebody is resigning tonight and brings thirty pages with her. See her home. Somebody is after her. Nobody, she says.
+= Alguien dimite esta noche y se trae treinta páginas. Acompañadla a casa. La persigue alguien. Nadie, dice ella.
+fly
+goal: Fly to the meeting point
+= Vuela al punto de encuentro
+hint: She is coming towards you from the west.
+= Viene hacia ti desde el oeste.
+task near kessler 1500
+mark kessler
+voss: A black aircraft without a mark. If it says good evening, don't shoot.
+= Un avión negro sin marcas. Si da las buenas tardes, no dispares.
+wait done or 60
+voice: Good evening! Two? I had hoped for an army. Two is fine.
+= ¡Buenas tardes! ¿Dos? Esperaba un ejército. Dos está bien.
+named kessler
+meet kessler
+kessler: Mara Kessler. Call me Six. That's how many aircraft I've left early.
+= Mara Kessler. Llamadme Seis. Son los aviones de los que me he bajado antes de tiempo.
+checkpoint
+guard kessler
+on lost kessler
+fail: She has left her seventh aircraft. Too early.
+= Se ha bajado del séptimo avión. Demasiado pronto.
+end
+route kessler 520 -9000,2500,520 -2700,500,420
+goal: Bring Kessler to the coast
+= Lleva a Kessler hasta la costa
+hint: Stay near her.
+= No te separes de ella.
+beside voss kessler -120,-200,60
+kessler: Good news: she flies beautifully. Bad news: she isn't mine.
+= La buena noticia: vuela de maravilla. La mala: no es mío.
+voss: What is that behind you?
+= ¿Qué es eso que lleva detrás?
+drones 3 from kessler^-4200,900,120 to kessler 330
+kessler: My pupils.
+= Mis alumnos.
+goal: Protect Kessler
+= Protege a Kessler
+hint: Turn towards the red marks.
+= Vira hacia las marcas rojas.
+kessler: The drones learned to fly from me. All of them, on the same day.
+= Los drones aprendieron a volar de mí. Todos, el mismo día.
+kessler: You're fighting me on a bad day. I had a stiff neck.
+= Estáis peleando conmigo en un mal día. Tenía tortícolis.
+set know.drones = 1
+wait clear or 90
+if flight.down
+kessler: I shouldn't say this, but: ouch.
+= No debería decirlo, pero: ay.
+end
+checkpoint
+music off
+wait 2
+ace reed wraith tough 4 gives 0.5 behind
+goal: Get him off Kessler's tail
+= Quítaselo de encima a Kessler
+hint: He is faster than the others. Hold your brake when he is behind you.
+= Es más rápido que los demás. Frena cuando lo lleves detrás.
+kessler: That's him. Don't fly in a straight line.
+= Es él. No voléis en línea recta.
+reed: Good evening, Keeper.
+= Buenas tardes, Farera.
+wait 2.5
+_: Voss does not answer. You have never heard her not answer.
+= Voss no contesta. Nunca la has oído no contestar.
+wait 7 or worn reed 0.9
+reed: You there, beside her. Somebody is behind you. What do you do?
+= Tú, a su lado. Llevas a alguien detrás. ¿Qué haces?
+wait 3 or worn reed 0.85
+reed: Everybody runs. Don't run. Stop.
+= Todo el mundo huye. No huyas. Frena.
+voss (very quietly | en voz muy baja): Where did you get that?
+= ¿De dónde ha sacado eso?
+reed: I invented it.
+= Lo inventé yo.
+wait worn reed 0.72 or 26
+voss: Who are you?
+= ¿Quién es usted?
+reed: The report is right, Elena. Nobody was left behind.
+= El informe es correcto, Elena. Nadie se quedó atrás.
+meet reed
+reed: Pleased to meet you.
+= Encantado.
+wait worn reed 0.55 or 60
+home
+reed: Not today. I only wanted to see whether the lamp was still on.
+= Hoy no. Solo quería ver si la luz seguía encendida.
+set trust.kessler += 6
+wait 2
+kessler: I did tell you. Nobody.
+= Os lo dije. Nadie.
+goal: Fly home
+= Vuelve a casa
+hint: Follow the arrow.
+= Sigue la flecha.
+mark base
+noor: Keeper? I count three of you. Keeper, say something.
+= Farera, cuento tres. Farera, di algo.
+wait 3
+voss: I'm here.
+= Estoy aquí.
+wait 3
+fade out 2.5
+wait 3
+end
+
+scene exits
+look kitchen 20.3 clear
+music calm
+where: The kitchen
+= La cocina
+_: Kessler is eating her third plate of soup. She eats like somebody who never knows when the next one is coming.
+= Kessler va por el tercer plato de sopa. Come como quien no sabe cuándo llegará el siguiente.
+mercer: He brakes in the middle of the sky. Nobody brakes like that!
+= Frena en mitad del cielo. ¡Nadie frena así!
+voss: Yes.
+= Sí.
+_: That is all she says for the rest of the evening.
+= No dice nada más en toda la noche.
+slate: Six aircraft. I'm writing this down. One?
+= Seis aviones. Esto lo apunto. ¿Uno?
+kessler: The left wing stayed with me. The rest had other plans.
+= El ala izquierda se quedó conmigo. Lo demás tenía otros planes.
+slate: Two.
+= Dos.
+kessler: A goose.
+= Un ganso.
+mercer: A goose?
+= ¿Un ganso?
+kessler: Nobody ever asks how the goose was.
+= Por el ganso no pregunta nunca nadie.
+kessler: Three: the engine did exactly what it was designed to do. That was the good news. It was also the bad news.
+= Tres: el motor hizo exactamente aquello para lo que estaba diseñado. Esa era la buena noticia. Y también la mala.
+kessler: Four was my own fault. I had put my sandwich on a lever.
+= El cuatro fue culpa mía. Dejé el bocadillo encima de una palanca.
+kessler: Five landed without me. Perfectly, on the middle of the line. I have never forgiven it.
+= El cinco aterrizó sin mí. Perfecto, en mitad de la línea. No se lo he perdonado nunca.
+slate: And six?
+= ¿Y el seis?
+_: Kessler wipes her plate with a piece of bread until it is clean.
+= Kessler rebaña el plato con un trozo de pan hasta que queda limpio.
+kessler: There isn't any more soup, is there?
+= No queda sopa, ¿verdad?
+
+scene glasses
+look kitchen 21.1 clear
+music dark
+ruth: Somebody makes a missile that isn't there. How?
+= Alguien fabrica un misil que no existe. ¿Cómo?
+kessler: Imagine that you all wear glasses. The whole coast, both armies. You can't fly without them.
+= Imaginad que todos lleváis gafas. La costa entera, los dos ejércitos. Sin ellas no podéis volar.
+kessler: Your screens. Those are the glasses.
+= Vuestras pantallas. Esas son las gafas.
+kessler: In 2022 you almost shot down one of their airliners. By mistake. Both governments got a terrible fright.
+= En 2022 estuvisteis a punto de derribar un avión de pasajeros suyo. Por error. Los dos gobiernos se llevaron un susto de muerte.
+kessler: So they built a machine together, in secret. If a war starts by mistake, it paints everybody's glasses black. For three days.
+= Así que construyeron juntos una máquina, en secreto. Si empieza una guerra por error, les pinta las gafas de negro a todos. Tres días.
+noor: Whoever can't see can't shoot. That's not even stupid.
+= Quien no ve no dispara. Pues no es ninguna tontería.
+kessler: No. It was a good idea. It was called HORIZON.
+= No. Era una buena idea. Se llamaba HORIZON.
+kessler: Then somebody noticed something. Whoever can paint black can also paint fighters.
+= Luego alguien se dio cuenta de una cosa. Quien puede pintar de negro también puede pintar cazas.
+mercer: Who?
+= ¿Quién?
+kessler: The company that looks after it. SPECTRE. My employer. Until four o'clock this afternoon.
+= La empresa que la cuida. SPECTRE. Mi empresa. Hasta las cuatro de esta tarde.
+kessler: They don't call it HORIZON any more. They have a sense of occasion. Black Horizon.
+= Ya no la llaman HORIZON. Les gusta lo solemne. Black Horizon.
+_: Nobody moves. Those are the words on your sleeve.
+= No se mueve nadie. Son las palabras que llevas en la manga.
+slate: But that's what WE are called.
+= Pero si así nos llamamos nosotros.
+cross: That was the second thing.
+= Esa era la segunda cosa.
+_: He is standing in the doorway. Nobody knows for how long.
+= Está en la puerta. Nadie sabe desde cuándo.
+cross: I chose the name of the operation. I put the name of the machine on four thousand sleeves, and I waited for somebody to ask why.
+= El nombre de la operación lo elegí yo. Puse el nombre de la máquina en cuatro mil mangas, y esperé a que alguien preguntara por qué.
+cross: It has been five weeks.
+= Han pasado cinco semanas.
+set learned.two = 1
+
+scene sixth
+look nose 23.2 clear
+music sad
+where: On the apron, shortly before midnight
+= Junto a los aviones, poco antes de medianoche
+kessler: You didn't ask. About the sixth. That was kind of you.
+= Tú no has preguntado. Por el seis. Ha sido un detalle.
+kessler: Winter of 2031. A test, very small. Fifteen seconds of black, over the far shore. I was to fly there and report what was still working.
+= Invierno de 2031. Una prueba, muy pequeña. Quince segundos de negro, sobre la otra orilla. Yo tenía que volar allí y contar qué seguía funcionando.
+kessler: Nothing was still working.
+= No seguía funcionando nada.
+kessler: I saw the lights go out. From south to north, as if somebody were pulling a blanket over it. Then my own.
+= Vi apagarse las luces. De sur a norte, como si alguien echara una manta por encima. Luego las mías.
+kessler: I came down in the snow, with a parachute and an excellent view. The fifteen seconds took nineteen days.
+= Caí en la nieve, con un paracaídas y unas vistas estupendas. Los quince segundos duraron diecinueve días.
+kessler: Four thousand one hundred and twelve people. I was the test, you see. I'm the one who said: switch it on.
+= Cuatro mil ciento doce personas. La prueba era yo, ¿entiendes? Yo dije: encendedla.
+set know.six = 1
+_: On one side of the apron stands a car with its engine running. On the other side stands a white transport.
+= A un lado de la pista hay un coche con el motor en marcha. Al otro, un transporte blanco.
+cross: There is a room without windows at headquarters. It is the safest room on this coast. I'll take her.
+= En el cuartel general hay una habitación sin ventanas. Es la más segura de esta costa. Me la llevo.
+ruth: That is a person, Mr Cross.
+= Es una persona, señor Cross.
+cross: I know. That is why I am asking.
+= Lo sé. Por eso lo pregunto.
+if brandt.gone
+_: At the white aircraft stands a boy of twenty-two. His cap is too big for him. It was Brandt's.
+= Junto al avión blanco hay un chico de veintidós años. La gorra le queda grande. Era de Brandt.
+else
+brandt: I've got a seat free. Between two goats.
+= Me queda un asiento libre. Entre dos cabras.
+end
+kessler: You choose. I've only been unemployed for eight hours. I'm not used to it yet.
+= Elige tú. Solo llevo ocho horas en paro. Todavía no me he acostumbrado.
+choice
+ask: Who takes Mara Kessler with him?
+= ¿Quién se lleva a Mara Kessler?
+> CIVITAS. The white transport.
+= CIVITAS. El transporte blanco.
+~ She will be free. Cross will not forget it.
+= Será libre. Cross no lo va a olvidar.
+set kessler.free = 1
+set trust.kessler += 15
+set trust.cross -= 10
+_: Kessler puts thirty pages into your hand. They are warm. She has been carrying them under her shirt.
+= Kessler te pone treinta páginas en la mano. Están calientes. Las llevaba debajo de la camisa.
+kessler: How to put an aircraft where there isn't one. Don't read it before going to sleep.
+= Cómo poner un avión donde no lo hay. No lo leas antes de dormir.
+learn data
+cross: I haven't seen a white aircraft. There have been a lot of things lately that I haven't seen.
+= No he visto ningún avión blanco. Últimamente hay muchas cosas que no he visto.
+changed: You let Kessler go with CIVITAS. She left you thirty pages.
+= Dejaste ir a Kessler con CIVITAS. Te dejó treinta páginas.
+> Cross. The room without windows.
+= Cross. La habitación sin ventanas.
+~ Nobody will find her there. Her thirty pages go with her.
+= Ahí no la encontrará nadie. Sus treinta páginas se van con ella.
+set trust.cross += 12
+set trust.kessler -= 10
+kessler: Of course. A room without windows. I know that one.
+= Claro. Una habitación sin ventanas. Esa ya la conozco.
+_: She gives Cross thirty pages, and gets into the car without looking round.
+= Le da a Cross treinta páginas y sube al coche sin volverse.
+changed: You gave Kessler to Cross. She went without a word.
+= Le entregaste Kessler a Cross. Se fue sin decir nada.
+end
+
+scene seventh
+look tower 0.6 clear
+music sad
+where: The tower, after midnight
+= La torre, pasada la medianoche
+_: Voss is listening to the recording. Again. Again. "I invented it." Again.
+= Voss está escuchando la grabación. Otra vez. Otra vez. «Lo inventé yo.» Otra vez.
+voss: He is dead. Adrian told me so. In person, with his hat in his hand.
+= Está muerto. Me lo dijo Adrian. En persona, con el sombrero en la mano.
+noor: Keeper.
+= Farera.
+voss: Say it.
+= Dilo.
+_: Noor opens her mouth. She gets as far as six.
+= Noor abre la boca. Llega hasta el seis.
+voss: Jonah. His name is Jonah Reed.
+= Jonah. Se llama Jonah Reed.
+set reed.known = 1
+report: A machine can rub out every aircraft on the screens, and draw new ones. It is called HORIZON, and SPECTRE runs it.
+= Hay una máquina que puede borrar cualquier avión de las pantallas, y dibujar otros nuevos. Se llama HORIZON y la lleva SPECTRE.
+report: Two governments paid for it. It has already killed four thousand one hundred and twelve people. By mistake.
+= La pagaron dos gobiernos. Ya ha matado a cuatro mil ciento doce personas. Por error.
+report: Nobody is Jonah Reed. He is alive, he flies for SPECTRE, and he has read the report.
+= Nadie es Jonah Reed. Está vivo, vuela para SPECTRE y ha leído el informe.

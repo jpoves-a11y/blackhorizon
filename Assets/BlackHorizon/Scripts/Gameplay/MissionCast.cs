@@ -315,7 +315,7 @@ namespace BlackHorizon.Gameplay
                 speed = waits ? Slowest : SimMath.Clamp(going + (m.leash - lead) * 0.14, Slowest, Fastest);
             }
 
-            Steer(ref m, goal, speed, ground, dt);
+            Steer(ref m, goal, speed, ground, dt, straight: true);
         }
 
         private void Join(ref CastMember m, in Company you, in Vec3d beside, IGroundModel ground, double dt)
@@ -417,11 +417,12 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
-            double before = Touch - east;
-            bool lined = Math.Abs(m.position.x) < 260 && before > -1200 && Math.Abs(SimMath.WrapPi(m.heading - 0.5 * Math.PI)) < 0.7;
+            double before = Touch - east, aside = Math.Abs(m.position.x), off = Math.Abs(SimMath.WrapPi(m.heading - 0.5 * Math.PI));
+            bool lined = aside < 260 && before > -1200 && off < 0.7, joins = before > 1400 && aside < 0.6 * before && off < 1.3;
             Vec3d goal = lined ? new Vec3d(0, east + 900, -(field + 1.5 + Slope * Math.Max(0, before - 900)))
-                : new Vec3d(0, Touch - 6500, -(field + 340));
-            Steer(ref m, goal, lined ? 72 : 120, null, dt);
+                : joins ? new Vec3d(0, east + Math.Max(1100, 2 * aside), -(field + 40 + Slope * before))
+                : new Vec3d(0, Touch - 4600, -(field + 270));
+            Steer(ref m, goal, lined ? 72 : joins ? 95 : 120, null, dt);
             if (lined)
             {
                 // The last bit has to fit.
@@ -452,7 +453,8 @@ namespace BlackHorizon.Gameplay
         }
 
         /// <param name="ground">What to stay clear of, or nothing.</param>
-        private static void Steer(ref CastMember m, in Vec3d goal, double speed, IGroundModel ground, double dt)
+        /// <param name="straight">Only what lies between it and its goal is in the way. That keeps it low where a valley turns.</param>
+        private static void Steer(ref CastMember m, in Vec3d goal, double speed, IGroundModel ground, double dt, bool straight = false)
         {
             double most = (m.Swims ? ShipTurnDeg : m.Heavy ? HeavyTurnDeg : TurnDeg) * SimMath.Deg2Rad;
             double off = SimMath.WrapPi(Math.Atan2(goal.y - m.position.y, goal.x - m.position.x) - m.heading);
@@ -469,7 +471,7 @@ namespace BlackHorizon.Gameplay
             }
 
             m.bank = SimMath.Damp(m.bank, SimMath.Clamp(Math.Atan(m.turning * m.speed / Gravity), -1.25, 1.25), 3.2, dt);
-            double height = -m.position.z, least = m.Heavy ? HeavyAbove : Above, floor = ground == null ? 0 : Floor(m, ground) + least;
+            double height = -m.position.z, least = m.Heavy ? HeavyAbove : Above, floor = ground == null ? 0 : Floor(m, goal, straight, ground) + least;
             double usual = (m.Heavy ? HeavyClimbDeg : ClimbDeg) * SimMath.Deg2Rad;
             double wish = Math.Max(-goal.z, floor);
             double climb = height < floor - 0.4 * least ? 1.7 * usual : SimMath.Clamp(Math.Atan2(wish - height, 3.2 * Math.Max(m.speed, 40)), -usual, usual);
@@ -485,12 +487,19 @@ namespace BlackHorizon.Gameplay
         }
 
         // The highest ground on the next stretch of its way, less what it can still climb until then.
-        private static double Floor(in CastMember m, IGroundModel ground)
+        private static double Floor(in CastMember m, in Vec3d goal, bool straight, IGroundModel ground)
         {
-            double floor = ground.Elevation(m.position.x, m.position.y);
+            double floor = ground.Elevation(m.position.x, m.position.y), left = double.MaxValue, course = 0;
+            if (straight)
+            {
+                Vec3d to = goal - m.position;
+                left = Math.Sqrt(to.x * to.x + to.y * to.y);
+                course = Math.Atan2(to.y, to.x);
+            }
+
             for (int i = 1; i <= 5; i++)
             {
-                double far = Math.Max(m.speed, 60) * 2.4 * i, heading = m.heading + 0.5 * m.turning * 2.4 * i;
+                double far = Math.Min(left, Math.Max(m.speed, 60) * 2.4 * i), heading = straight ? course : m.heading + 0.5 * m.turning * 2.4 * i;
                 double there = ground.Elevation(m.position.x + Math.Cos(heading) * far, m.position.y + Math.Sin(heading) * far);
                 floor = Math.Max(floor, there - 0.14 * far);
             }

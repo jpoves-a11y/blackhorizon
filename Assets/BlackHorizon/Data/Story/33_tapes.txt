@@ -1,0 +1,296 @@
+// Sunset, a piano, a notebook. And two plates that do not fit in the same place.
+
+chapter tapes 3 10
+title: Two Tapes and a Notebook
+= Dos cintas y un cuaderno
+when: 28 March 2034
+= 28 de marzo de 2034
+sofar: SPECTRE's machine draws fighters on every screen. Both sides fell for it. Somebody ought to tell the other side.
+= La máquina de SPECTRE dibuja cazas en todas las pantallas. Los dos bandos han picado. Alguien tendría que decírselo al otro bando.
+
+scene fish
+look kitchen 9.2 clear
+music calm
+where: The kitchen
+= La cocina
+_: On the table lies a fish. It is large, it comes from the far shore, and it is addressed to Mercer.
+= En la mesa hay un pez. Es grande, viene de la otra orilla y va dirigido a Mercer.
+mercer: A patrol boat gave it to a fisherman. The fisherman wants a signature.
+= Una patrullera se lo dio a un pescador. El pescador quiere una firma.
+slate: And whose is it now?
+= ¿Y ahora de quién es?
+mercer: Mine. I've got it in writing.
+= Mío. Lo tengo por escrito.
+if vesna.hurt
+_: One fin is missing. A label is tied to the tail: "It can still swim. V."
+= Le falta una aleta. En la cola lleva una etiqueta: «Todavía nada. V.»
+_: Mercer sits down. He reads the label four times.
+= Mercer se sienta. Lee la etiqueta cuatro veces.
+else
+_: A label is tied to the tail: "It was ours. V."
+= En la cola lleva una etiqueta: «Era nuestro. V.»
+_: Mercer reads the label four times. He is smiling like an idiot.
+= Mercer lee la etiqueta cuatro veces. Sonríe como un idiota.
+end
+ruth: Out of the way. A fish is a fish.
+= Aparta. Un pez es un pez.
+_: She opens it with a single cut. Inside there is a small bag, and in the bag a sheet of paper, folded twice.
+= Lo abre de un solo corte. Dentro hay una bolsita, y en la bolsita una hoja doblada en cuatro.
+ruth: "Today, at sunset, west of the Widow. One aircraft, please. Bring your tape of the third of March, and I shall bring mine."
+= «Hoy, al atardecer, al oeste de la Viuda. Un solo avión, por favor. Traigan su cinta del tres de marzo. Yo llevaré la mía.»
+ruth: "Yours respectfully, V. Sokolov."
+= «Respetuosamente, V. Sokolov.»
+slate: Who writes "respectfully" into a fish?
+= ¿Quién escribe «respetuosamente» dentro de un pez?
+voss: Somebody who means it.
+= Alguien que lo dice en serio.
+voss: {you.call} is going. You haven't signed anything yet.
+= Va {you.call}. Eres la única persona aquí que todavía no ha firmado nada.
+mercer: And if it's a trap?
+= ¿Y si es una trampa?
+ruth: Then it's the most polite one I've ever gutted.
+= Pues es la más educada que he limpiado en mi vida.
+mercer: What about the fish?
+= ¿Y el pez?
+ruth: Goes into the freezer. It's evidence.
+= Al congelador. Es una prueba.
+mercer: It's dinner!
+= ¡Es la cena!
+ruth: It's evidence until I say that it's dinner.
+= Es una prueba hasta que yo diga que es la cena.
+
+flight sunset
+sky 17.55 clear
+start -13300,12900,760 190 540
+weapons locked
+add sokolov korshun at -14500,9800,820 183 430
+route sokolov 430 -15600,-2000,880 -16600,-15000,900
+brief: Meet the commander of the other side, alone, at sunset. Fly as if somebody were asleep in the back.
+= Reúnete a solas, al atardecer, con quien manda en el otro bando. Vuela como si llevaras a alguien dormido detrás.
+fly
+goal: Fly to Sokolov
+= Vuela hasta Sokolov
+hint: He is flying south, slowly.
+= Vuela hacia el sur, despacio.
+task near sokolov 650
+mark sokolov
+sokolov: You are punctual. Thank you.
+= Es usted puntual. Se lo agradezco.
+wait done or 70
+sokolov: Closer, please. One does not shout at sunset.
+= Acérquese, por favor. Al atardecer no se grita.
+goal: Fly beside Sokolov
+= Vuela al lado de Sokolov
+hint: Throttle down. He is in no hurry.
+= Baja la potencia. Él no tiene prisa.
+task stay sokolov 45 700
+music sad
+sokolov: Good. My mother would have said: elbows in.
+= Bien. Mi madre diría: los codos hacia dentro.
+sokolov: She taught the piano. Forty years long, and only to children without talent.
+= Daba clases de piano. Cuarenta años, y solo a niños sin talento.
+sokolov: In the winter of 2031 she burned the chairs first. Then the books. On the eleventh day, the piano.
+= En el invierno de 2031 quemó primero las sillas. Luego los libros. El día once, el piano.
+sokolov: It burned for two hours.
+= Ardió dos horas.
+wait 1.5
+sokolov: She died in the third.
+= Ella murió en la tercera.
+wait 3.5
+set know.piano = 1
+sokolov: I have a notebook. Four thousand one hundred and twelve names. Every morning at breakfast I read one.
+= Tengo un cuaderno. Cuatro mil ciento doce nombres. Cada mañana, en el desayuno, leo uno.
+sokolov: I shall be finished in 2042. I have given up smoking for it.
+= Terminaré en 2042. Por eso he dejado de fumar.
+set know.winter = 1
+wait 1.5
+choice 25
+ask: He looks across at you. He has time.
+= Te mira desde su cabina. Tiene tiempo.
+> [know.thermos] "Is there a Brandt in your book?"
+= «¿Hay algún Brandt en su cuaderno?»
+~ The wife with the thermos. Only you know about her.
+= La mujer del termo. Solo lo sabes tú.
+set brandt.name = 1
+set respect.sokolov += 16
+_: You can see him turning pages. With gloves on, it takes a while.
+= Lo ves pasar páginas. Con guantes se tarda un rato.
+sokolov: Brandt, Hanna. Number 2,907. I would have reached her in 2039.
+= Brandt, Hanna. Número 2.907. Habría llegado a ella en 2039.
+sokolov: I shall read her tomorrow. Bookkeepers may do that. Once.
+= La leeré mañana. Un contable puede hacer eso. Una vez.
+changed: You gave Sokolov a name. Tomorrow at breakfast he will read Hanna Brandt.
+= Le diste un nombre a Sokolov. Mañana, en el desayuno, leerá a Hanna Brandt.
+> "Whose turn is it tomorrow?"
+= «¿A quién le toca mañana?»
+set respect.sokolov += 6
+sokolov: I never look ahead. One does not do that with people.
+= Nunca miro la página siguiente. Con las personas eso no se hace.
+> "Why are you telling me this?"
+= «¿Por qué me lo cuenta?»
+set respect.sokolov += 8
+sokolov: Because you have not signed anything yet.
+= Porque usted todavía no ha firmado nada.
+end
+sokolov: Everybody believes that I want your coast. I have a coast.
+= Todos creen que quiero su costa. Yo ya tengo una costa.
+sokolov: I want nobody ever again to hold the switch for my winter.
+= Lo que quiero es que nadie vuelva a tener el interruptor de mi invierno.
+wait 2
+sokolov: Down there lies Zhelan. Four boats. In 2026 each of us believed that it had been the other.
+= Ahí abajo está Zhelan. Cuatro barcos. En 2026, cada uno creyó que había sido el otro.
+sokolov: I would not like to do that twice.
+= No me gustaría hacerlo dos veces.
+wait 1.5
+sokolov: So. Two tapes of the same minute. Mine takes forty seconds by radio. So does yours.
+= Así que dos cintas del mismo minuto. La mía tarda cuarenta segundos por radio. La suya también.
+choice 20
+ask: He is waiting. He does not repeat the question.
+= Espera. No repite la pregunta.
+> Send him our tape.
+= Enviarle nuestra cinta.
+~ He gets everything that we have. And we get what he has.
+= Tendrá todo lo que tenemos. Y nosotros, lo que tiene él.
+set tapes.shared = 1
+set respect.sokolov += 15
+set trust.cross -= 8
+goal: Stay beside him until the tapes are across
+= Sigue a su lado hasta que pasen las cintas
+task stay sokolov 12 800
+wait done or 40
+sokolov: Thank you. In my country they will call this treason. In yours too, I suppose.
+= Gracias. En mi país a esto lo llamarán traición. En el suyo también, supongo.
+changed: You exchanged the tapes with Sokolov.
+= Intercambiaste las cintas con Sokolov.
+> Keep it.
+= Quedártela.
+~ Nobody can accuse you of anything. Nobody can prove anything either.
+= Nadie podrá acusarte de nada. Tampoco se podrá demostrar nada.
+set respect.sokolov -= 8
+set trust.cross += 8
+sokolov: I understand. At your age I would have done the same. That is not a compliment.
+= Lo entiendo. A su edad yo habría hecho lo mismo. No es un cumplido.
+changed: You kept our tape to yourself. So did Sokolov.
+= Te guardaste nuestra cinta. Sokolov, la suya.
+end
+sokolov [pike.alive]: And this is from your Sergeant Pike. The recorder of Lantern. He made me sign for it.
+= Y esto es de su sargento Pike. La grabadora del Linterna. Me ha hecho firmar un recibo.
+music off
+checkpoint
+wait 1
+sokolov: Tell me. Those two over there, are they yours?
+= Dígame. Aquellos dos de allí, ¿son suyos?
+wait 1.5
+sokolov: Not mine either. Then I believe that they are nobody's.
+= Míos tampoco. Entonces creo que son de nadie.
+guard sokolov
+on lost sokolov
+fail: The notebook will never be finished now.
+= El cuaderno ya no lo va a terminar nadie.
+end
+weapons free
+enemies 2 wraith at sokolov
+fight sokolov
+goal: Fight side by side
+= Peleáis codo con codo
+hint: Turn towards the red marks. The blue one is your general today.
+= Vira hacia las marcas rojas. El azul es hoy tu general.
+sokolov: I have never flown on this side of an AERIS aircraft before. It is quite pleasant.
+= Nunca había volado a este lado de un avión de AERIS. Es bastante agradable.
+wait clear or 100
+heal sokolov
+checkpoint
+add vesna korshun at sokolov+-6500,2500,300 110 900
+fight vesna
+enemies 2 wraith ahead at sokolov
+vesna: General! I told you so!
+= ¡General! ¡Se lo dije!
+sokolov: You did, Captain. Write it down.
+= Me lo dijo, capitana. Apúntelo.
+vesna: You there! Are you shooting at me or with me?
+= ¡Tú! ¿Disparas contra mí o conmigo?
+sokolov: With us, Captain. Today with us.
+= Con nosotros, capitana. Hoy, con nosotros.
+wait clear or 120
+checkpoint
+music hope
+beside sokolov you 120,-70,14
+beside vesna you 60,-190,20
+goal: Fly straight ahead
+= Vuela recto
+hint: It is over. Let go of everything for a moment.
+= Se acabó. Suéltalo todo un momento.
+sokolov: Now I am in the awkward position of owing you something. I shall write it down.
+= Ahora estoy en la incómoda situación de deberle algo. Lo voy a apuntar.
+vesna [vesna.hurt]: Tell your friend that I have two engines again.
+= Dile a tu amigo que vuelvo a tener dos motores.
+vesna [not vesna.hurt]: Tell your friend that the fish was a loan.
+= Dile a tu amigo que el pez era un préstamo.
+wait 2
+sokolov: Good night. Mind your elbows.
+= Buenas noches. Cuidado con los codos.
+fade out 2.5
+wait 3
+end
+
+scene plates
+look kitchen 20.6 clear
+music dark
+where: The kitchen
+= La cocina
+if tapes.shared
+learn tape
+_: Two tapes. Slate has pushed the table into the middle of the room and wants two plates.
+= Dos cintas. Pizarra ha puesto la mesa en medio de la cocina y pide dos platos.
+else
+_: On the television the two tapes are running again. Slate has pushed the table into the middle of the room and wants two plates.
+= En la televisión ponen otra vez las dos cintas. Pizarra ha puesto la mesa en medio de la cocina y pide dos platos.
+end
+slate: The table is the sea. This glass is flight 117. Our tape says: here, at 17:38 and ten seconds, are two fighters. Theirs.
+= La mesa es el mar. Este vaso es el vuelo 117. Nuestra cinta dice: aquí, a las 17:38 y diez segundos, hay dos cazas. Suyos.
+_: She puts a plate on the table.
+= Pone un plato en la mesa.
+slate: Now you, Match. Their tape, the same second. Two fighters. Ours. Where were they?
+= Ahora tú, Cerilla. La cinta de ellos, el mismo segundo. Dos cazas. Nuestros. ¿Dónde estaban?
+_: Mercer looks at the paper. He holds the second plate over the table and looks for the place.
+= Mercer mira el papel. Sostiene el segundo plato encima de la mesa y busca el sitio.
+mercer: There's already a plate there.
+= Ahí ya hay un plato.
+slate: Yes.
+= Sí.
+mercer: I can't put two plates in the same place.
+= No puedo poner dos platos en el mismo sitio.
+slate: No.
+==
+_: It is so quiet that you can hear the freezer.
+= Hay tanto silencio que se oye el congelador.
+voss: Then there was never a plate there.
+= Entonces ahí no hubo nunca ningún plato.
+slate: Somebody drew two fighters and copied them. Once in their colours, once in ours. He didn't even move them.
+= Alguien dibujó dos cazas y los copió. Una vez con sus colores y otra con los nuestros. No se molestó ni en cambiarlos de sitio.
+cross: That was the first thing.
+= Esa era la primera cosa.
+_: He is standing in the doorway again. This time Ruth has heard him coming. She has put a plate there for him.
+= Está otra vez en la puerta. Esta vez Ruth lo ha oído venir. Le ha puesto un plato.
+cross: They never existed. I've known it since the first evening. I have two things left.
+= No existieron nunca. Lo sé desde la primera noche. Me quedan dos.
+set learned.one = 1
+voss: Tell them to me.
+= Dímelas.
+cross: Not yet, Elena. You would do something about it.
+= Todavía no, Elena. Haría usted algo al respecto.
+if pike.alive
+learn lantern
+_: And then there is the recorder of Lantern. A man is laughing on it, about something from the canteen. Then comes a polite voice.
+= Y además está la grabadora del Linterna. Un hombre se ríe, de algo de la cantina. Luego llega una voz educada.
+polite: Good evening, Lantern. You have lost your way. Please turn round.
+= Buenas noches, Linterna. Se han equivocado de camino. Den la vuelta, por favor.
+end
+report: The fighters that brought down flight 117 were drawn. Twice, in two colours, in the same place.
+= Los cazas que derribaron el vuelo 117 eran un dibujo. Dos veces, en dos colores, en el mismo sitio.
+report [proof.tape]: One tape is an accusation. Two tapes are the truth. We have both.
+= Una cinta es una acusación. Dos cintas son la verdad. Tenemos las dos.
+report [not proof.tape]: One tape is an accusation. Two would be the truth. We have one.
+= Una cinta es una acusación. Dos serían la verdad. Tenemos una.
+report: Sokolov does not want our coast. He wants nobody to be able to switch off his winter again.
+= Sokolov no quiere nuestra costa. Quiere que nadie pueda volver a apagarle el invierno.

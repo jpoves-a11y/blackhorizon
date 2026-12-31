@@ -39,8 +39,12 @@ namespace BlackHorizon.Tests
         {
             FlightTelemetry t = Hands.See;
             Mission m = Mission;
-            if (m.Frozen)
+            if (m.Frozen || m.Choice != null)
             {
+                // Both take the thumbs off the glass.
+                Shoot(false);
+                Hands.LetGo();
+                Hands.ReleaseBrake();
                 m.NextLine();
                 return;
             }

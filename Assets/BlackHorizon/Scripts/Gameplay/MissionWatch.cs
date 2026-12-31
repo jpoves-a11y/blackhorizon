@@ -167,7 +167,7 @@ namespace BlackHorizon.Gameplay
                 case "destroyed": return Destroyed - w.from >= w.amount;
                 case "worn": return Worn(w.what) <= w.amount;
                 case "brake": return _braked > BrakeCounts;
-                case "gear": return _session.Controls.GearDown;
+                case "gear": return _session.Controls.GearDown == (w.what != "up");
                 case "fact": return _teller.Facts.Is(w.what);
                 case "shot": return _shot;
                 case "locked": return _lockedShots > w.from;

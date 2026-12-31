@@ -150,8 +150,14 @@ namespace BlackHorizon.Gameplay
                     }
 
                     break;
+                case "forget":
+                    _events.Clear();
+                    break;
                 case "flash":
                     _session.Raise(SessionCue.Photo);
+                    break;
+                case "boom":
+                    _session.Combat?.Explode(At(who), Number(words, 2, 1.6));
                     break;
                 case "mend":
                     _session.Mend();
@@ -246,6 +252,12 @@ namespace BlackHorizon.Gameplay
                 case "guard":
                     m.guarded = true;
                     m.ward = FreeWard();
+                    if (m.ward > 0)
+                    {
+                        // Opponents may be sent after it at once.
+                        Battle.Wards[m.ward - 1] = new Ward { there = m.there && m.health > 0, position = m.position, velocity = m.velocity };
+                    }
+
                     break;
                 case "unguard":
                     m.guarded = false;
@@ -449,20 +461,22 @@ namespace BlackHorizon.Gameplay
         }
 
         /// <summary>
-        /// A place of the screenplay, somebody of the cast, "you", or numbers: east, north and height. "you+3000,500,200" is 3000 m ahead of the
-        /// player, 500 m to the right and 200 m higher.
+        /// A place of the screenplay, somebody of the cast, "you", or numbers: east, north and height. "tom+300,-500,200" is 300 m east, 500 m
+        /// south and 200 m above that place. "voss^3000,500,200" is 3000 m ahead of her, 500 m to her right and 200 m higher.
         /// </summary>
         private Vec3d At(string word)
         {
-            int plus = word.IndexOf('+');
-            if (plus > 0)
+            if (Beside(word, out string near, out Vec3d off))
             {
-                Vec3d from = At(word.Substring(0, plus)), off = Three(word.Substring(plus + 1));
-                double course = word.StartsWith("you", StringComparison.Ordinal) ? Company().heading : 0, c = Math.Cos(course), s = Math.Sin(course);
-                return word.StartsWith("you", StringComparison.Ordinal)
-                    ? from + new Vec3d(c * off.x - s * off.y, s * off.x + c * off.y, -off.z)
-                    // From a place it is east, north and up.
-                    : from + new Vec3d(off.y, off.x, -off.z);
+                Vec3d from = At(near);
+                if (word[near.Length] == '+')
+                {
+                    return from + new Vec3d(off.y, off.x, -off.z);
+                }
+
+                double course = near == "you" ? Company().heading : Cast.Find(near) >= 0 ? Cast[Cast.Find(near)].heading : 0;
+                double c = Math.Cos(course), s = Math.Sin(course);
+                return from + new Vec3d(c * off.x - s * off.y, s * off.x + c * off.y, -off.z);
             }
 
             if (word == "you")
@@ -485,6 +499,24 @@ namespace BlackHorizon.Gameplay
             Vec3d at = Three(word);
             return new Vec3d(at.y, at.x, -at.z);
         }
+
+        /// <summary>What stands on either side of a "+" or a "^". A flight may look at such a place in every frame, so it is only taken apart once.</summary>
+        private bool Beside(string word, out string near, out Vec3d off)
+        {
+            if (!_beside.TryGetValue(word, out KeyValuePair<string, Vec3d> parts))
+            {
+                int plus = word.IndexOfAny(Counts);
+                parts = plus > 0 ? new KeyValuePair<string, Vec3d>(word.Substring(0, plus), Three(word.Substring(plus + 1))) : default;
+                _beside[word] = parts;
+            }
+
+            near = parts.Key;
+            off = parts.Value;
+            return near != null;
+        }
+
+        private static readonly char[] Counts = { '+', '^' };
+        private readonly Dictionary<string, KeyValuePair<string, Vec3d>> _beside = new Dictionary<string, KeyValuePair<string, Vec3d>>(StringComparer.Ordinal);
 
         private static Vec3d Offset(string[] words, int index) => words.Length > index ? Three(words[index]) : new Vec3d(-25, 45, 0);
 

@@ -164,7 +164,7 @@ flight hop
         [Test]
         public void Whoever_leads_stays_ahead_of_a_slow_player_too()
         {
-            Fly("add ada kestrel at you+400,0,0 0 600\nlead ada 260 0,20000,900\nwait 99");
+            Fly("add ada kestrel at you^400,0,0 0 600\nlead ada 260 0,20000,900\nwait 99");
             double near = 1e9, far = 0;
             Until(() => false, 40, () =>
             {
@@ -200,7 +200,7 @@ wait 999");
             Assert.That(Math.Abs(Who("bo").position.x), Is.LessThan(8), "on the runway");
             Assert.That(Who("bo").position.y, Is.InRange(-1500, 1500));
 
-            Fly("add ada kestrel beside you 0,80,0\nleave ada\nadd bo kestrel at you+800,0,0 0 600\ndown bo\nwait gone bo\nset fell = 1\nwait gone ada\nset left = 1\nwait 99");
+            Fly("add ada kestrel beside you 0,80,0\nleave ada\nadd bo kestrel at you^800,0,0 0 600\ndown bo\nwait gone bo\nset fell = 1\nwait gone ada\nset left = 1\nwait 99");
             Assert.That(Until(() => _teller.Facts.Is("fell"), 60, Around), Is.True);
             Assert.That(Until(() => _teller.Facts.Is("left"), 120, Around), Is.True);
         }
@@ -301,7 +301,7 @@ wait 999");
         [Test]
         public void Whoever_was_a_companion_can_become_an_opponent_who_gives_up()
         {
-            Fly("add ada korshun at you+1500,0,0 0 600\nwait 1\nhostile ada gives 0.9\ntask quits 1\nwait done\nset over = 1\nwait 99");
+            Fly("add ada korshun at you^1500,0,0 0 600\nwait 1\nhostile ada gives 0.9\ntask quits 1\nwait done\nset over = 1\nwait 99");
             Run(1.5);
             Assert.That(Who("ada").there, Is.False);
             Assert.That(Battle.Fighters.Flying, Is.EqualTo(1));

@@ -1,0 +1,294 @@
+// Radio silence, a map that lies, and a voice without a name. Whom do you believe?
+
+chapter airfield 3 8
+title: The Airfield That Isn't
+= El aeródromo que no existe
+when: 23 March 2034
+= 23 de marzo de 2034
+sofar: Voss left her best pilot in the water, and signed that nobody was left behind. In the hills stands a mast that belongs to two governments.
+= Voss dejó a su mejor piloto en el agua y firmó que no se quedó atrás nadie. En las colinas hay una antena que es de dos gobiernos.
+
+scene birds
+look kitchen 5.9 afterRain
+music calm
+where: The kitchen, six in the morning
+= La cocina, seis de la mañana
+mercer: One hour without a word. I can do that.
+= Una hora sin decir ni una palabra. Eso lo hago yo.
+ruth: Fifty crowns.
+= Cincuenta coronas.
+slate: He talked during the minute's silence.
+= En el minuto de silencio habló.
+mercer: I said "sorry"!
+= ¡Dije «perdón»!
+slate: To whom?
+= ¿A quién?
+mercer: To the silence.
+= Al silencio.
+voss: It isn't a bet, it's an order. Where we're going, somebody is listening.
+= No es una apuesta, es una orden. Donde vamos hay alguien escuchando.
+mercer: Then it's an order and fifty crowns.
+= Pues una orden y cincuenta coronas.
+_: Noor unrolls a map. It has coffee rings on it from three different commanders.
+= Noor desenrolla un mapa. Tiene cercos de café de tres comandantes distintos.
+noor: The mast in the hills is talking to somebody. I've followed it. All the way up the fjord, to the very end.
+= La antena de las colinas habla con alguien. La he seguido. Fiordo arriba, hasta el final del todo.
+slate: And what's there?
+= ¿Y ahí qué hay?
+noor: According to the map, a bird sanctuary. Flying over it is forbidden.
+= Según el mapa, una reserva de aves. Prohibido sobrevolarla.
+slate: What kind of birds?
+= ¿Qué clase de aves?
+voss: The kind that need a mast.
+= De las que necesitan antena.
+_: In the corner of the map there is a signature. Fountain pen.
+= En una esquina del mapa hay una firma. A pluma.
+voss: I asked Adrian. He says that the cormorants are very sensitive.
+= Le he preguntado a Adrian. Dice que los cormoranes son muy sensibles.
+ruth: And?
+= ¿Y?
+voss: And that on Thursdays he never gets up before eight.
+= Y que los jueves no se levanta nunca antes de las ocho.
+_: It is Thursday. For a moment nobody knows what to think of Adrian Cross.
+= Es jueves. Por un momento, nadie sabe qué pensar de Adrian Cross.
+_: Mercer has written four pieces of paper, so that he can talk after all: HELLO. YES. NO. HUNGRY.
+= Mercer ha escrito cuatro papeles para poder hablar de todas formas: HOLA. SÍ. NO. HAMBRE.
+slate: Only four?
+= ¿Solo cuatro?
+mercer: I counted. It's ninety per cent of what I say.
+= Lo he contado. Es el noventa por ciento de lo que digo.
+
+flight fjord
+sky 7.3 afterRain
+start -4200,7750,190 84 540
+weapons free
+add mercer kestrel beside you 260,60,-20
+brief: No radio, no lights, no height. There is a bird sanctuary at the end of the fjord. Take a photograph of the birds.
+= Sin radio, sin luces y sin altura. Al final del fiordo hay una reserva de aves. Haz una foto de los pájaros.
+fly
+hide 760
+on seen
+fail: Somebody has seen you. By the time you arrive there are only birds.
+= Os ha visto alguien. Cuando llegáis, solo hay pájaros.
+end
+goal: Follow Mercer, and stay low
+= Sigue a Mercer, y vuela bajo
+hint: Below the edge of the rocks nobody can see you.
+= Por debajo del borde de las rocas no te ve nadie.
+lead mercer 330 mouth bend1 bend2 bend3 bend4 bend5 bend6 strip
+mark mercer
+_: Mercer holds a piece of paper against the glass. HELLO.
+= Mercer pega un papel al cristal. HOLA.
+wait 5
+_: The second piece of paper. HUNGRY.
+= El segundo papel. HAMBRE.
+wait reach mouth 1300 or 45
+checkpoint
+voice: Good morning, Lamplighters. Don't answer. You've got a bet running.
+= Buenos días, Faroleros. No contestéis. Tenéis una apuesta en marcha.
+_: Mercer looks at his radio as if it had bitten him.
+= Mercer mira su radio como si le hubiera mordido.
+voice: You wonder who I am. Later. It's a number.
+= Os preguntáis quién soy. Luego. Es un número.
+voice: Behind the next bend your map shows a power line. Right across the fjord.
+= Tras la próxima curva, vuestro mapa marca un cable de alta tensión. De lado a lado.
+voice: There isn't one. There never was. Somebody drew it, so that everybody climbs.
+= No hay ninguno. Nunca lo hubo. Alguien lo dibujó para que todo el mundo suba.
+voice: And whoever climbs gets seen.
+= Y a quien sube lo ven.
+choice 18
+ask: The map is official. The voice has no name.
+= El mapa es oficial. La voz no tiene nombre.
+> Straight on. Through the power line.
+= Todo recto. A través del cable.
+~ If the map is right, you will know very soon.
+= Si el mapa tiene razón, lo sabrás enseguida.
+set voice.followed = 1
+> Climb over it.
+= Pasar por encima.
+~ It is safe. And you can be seen from a long way off.
+= Es seguro. Y se te ve desde muy lejos.
+end
+if voice.followed
+set trust.kessler += 12
+_: Mercer holds up NO. Then he thinks about it, and holds up YES.
+= Mercer enseña NO. Luego se lo piensa y enseña SÍ.
+goal: Stay low and fly straight through
+= Sigue bajo y pasa por el medio
+hint: Follow Mercer.
+= Sigue a Mercer.
+mark mercer
+wait 4
+_: Here is the power line. Here, on the map. In front of you a gull gets a fright. That is all.
+= Aquí está el cable. Aquí, en el mapa. Delante de ti se asusta una gaviota. Nada más.
+voice: Good. You can open your eyes again.
+= Bien. Ya podéis abrir los ojos.
+_: Mercer is holding up all four pieces of paper at once.
+= Mercer enseña los cuatro papeles a la vez.
+wait near strip 5200 or 60
+checkpoint
+goal: Take a photograph of the birds
+= Haz una foto de los pájaros
+hint: Fly over them. The camera does the rest.
+= Pasa por encima. De lo demás se encarga la cámara.
+task photo strip 560
+mark strip
+voice: There they are. Your cormorants.
+= Ahí están. Vuestros cormoranes.
+wait done
+hide off
+forget
+lead mercer 300 17000,12700,800 17300,14000,1500 12500,15600,1600 5000,12500,1000
+goal: Climb out behind Mercer
+= Sube detrás de Mercer
+hint: Throttle up, and pull the joystick towards you.
+= Dale potencia y tira del joystick hacia ti.
+mark mercer
+_: A runway on piles. In front of the hangar two fighters, wing to wing.
+= Una pista sobre pilotes. Delante del hangar, dos cazas, ala con ala.
+_: One carries our emblem. The other one carries the star of VARKOS. A man is holding a brush.
+= Uno lleva nuestro emblema. El otro, la estrella de VARKOS. Un hombre tiene una brocha en la mano.
+voice: The same aircraft, two tins of paint. There is no cheaper war.
+= El mismo avión y dos botes de pintura. No hay guerra más barata.
+voice: You can talk now. They've seen you.
+= Ya podéis hablar. Os han visto.
+else
+set trust.kessler -= 4
+hide off
+forget
+lead mercer 320 9600,9000,900 12800,10400,950 15900,11780,900 17300,14000,1500 12500,15600,1600 5000,12500,1000
+goal: Fly over the ridge
+= Vuela por encima de la cresta
+hint: Follow Mercer up, over the rocks.
+= Sigue a Mercer hacia arriba, por encima de las rocas.
+mark mercer
+voice: What a pity. I was just beginning to like you.
+= Qué pena. Me empezabais a caer bien.
+wait near strip 5600 or 60
+_: From up here you can see a long way. So can everybody else.
+= Desde aquí arriba se ve muy lejos. Y a vosotros también se os ve.
+wait near strip 3000 or 40
+_: At the end of the fjord two steel doors are closing in the rock. On a runway stands a man with a paint brush, looking up.
+= Al final del fiordo se cierran dos puertas de acero en la roca. En una pista hay un hombre con una brocha, mirando hacia arriba.
+end
+checkpoint
+enemies 2 wraith behind
+fight mercer
+goal: Get rid of the pursuers
+= Líbrate de los perseguidores
+hint: Turn towards the red marks. The circle does the aiming.
+= Vira hacia las marcas rojas. El círculo apunta por ti.
+if voice.followed
+mercer: THERE WERE TWO OF THEM! And one was ours! And there was no power line, I had my eyes shut!
+= ¡ERAN DOS! ¡Y uno era nuestro! ¡Y no había cable, y yo con los ojos cerrados!
+mercer: And I'm hungry, and I almost sneezed at the second bend, and fifty-four minutes, {you.call}! Fifty-four!
+= ¡Y tengo hambre, y en la segunda curva casi estornudo, y cincuenta y cuatro minutos, {you.call}! ¡Cincuenta y cuatro!
+noor: The bet was for sixty, Match.
+= La apuesta eran sesenta, Cerilla.
+wait 2
+mercer: Damn.
+= Mierda.
+else
+mercer: They've seen us! They've seen us!
+= ¡Nos han visto! ¡Nos han visto!
+noor: Twenty-nine minutes, Match.
+= Veintinueve minutos, Cerilla.
+mercer: That doesn't count! That was an emergency!
+= ¡Eso no vale! ¡Era una emergencia!
+end
+wait clear or 120
+checkpoint
+goal: Fly home
+= Vuelve a casa
+mark base
+wait 2
+voice: Not bad. I'll be in touch.
+= No está mal. Ya os llamaré.
+mercer: Who are you?
+= ¿Quién eres?
+voice: Somebody who is about to resign.
+= Alguien que está a punto de dimitir.
+wait near base 9000 or 25
+fade out 2
+wait 2.4
+end
+
+scene line
+look laundry 9.6 clear
+music dark
+where: The laundry. Today it is also the darkroom.
+= El lavadero. Hoy también es el cuarto oscuro.
+if voice.followed
+_: The photographs hang on the washing line, between Ruth's work shirts.
+= Las fotografías cuelgan del tendedero, entre las camisas de trabajo de Ruth.
+mercer: That scratch there. Behind the wing. I know that scratch.
+= Ese arañazo de ahí. Detrás del ala. Yo ese arañazo lo conozco.
+mercer: I made it. On the seventeenth. When they were after the refugees.
+= Se lo hice yo. El diecisiete. Cuando iban a por los refugiados.
+slate: So that's why they didn't say a word.
+= Por eso no decían ni una palabra.
+voss: What would they have said? In which language?
+= ¿Qué iban a decir? ¿Y en qué idioma?
+learn photos
+else
+_: On the washing line hangs a photograph. You can see rock on it, and on the rock a closed door.
+= Del tendedero cuelga una fotografía. Se ve una roca y, en la roca, una puerta cerrada.
+mercer: Ours and theirs, side by side! The man had a brush!
+= ¡Uno nuestro y uno suyo, juntos! ¡El hombre tenía una brocha!
+ruth: I believe you, boy. But I'm not a court.
+= Yo te creo, hijo. Pero yo no soy un tribunal.
+changed: You believed the map. The doors closed in time.
+= Te fiaste del mapa. Las puertas se cerraron a tiempo.
+end
+_: Mercer puts fifty crowns on the table. In coins, one after the other, without a word.
+= Mercer pone cincuenta coronas en la mesa. En monedas, una a una, sin decir palabra.
+ruth: Now he can do it.
+= Ahora sí que puede.
+voss: On which channel did she call us?
+= ¿En qué canal nos llamó?
+_: Noor waits a little too long with the answer.
+= Noor tarda un poco de más en contestar.
+noor: On the old one. The one that nobody has used since 2026.
+= En el viejo. El que no usa nadie desde 2026.
+voss: Seven people knew it.
+= Lo conocían siete personas.
+noor: Six and one.
+= Seis y una.
+_: Voss holds the watch to her ear, as if it might have changed its mind.
+= Voss se acerca el reloj al oído, como si pudiera haber cambiado de opinión.
+
+scene record
+look wing 17.1 clear
+music calm
+where: Beside the aircraft
+= Junto a los aviones
+mercer: That fjord. My brother flew through it once. One minute thirty-one. Nobody has ever been faster.
+= Ese fiordo. Mi hermano lo voló una vez. Un minuto treinta y uno. Nadie ha ido más rápido.
+mercer: Have you got an hour? I need somebody who doesn't bet.
+= ¿Tienes una hora? Necesito a alguien que no apueste.
+choice
+ask: He is holding a stopwatch. It says "P. Mercer" on the back.
+= Tiene un cronómetro en la mano. Detrás pone «P. Mercer».
+> I'm coming.
+= Voy contigo.
+~ It is not about the fjord.
+= No se trata del fiordo.
+set trust.mercer += 4
+visit third then after
+> Leave it, Daniel.
+= Déjalo, Daniel.
+~ He will not mention it again.
+= No volverá a hablar de ello.
+set trust.mercer -= 3
+mercer: Sure. It was just an idea.
+= Claro. Solo era una idea.
+end
+scene after
+report: At the end of the fjord there is an airfield that is on no map.
+= Al final del fiordo hay un aeródromo que no está en ningún mapa.
+report [proof.photos]: Two false fighters are standing there. One is painted as ours, one as theirs. They attacked the refugees.
+= Allí hay dos cazas falsos. Uno pintado como los nuestros y otro como los suyos. Son los que atacaron a los refugiados.
+report [not proof.photos]: Two false fighters are standing there. You have seen them. You cannot show them to anybody.
+= Allí hay dos cazas falsos. Los has visto. No se los puedes enseñar a nadie.
+report: A stranger is helping us. She knows a channel that only seven people ever knew.
+= Una desconocida nos ayuda. Se sabe un canal que solo conocían siete personas.

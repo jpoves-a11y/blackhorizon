@@ -1,0 +1,71 @@
+// Places: east,north,height in metres from the middle of the runway. A place with a name shows it when the arrow points there.
+
+place tom -2650,700,40
+name: Old Tom
+= Viejo Tomás
+place widow -8250,2900,60
+name: The Widow
+= La Viuda
+place drunk -12600,5500,60
+name: The Drunk
+= El Borracho
+place mercy -11000,-4700,60
+name: Mercy
+= Misericordia
+place base 0,0,30
+name: Calder
+==
+place town 2900,4250,60
+name: The town
+= El pueblo
+place mast 8200,-8000,1300
+// Along the fjord: its mouth, its bends, and the airfield on piles at its end.
+place mouth 600,8000,120
+place bend1 3600,8450,120
+place bend2 6200,7550,120
+place bend3 8600,8300,120
+place bend4 10300,10550,120
+place bend5 12400,11850,120
+place bend6 14900,11240,120
+place strip 15900,11780,9
+name: The birds
+= Los pájaros
+place zhelan -19000,-9600,60
+name: Zhelan
+==
+place line -24500,0,400
+name: The line
+= La raya
+place vesper -29000,-6000,60
+name: Vesper
+==
+
+// Views for the scenes: where the camera stands, what it looks at, degrees, and how many metres a second it drifts to the right.
+
+// At the base.
+shot hangar 346,360,30.2 328,393,31.5 38 0.25
+shot nose 318,371,29.6 331,392,31.2 44 0.2
+shot wing 356,404,32.5 326,388,30.5 46 -0.2
+shot kitchen 292,432,31 250,476,33.5 40 0.2
+shot tower 150,420,32 110,476,46 40 0.25
+shot towerfar 40,330,33 110,476,44 34 0.4
+shot seven 462,362,31 428,396,29.5 44 -0.2
+shot field -620,-760,190 120,200,20 48 2
+shot apron 210,300,34 340,410,30 52 0.4
+shot hut -1420,58,31.5 -1180,-20,30 48 0.2
+shot laundry 236,420,31 262,480,34 44 -0.2
+
+// Around it.
+shot tomshore -2480,520,34 -2652,704,38 40 0.3
+shot widowsea -8600,2560,40 -8250,2900,70 38 0.8
+shot drunksea -12950,5180,40 -12600,5500,70 38 0.8
+shot mercysea -11380,-5040,46 -11000,-4700,72 36 0.8
+shot windows 3500,3500,170 2850,4250,50 40 1.5
+shot mole 2100,2500,60 2900,4100,60 34 1
+shot sea -5200,-300,26 -9000,200,30 40 0.6
+shot lineview -24300,-600,90 -30000,1200,40 40 1.5
+shot vesperfar -27900,-6700,60 -29000,-6000,42 36 1.2
+shot vespernear -28880,-6150,18 -29000,-6000,48 52 0.4
+shot fjord 1500,8300,220 7000,9300,120 46 2
+shot hills 6000,-7600,420 9000,-9800,420 44 1.5
+shot sky -3000,1200,900 -9000,3000,700 50 4

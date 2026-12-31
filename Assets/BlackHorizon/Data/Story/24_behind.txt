@@ -1,0 +1,233 @@
+// 2026. The player is Voss. There is nothing to choose, and that is what it is about.
+
+chapter behind 2 7
+title: Nobody Was Left Behind
+= No se quedó atrás nadie
+when: 19 November 2026. You are Elena Voss.
+= 19 de noviembre de 2026. Eres Elena Voss.
+sofar: Seven years earlier. The squadron still has seven pilots, and nobody has ever stopped that watch.
+= Siete años antes. El escuadrón todavía tiene siete pilotos, y ese reloj no se ha parado nunca.
+
+flight zhelan
+sky 17.62 breezy
+start -15800,-15400,760 322 600
+weapons locked
+add harbor kestrel beside you 80,72,8
+add two kestrel beside you -110,-150,20
+add three kestrel beside you -160,180,24
+add four kestrel beside you -270,-270,30
+add five kestrel beside you -310,290,34
+add six kestrel beside you -430,-60,42
+add boat1 ferry at -19500,-10100,0 40 20
+add boat2 ferry at -19150,-9650,0 40 20
+add boat3 ferry at -18800,-9200,0 40 20
+add boat4 ferry at -18450,-8750,0 40 20
+route boat1 20 -17500,-7500,0
+route boat2 20 -17150,-7050,0
+route boat3 20 -16800,-6600,0
+route boat4 20 -16450,-6150,0
+brief: Seven aircraft, four small boats, one evening. This is what is not in the report.
+= Siete aviones, cuatro barcos pequeños y una tarde. Esto es lo que no pone en el informe.
+fly
+music calm
+goal: Fly to the convoy
+= Vuela hasta el convoy
+hint: Four white boats, straight ahead.
+= Cuatro barcos blancos, todo recto.
+task reach boat2 1700
+noor: Keeper, this is my first night on my own. I count seven of you. Is that right?
+= Farera, es mi primera noche sola. Cuento siete. ¿Está bien?
+harbor: Seven. And count us again when we come home. That's the whole job.
+= Siete. Y vuelve a contarnos cuando regresemos. En eso consiste el trabajo.
+meet harbor
+harbor: Elena. What's for dinner?
+= Elena. ¿Qué hay de cenar?
+voss: Soup.
+= Sopa.
+harbor: There's always soup. One of these days I won't come home.
+= Siempre hay sopa. Un día de estos no vuelvo a casa.
+wait done or 60
+radio: Lamplighters, convoy here. Four boats. Flour, blankets and two midwives. It's good to see you.
+= Faroleros, aquí el convoy. Cuatro barcos. Harina, mantas y dos comadronas. Qué alegría veros.
+voss: Good evening, convoy. We'll stay until it is dark.
+= Buenas tardes, convoy. Nos quedamos hasta que oscurezca.
+goal: Stay with the boats
+= Quédate con los barcos
+hint: Fly around them.
+= Vuela a su alrededor.
+mark boat2
+harbor: Somebody's coming. Low, from the north. No lights.
+= Viene alguien. Bajo, por el norte. Sin luces.
+music dark
+add shadow1 wraith at -20500,-3600,160 170 640
+add shadow2 wraith at -20900,-3300,190 170 640
+add shadow3 wraith at -20200,-3000,220 170 640
+route shadow1 660 -19000,-9400,170 -18000,-13500,400 -15000,-9000,300
+route shadow2 660 -18700,-9100,190 -17000,-13500,400 -15500,-8000,300
+route shadow3 660 -18600,-8900,230 -19000,-14000,400 -21000,-9000,300
+command: Leave them alone, Keeper. Those are aircraft of the other side, on patrol.
+= Déjelos, Farera. Son aviones del otro bando, de patrulla.
+radio: I have the other side on my second radio. They say that those are yours.
+= Tengo al otro bando en la segunda radio. Dicen que son vuestros.
+wait near shadow1 1500 or 5
+boom boat1 2.2
+smoke boat1 1
+still boat1
+radio: The first boat has been hit!
+= ¡Le han dado al primer barco!
+command: They're theirs.
+= Son suyos.
+radio: They say: they're yours.
+= Dicen que son vuestros.
+on locked
+command: Your weapons are locked, Keeper. From here.
+= Sus armas están bloqueadas, Farera. Desde aquí.
+end
+voss: Command. Let me shoot.
+= Mando. Déjenme disparar.
+command: Denied. We are clarifying whose they are.
+= Denegado. Estamos aclarando de quién son.
+boom boat2 2.2
+smoke boat2 1
+still boat2
+harbor: They're clarifying.
+= Lo están aclarando.
+harbor: Elena. There are midwives down there.
+= Elena. Ahí abajo hay comadronas.
+voss: Harbor. You're staying here.
+= Puerto. Tú te quedas aquí.
+harbor: Good. Then you've said it.
+= Bien. Dicho queda.
+route harbor 900 shadow1 -17500,-8000,500 -19500,-7000,420
+wait 4
+boom shadow1 1.6
+down shadow1
+harbor: One.
+= Uno.
+wait 2.5
+boom shadow2 1.6
+down shadow2
+harbor: Two. You see? It works.
+= Dos. ¿Ves? Funciona.
+wait 1.5
+boom harbor 1.2
+hurt harbor 0.7
+harbor: Ah.
+==
+harbor: That one was for me. I'm getting out.
+= Ese era para mí. Me bajo aquí.
+down harbor
+boom boat3 2.2
+smoke boat3 1
+still boat3
+radio: Command, I'm putting my two radios together now. Please tell each other.
+= Mando, voy a juntar las dos radios. Díganselo entre ustedes, por favor.
+_: For a moment two officers wish each other a good evening.
+= Por un momento, dos oficiales se dan las buenas tardes.
+boom boat4 2.2
+smoke boat4 1
+still boat4
+leave shadow3
+music off
+wait 3
+_: Then there are no more boats.
+= Luego ya no quedan barcos.
+add harbor raft at -18900,-7300,0
+harbor: Keeper. I'm in the water. I'm all right. It's cold.
+= Farera. Estoy en el agua. Estoy bien. Está fría.
+harbor: Don't tell Noor. She's counting.
+= No se lo digas a Noor. Está contando.
+music sad
+checkpoint
+goal: Stay with Reed
+= Quédate con Reed
+hint: Fly around him. You can see his lamp.
+= Vuela a su alrededor. Se ve su luz.
+task stay harbor 40 1900
+command: All aircraft return at once.
+= Que vuelvan todos los aviones de inmediato.
+voss: I have a man in the water.
+= Tengo a un hombre en el agua.
+command: Officially nobody was there, Commander. So nobody is in the water.
+= Oficialmente, allí no había nadie, comandante. Así que en el agua no hay nadie.
+voss: I can see his lamp.
+= Estoy viendo su luz.
+cross: Elena. This is Adrian Cross. I'm sending a boat. You have my word.
+= Elena. Soy Adrian Cross. Voy a mandar un barco. Le doy mi palabra.
+cross: You have fuel for fourteen minutes. If you stay, five others will stay with you.
+= Le queda combustible para catorce minutos. Si se queda usted, se quedan otros cinco.
+wait done or 75
+_: Your watch says nineteen minutes past six.
+= En tu reloj son las seis y diecinueve.
+goal: Fly home
+= Vuelve a casa
+hint: Nobody is going to do it for you.
+= Nadie lo va a hacer por ti.
+mark base
+on 110
+fail: Seven aircraft went out. In this version none of them came home.
+= Salieron siete aviones. En esta versión no volvió ninguno.
+end
+wait far harbor 2700
+harbor: Keeper?
+= ¿Farera?
+harbor: Your lights are going the wrong way.
+= Tus luces van en la dirección equivocada.
+wait far harbor 5000
+harbor: Elena?
+= ¿Elena?
+forget
+music off
+wait 3
+noor: One. Two. Three. Four. Five. Six.
+= Uno. Dos. Tres. Cuatro. Cinco. Seis.
+wait 3
+noor: Six.
+= Seis.
+wait 1.5
+noor: Keeper, I'm one short.
+= Farera, me falta uno.
+fade out 3
+wait 3.4
+end
+
+scene report
+look tower 23.4 storm
+_: The report has a single page. The last sentence is already there. It only needs a signature.
+= El informe tiene una sola página. La última frase ya está escrita. Solo falta una firma.
+_: "All aircraft returned. Nobody was left behind."
+= «Regresaron todos los aparatos. No se quedó atrás nadie.»
+_: You sign.
+= Firmas.
+
+scene hut
+look hut 19 storm
+music sad
+where: The alert hut, 20 March 2034
+= La caseta de guardia, 20 de marzo de 2034
+set seen.zhelan = 1
+if voss.asked
+voss: There was no boat. On the third day Adrian came in person. He said that they had found him. Dead. That it had been quick.
+= No hubo barco. Al tercer día vino Adrian en persona. Dijo que lo habían encontrado. Muerto. Que había sido rápido.
+voss: I took that sentence. I've been using it ever since.
+= Me quedé con esa frase. La uso desde entonces.
+_: The soup is cold. She looks at her watch.
+= La sopa está fría. Ella mira su reloj.
+voss: It stopped when I turned round. A watchmaker would mend it in five minutes.
+= Se paró cuando di la vuelta. Un relojero lo arreglaría en cinco minutos.
+voss: I've never asked one.
+= No se lo he pedido a ninguno.
+else
+voss: It has stopped raining.
+= Ya no llueve.
+_: It is raining.
+= Está lloviendo.
+_: At the door she turns round once more, as if somebody were still sitting there.
+= En la puerta se vuelve una vez más, como si dentro quedara alguien.
+end
+report: In 2026 unknown aircraft sank a relief convoy. Each side said that they belonged to the other.
+= En 2026, unos aviones desconocidos hundieron un convoy de ayuda. Cada bando dijo que eran del otro.
+report: Jonah Reed disobeyed, was hit, and was left in the water alive. The report says: nobody was left behind.
+= Jonah Reed desobedeció, le dieron, y lo dejaron en el agua con vida. El informe dice: no se quedó atrás nadie.
+report: In the hills stands a mast that is on no map. It belongs to two governments and is called HORIZON.
+= En las colinas hay una antena que no sale en ningún mapa. Es de dos gobiernos y se llama HORIZON.
