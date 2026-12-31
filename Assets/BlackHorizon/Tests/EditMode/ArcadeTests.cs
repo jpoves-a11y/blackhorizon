@@ -188,6 +188,25 @@ namespace BlackHorizon.Tests
             Assert.That(Degrees(pilot.See.gamma), Is.EqualTo(0).Within(1), "and it stays there");
         }
 
+        // Places where the ground rises behind the lowest point. Saved from the dive, the aircraft is not left to the next slope.
+        [TestCase(-616, 12771, 1437, 1.61, 32.5, 593)]
+        [TestCase(-279, 5037, 1741, 0.56, 25, 545)]
+        [TestCase(-7917, 1892, 1115, 2.15, 33.8, 475)]
+        [TestCase(-12232, 12881, 1189, 2.83, 38.7, 389)]
+        [TestCase(-6078, 3858, 832, 1.86, 8.8, 609)]
+        [TestCase(-1047, 12827, 1530, -3.05, 28.7, 317)]
+        public void After_a_dive_that_nobody_pushed_there_is_time_to_take_over(double north, double east, double height, double heading, double steep,
+            double knots)
+        {
+            (FlightSession session, SyntheticPilot pilot) = Begin(StartPoint.OverTheIslands);
+            Dive(session, new Vec3d(north, east, -height), heading, steep, knots);
+            Assert.That(pilot.FlyUntil(() => pilot.See.gamma > -0.005, 60, null), Is.True, $"{session.CrashCause} at {session.Position}");
+            double lowest = double.MaxValue;
+            pilot.FlyUntil(() => false, 10, () => lowest = Math.Min(lowest, pilot.See.radarAltitudeFt));
+            TestContext.WriteLine($"never lower than {lowest:F0} ft");
+            Assert.That(session.Phase, Is.EqualTo(SessionPhase.Flying), $"{session.CrashCause} at {session.Position}");
+        }
+
         private static void Dive(FlightSession session, Vec3d from, double heading, double steep, double knots)
         {
             session.Aircraft.ResetInFlight(from, heading, knots * SimMath.KnotsToMs, -steep * SimMath.Deg2Rad, 0.6, gearDown: false);

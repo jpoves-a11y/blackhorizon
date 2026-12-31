@@ -108,7 +108,7 @@ namespace BlackHorizon.Controls
             bool kept, bool falling, double engine, double pace, double dt, out double power)
         {
             double knots = Math.Max(80, t.calibratedKnots), gate = lever.Gate;
-            double approach = ApproachKnots * Math.Sqrt((_emptyMass + t.fuelKg) / ApproachMass);
+            double approach = ApproachKnots * Math.Sqrt((_emptyMass + t.fuelKg) / ApproachMass), whole = Knots(lever.Value, gate);
             ClimbingAway = wheels && (leverHeld ? lever.Value > MostLeverToLand : ClimbingAway);
             Landing = toGo.HasValue && wheels && !leverHeld && !ClimbingAway;
             if (Landing)
@@ -119,7 +119,6 @@ namespace BlackHorizon.Controls
             }
             else
             {
-                double whole = Knots(lever.Value, gate);
                 Wanted = wheels ? SimMath.Lerp(approach, WheelsOut, Math.Min(1, lever.Value / gate))
                     : whole > Slowest ? Math.Max(Slowest, pace * whole) : whole;
             }
@@ -137,6 +136,8 @@ namespace BlackHorizon.Controls
             double drag = Drag(t.calibratedKnots, t.mach, falling), braking = SimMath.Lerp(BrakeSlow, BrakeFast, SimMath.SmoothStep(100, 350, knots));
             double push = brake || lever.Value < Closed ? 0 : MostPush(t, lever.Value, gate) * engine;
             _push = _push < 0 ? push : SimMath.Damp(_push, push, Answer, dt);
+            // A damaged aircraft gets slower without being asked to. Then the speed brakes stay shut.
+            bool asked = brake || wheels || knots > whole;
             if (falling)
             {
                 double speed = t.trueKnots * SimMath.KnotsToMs / BrakedFall;
@@ -146,14 +147,14 @@ namespace BlackHorizon.Controls
             else if (helped)
             {
                 change = SimMath.Clamp(0.4 * error, !brake ? wheels ? -12 : -9 : wheels ? -GentleBrake : -braking, burning ? 13 : 9);
-                _slowing = change < (_slowing ? -2 : -4);
+                _slowing = asked && change < (_slowing ? -2 : -4);
             }
             else
             {
                 // The brake holds on until the aircraft all but stands still.
                 double firm = brake ? 4 : 0.4, along = brake ? -Moving(t) : error;
                 change = SimMath.Clamp(firm * along + climbing, -(drag + (brake ? braking : Coasting)), _push - drag);
-                _slowing = change + drag < (_slowing ? -1 : -3);
+                _slowing = asked && change + drag < (_slowing ? -1 : -3);
                 change -= climbing;
             }
 

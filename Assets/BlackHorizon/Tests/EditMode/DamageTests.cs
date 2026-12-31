@@ -140,7 +140,7 @@ namespace BlackHorizon.Tests
             Begin();
             double before = See.calibratedKnots;
             Hurt(part, lost);
-            Fly(30);
+            Fly(30, () => Assert.That(See.surfaces.speedBrake, Is.Zero, "it gets slower by itself, nobody opens the speed brakes"));
             double share = part == AirframePart.Fuselage ? 0.07 : 0.13;
             Assert.That(See.calibratedKnots, Is.InRange(CruiseControl.Slowest - 8, (1 - share * lost / 0.42) * before));
             Assert.That(_session.Controls.CruiseKnots, Is.EqualTo(Damage.Pace * before).Within(6), "the display says what it still makes");

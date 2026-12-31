@@ -275,7 +275,7 @@ namespace BlackHorizon.Hud
             canvas.FillTriangle(x - 5, y - 5, x, y - 12, x + 5, y - 5);
         }
 
-        // The fence for the bombs: a ring on the ground with posts and a rail, green as soon as a target is inside. A little aircraft on
+        // The fence for the bombs: a ring on the ground with posts and a rail, green as soon as the mark is on a target. A little aircraft on
         // the ground shows where in it the player is. It all goes along with the aircraft, and the ground slides by below.
         private void DrawFence(VectorCanvas canvas, in HudFrame f, in CombatFrame c)
         {

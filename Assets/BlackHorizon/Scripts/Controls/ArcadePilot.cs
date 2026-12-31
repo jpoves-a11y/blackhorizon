@@ -83,8 +83,12 @@ namespace BlackHorizon.Controls
         private const double LandingBank = 40 * SimMath.Deg2Rad;
         private const double LandingPitch = 9 * SimMath.Deg2Rad;
         private const double LandingRate = 8 * SimMath.Deg2Rad;
-        /// <summary>A dive that nobody pushes ends at the last moment, with this share of what the nose can do.</summary>
+        /// <summary>
+        /// A dive that nobody pushes ends at the last moment, with this share of what the nose can do. For so many seconds after that the
+        /// aircraft also keeps clear of the hills ahead, or it would have been saved for the next slope. Whoever moves the nose takes over.
+        /// </summary>
         private const double PullOut = 0.8;
+        private const double Breather = 12;
         /// <summary>How fast the wings lean over, radians per second, and how briskly they settle.</summary>
         private const double RollRate = 240 * SimMath.Deg2Rad;
         private const double Rolling = 7;
@@ -138,6 +142,8 @@ namespace BlackHorizon.Controls
         private bool _moving;
         /// <summary>The aircraft is too slow, or too high, for the angle that it is asked for.</summary>
         private bool _short;
+        /// <summary>What is left of the breather after a dive that nobody pushed, seconds.</summary>
+        private double _breather;
         private bool _wasDescending;
         /// <summary>-1..1, the turn that goes on by itself, and the seconds since it came to none on the way to the other side.</summary>
         private double _lean;
@@ -173,7 +179,7 @@ namespace BlackHorizon.Controls
         /// <summary>Starts afresh from the way the aircraft is going now.</summary>
         public void Hold(in RigidState state, bool onGround)
         {
-            _thumb = _turning = _rising = _pulled = _steep = _lean = 0;
+            _thumb = _turning = _rising = _pulled = _steep = _lean = _breather = 0;
             _sinceNone = Forgiving;
             AvoidingTerrain = _looping = _moving = _short = _wasDescending = false;
             Vec3d v = state.velocity;
@@ -272,12 +278,15 @@ namespace BlackHorizon.Controls
             // Up and down: the joystick moves the nose.
             Point(demand, t, landing, able * pull, push, able);
             _steep = Math.Max(_steep - Sinking * droop * dt, Math.Min(_steep, -Sunk * droop));
-            _guard.Update(state, t, ground, f.runway, _turning, pull * speed, landing.Share, guarded || landing.Active, Math.Max(0, -demand.climb));
+            _breather = demand.climb != 0 ? 0 : Math.Max(0, _breather - (AvoidingTerrain ? 0 : dt));
+            _guard.Update(state, t, ground, f.runway, _turning, pull * speed, landing.Share, guarded || landing.Active || _breather > 0,
+                Math.Max(0, -demand.climb));
             if (demand.climb >= 0 && !landing.Descending)
             {
                 // Without somebody who pushes, no dive ends in the ground.
                 bool ends = !guarded && landing.Share < 0.5 && _steep < 0 && PathGuard.LastMoment(state, ground, _turning, PullOut * pull);
                 _steep = ends ? 0 : Math.Max(_steep, Math.Min(_guard.Lowest, 0));
+                _breather = ends ? Breather : _breather;
             }
 
             double wanted = _steep + (landing.Active ? 0 : sway), gamma = SimMath.Clamp(wanted, _guard.Lowest, _guard.Highest);
@@ -315,7 +324,7 @@ namespace BlackHorizon.Controls
             _thumb = SimMath.Damp(_thumb, demand.turn, 6, dt);
             _course = SimMath.WrapPi(_course + _thumb * FallingTurn * dt);
             // Whatever it was doing before, it flies on level.
-            _rising = _turning = _pulled = _steep = _lean = 0;
+            _rising = _turning = _pulled = _steep = _lean = _breather = 0;
             _looping = _climbingOut = AvoidingTerrain = _moving = _short = false;
             Target = Direction(_course, -1.2);
             Fly(new Vec3d(0, 0, _thumb * FallingTurn), 0, SimMath.Clamp(-Rolling * BankAcrossPath(state, t), -FallingRoll, FallingRoll), demand, t, ref input);

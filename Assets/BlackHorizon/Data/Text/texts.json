@@ -166,7 +166,7 @@
   { "key": "guide.flares", "en": "A missile is coming: tap FLARES", "es": "Viene un misil: toca BENGALAS" },
   { "key": "guide.bomb.fly", "en": "Fly to the depot", "es": "Vuela hasta el depósito" },
   { "key": "guide.bomb.hold", "en": "Hold BOMB", "es": "Mantén pulsado BOMBA" },
-  { "key": "guide.bomb.aim", "en": "When the depot comes inside the fence, put the mark on it and let go", "es": "Cuando el depósito entre en la valla, pon la marca encima y suelta" },
+  { "key": "guide.bomb.aim", "en": "Move the mark to the depot and let go", "es": "Lleva la marca al depósito y suelta" },
   { "key": "guide.return", "en": "Turn back towards the runway", "es": "Vuelve hacia la pista" },
   { "key": "guide.slowDown", "en": "Throttle back and brake to below {0}", "es": "Reduce potencia y frena a menos de {0}" },
   { "key": "guide.lowerGear", "en": "Lower the gear", "es": "Baja el tren de aterrizaje" },
