@@ -25,6 +25,13 @@ place exchange 3700,2700,30
 name: The Exchange
 = La central
 place mast 8200,-8000,1300
+// The other two masts, on the islands.
+place tall -11405,-5115,190
+name: Weather station
+= Estación meteorológica
+place small -6555,-9435,90
+name: Weather station
+= Estación meteorológica
 // Along the fjord: its mouth, its bends, and the airfield on piles at its end.
 place mouth 600,8000,120
 place bend1 3600,8450,120

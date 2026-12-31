@@ -159,6 +159,14 @@ namespace BlackHorizon.Gameplay
                 case "boom":
                     _session.Combat?.Explode(At(who), Number(words, 2, 1.6));
                     break;
+                case "wreck":
+                    if (Battle != null && Battle.Targets.Nearest(At(who)) is int target && target >= 0)
+                    {
+                        Battle.Targets.Hit(target, double.MaxValue);
+                        _session.Combat.Explode(Battle.Targets[target].Middle, Number(words, 2, 2.6));
+                    }
+
+                    break;
                 case "mend":
                     _session.Mend();
                     break;
@@ -186,6 +194,9 @@ namespace BlackHorizon.Gameplay
                 case "enemies":
                 case "ace":
                     Send(words);
+                    break;
+                case "calm":
+                    Calm(who, at);
                     break;
                 case "drones":
                     // drones 4 from PLACE to PLACE|somebody km/h
@@ -275,7 +286,8 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // add somebody MODEL at PLACE [heading degrees] [km/h] | add somebody MODEL beside you|other a,r,u
+        // add somebody MODEL at PLACE [heading degrees] [km/h] | add somebody MODEL on PLACE [heading] (as high as the place says: a deck)
+        // add somebody MODEL beside you|other a,r,u
         private void Add(string[] words, string where)
         {
             string id = words[1];
@@ -316,14 +328,39 @@ namespace BlackHorizon.Gameplay
                 m.middle = place;
                 m.radius = m.Heavy ? 1600 : 1100;
             }
-            else if (m.Swims || model == CombatModel.Vesper)
+            else if (words[3] != "on")
             {
-                m.position.z = 0;
+                m.position.z = m.Swims || model == CombatModel.Vesper ? 0 : -Math.Max(0, _session.Ground.Elevation(place.x, place.y));
             }
-            else
+        }
+
+        // calm somebody: an opponent with a name stops fighting. From now on it is one of the cast, and nobody has seen it change.
+        private void Calm(string name, string where)
+        {
+            int foe = Named(name);
+            if (foe < 0)
             {
-                m.position.z = -_session.Ground.Elevation(place.x, place.y);
+                // It has flown off in the meantime: it comes back.
+                Add(new[] { "add", name, "wraith", "beside", "you", "240,170,30" }, where);
+                return;
             }
+
+            Fighter f = Battle.Fighters[foe];
+            CombatModel model = f.look == FighterLook.Wraith ? CombatModel.Wraith : f.look == FighterLook.Kestrel ? CombatModel.Kestrel : CombatModel.Fighter;
+            Battle.Fighters.Turn(foe, FighterMood.Gone);
+            int index = Cast.Add(name, _teller.Play.Who(name), model, f.position, f.heading, f.speed);
+            if (index < 0)
+            {
+                throw new FormatException($"{where}: the stage is full");
+            }
+
+            ref CastMember m = ref Cast.Member(index);
+            m.bank = f.bank;
+            m.climb = f.climb;
+            m.pace = f.speed;
+            m.order = CastOrder.Circle;
+            m.middle = f.position;
+            m.radius = 1100;
         }
 
         // enemies 2 [korshun|wraith|kestrel] [tough 1.5] [ahead|behind] [at somebody] [gives 0.3] [harmless], and "ace name ..." for one with a name

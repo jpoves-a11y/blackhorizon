@@ -128,7 +128,7 @@ about [mercer.fired]: Fired on the line. He has not made a list since.
 = Disparó en la raya. Desde entonces no ha vuelto a hacer una lista.
 about [mercer.free]: Could have beaten his brother's record, and did not.
 = Pudo batir el récord de su hermano. No quiso.
-about [mercer.gone]: Gone. He left the box on your seat.
+about [mercer.gone and not mercer.found]: Gone. He left the box on your seat.
 = Se ha ido. Dejó la caja en tu asiento.
 end
 
@@ -284,8 +284,8 @@ about [know.drones]: The drones learned to fly from her. "You're fighting me on 
 = Los drones aprendieron a volar de ella. «Estáis peleando conmigo en un mal día.»
 about [know.six]: The sixth time was the Dark Winter. She was the test.
 = La sexta vez fue el Invierno Oscuro. La prueba era ella.
-about [kessler.gone]: Jumped a seventh time.
-= Saltó por séptima vez.
+about [kessler.gone]: Got out too early six times. The seventh time she stayed until everybody else was out.
+= Seis veces salió antes de tiempo. La séptima se quedó hasta que salieron todos.
 end
 
 person reed
@@ -386,6 +386,12 @@ person third
 side civitas
 name: The third one
 = El tercero
+end
+
+person white
+side civitas
+name: The white transport
+= El transporte blanco
 end
 
 // Voices without a face.

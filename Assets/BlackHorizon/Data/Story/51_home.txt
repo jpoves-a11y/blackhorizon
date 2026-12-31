@@ -1,0 +1,673 @@
+// The duel, eleven sheets of paper, and a sandwich that is left over. Whoever comes back to eat it depends on you.
+
+chapter home 5 15
+title: Nobody Comes Home
+= Nadie vuelve a casa
+when: 8 April 2034
+= 8 de abril de 2034
+sofar: On Vesper, an old gas platform on the line, there are eighteen prisoners, the machine, and the key to it.
+= En Vesper, una plataforma de gas vieja que está en la raya, hay dieciocho prisioneros, la máquina y su llave.
+sofar: And a man whom this squadron once left in the water.
+= Y un hombre al que este escuadrón dejó una vez en el agua.
+
+scene tin
+look apron 16.8 clear
+music calm
+where: Beside the aircraft
+= Junto a los aviones
+_: Ruth is giving out sandwiches, as if it were a school trip.
+= Ruth reparte bocadillos, como si fuerais de excursión.
+ruth: One each. Before, not during.
+= Uno por cabeza. Antes, no durante.
+_: One is left over in the tin. There is always one left over. Ruth has been making one too many for seven years.
+= En la lata sobra uno. Siempre sobra uno. Ruth lleva siete años haciendo uno de más.
+choice
+ask: Cheese. Nobody says whose it is.
+= De queso. Nadie dice de quién es.
+> Leave it in the tin.
+= Dejarlo en la lata.
+~ You never know who is coming.
+= Nunca se sabe quién va a venir.
+set sandwich.tin = 1
+_: Ruth sees it. She closes the lid, very carefully.
+= Ruth lo ve. Cierra la tapa, con mucho cuidado.
+> Put it in Kessler's pocket.
+= Metérselo a Kessler en el bolsillo.
+~ She says that she isn't hungry. She also says that number four was only an accident.
+= Dice que no tiene hambre. También dice que lo del cuarto avión fue un accidente.
+set sandwich.six = 1
+kessler: After the fourth aircraft I swore that I'd never fly with a sandwich again.
+= Después del cuarto avión juré que no volvería a volar con un bocadillo.
+_: She keeps it.
+= Se lo queda.
+> Eat it.
+= Comértelo.
+~ It's a long way.
+= Es un viaje largo.
+set sandwich.you = 1
+_: It is very good. Ruth looks at the empty tin, and then at you. She says nothing. That is not praise.
+= Está muy bueno. Ruth mira la lata vacía y luego a ti. No dice nada. No es un cumplido.
+end
+
+scene match
+look mole 17 clear
+where: The harbour
+= El puerto
+_: The fisherman's boat is lying at the quay. He wants a signature.
+= La barca del pescador está en el muelle. Él quiere una firma.
+ruth: If that man tips over his pot of paint, you'll all come home blind. Then you'll need the lighthouses. And Mercy has no bulb.
+= Si ese hombre vuelca el bote de pintura, volveréis a ciegas. Entonces harán falta los faros. Y la Misericordia no tiene bombilla.
+ruth: But underneath there's the old oil lamp. Somebody has to climb up there with a match, and wait.
+= Pero debajo está la lámpara vieja, la de aceite. Alguien tiene que subir con una cerilla, y esperar.
+if mercer.gone
+_: Mercer's box is lying on the kitchen table at home. Nobody has touched it since the fifth. Ruth has brought it along.
+= La caja de Mercer lleva desde el día cinco en la mesa de la cocina. No la ha tocado nadie. Ruth la ha traído.
+ruth: I'm fifty-five, I've got bad knees, and that thing has two hundred and eleven steps. So let's get on with it.
+= Tengo cincuenta y cinco años y las rodillas fatal, y eso tiene doscientos once escalones. Así que venga.
+_: She puts the match behind her ear and pushes the empty box into your hand.
+= Se pone la cerilla detrás de la oreja y te mete la caja vacía en la mano.
+ruth: He'll want that back. Look after it.
+= Querrá que se la devuelvas. Cuídala.
+else
+_: Everybody looks past everybody else. Out there the others are going to fight the battle of their lives. And somebody gets a rowing boat.
+= Todos miran para otro lado. Allí fuera, los demás van a librar la batalla de su vida. Y a alguien le toca una barca.
+_: Mercer takes out the box.
+= Mercer saca la caja.
+mercer: Two reasons why it has to be me. One: I've got a match.
+= Dos razones por las que me toca a mí. Una: tengo una cerilla.
+_: He looks for the second one for a long time.
+= La segunda la busca un buen rato.
+mercer: My mother had eleven medals. She never told anybody who had left a lamp on for her.
+= Mi madre tenía once medallas. Nunca dijo quién le dejaba la luz encendida.
+_: He puts the match behind his ear. Then he gives you the box. It is empty.
+= Se pone la cerilla detrás de la oreja. Luego te da la caja. Está vacía.
+mercer: Look after it for me. And put something in it. An empty box brings bad luck.
+= Cuídamela. Y métele algo. Una caja vacía trae mala suerte.
+set trust.mercer += 10
+vesna: If the lamp shines across the line, whose is it then?
+= Si esa luz cruza la raya, ¿de quién es?
+mercer: That's a legal question.
+= Eso es una pregunta jurídica.
+_: He gets into the boat and sits down facing the wrong way. The fisherman turns him round.
+= Se sube a la barca y se sienta mirando hacia atrás. El pescador le da la vuelta.
+end
+
+scene kneeboard
+look nose 17.3 clear
+where: Beside Voss's aircraft
+= Junto al avión de Voss
+_: Where other pilots have a map, Voss has clipped eleven sheets of paper to her knee.
+= Donde otros pilotos llevan el mapa, Voss lleva once hojas sujetas a la pierna.
+voss: If he's there, I'll talk to him. Not you. Not Adrian. Me.
+= Si está allí, hablo yo con él. Tú no. Adrian tampoco. Yo.
+_: She looks at her watch. Nineteen minutes past six.
+= Mira el reloj. Las seis y diecinueve.
+voss: I'm early.
+= Llego pronto.
+
+flight vesper
+sky 17.75 clear
+start -16800,-3300,650 259 640
+weapons free
+add voss kestrel beside you 90,-120,24
+add vesna korshun beside you -90,150,20
+add sokolov korshun beside you -190,280,50
+if not slate.gone
+add slate kestrel beside you -200,-260,50
+end
+add vesper vesper at vesper
+add white drover at -19300,-3900,360 259 400
+route white 400 -26900,-5500,220 vesper+820,330,14
+guard white
+named white
+brief: Vesper. Kessler goes in and gets the people and the key. Until then nobody shoots at the white transport.
+= Vesper. Kessler entra y saca a la gente y la llave. Hasta entonces, que nadie dispare al transporte blanco.
+fly
+on lost white
+fail: The white transport was the only way home for eighteen people.
+= Para dieciocho personas, el transporte blanco era la única manera de volver a casa.
+end
+goal: Protect the white transport
+= Protege el transporte blanco
+hint: Stay near it. Turn towards every red mark.
+= No te alejes. Vira hacia cada marca roja.
+mark white
+noor: I'm counting you. I'm not telling you how many.
+= Os estoy contando. No os digo cuántos.
+sokolov: Commander. Should anything happen: the notebook is in my left pocket. I am on page thirty-one.
+= Comandante. Por si pasa algo: la libreta está en el bolsillo izquierdo. Voy por la página treinta y uno.
+voss: You'll read it yourself, General. Tomorrow at breakfast.
+= La leerá usted, general. Mañana, en el desayuno.
+kessler: Good news: I'm about to leave an aircraft that works.
+= La buena noticia: voy a bajarme de un avión que funciona.
+kessler: That's the bad news, too.
+= Esa es también la mala.
+drones 4 from vesper to white 320
+kessler: My pupils! Sit up straight, children!
+= ¡Mis alumnos! ¡Esa espalda recta, niños!
+wait clear or leaks 4 or 90
+checkpoint
+wait arrived white or 45
+gone white
+add white drover at vesper+820,330 259
+unguard white
+guard white
+named white
+if brandt.gone
+boy: I'm putting her down on the water. He showed me how. Once.
+= Lo poso en el agua. Él me enseñó cómo se hace. Una vez.
+else
+brandt: I'm putting her down on the water. This time on purpose.
+= Lo poso en el agua. Esta vez, queriendo.
+end
+kessler: Seven! But I was asked to, so it doesn't count.
+= ¡Siete! Pero me lo han pedido, así que no cuenta.
+if asked.key
+clock 45
+else
+clock 70
+end
+goal: Give Kessler time
+= Dale tiempo a Kessler
+hint: Keep the fighters away from the white transport.
+= Mantén a los cazas lejos del transporte blanco.
+enemies 2 wraith ahead at white
+fight voss
+fight vesna
+fight sokolov
+kessler: I'm in. There is a carpet. And a little bell on a counter.
+= Ya estoy dentro. Hay moqueta. Y un timbre en un mostrador.
+wait 5
+kessler: I've rung it.
+= He llamado.
+wait 3
+reave: Miss Kessler. How nice. Your jacket is still hanging here.
+= Señorita Kessler. Qué agradable. Aquí sigue colgada su chaqueta.
+wait time
+clock off
+wait clear or 70
+heal white
+checkpoint
+music off
+weapons free
+beside voss you 90,-120,24
+wait 2
+reed: Good evening, Keeper.
+= Buenas tardes, Farera.
+voss (very quietly | en voz muy baja): Jonah.
+==
+reed: I don't shoot at Elena. I've tried. So it will have to be you, {you.call}.
+= A Elena no le disparo. Lo he intentado. Así que tendrás que ser tú, {you.call}.
+sokolov: A duel. How old-fashioned.
+= Un duelo. Qué anticuado.
+circle vesna vesper+0,0,420 2600 520
+circle sokolov vesper+0,0,520 3000 520
+ace reed wraith tough 5 behind
+goal: Fight Nobody
+= Lucha contra Nadie
+hint: He knows the trick with the brake. He invented it.
+= El truco del freno se lo sabe. Lo inventó él.
+task worn reed 0.5
+mark none
+on brake
+reed: That one is mine. I don't fall for my own jokes.
+= Ese es mío. No caigo en mis propios chistes.
+end
+wait 12 or done
+reed: You fly like her. No. You fly like me.
+= Vuelas como ella. No. Vuelas como yo.
+wait 10 or done
+reed: Did they tell you that nobody is left behind? They told me, too.
+= ¿Te han dicho que nadie se queda atrás? A mí también me lo dijeron.
+wait done or 100
+forget
+calm reed
+smoke reed 0.7
+route reed 520 reed^2600,0,60 reed^5200,300,120 reed^7800,900,200
+weapons locked
+music off
+choice 25
+ask: Nobody is flying right in front of you. His wing is smoking. He isn't trying to get away.
+= Nadie vuela justo delante de ti. Le sale humo del ala. No intenta escapar.
+> Fire.
+= Disparar.
+~ Then it is over. And Voss will have gone home without him twice.
+= Entonces se acabó. Y Voss se habrá ido dos veces a casa sin él.
+set reed.shot = 1
+> Take your thumb off the trigger.
+= Quitar el pulgar del gatillo.
+~ Voss has eleven sheets of paper on her knee.
+= Voss lleva once hojas en la pierna.
+set reed.talk = 1
+end
+if reed.shot
+if line.between
+beside vesna reed -40,10,4
+wait 1
+_: Between him and you there is suddenly a blue-grey shadow.
+= Entre él y tú hay de pronto una sombra azul grisácea.
+boom vesna 2.2
+down vesna
+vesna: You did that, too. On the line. I thought that it was stupid.
+= Tú hiciste lo mismo. En la raya. Me pareció una tontería.
+wait 3
+sokolov: Captain?
+= ¿Capitana?
+wait 3
+sokolov: Anya?
+= ¿Anya?
+wait 3
+reed: Who was that?
+= ¿Quién era?
+sokolov: Anya Reznik. Twenty-seven. She had lent somebody a fish.
+= Anya Reznik. Veintisiete años. Le había prestado un pez a alguien.
+wait 3
+reed: For me?
+= ¿Por mí?
+sokolov: For you, Captain Reed. I should like to be able to explain it to you.
+= Por usted, capitán Reed. Ojalá se lo pudiera explicar.
+set vesna.gone = 1
+set reed.away = 1
+set trust.voss -= 8
+set respect.sokolov -= 12
+changed: You fired at Nobody. Vesna flew in between. You had shown her how that is done.
+= Disparaste a Nadie. Vesna se puso en medio. Tú le habías enseñado cómo se hace.
+else
+wait 0.8
+boom reed 2
+smoke reed 1
+reed: That's all right. That's quite all right.
+= No pasa nada. De verdad que no pasa nada.
+wait 2
+reed: Elena. What's for dinner?
+= Elena. ¿Qué hay de cenar?
+wait 2.5
+voss: Soup.
+= Sopa.
+down reed
+wait 5
+noor: Keeper? Who was that?
+= Farera, ¿quién era?
+wait 3
+voss: Nobody.
+= Nadie.
+set reed.dead = 1
+set trust.voss -= 10
+changed: You shot down Nobody. Voss answered his last question.
+= Derribaste a Nadie. Voss contestó a su última pregunta.
+end
+else
+goal: Stay beside him
+= Quédate a su lado
+hint: Do not shoot. Voss is going to read something out.
+= No dispares. Voss va a leer algo.
+beside reed you 130,170,14
+beside voss reed -30,130,10
+voss (quietly | en voz baja): I'm going to read you something. It says the same thing eleven times.
+= Voy a leerte algo. Dice once veces lo mismo.
+voss: "19 November 2026, 20:40. I request permission to return to Zhelan." Refused.
+= «19 de noviembre de 2026, 20:40. Solicito permiso para volver a Zhelan.» Denegado.
+voss: "20 November, 02:10. I request permission to return to Zhelan." Refused.
+= «20 de noviembre, 02:10. Solicito permiso para volver a Zhelan.» Denegado.
+reed: Stop it.
+= Déjalo.
+voss: "04:30. I request permission to return to Zhelan. He can't stand the cold." Refused.
+= «04:30. Solicito permiso para volver a Zhelan. No soporta el frío.» Denegado.
+wait 2.5
+voss: The eleventh one isn't an application any more. There's only one word on it.
+= La número once ya no es una solicitud. Solo pone dos palabras.
+reed: Which one?
+= ¿Cuáles?
+voss: "Please."
+= «Por favor.»
+wait 3.5
+if cross.with and not reed.knows
+cross: Those are my signatures, Captain Reed. All eleven. I was very thorough.
+= Las firmas son mías, capitán Reed. Las once. Fui muy concienzudo.
+set reed.knows = 1
+wait 2
+end
+if reed.knows
+reed: Eleven. So it's true.
+= Once. Entonces es verdad.
+wait 2
+reed: Why didn't you simply come?
+= ¿Por qué no viniste, sin más?
+voss: Because I was a good officer. It is the worst thing that I have ever been.
+= Porque era una buena oficial. Es lo peor que he sido nunca.
+wait 4
+set reed.back = 1
+set trust.voss += 12
+changed: You didn't shoot. Voss read out eleven sheets of paper, and Nobody listened.
+= No disparaste. Voss leyó once hojas, y Nadie escuchó.
+else
+reed: It's a good story, Elena. I'd so much like to believe it.
+= Es una buena historia, Elena. Me gustaría tanto creérmela.
+wait 2
+set reed.away = 1
+set trust.voss += 4
+changed: You didn't shoot. Voss read out eleven sheets of paper. He did not believe her.
+= No disparaste. Voss leyó once hojas. Él no la creyó.
+end
+end
+checkpoint
+goal: Fly round the platform
+= Vuela alrededor de la plataforma
+hint: Kessler is still inside.
+= Kessler sigue dentro.
+mark white
+if reed.dead
+kessler: Eighteen people, eighteen doors, and nobody who knows the code. There's a lever, for emergencies.
+= Dieciocho personas, dieciocho puertas y nadie que sepa la clave. Hay una palanca, para emergencias.
+kessler: Somebody has to hold it down.
+= La tiene que sujetar alguien.
+if sandwich.six
+wait 2
+kessler: Wait. I've got a sandwich!
+= Un momento. ¡Tengo un bocadillo!
+wait 3
+kessler: It's holding! The cheese is holding! Out, everybody, out!
+= ¡Aguanta! ¡El queso aguanta! ¡Fuera, todos fuera!
+else
+wait 2
+kessler: Good news: it does exactly what it was designed to do.
+= La buena noticia: hace exactamente aquello para lo que se diseñó.
+kessler: Bad news: only while I'm standing here.
+= La mala: solo mientras yo esté aquí.
+voss: Six. Get out of there.
+= Seis. Salga de ahí.
+kessler: Six times I got out too early.
+= Seis veces salí antes de tiempo.
+end
+else
+reed: The doors have a code. Nineteen, eleven, twenty-six. He has a sense of occasion.
+= Las puertas tienen una clave. Diecinueve, once, veintiséis. Es muy dado a las efemérides.
+if reed.away
+route reed 800 reed^6000,-4000,1500 reed^16000,-9000,3000
+voss: Jonah!
+= ¡Jonah!
+end
+kessler: They're open! They're all coming out! One of them has got a table-tennis bat!
+= ¡Abiertas! ¡Están saliendo todos! ¡Uno lleva una pala de pimpón!
+end
+wait 2
+if asked.key
+kessler: Ribbon, neck, key. I asked him for it. He says that nobody ever had.
+= Cinta, cuello, llave. Se la he pedido. Dice que nadie se la había pedido nunca.
+end
+if asked.reed
+kessler: He's sitting there looking at an empty chair. I took the key off his neck. He said thank you.
+= Está sentado, mirando una silla vacía. Le he quitado la llave del cuello. Me ha dado las gracias.
+end
+if asked.sleep
+kessler: He took the key off by himself. He says that he would like to try sleeping.
+= Se ha quitado la llave él solo. Dice que le gustaría probar a dormir.
+end
+if reed.dead and not sandwich.six
+if brandt.gone
+boy: Eighteen on board! Where is the lady?
+= ¡Dieciocho a bordo! ¿Y la señora?
+else
+brandt: Eighteen on board. Where is Six?
+= Dieciocho a bordo. ¿Y Seis?
+end
+kessler: Go! If I let go, the doors close. Tell the girl with the list: number seven.
+= ¡Marchaos! Si la suelto, se cierran las puertas. Decidle a la chica de la lista: número siete.
+wait 1.5
+boom vesper 3.4
+music sad
+wait 3
+sokolov: The lower deck.
+= La cubierta de abajo.
+_: Nobody says "good news".
+= Nadie dice «la buena noticia».
+set kessler.gone = 1
+changed: Mara Kessler held the lever until eighteen people were outside. She did not get out herself.
+= Mara Kessler sujetó la palanca hasta que salieron dieciocho personas. Ella no salió.
+else
+if brandt.gone
+boy: Nineteen on board! She's heavy, but she floats!
+= ¡Diecinueve a bordo! ¡Pesa mucho, pero flota!
+else
+brandt: Nineteen on board. We're heavy, but we float.
+= Diecinueve a bordo. Pesamos mucho, pero flotamos.
+end
+end
+set lives += 18
+reave: Commander. You have my people and you have my key. I congratulate you.
+= Comandante. Tiene a mi gente y tiene mi llave. La felicito.
+reave: Is there anything else that you would like to ask me?
+= ¿Hay algo más que quiera preguntarme?
+voss: No.
+==
+reave: What a pity.
+= Qué lástima.
+checkpoint
+gone white
+add white drover at vesper+900,360,20 80 260
+route white 380 -24500,-5200,320 -18000,-4900,380 -12500,-4700,300
+guard white
+named white
+weapons free
+fight sokolov
+if not vesna.gone
+fight vesna
+end
+goal: Bring the white transport home
+= Lleva a casa el transporte blanco
+hint: Turn towards the red marks.
+= Vira hacia las marcas rojas.
+mark white
+music dark
+enemies 3 wraith behind at white
+wait 8 or clear
+smoke white 0.6
+if brandt.gone
+boy: Engine two has gone! He always said that was the good one!
+= ¡Se ha parado el motor dos! ¡Él siempre decía que ese era el bueno!
+else
+brandt: There goes engine two. That was the good one. Again.
+= Ahí va el motor dos. Era el bueno. Otra vez.
+end
+sokolov: What does your squadron do with the slow one?
+= ¿Qué hace su escuadrón con el que va más lento?
+voss: We stay.
+= Quedarnos.
+wait clear or 110
+heal white
+smoke white 0.4
+checkpoint
+music off
+if reed.back
+beside reed you 110,160,14
+beside voss reed -60,150,14
+enemies 1 wraith behind tough 0.5
+reed: Somebody is behind you, {you.call}. What do you do?
+= Llevas a alguien detrás, {you.call}. ¿Qué haces?
+goal: You know what to do
+= Ya sabes qué hacer
+hint: Don't run.
+= No huyas.
+point brake
+task brake
+wait done or 14
+point none
+home
+reed: That one saves your life exactly once, I always said. I can't count.
+= Ese te salva la vida una sola vez, decía yo siempre. No sé contar.
+wait 3
+reed: What time is it, Elena?
+= ¿Qué hora es, Elena?
+_: Voss looks at her watch. Then she holds it to her ear.
+= Voss mira el reloj. Luego se lo acerca al oído.
+music hope
+voss: Twenty past six.
+= Las seis y veinte.
+set watch.runs = 1
+else
+music sad
+end
+goal: Stay with the slow one
+= Quédate con el más lento
+hint: It won't get further than Mercy tonight.
+= Esta noche no pasa de la Misericordia.
+mark white
+if brandt.gone
+boy: She won't make it to Calder. There's an old strip beside Mercy. With sheep on it.
+= No llega a Calder. Al lado de la Misericordia hay una pista vieja. Con ovejas.
+else
+brandt: She won't make it to Calder. There's an old strip beside Mercy. With sheep on it.
+= No llega a Calder. Al lado de la Misericordia hay una pista vieja. Con ovejas.
+end
+voss: Then we're all landing beside Mercy.
+= Pues aterrizamos todos en la Misericordia.
+wait 6
+fade out 2.5
+wait 3
+end
+
+scene strip
+look mercysea 20.6 clear
+music calm
+where: The old strip beside Mercy
+= La pista vieja, junto a la Misericordia
+_: A meadow, a shed, a lighthouse without a light. It was the first runway that the squadron ever had. The sheep do not get up until the last moment.
+= Un prado, un cobertizo y un faro sin luz. Fue la primera pista del escuadrón. Las ovejas no se levantan hasta el último momento.
+voss: No fire. Somebody might see it.
+= Sin fuego. Alguien podría verlo.
+if slate.gone
+_: Somebody puts a torch into the grass. They all sit down round it, as if it were a fire.
+= Alguien clava una linterna en la hierba. Se sientan todos alrededor, como si fuera una hoguera.
+else
+_: Slate puts her torch into the grass. The one from her birthday. It has batteries now. They all sit down round it, as if it were a fire.
+= Pizarra clava su linterna en la hierba. La de su cumpleaños. Ahora tiene pilas. Se sientan todos alrededor, como si fuera una hoguera.
+end
+if mercer.gone
+_: On the steps of the lighthouse sits somebody with a beard of three days. He holds up a piece of paper: HUNGRY.
+= En los escalones del faro hay alguien con barba de tres días. Levanta un papel: HAMBRE.
+_: For a while nobody says anything. Then Ruth gives him half of her sandwich.
+= Durante un rato no dice nada nadie. Luego Ruth le da la mitad de su bocadillo.
+mercer: I only wanted to look after the lamp. It's broken.
+= Solo quería cuidar de la luz. Está rota.
+ruth: I know.
+= Ya lo sé.
+_: She takes the match from behind her ear and gives it to him.
+= Se quita la cerilla de la oreja y se la da.
+set mercer.found = 1
+if not vesna.gone
+vesna: On the radio you are taller.
+= Por la radio eres más alto.
+end
+end
+if brandt.gone
+brenner: Where's Tomas?
+= ¿Dónde está Tomas?
+_: The boy with the cap takes off the cap.
+= El chico de la gorra se quita la gorra.
+_: Brenner looks at it for a long time. Then he gets out his wallet, counts out forty crowns, and puts them into the cap.
+= Brenner la mira mucho rato. Luego saca la cartera, cuenta cuarenta coronas y las deja en la gorra.
+else
+brandt: You owe me forty crowns.
+= Me debes cuarenta coronas.
+brenner: Thirty.
+= Treinta.
+_: Then they hold on to each other for a while, like two people on a slope.
+= Luego se quedan un rato agarrados, como dos personas en una cuesta.
+end
+
+scene seventh
+if reed.back
+_: One aircraft is standing a little apart. Nobody goes over. Then Voss goes over.
+= Hay un avión un poco apartado. No va nadie. Luego va Voss.
+_: They stand two metres from each other. Neither of them knows what to do with their hands.
+= Se quedan a dos metros. Ninguno de los dos sabe qué hacer con las manos.
+reed: You've got older.
+= Has envejecido.
+voss: You haven't eaten.
+= No has cenado.
+if sandwich.tin
+_: She holds out a tin to him. There is one left in it.
+= Le acerca una lata. Dentro queda uno.
+_: He looks at it for a long time. Then he takes a bite, and has to turn away.
+= Él lo mira mucho rato. Luego da un bocado, y se tiene que dar la vuelta.
+reed: She still doesn't cut off the crust.
+= Sigue sin quitarle la corteza al queso.
+voss: One too many. Every day. For seven years.
+= Uno de más. Todos los días. Durante siete años.
+end
+if sandwich.six
+_: Kessler puts something wrapped in paper between the two of them, and goes away again without a word.
+= Kessler deja entre los dos algo envuelto en papel, y se vuelve a ir sin decir palabra.
+reed: Cheese.
+= De queso.
+voss: She always makes one too many.
+= Siempre hace uno de más.
+end
+if sandwich.you
+_: She opens a tin for him. It is empty. She turns it over, as if that would help.
+= Le abre una lata. Está vacía. Le da la vuelta, como si eso sirviera de algo.
+voss: Somebody has eaten it.
+= Se lo ha comido alguien.
+_: Everybody looks at you. Reed laughs. It is the first time in seven years. It sounds as if it had to be oiled.
+= Todos te miran. Reed se ríe. Es la primera vez en siete años. Suena como si le hiciera falta aceite.
+end
+end
+if reed.away
+_: Once somebody flies over the meadow, very high, without lights. He circles twice.
+= Una vez pasa alguien por encima del prado, muy alto y sin luces. Da dos vueltas.
+if sandwich.tin
+_: Voss puts a tin on the wing of her aircraft. In the morning it is empty. It may have been the sheep.
+= Voss deja una lata en el ala de su avión. Por la mañana está vacía. Pueden haber sido las ovejas.
+else
+_: Voss looks up until she can't hear him any more. Then she looks up a little longer.
+= Voss mira hacia arriba hasta que deja de oírlo. Luego sigue mirando un poco más.
+end
+end
+if reed.dead
+_: Voss has put eleven sheets of paper under a stone. She is sitting beside it.
+= Voss ha puesto once hojas debajo de una piedra. Está sentada al lado.
+voss: He asked what there was for dinner. And I said soup.
+= Me preguntó qué había de cenar. Y le dije que sopa.
+_: You sit down beside her. There is nothing to say, and you say it.
+= Te sientas a su lado. No hay nada que decir, y lo dices.
+end
+if vesna.gone
+_: Sokolov opens the notebook at the last page and writes a name. Then he draws a small fish beside it.
+= Sokolov abre la libreta por la última página y escribe un nombre. Luego dibuja un pez pequeño al lado.
+end
+if kessler.gone
+brenner: The lady with the lever gave me this. "For somebody with a matchbox," she said.
+= La señora de la palanca me dio esto. «Para alguien con una caja de cerillas», dijo.
+else
+kessler: Here. I've been carrying things under my shirt for you for long enough.
+= Toma. Ya he llevado bastantes cosas vuestras debajo de la camisa.
+end
+_: A key, made of two halves that are screwed together. It is as long as a match.
+= Una llave, hecha de dos mitades enroscadas. Es del tamaño de una cerilla.
+_: You open Mercer's box. It fits.
+= Abres la caja de Mercer. Cabe.
+mercer: Of course it fits. I measured it.
+= Claro que cabe. La medí yo.
+if kessler.gone
+sokolov: Without this key he can't switch anything on. So it is over.
+= Sin esta llave no puede encender nada. Entonces se acabó.
+else
+kessler: Without that he can't switch anything on. Off, either. So we've won. Is it always this quiet?
+= Sin eso no puede encender nada. Ni apagarlo. O sea que hemos ganado. ¿Siempre hay tanto silencio?
+end
+_: Nobody answers. Everybody listens to the sheep.
+= No contesta nadie. Todos escuchan a las ovejas.
+report: Eighteen people have left Vesper. In five weeks nobody had asked them whether they were cold.
+= Dieciocho personas han salido de Vesper. En cinco semanas nadie les había preguntado si tenían frío.
+report: The key to HORIZON is in a matchbox, and the matchbox is with you.
+= La llave de HORIZON está en una caja de cerillas, y la caja la tienes tú.
+report [reed.back]: Jonah Reed has come back. Seven went out in 2026. It took a little longer with one of them.
+= Jonah Reed ha vuelto. En 2026 salieron siete. Con uno se ha tardado un poco más.
+report [reed.dead]: Jonah Reed is dead. This time it is true.
+= Jonah Reed ha muerto. Esta vez es verdad.
+report [reed.away]: Nobody knows where Jonah Reed is tonight.
+= Esta noche nadie sabe dónde está Jonah Reed.
+report [vesna.gone]: Anya Reznik flew in between.
+= Anya Reznik se puso en medio.
+report [kessler.gone]: Mara Kessler stayed at the lever.
+= Mara Kessler se quedó en la palanca.

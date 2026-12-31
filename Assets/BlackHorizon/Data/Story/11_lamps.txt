@@ -162,6 +162,9 @@ voss: She kept the light on for him. Thirty years.
 = Ella le dejó la luz encendida. Treinta años.
 voss: When he came back, she didn't open the door.
 = Cuando volvió, no le abrió la puerta.
+wait 4
+voss: There's a wire on the sea bed, from lamp to lamp. The keepers used to play chess on it.
+= Por el fondo del mar va un cable, de faro en faro. Los fareros jugaban al ajedrez por él.
 wait reach widow 1300 or 60
 hint: Push the throttle up or down to stay with her.
 = Sube o baja la potencia para no perderla.

@@ -39,6 +39,24 @@ namespace BlackHorizon.Combat
             return false;
         }
 
+        /// <summary>The one that is closest to a place, whether it still stands or not, or -1.</summary>
+        public int Nearest(in Vec3d place)
+        {
+            int nearest = -1;
+            double least = double.MaxValue;
+            for (int i = 0; i < Count; i++)
+            {
+                double away = Vec3d.Distance(_targets[i].position, place);
+                if (away < least)
+                {
+                    least = away;
+                    nearest = i;
+                }
+            }
+
+            return nearest;
+        }
+
         /// <summary>Goes up whenever one of them changes its shape.</summary>
         public int Revision { get; private set; }
 

@@ -87,7 +87,7 @@ namespace BlackHorizon.Tests
                 return;
             }
 
-            if (Foe(out int foe) && (!m.Asks("reach", out _) || Vec3d.Distance(Battle.Foes.Middle(foe), _session.Position) < 2500))
+            if (Foe(out int foe) && (!m.Asks("reach", out _) && !m.Asks("wrecked", out _) || Vec3d.Distance(Battle.Foes.Middle(foe), _session.Position) < 2500))
             {
                 Hunt(foe);
                 return;
@@ -98,7 +98,7 @@ namespace BlackHorizon.Tests
             {
                 Follow(at, m.Asks("behind", out _));
             }
-            else if (m.Asks("drop", out at))
+            else if (m.Asks("drop", out at) || m.Asks("wrecked", out at))
             {
                 Deliver(at);
             }

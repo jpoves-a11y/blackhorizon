@@ -54,6 +54,8 @@ ruth: No!
 = ¡No!
 keeper: Good! That's how it all started!
 = ¡Mejor! ¡Así empezó todo!
+keeper: And tell the Drunk that it's his move! Since 1983!
+= ¡Y dile al Borracho que le toca mover! ¡Desde 1983!
 checkpoint
 goal: Drop a crate at the Drunk
 = Suelta una caja en el Borracho

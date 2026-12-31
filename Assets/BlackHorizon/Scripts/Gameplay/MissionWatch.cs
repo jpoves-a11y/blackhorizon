@@ -43,6 +43,7 @@ namespace BlackHorizon.Gameplay
         {
             "done", "airborne", "landed", "stopped", "reach", "near", "far", "stay", "arrived", "clear", "down", "leaks", "quits", "lost", "hurt", "behind",
             "brake", "gear", "fact", "shot", "locked", "drop", "photo", "search", "seen", "worn", "time", "destroyed", "low", "high", "vanished", "gone",
+            "wrecked",
         };
 
         private Watch[] Watches(string[] words, int from = 0)
@@ -165,6 +166,7 @@ namespace BlackHorizon.Gameplay
                 case "leaks": return _leaks - w.from >= w.amount;
                 case "quits": return _quits - w.from >= w.amount;
                 case "destroyed": return Destroyed - w.from >= w.amount;
+                case "wrecked": return Battle != null && Battle.Targets.Nearest(At(w.what)) is int target && target >= 0 && Battle.Targets[target].destroyed;
                 case "worn": return Worn(w.what) <= w.amount;
                 case "brake": return _braked > BrakeCounts;
                 case "gear": return _session.Controls.GearDown == (w.what != "up");
@@ -501,6 +503,7 @@ namespace BlackHorizon.Gameplay
                     case "stay":
                     case "drop":
                     case "photo":
+                    case "wrecked":
                     case "behind": what = _task[i].what; break;
                     case "landed":
                     case "stopped": what = Home; break;

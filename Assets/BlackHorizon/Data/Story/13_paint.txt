@@ -199,6 +199,12 @@ mercer: What are you doing? Get out of the way!
 = ¿Qué haces? ¡Quítate de en medio!
 wait fact line.between or time
 clock off
+if line.between
+beside mercer you -250,-40,6
+beside voss you -90,-150,18
+beside vesna you 40,170,16
+beside sokolov you 150,-230,34
+end
 > Say nothing.
 = No decir nada.
 ~ Somebody else will stop him.
