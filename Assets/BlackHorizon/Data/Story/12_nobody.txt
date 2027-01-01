@@ -96,6 +96,7 @@ end
 
 flight beacon
 sky 9.2 breezy
+lamps off Tom Widow Drunk Mercy
 start -12500,-1500,620 285 640
 map by mercy drunk
 weapons locked
@@ -251,7 +252,7 @@ end
 
 if pike.lost
 scene hour
-look sea 10.1 breezy
+look sea 10.1 breezy dark
 music off
 _: He tells you about his mother. About a dog. About a girl who worked at the post office.
 = Os habla de su madre. De un perro. De una chica que trabajaba en Correos.

@@ -80,6 +80,7 @@ slate, hard [fuel.hit]: And I stay on the ground. Because somebody has burned my
 
 flight convoy
 sky 11.2 breezy
+lamps off Tom Widow Drunk Mercy
 start -15600,8100,700 125 480
 map base
 weapons free

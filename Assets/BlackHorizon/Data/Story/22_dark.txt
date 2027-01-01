@@ -10,6 +10,7 @@ sofar: Slate is afraid of only one thing: landing at night. Tonight she wants to
 
 flight follow
 sky 22.4 clear
+lamps off Tom Widow Drunk Mercy
 start -1800,300,420 275 430
 map widow tom base
 weapons off

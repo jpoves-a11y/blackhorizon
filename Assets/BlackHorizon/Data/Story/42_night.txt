@@ -107,8 +107,8 @@ goal: Protect the ferries and the Exchange
 = Protege los ferris y la central
 hint: Turn towards the red marks.
 = Vira hacia las marcas rojas.
-noor: I'm back to candles. I can see you with my ears.
-= He vuelto a las velas. Os veo con los oídos.
+noor: I'm back to candles. Match stays over the field. The rest of you I can see with my ears.
+= He vuelto a las velas. Cerilla se queda sobre la pista. A los demás os veo con los oídos.
 drones 3 from -7600,7200,360 to ferry 300
 fight slate
 fight voss

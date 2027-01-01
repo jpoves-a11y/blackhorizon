@@ -449,8 +449,8 @@ _: Sokolov looks at his half for a long time.
 sokolov, sad: It is only one name, Miss Haddad. It doesn't take long.
 = Solo es un nombre, señorita Haddad. No tardo mucho.
 picture cornerdawn
-_: At one minute to six Noor puts both tapes on the old wire. The same minute, the same path. Two plates in the same place. Eighty ships are listening.
-= A las seis menos un minuto, Noor pone las dos cintas por el cable viejo. El mismo minuto, el mismo camino. Dos platos en el mismo sitio. Escuchan ochenta barcos.
+_: At one minute to six Noor lays the old telephone beside the microphone and plays both tapes. The same minute, the same path. Two plates in the same place. Eighty ships are listening.
+= A las seis menos un minuto, Noor deja el teléfono viejo junto al micrófono y pone las dos cintas. El mismo minuto, el mismo camino. Dos platos en el mismo sitio. Escuchan ochenta barcos.
 _: Then it is quiet. Two pens are lying on two tables. And there is a crackling on the line. It comes from Mercy.
 = Luego hay silencio. En dos mesas hay dos plumas. Y en la línea se oye un crujido. Viene de la Misericordia.
 mercer, warm: Is this thing on? Good. General? Say a fish swims over this line.
@@ -486,8 +486,8 @@ noor: And now?
 = ¿Y ahora?
 voss, hard: Now we tell them. Both of them. At the same time.
 = Ahora se lo contamos. A los dos. A la vez.
-_: Noor takes the two telephones off the wall and holds them together, mouth to ear. Somebody did that once before. This time they will talk.
-= Noor descuelga los dos teléfonos y los junta, boca con oreja. Eso ya lo hizo alguien una vez. Esta vez van a hablar.
+_: Noor takes the old telephone off the wall and holds it to the microphone, mouth to ear. Somebody did that once before. This time they will talk.
+= Noor descuelga el teléfono viejo y lo junta con el micrófono de la radio, boca con oreja. Eso ya lo hizo alguien una vez. Esta vez van a hablar.
 noor, wide: But at six in the morning nobody listens to strangers. We need something first.
 = Pero a las seis de la mañana nadie escucha a desconocidos. Hace falta algo antes.
 music hope

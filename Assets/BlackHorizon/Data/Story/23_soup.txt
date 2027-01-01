@@ -56,6 +56,7 @@ voss, hard: {you.call}, you're coming with me. In this weather nobody will ask u
 
 flight mast
 sky 16.4 storm
+lamps off Tom Widow Drunk Mercy
 start 700,-1300,1050 140 560
 map by base exchange
 weapons off

@@ -289,7 +289,7 @@ All four begin in the laundry, at four minutes to six, with a matchbox on the wa
 
 | Ending | When | What happens |
 | --- | --- | --- |
-| **Open Sky** / *Cielo abierto* | The key is burned, and there are at least four proofs | Noor holds the two telephones together, mouth to ear. Both fleets hear both tapes over the old wire and turn round. Nobody can lie to the sky any more, and nobody can guard it either |
+| **Open Sky** / *Cielo abierto* | The key is burned, and there are at least four proofs | Noor holds the old telephone to the microphone, mouth to ear. Both fleets hear both tapes and turn round. Nobody can lie to the sky any more, and nobody can guard it either |
 | **Somebody's Sky** / *El cielo de alguien* | The key goes to Cross | Order, quickly. On the screens there is never again an unknown aircraft. "So now it is your switch, Mr Cross." |
 | **Dark Horizon** / *Horizonte oscuro* | The key is burned without enough proof. The machine was the proof | Nobody believes a word. Two men sign. You go on flying, without marks. Somebody asks who is there, and the answer is: nobody |
 | **Common Frequency** / *Frecuencia común* | The key is unscrewed: five proofs, Sokolov's respect, Mercer and Kessler both there | One half each. The machine works only if both sides turn at once, so they have to call each other every morning. They always start with the fish |

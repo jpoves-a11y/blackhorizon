@@ -363,6 +363,11 @@ end
 
 flight masts
 sky 17.55 clear
+if lamps.fed
+lamps off Mercy
+else
+lamps off Tom Widow Drunk Mercy
+end
 targets
 start 3200,-900,300 247 640
 map tall small base

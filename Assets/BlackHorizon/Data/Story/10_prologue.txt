@@ -10,6 +10,7 @@ sofar: Nobody fired it.
 
 flight standoff
 sky 17.86 clear
+lamps off Tom Widow Drunk Mercy
 start -24380,-9000,1150 0 610
 map by line
 weapons locked

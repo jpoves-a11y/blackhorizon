@@ -220,6 +220,19 @@ namespace BlackHorizon.Tests
             Assert.That(dark, Is.GreaterThanOrEqualTo(3), "the evening of the birthday and the morning of the lamps");
         }
 
+        /// <summary>They go out on the first evening, and nobody has been up there since. So no flight may begin with one of them burning.</summary>
+        [Test]
+        public void The_lighthouses_stay_dark_until_somebody_brings_bulbs()
+        {
+            string[] before = { "lamps/round", "behind/zhelan" }, all = { "Tom", "Widow", "Drunk", "Mercy" };
+            foreach (Step flight in Play.Steps.Where(s => s.Kind == StepKind.Flight))
+            {
+                IEnumerable<Step> first = Play.Steps.SkipWhile(s => s != flight).Skip(1).TakeWhile(s => s.Kind != StepKind.Do || s.Words[0] != "fly");
+                bool dark = first.Any(s => s.Kind == StepKind.Do && s.Words[0] == "lamps" && s.Words[1] == "off" && (s.Words[2] == "all" || all.All(s.Words.Contains)));
+                Assert.That(dark, Is.EqualTo(!before.Contains(flight.Label)), flight.Label);
+            }
+        }
+
         private static readonly string[] Meanwhile = { "wait", "boom", "burn", "smoke", "gone", "hurt", "lights", "lamps", "add", "route" };
 
         /// <summary>The camera may leave the cockpit for a moment. Nobody is told to do anything meanwhile, and it is back before they are missed.</summary>

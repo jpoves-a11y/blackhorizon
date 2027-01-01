@@ -63,6 +63,7 @@ mercer, warm: I counted. It's ninety per cent of what I say.
 
 flight fjord
 sky 7.3 afterRain
+lamps off Tom Widow Drunk Mercy
 start -4200,7750,190 84 540
 map mouth bend1 bend2 bend3 bend4 bend5 bend6 strip
 weapons free

@@ -64,6 +64,7 @@ ruth, hard: It's evidence until I say that it's dinner.
 
 flight sunset
 sky 17.55 clear
+lamps off Tom Widow Drunk Mercy
 start -13300,12900,760 190 540
 map by line drunk
 weapons locked

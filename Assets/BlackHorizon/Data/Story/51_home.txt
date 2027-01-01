@@ -113,6 +113,11 @@ voss: I'm early.
 
 flight vesper
 sky 17.75 clear
+if lamps.fed
+lamps off Mercy
+else
+lamps off Tom Widow Drunk Mercy
+end
 start -16800,-3300,650 259 640
 map vesper
 weapons free

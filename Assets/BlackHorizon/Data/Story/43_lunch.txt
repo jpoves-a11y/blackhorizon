@@ -251,6 +251,11 @@ end
 
 flight courier
 sky 13.6 breezy
+if lamps.fed
+lamps off Mercy
+else
+lamps off Tom Widow Drunk Mercy
+end
 start 1500,500,520 78 480
 map by base town
 weapons free
@@ -389,6 +394,11 @@ goto sheets
 
 flight hunted
 sky 13.3 clear
+if lamps.fed
+lamps off Mercy
+else
+lamps off Tom Widow Drunk Mercy
+end
 start 600,900,320 284 640
 map by base widow
 weapons locked

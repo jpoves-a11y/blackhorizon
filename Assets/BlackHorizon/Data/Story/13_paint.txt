@@ -110,6 +110,7 @@ end
 
 flight line
 sky 17.72 clear
+lamps off Tom Widow Drunk Mercy
 start -24380,-15500,1150 0 600
 map line
 weapons locked

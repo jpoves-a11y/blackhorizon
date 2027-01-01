@@ -84,7 +84,7 @@ after voss, warm [watch.runs]: If you ask her what time it is, she tells you wha
 = Si le preguntas la hora, te dice la hora.
 after voss, sad [not watch.runs]: Took the watch to a watchmaker. It took him five minutes. She had walked up and down in front of the shop for an hour.
 = Llevó el reloj al relojero. Tardó cinco minutos. Ella había estado una hora dando vueltas delante de la tienda.
-after you [end.common]: Is on duty at seven every morning, when the telephone rings. It has never been turned, not once. They always start with the fish.
+after you [end.common]: Is on duty at seven every morning, when the telephone rings. The key has never been turned, not once. They always start with the fish.
 = A las siete de la mañana está de guardia, cuando suena el teléfono. La llave no se ha girado nunca. Siempre empiezan por el pez.
 after you [end.open]: Flies past four lighthouses every evening and looks whether they are on. It is the most important job on the whole coast. Nobody knows it.
 = Todas las tardes pasa volando por cuatro faros y mira si están encendidos. Es el trabajo más importante de toda la costa. No lo sabe nadie.

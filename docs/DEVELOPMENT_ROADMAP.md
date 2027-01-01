@@ -225,7 +225,7 @@ whether the fence is wide enough, only the player can say. Each of them is one n
 | Story state | Every branch of every shipped mission reachable in an automated run: done |
 | Squadron | Relationships, memory and loss: done in the story. Injuries that last, and wingmen who fly the real model: open |
 | Acts II to V | Each act is playable before the next begins: done |
-| Cinematics | Nine sequences: done differently, as eighty-seven short films |
+| Cinematics | Nine sequences: done differently, as eighty-nine short films |
 | On a phone | Somebody has played it from the first page to the last: open |
 
 **Main risk:** scope. Fifteen missions with branches are the largest part of the game. Mitigation: everything is written in one small language that tests
@@ -244,7 +244,7 @@ then, that it is narrated, with faces, characters, animations and films. Both ar
 | **Somebody beside you.** Mercer, Voss, Sokolov and the others fly in formation, lead the way, are chased and hit, take off and land. Ferries, rafts, drones, a platform and an airfield that is on no map are there as well, and nobody flies through what stands or swims there. In the air their names stand beside them, and the radio says who speaks | `Gameplay/MissionCast.cs`, `tools/art/story_kit.py` |
 | **Everything is spoken,** in English and in Spanish: 1,914 lines in each language, by a narrator and everybody else, each with a voice of their own. The words are written while they are heard, and the lips move with them. **Auto** lets the pages turn by themselves. With the sound off a page stays as long as it takes to read | `Gameplay/Narration.cs`, `tools/audio/voices.py`, `Audio/Voices` |
 | **Twenty-one people with a face,** drawn for this game in the manner of a graphic novel. They talk, blink, look at each other and change between five moods. The player chooses where they come from, a helmet and a callsign | `tools/art/story`, `Game/Telling/PortraitView.cs`, `preview/web/portrait.js` |
-| **Eighty-seven short films** in the same hand: a thumb over a button, two plates for one place, matches along a runway, a watch that goes again after seven years. Some are places in which people talk, others tell something themselves. Between them one sees the real landscape of the game at that hour and in that weather | `tools/art/story`, `Game/Telling/FilmPlayer.cs`, `preview/web/films.js` |
+| **Eighty-nine short films** in the same hand: a thumb over a button, two plates for one place, matches along a runway, a watch that goes again after seven years. Some are places in which people talk, others tell something themselves. Between them one sees the real landscape of the game at that hour and in that weather | `tools/art/story`, `Game/Telling/FilmPlayer.cs`, `preview/web/films.js` |
 | **Four pieces of music, sixteen places that sound like themselves,** and the small sounds: a match, a stamp, a spoon | `tools/audio/build_songs.py`, `build_scenes.py` |
 | **A book** in the main menu: the story so far, who is who and what they think of you, what has been proved, the endings one has seen, and every chapter to be played again from its beginning | `Game/Telling/StoryBookPanel.cs`, `preview/web/story.js` |
 | It is saved at every scene and after every flight, apart from the pilot's record | `Scripts/Story/CampaignSave.cs` |

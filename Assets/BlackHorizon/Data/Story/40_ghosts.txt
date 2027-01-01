@@ -84,6 +84,7 @@ cross, sad: He got a reprimand. For the delay. I wrote it.
 
 flight straw
 sky 8.3 clear
+lamps off Tom Widow Drunk Mercy
 start -5200,1200,880 281 620
 map by drunk widow base
 weapons locked

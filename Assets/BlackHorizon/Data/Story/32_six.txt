@@ -41,6 +41,7 @@ voss, hard: {you.call}. We take off in twenty minutes.
 
 flight home
 sky 17.7 clear
+lamps off Tom Widow Drunk Mercy
 start -15000,2600,820 284 640
 map by line base
 weapons free
