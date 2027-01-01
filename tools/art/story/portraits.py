@@ -35,11 +35,11 @@ MOODS = {
 }
 # The mood that a person has when nothing else is said about it.
 REST = {"mercer": dict(smile=.18), "reave": dict(smile=.30, **{"raise": .1}), "voss": dict(frown=.15), "sokolov": dict(frown=.10), "vesna": {"raise.L": .25, "frown": .15}, "kessler": {"raise.R": .35, "smile": .10},
-        "ruth": {"raise.L": .3, "squint": .15}, "slate": dict(squint=.2), "cross": {"raise.R": .15}, "brandt": dict(smile=.15), "boy": dict(wide=.3)}
+        "ruth": {"raise.L": .3, "squint": .15}, "iris": dict(squint=.2), "cross": {"raise.R": .15}, "brandt": dict(smile=.15), "boy": dict(wide=.3)}
 GAP = 10                                # what lies around a mouth on the sheet belongs to it as well: otherwise its neighbours bleed into it when the sheet is squeezed
 RIM, FADE = 4, 12                       # so much around a mouth is the big picture itself, and on this way one becomes the other: nobody sees where it has been laid on
 LOOKS = [(1.0, (-9, 0)), (0.45, (-9, -2)), (None, (17, -3))]            # shut, half shut, looking away
-masked = lambda who: who.startswith("you_") or who == "reed_mask"
+masked = lambda who: who.startswith("you_") or who == "jonah_mask"
 
 
 class Studio:

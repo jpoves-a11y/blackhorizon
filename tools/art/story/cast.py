@@ -72,7 +72,7 @@ LOOKS = {
                ("patch", dict(x=.095, z=1.325, size=(.019, .019), color="#8fd6e8", inner="#1d2830"))]),
 
     # Iris Falk, 34, the best shot of the wing. Not a hair out of place, and freckles that she would rather not have.
-    "slate": dict(
+    "iris": dict(
         side="aeris", man=.12, age=31, muscle=.55, weight=.34, seed=51,
         shape={"head/head-rectangular": .3, "cheek/*-cheek-bones-incr": .8, "cheek/*-cheek-volume-decr": .4, "chin/chin-width-decr": .05, "nose/nose-scale-horiz-decr": .45, "nose/nose-point-width-decr": .4, "mouth/mouth-scale-horiz-decr": .15,
                "mouth/mouth-lowerlip-volume-decr": .35, "mouth/mouth-angles-down": .2, "eyes/*-eye-height2-decr": .25, "forehead/forehead-scale-vert-incr": .15},
@@ -146,7 +146,7 @@ LOOKS = {
                ("patch", dict(x=.108, z=1.330, size=(.022, .022), color="#5c6368", shape="square"))]),
 
     # Jonah Reed, 40, eight years after everybody stopped looking for him.
-    "reed": dict(
+    "jonah": dict(
         side="spectre", man=1, age=44, muscle=.45, weight=.22, height=.65, seed=111, shape=dict(REED, **{"cheek/*-cheek-volume-decr": .9, "eyes/*-eye-bag-incr": .5}),
         skin="#d3a68c", lips="#97695f", iris="#7fa3b8", brow="#3c2d25", blush=.1, sockets=.85, tired=.9,
         brows=dict(thick=1.15, arch=.8),
@@ -156,7 +156,7 @@ LOOKS = {
                ("patch", dict(x=.108, z=1.330, size=(.022, .022), color="#ccd6da", inner="#3d4246"))]),
 
     # The same man in 2026.
-    "harbor": dict(
+    "young": dict(
         side="aeris", man=1, age=27, muscle=.6, weight=.42, height=.65, seed=111, shape=dict(REED, **{"mouth/mouth-angles-up": .3}),
         skin="#e0ab8a", lips="#ad7466", iris="#7fa3b8", brow="#3c2d25", blush=.35, sockets=.3, stubble=.18,
         brows=dict(thick=1.15, arch=.95),
@@ -176,7 +176,7 @@ LOOKS = {
                ("lapel", dict(color="#33373c", width=.064)), ("line", dict(xz=[(.098, 1.318), (.136, 1.322)], width=.018, color="#f3f1ec", name="square"))]),
 
     # Captain of relief flight 117, 59.
-    "brenner": dict(
+    "haddad": dict(
         side="civitas", man=1, age=62, muscle=.42, weight=.70, seed=131,
         shape={"head/head-round": .5, "head/head-fat-incr": .3, "neck/neck-double-incr": .5, "nose/nose-volume-incr": .35, "cheek/*-cheek-volume-incr": .35, "mouth/mouth-laugh-lines-in": .4, "eyes/*-eye-bag-incr": .4},
         skin="#e6ad8e", lips="#ad6c5e", iris="#5b4632", brow="#77726c", blush=.7, sockets=.35,
@@ -293,7 +293,7 @@ LOOKS["mercer_beard"] = {**LOOKS["mercer"], "stubble": .8, "sockets": .5, "tired
 LOOKS.update({
     "you_white": pilot("aeris", "#5f7683", "#eceeee", "#6fb7cc"), "you_blue": pilot("aeris", "#5f7683", "#2f6fae", "#e9ecee"), "you_red": pilot("aeris", "#5f7683", "#c23a2c", "#f1eee6"),
     "you_green": pilot("aeris", "#5f7683", "#3f7a4e", "#e9e6cf"), "you_yellow": pilot("aeris", "#5f7683", "#e9b52c", "#23282e"),
-    "reed_mask": pilot("spectre", "#34393d", "#1e2226", None, "#0a0c10", "#ccd6da", 9),
+    "jonah_mask": pilot("spectre", "#34393d", "#1e2226", None, "#0a0c10", "#ccd6da", 9),
 })
 
 

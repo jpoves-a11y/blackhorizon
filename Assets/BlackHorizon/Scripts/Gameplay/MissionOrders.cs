@@ -470,7 +470,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // lights off|on all|somebody…: what they carry on their wings and tails.
+        // lights off|on|bright all|somebody…: what they carry on their wings and tails, and a searchlight besides.
         private void Lights(string[] words, string at)
         {
             for (int i = 2; i < words.Length; i++)
@@ -483,7 +483,9 @@ namespace BlackHorizon.Gameplay
 
                 for (int k = index < 0 ? 0 : index; k < (index < 0 ? MissionCast.Most : index + 1); k++)
                 {
-                    Cast.Member(k).dark = words[1] == "off";
+                    ref CastMember m = ref Cast.Member(k);
+                    m.bright = words[1] == "bright";
+                    m.dark = words[1] == "off" || m.bright && m.dark;
                 }
             }
         }

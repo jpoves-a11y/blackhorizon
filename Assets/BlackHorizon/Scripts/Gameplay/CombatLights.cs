@@ -12,7 +12,7 @@ namespace BlackHorizon.Gameplay
     /// </summary>
     public sealed class CombatLights
     {
-        public const int Most = AirframeWounds.Most + Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads + 4 * MissionCast.Most
+        public const int Most = AirframeWounds.Most + Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads + 5 * MissionCast.Most
             + CombatEffects.MostFires;
         /// <summary>Streaks that glow at their head. Seen from behind there is little more of them to see.</summary>
         private const int MostHeads = 30;
@@ -137,7 +137,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // Red on the left wing, green on the right one, a white flash on the tail, and the engine.
+        // Red on the left wing, green on the right one, a white flash on the tail, and the engine. A searchlight shines even if all of these are off.
         private void Shine(in CastMember m, int index, double time, in Vec3d eye)
         {
             if (!m.there || m.ghost)
@@ -162,12 +162,17 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
+            double size = CombatModels.Enlarged(Vec3d.Distance(m.position, eye)), c = Math.Cos(m.heading), s = Math.Sin(m.heading);
+            if (m.bright)
+            {
+                Add(m.position + m.Forward * ((m.Heavy ? 11.5 : 7.6) * size), 2.1 * size, 92, 88, 74);
+            }
+
             if (m.dark)
             {
                 return;
             }
 
-            double size = CombatModels.Enlarged(Vec3d.Distance(m.position, eye)), c = Math.Cos(m.heading), s = Math.Sin(m.heading);
             double half = (m.Heavy ? 14.5 : 4.7) * size * Math.Cos(m.bank), tail = (m.Heavy ? 11.8 : 6.6) * size;
             double dip = (m.Heavy ? 14.5 : 4.7) * size * Math.Sin(m.bank), wing = m.Heavy ? 2.3 * size : 0;
             Add(m.position + new Vec3d(s * half, -c * half, -dip - wing), 0.34 * size, 26, 2, 1);

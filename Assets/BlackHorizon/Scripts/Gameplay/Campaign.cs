@@ -673,6 +673,7 @@ namespace BlackHorizon.Gameplay
                     break;
                 case PageKind.Fate:
                     Say(page, _step);
+                    page.name = Text(Play.Who(_step.Who).Name);
                     break;
                 case PageKind.Choice:
                     page.text = Text(_step.Text);
@@ -815,14 +816,25 @@ namespace BlackHorizon.Gameplay
 
             page.who = who.Id;
             page.portrait = _teller.Portrait(who);
-            page.name = Text(who.Name);
-            page.call = Text(who.Call);
+            page.name = Short(who);
             page.side = who.Side;
+        }
+
+        // What everybody calls them stands over a line. The whole name is on the picture that stands still, and in the book.
+        private string Short(Person who) => Text(who.Call ?? who.Name);
+
+        // Somebody who has only this one name does not need it twice.
+        private string Besides(Person who)
+        {
+            string call = Text(who.Call);
+            return Text(who.Name).Contains(call) ? "" : call;
         }
 
         private void Introduce(StoryPage page, Person who)
         {
             Name(page, who);
+            page.name = Text(who.Name);
+            page.call = Besides(who);
             page.role = Text(who.Role);
             page.text = Text(who.Says);
         }
@@ -933,7 +945,7 @@ namespace BlackHorizon.Gameplay
                     int warmth = Warmth(p);
                     people.Add(new StoryBook.Person
                     {
-                        id = p.Id, portrait = _teller.Portrait(p), name = Text(p.Name), call = Text(p.Call), role = Text(p.Role), side = p.Side, about = Holding(p.About), warmth = warmth,
+                        id = p.Id, portrait = _teller.Portrait(p), name = Text(p.Name), call = Besides(p), role = Text(p.Role), side = p.Side, about = Holding(p.About), warmth = warmth,
                         feeling = p.Trust == null ? "" : _texts["story.feels" + (warmth + 2)],
                     });
                 }

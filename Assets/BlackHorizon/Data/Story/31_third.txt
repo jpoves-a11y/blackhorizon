@@ -1,12 +1,12 @@
-// The record on the wall, and how it was made.
+// The record of the fjord, and how it was made.
 
 side third 3
-title: The Third Mercer
-= El tercer Mercer
-when: The same evening
+title: Ninety-One Seconds
+= Noventa y un segundos
+when: That same afternoon
 = Esa misma tarde
-sofar: On the wall of the kitchen hang two Mercers: the mother and the brother. The third one has a stopwatch.
-= En la pared de la cocina cuelgan dos Mercer: la madre y el hermano. El tercero tiene un cronómetro.
+sofar: Two photographs hang in the kitchen: Mercer's mother, and his brother. Both of them flew here.
+= En la cocina cuelgan dos fotos: la madre de Mercer y su hermano. Los dos volaron aquí.
 
 flight race
 sky 17.4 clear
@@ -16,40 +16,40 @@ map mouth bend1 bend2 bend3 bend4 bend5 bend6 strip
 weapons off
 add mercer kestrel beside you -90,70,10
 add runway strip at strip 57.5
-brief: From the mouth of the fjord to its end in less than one minute thirty-one. You fly in front. He says that he needs somebody to look at.
-= Desde la boca del fiordo hasta el final en menos de un minuto treinta y uno. Tú vas delante. Dice que necesita a alguien a quien mirar.
+brief: Through the whole fjord in less than ninety-one seconds. You fly ahead, and Mercer follows you.
+= Todo el fiordo en menos de noventa y un segundos. Tú vas delante y Mercer te sigue.
 fly
 goal: Fly to the mouth of the fjord
 = Vuela hasta la boca del fiordo
 hint: Throttle up. It starts there.
 = Dale potencia. Empieza ahí.
 task reach mouth 800
-noor: The runway at the end is empty. They packed up at noon. You have the fjord to yourselves.
-= La pista del final está vacía. Recogieron a mediodía. Tenéis el fiordo para vosotros.
-mercer, warm: His name is Paul. He's the one on the right. With the teeth.
-= Se llama Paul. Es el de la derecha. El de los dientes.
+noor: The airfield is empty. They have taken everything away. You have the fjord to yourselves.
+= El aeródromo está vacío. Se lo han llevado todo. Tenéis el fiordo para vosotros.
+mercer, warm: His name is Paul. In the kitchen he's the one with the teeth.
+= Se llama Paul. En la cocina es el de los dientes.
 wait done
 checkpoint
 clock 91
-goal: Faster than one minute thirty-one
-= Más rápido que un minuto treinta y uno
+goal: Faster than ninety-one seconds
+= Más rápido que noventa y un segundos
 hint: Stay between the rocks. The arrow shows you the next bend.
 = Quédate entre las rocas. La flecha te enseña la próxima curva.
 task reach bend1 620
-mercer: Everybody here knows that number. The new ones learn it before the fire drill.
+mercer: Everybody here knows that number. They learn it before the fire drill.
 = Aquí ese número se lo sabe todo el mundo. Lo aprenden antes que el plan de incendios.
 wait done or time
 task reach bend2 620
-mercer, sad: The next day he gave up flying.
-= Al día siguiente dejó de volar.
+mercer, sad: The day after his record he gave up flying. Nobody knew why.
+= Al día siguiente de su récord dejó de volar. Nadie supo por qué.
 wait done or time
 task reach bend3 620
-mercer, warm: He sells insurance now. In Halvard. Against everything.
-= Ahora vende seguros. En Halvard. Contra todo.
+mercer, warm: Now he sells insurance. Against everything.
+= Ahora vende seguros. Contra todo.
 wait done or time
 task reach bend4 620
-mercer, sad: At Christmas he told me. He was drunk. "The last bend, Dan," he said.
-= Me lo contó en Navidad. Había bebido. «La última curva, Dan», me dijo.
+mercer, sad: Last Christmas he told me. "It was the last bend, Dan."
+= Las Navidades pasadas me lo contó. «Fue la última curva, Dan.»
 wait done or time
 task reach bend5 700
 mercer, sad: "I had my eyes shut."
@@ -61,27 +61,27 @@ end
 wait 0.6
 if race.lost
 clock off
-mercer, sad: Time. That's it. That was it.
-= Tiempo. Ya está. Se acabó.
-mercer, warm: Do you know what the strange thing is? I'm not even sad.
+mercer, sad: Ninety-one. That's it. Over.
+= Noventa y uno. Ya está. Se acabó.
+mercer, warm: Do you know what's strange? I'm not even sad.
 = ¿Sabes lo raro? Que ni siquiera me da pena.
 set trust.mercer += 5
 set mercer.free = 1
-changed: Mercer did not beat his brother's record. He slept well.
-= Mercer no batió el récord de su hermano. Durmió bien.
+changed: Mercer did not beat his brother's record. That night he slept well.
+= Mercer no batió el récord de su hermano. Esa noche durmió bien.
 else
 choice 12
 ask: The last bend. He is faster than his brother.
 = La última curva. Va más rápido que su hermano.
 > "Now! Full throttle!"
 = «¡Ahora! ¡A fondo!»
-~ He will have the record. He has wanted it since he was nine.
+~ The record will be his. He has wanted it since he was nine.
 = El récord será suyo. Lo quiere desde los nueve años.
 set race.won = 1
-> "Daniel. Look out of the window."
-= «Daniel. Mira por la ventana.»
-~ It has worked once before.
-= Ya funcionó una vez.
+> "Mercer. Look out of the window."
+= «Mercer. Mira por la ventana.»
+~ He will lose the record.
+= Perderá el récord.
 set mercer.free = 1
 end
 if race.won
@@ -93,14 +93,14 @@ mercer, wide: Eyes open! Eyes open! Eyes op—
 wait done or time
 clock off
 wait 1.5
-mercer: One minute thirty.
-= Un minuto treinta.
+mercer: Ninety.
+= Noventa.
 wait 2
 mercer, sad: Funny. I thought that it would be louder.
 = Qué raro. Pensaba que haría más ruido.
 set trust.mercer += 6
-changed: Mercer has the record. He asked Noor whether it could be entered without a name.
-= Mercer tiene el récord. Le preguntó a Noor si se podía apuntar sin nombre.
+changed: Mercer has his record. He asked Noor to write it down without a name.
+= Mercer ya tiene su récord. Le pidió a Noor que lo apuntara sin nombre.
 else
 clock off
 lead mercer 200 bend6 17600,13400,700 14000,15000,900
@@ -110,14 +110,14 @@ hint: Slowly. Nobody is counting any more.
 = Despacio. Ya no cuenta nadie.
 mark mercer
 wait 2.5
-mercer, wide: There's a waterfall there! Behind us! Did you see it?
-= ¡Ahí hay una cascada! ¡Detrás! ¿La has visto?
+mercer, wide: There's a waterfall here! Behind us! Did you see it?
+= ¡Aquí hay una cascada! ¡Detrás de nosotros! ¿La has visto?
 wait 1
-mercer, sad: He never told me that there was a waterfall.
-= Nunca me dijo que hubiera una cascada.
+mercer, sad: Paul never told me about a waterfall.
+= Paul nunca me habló de ninguna cascada.
 wait 2
 mercer, sad: No. How could he.
-= No. Cómo me lo iba a decir.
+= Claro. Cómo me iba a hablar de ella.
 music hope
 set trust.mercer += 14
 changed: You told Mercer to look out of the window. Instead of a record he has a waterfall.
@@ -127,7 +127,7 @@ end
 fade out 2.5
 wait 3
 end
-report [race.won]: One minute thirty. The wall has a new number.
-= Un minuto treinta. La pared tiene un número nuevo.
-report [not race.won]: The record still stands. It is said that it was made with open eyes.
-= El récord sigue en pie. Dicen que se hizo con los ojos abiertos.
+report [race.won]: Ninety seconds. There is a new number in the kitchen.
+= Noventa segundos. En la cocina hay un número nuevo.
+report [not race.won]: His brother's record still stands. Mercer doesn't look at it any more.
+= El récord de su hermano sigue en pie. Mercer ya no lo mira.

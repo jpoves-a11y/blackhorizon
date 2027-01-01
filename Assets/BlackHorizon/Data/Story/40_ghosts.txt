@@ -1,45 +1,30 @@
-// Twelve scarecrows, and one of them is alive.
+// Twelve fighters on the radar. Most of them are painted, and one of the others doesn't answer.
 
 chapter ghosts 4 11
-title: Half of Them Aren't Real
-= La mitad no existe
-when: 31 March 2034
-= 31 de marzo de 2034
-sofar: SPECTRE's machine draws the same fighters for both sides. Whoever wants to know what is real has to go and look.
-= La máquina de SPECTRE dibuja los mismos cazas para los dos bandos. Quien quiera saber qué es real tiene que ir a mirar.
+title: Twelve Enemies
+= Doce enemigos
+when: 31 March 2034. 9 days left.
+= 31 de marzo de 2034. Quedan 9 días.
+sofar: Sokolov believes us. But if his soldiers see us attack, he will not be able to hold them back.
+= Sokolov nos cree. Pero si sus soldados nos ven atacar, no podrá sujetarlos.
 
 scene scarecrow
 look apron 7.4 clear
 music calm
 where: Beside the aircraft
 = Junto a los aviones
-_: Ruth is mending a glove. There is nothing to do. That is the worst kind of morning.
-= Ruth está cosiendo un guante. No hay nada que hacer. Son las peores mañanas.
-picture scarecrow
-ruth: My grandfather had a scarecrow. It worked for three years.
-= Mi abuelo tenía un espantapájaros. Le funcionó tres años.
-ruth, warm: Then a crow sat down on its arm. Word gets around, among crows.
-= Hasta que un cuervo se le sentó en el brazo. Entre los cuervos esas cosas corren.
-mercer: And?
-= ¿Y?
-ruth, warm: The next morning my grandfather stood in the field himself. Same coat, arms out. For two hours.
-= A la mañana siguiente se puso mi abuelo en el campo. Con el mismo abrigo y los brazos abiertos. Dos horas.
+ruth: My grandfather had a scarecrow. In the end the crows were no longer afraid of it.
+= Mi abuelo tenía un espantapájaros. Al final, los cuervos ya no le tenían miedo.
+ruth: So one morning he stood in the field himself. The same coat, his arms out.
+= Así que una mañana se puso él en el campo. Con el mismo abrigo y los brazos abiertos.
 picture crow
-ruth, wide: The crow came and sat down on his arm.
-= Vino el cuervo y se le sentó en el brazo.
-slate: And then?
-= ¿Y entonces?
-ruth, warm: Then he said good morning.
-= Entonces él dijo buenos días.
+ruth, warm: A crow came, sat down on his arm, and he said: "Good morning."
+= Vino un cuervo, se le posó en el brazo, y él le dijo: «Buenos días».
+ruth, warm: Since then they have been afraid of all of them.
+= Desde entonces les tienen miedo a todos.
 picture off
-_: Ruth bites off the thread.
-= Ruth corta el hilo con los dientes.
-ruth, warm: From that day on, every crow in the valley was afraid of every scarecrow.
-= Desde aquel día, todos los cuervos del valle les tuvieron miedo a todos los espantapájaros.
-slate: So you only need one real one.
-= O sea que basta con uno de verdad.
-ruth, hard: One. The rest is straw.
-= Uno. Lo demás es paja.
+iris: So you only need one real one.
+= O sea, que con uno de verdad basta.
 sound dark
 _: The siren.
 = La sirena.
@@ -50,46 +35,31 @@ music dark
 where: The tower
 = La torre
 picture towerday
-noor, wide: Contacts. Keeper, I have twelve. Twelve fighters, and they are coming towards us.
-= Contactos. Farera, tengo doce. Doce cazas, y vienen hacia aquí.
-command: All contacts are hostile. Weapons free. Shoot down everything that does not answer.
-= Todos los contactos son enemigos. Fuego a discreción. Derriben todo lo que no conteste.
-cross, hard: On the far shore they are counting too at this moment. They also have twelve. Ours.
-= En la otra orilla también están contando en este momento. También les salen doce. Nuestros.
-if kessler.free
-kessler, hard: Page eleven, children! A ghost leaves no smoke, and it never says good morning!
-= ¡Página once, niños! ¡Un fantasma no deja humo, y nunca dice buenos días!
-mercer, wide: Is that a code?
-= ¿Eso es una clave?
-kessler, warm: That's manners!
-= ¡Eso es educación!
-else
-cross: Miss Kessler has asked me to read you something. Page eleven. "A ghost leaves no smoke, and it never says good morning."
-= La señorita Kessler me pide que les lea algo. Página once. «Un fantasma no deja humo, y nunca dice buenos días.»
-mercer, wide: Is that a code?
-= ¿Eso es una clave?
-cross, warm: I believe it is manners.
-= Creo que es educación.
-end
-_: Everybody runs. Cross stays standing at the window.
-= Todos corren. Cross se queda junto a la ventana.
-cross, sad: One more thing. In 2022 there was a contact that did not answer. A sergeant asked whether he might have a look first.
-= Una cosa más. En 2022 hubo un contacto que no contestaba. Un sargento preguntó si podía mirar antes.
-cross, sad: It was an airliner. A hundred and forty-four people, and a broken radio.
-= Era un avión de pasajeros. Ciento cuarenta y cuatro personas, y una radio estropeada.
-slate: I hope that he got a medal.
-= Espero que le dieran una medalla.
-cross, sad: He got a reprimand. For the delay. I wrote it.
-= Le dieron una amonestación. Por el retraso. La escribí yo.
+noor, wide: Twelve fighters, and they are coming towards us!
+= ¡Doce cazas, y vienen hacia aquí!
+command, hard: They are enemies. Shoot down whatever does not answer.
+= Son enemigos. Derriben todo lo que no conteste.
+iris: Or the machine has painted them. How many of them are real?
+= O los ha pintado la máquina. ¿Cuántos son de verdad?
+noor [proof.data]: It's in Kessler's papers: "A painted aircraft leaves no smoke, and it never says good morning."
+= Lo pone en los papeles de Kessler: «Un avión pintado no deja humo, y nunca da los buenos días».
+cross [not proof.data]: Miss Kessler sends you some advice. A painted aircraft leaves no smoke, and it never says good morning.
+= La señorita Kessler les manda un consejo. Un avión pintado no deja humo, y nunca da los buenos días.
+voss: Then let's go and say good morning.
+= Pues vamos a dar los buenos días.
 
 flight straw
 sky 8.3 clear
+if lamps.fed
+lamps off Mercy
+else
 lamps off Tom Widow Drunk Mercy
+end
 start -5200,1200,880 281 620
 map by drunk widow base
 weapons locked
 add mercer kestrel beside you -60,130,20
-add slate kestrel beside you -140,-170,40
+add iris kestrel beside you -140,-170,40
 ghosts 8 around -13500,1800,950 4600
 add vesna korshun at -17800,-2600,900 20 560
 named vesna off
@@ -97,37 +67,35 @@ add left korshun beside vesna -160,-150,30
 add right korshun beside vesna -120,140,20
 add silent drover at -21500,-10500,420 38 300
 route silent 300 -9000,-1500,360 2900,4250,360
-brief: Twelve contacts, and at least half of them are straw. Find out which. Look first.
-= Doce contactos, y por lo menos la mitad son paja. Averigua cuáles. Primero, mirar.
+brief: There are twelve fighters on the radar, and some of them are only painted. Find out which ones. Don't shoot.
+= Hay doce cazas en el radar, y algunos solo están pintados. Averigua cuáles. No dispares.
 fly
-goal: Go and look at a contact
-= Ve a mirar un contacto
-hint: Fly to a red mark. Trust your eyes, not the display.
-= Vuela hacia una marca roja. Fíate de tus ojos, no de la pantalla.
+goal: Go and look at one of them
+= Ve a mirar uno
+hint: Fly to a red mark. Believe your eyes, not the radar.
+= Vuela hacia una marca roja. Fíate de tus ojos, no del radar.
 mark ghost1
-voss, hard: Safety catches on. We are looking first.
-= Los seguros, puestos. Primero miramos.
-slate: They're all flying at exactly the same speed. People don't do that.
-= Vuelan todos exactamente a la misma velocidad. La gente no hace eso.
+voss, hard: First we look. Nobody shoots.
+= Primero miramos. No dispara nadie.
+iris: They are all flying at exactly the same speed. People don't do that.
+= Vuelan todos exactamente a la misma velocidad. La gente no vuela así.
 wait vanished or 60
 mercer, wide: It's gone! I looked at it, and it was gone!
-= ¡Ya no está! ¡Lo he mirado y ya no está!
-slate: Straw.
-= Paja.
+= ¡Ha desaparecido! ¡Lo he mirado y ha desaparecido!
 mark ghost2
 wait vanished or 45
-mercer, warm: Good morning! No answer. Straw! This is fun!
-= ¡Buenos días! No contesta. ¡Paja! ¡Qué divertido!
+mercer, warm: Good morning! No answer. Painted!
+= ¡Buenos días! No contesta. ¡Pintado!
 mark ghost3
 wait vanished or 45
-mercer, warm: Good morning! Straw!
-= ¡Buenos días! ¡Paja!
+mercer, warm: Good morning! Painted! I could do this all day!
+= ¡Buenos días! ¡Pintado! ¡Me pasaría así todo el día!
 checkpoint
 wait 1.5
-slate, hard: {you.call}. That one there. It has smoke behind it.
-= {you.call}. Aquel de allí. Echa humo por detrás.
+iris, hard: {you.call}. That one over there has smoke behind it.
+= {you.call}. Ese de ahí deja humo.
 goal: Go and look at the one with the smoke
-= Ve a mirar el que echa humo
+= Ve a mirar el que deja humo
 hint: Don't shoot. Go closer.
 = No dispares. Acércate.
 task near vesna 1000
@@ -139,30 +107,32 @@ wait 2.2
 vesna, wide: Good morning?
 = ¿Buenos días?
 named vesna
-mercer, wide: She's real! {you.call}, this one's real!
-= ¡Es de verdad! ¡{you.call}, esta es de verdad!
-vesna, wide: There are twelve of you! We are three! My people are writing letters to their mothers!
-= ¡Sois doce! ¡Nosotros somos tres! ¡Los míos ya les están escribiendo a sus madres!
-mercer, warm: We're three as well. The rest is straw.
-= Nosotros también somos tres. Lo demás es paja.
-vesna, wide: Straw?
-= ¿Paja?
+mercer, wide: She's real! This one is real!
+= ¡Es de verdad! ¡Esta es de verdad!
+vesna, wide: There are twelve of you! There are only three of us!
+= ¡Sois doce! ¡Nosotros solo somos tres!
+mercer, warm: We are three as well. The others are painted.
+= Nosotros también somos tres. Los demás están pintados.
+vesna, wide: Painted?
+= ¿Pintados?
 mercer, warm: It's a long story. There's a crow in it.
 = Es una historia muy larga. Sale un cuervo.
 if vesna.hurt
-vesna, hard: Wait. Are you the one with the thumb?
-= Espera. ¿Tú eres el del pulgar?
-mercer, sad: Yes. I'm sorry about your engine.
-= Sí. Siento lo de tu motor.
-vesna, warm: It was the louder one.
-= Era el que hacía más ruido.
+vesna, hard: That voice. You are Mercer. You shot at me.
+= Esa voz. Tú eres Mercer. Tú me disparaste.
+mercer, sad: Yes. I'm sorry. Really.
+= Sí. Lo siento. De verdad.
+vesna: You owe me an engine. And a fish.
+= Me debes un motor. Y un pez.
 else
-vesna, hard: You nearly shot me, on the line.
-= En la raya casi me disparas.
-mercer, hard: You nearly shot me first.
-= Casi me disparas tú antes.
-vesna, warm: That is true.
-= Eso es verdad.
+vesna, hard: Have you eaten my fish?
+= ¿Os habéis comido mi pez?
+mercer: It's in the freezer. It's evidence.
+= Está en el congelador. Es una prueba.
+vesna: Of what?
+= ¿De qué?
+mercer, warm: That it's ours.
+= De que es nuestro.
 end
 beside vesna you 60,240,20
 set respect.sokolov += 6
@@ -171,70 +141,64 @@ goal: Look at the rest together
 hint: Fly to the red marks.
 = Vuela hacia las marcas rojas.
 mark ghost5
-vesna, warm: Good morning! Oh. It is gone. That is quite nice.
-= ¡Buenos días! Anda. Ya no está. Pues es bonito.
 wait vanished or 35
-vesna, warm: Straw!
-= ¡Paja!
+vesna, warm: Good morning! Oh. It's gone. I like this.
+= ¡Buenos días! Anda. Ya no está. Esto me gusta.
 checkpoint
 ghosts off
 music off
-noor: Your marks are going out, one after the other. One is left. South-west. Very low, very slow.
-= Vuestras marcas se van apagando una tras otra. Queda una. Al suroeste. Muy baja y muy lenta.
-noor, sad: It doesn't answer. I've called it eleven times.
-= No contesta. La he llamado once veces.
-slate, hard: It's flying straight towards the town. One real one is enough.
-= Va derecha al pueblo. Basta con uno de verdad.
-command: That is the attack. Weapons free. Shoot.
-= Ese es el ataque. Fuego a discreción. Disparen.
+noor: There is one left. Very low, very slow. It is heading straight for the town, and it doesn't answer.
+= Queda uno. Muy bajo y muy lento. Va derecho al pueblo, y no contesta.
+iris, hard: One real one is enough.
+= Con uno de verdad basta.
+command, hard: That is the attack. Shoot it down.
+= Ese es el ataque. Derríbenlo.
 choice 20
-ask: One contact. It does not answer.
-= Un contacto. No contesta.
+ask: It doesn't answer.
+= No contesta.
 > Go and look.
 = Ir a mirar.
 ~ If it is a bomber, it will be over the town in two minutes.
-= Si es un bombardero, estará sobre el pueblo en dos minutos.
+= Si es un bombardero, llegará al pueblo en dos minutos.
 set silent.saved = 1
-> Fire.
+> Shoot.
 = Disparar.
-~ Command says that whoever does not answer is an enemy.
-= El mando dice que quien no contesta es un enemigo.
+~ Those are your orders: whoever doesn't answer is an enemy.
+= Es la orden: quien no contesta es un enemigo.
 set silent.hit = 1
 end
 if silent.saved
-goal: Fly up to the silent contact
-= Acércate al contacto que no contesta
+goal: Fly up to the one that doesn't answer
+= Acércate al que no contesta
 hint: It is slow. Throttle down when you are near.
 = Es lento. Baja la potencia cuando estés cerca.
 task near silent 420
 mark silent
-command: You have an order.
-= Tienen una orden.
-voss, hard: You are breaking up, Command.
-= Se les oye entrecortado, mando.
+command, hard: I have given you an order.
+= Les he dado una orden.
+voss: This is a very bad line, Command.
+= Se oye muy mal, mando.
 wait done or 90
 checkpoint
-_: An old transport. On the tail a star of VARKOS, and in every window a face.
-= Un transporte viejo. En la cola, una estrella de VARKOS. Y en cada ventanilla, una cara.
-_: They are waving. With violin bows. Somebody is holding a trombone up to the glass.
-= Saludan. Con arcos de violín. Alguien enseña un trombón por el cristal.
-vesna, wide: That is the Philharmonic! From Zhelan! Their radio has been broken since Tuesday, everybody knows that!
-= ¡Es la Filarmónica! ¡La de Zhelan! ¡Tienen la radio rota desde el martes, lo sabe todo el mundo!
+_: An old passenger aircraft. There is a face in every window.
+= Un avión de pasajeros viejo. En cada ventanilla hay una cara.
+_: They are waving at you with violin bows. Somebody holds up a trombone.
+= Os saludan con arcos de violín. Alguien levanta un trombón.
+vesna, wide: That's our orchestra! Their radio has been broken since Tuesday!
+= ¡Es nuestra orquesta! ¡Tienen la radio rota desde el martes!
 mercer, warm: Good morning!
 = ¡Buenos días!
-_: In the third window an elderly gentleman bows.
-= En la tercera ventanilla, un señor mayor hace una reverencia.
-slate, sad (very quietly | en voz muy baja): I had already taken off the safety catch.
-= Yo ya había quitado el seguro.
+iris, sad (very quietly | en voz muy baja): I was about to shoot.
+= Yo estaba a punto de disparar.
 guard silent
 on lost silent
 fail: Forty-four musicians. Nobody will play tonight.
 = Cuarenta y cuatro músicos. Esta noche no toca nadie.
 end
-noor, wide: Something is coming after them. Small. No name.
-= Viene algo detrás de ellos. Pequeño. Sin nombre.
-slate, hard: Of course. If we don't shoot, somebody has to do it.
-= Claro. Si no disparamos nosotros, alguien lo tiene que hacer.
+noor, wide: Drones! They are coming up behind the orchestra!
+= ¡Drones! ¡Van detrás de la orquesta!
+iris, hard: Of course. If we don't shoot, somebody has to do it.
+= Claro. Si no disparamos nosotros, alguien tiene que hacerlo.
 weapons free
 fight mercer
 fight vesna
@@ -248,7 +212,7 @@ enemies 2 wraith behind at silent
 wait clear or 110
 set lives += 44
 set respect.sokolov += 12
-set trust.slate += 8
+set trust.iris += 8
 set trust.cross += 4
 music hope
 vesna, warm: I'm taking them home. They have a concert tonight.
@@ -258,31 +222,30 @@ changed: You went and looked. It was an orchestra with a broken radio.
 else
 weapons free
 wait 1.2
-_: You press the button. It is not even loud.
+_: You press the button. It doesn't even make a noise.
 = Aprietas el botón. Ni siquiera hace ruido.
 wait 1.5
 boom silent 1.8
 hurt silent 0.7
 smoke silent 1
 route silent 230 silent^3000,0,-380 silent^5200,300,-400
-vesna, wide: What are you doing? That is the Philharmonic! From Zhelan!
-= ¿Qué hacéis? ¡Es la Filarmónica! ¡La de Zhelan!
-vesna, wide: Their radio is broken! Everybody knows that!
-= ¡Tienen la radio rota! ¡Lo sabe todo el mundo!
+vesna, wide: What have you done? That's our orchestra! Their radio is broken!
+= ¿Qué habéis hecho? ¡Es nuestra orquesta! ¡Tienen la radio rota!
 wait 3
-_: The old transport goes down in a wide curve and lands on the water. It must have a very good pilot.
-= El transporte baja en una curva muy amplia y se posa en el agua. Tiene que llevar un piloto muy bueno.
+_: The old aircraft goes down in a very long curve and lands on the water.
+= El avión baja en una curva muy larga y se posa en el agua.
 wait 2
 vesna, sad: There were forty-four of them.
-= Eran cuarenta y cuatro.
+= Iban cuarenta y cuatro.
 wait 3
 gone silent
-vesna, sad: Our boat is there. Thirty-nine.
-= Ha llegado nuestro barco. Treinta y nueve.
+vesna, sad: Our boat is there. They have found thirty-nine.
+= Ha llegado nuestro barco. Han encontrado a treinta y nueve.
+set lives += 39
 set respect.sokolov -= 25
-set trust.slate -= 10
+set trust.iris -= 10
 set trust.voss -= 6
-changed: You shot at somebody who did not answer. It was an orchestra with a broken radio.
+changed: You shot at somebody who didn't answer. It was an orchestra with a broken radio.
 = Disparaste a alguien que no contestaba. Era una orquesta con la radio rota.
 end
 goal: Fly home
@@ -295,78 +258,59 @@ end
 
 scene concert
 look kitchen 21.2 clear
-music off
 where: The kitchen, that evening
 = La cocina, esa noche
 picture radio
-_: The far shore is broadcasting a concert. Noor has found it on the old set.
-= La otra orilla retransmite un concierto. Noor lo ha encontrado en la radio vieja.
 if silent.saved
-news: The orchestra thanks some aircraft whose names it unfortunately could not hear.
-= La orquesta da las gracias a unos aviones cuyos nombres, por desgracia, no pudo oír.
-_: They are playing something slow. Mercer says nothing for eleven minutes. Ruth lets the potatoes burn.
-= Tocan algo lento. Mercer no dice nada en once minutos. A Ruth se le queman las patatas.
-picture kitchen
-music hope
-slate: There's no piano in it.
-= No lleva piano.
-noor, sad: They haven't had one since the winter of 2031.
-= No tienen piano desde el invierno de 2031.
+music calm
+news: The orchestra thanks some aircraft which, unfortunately, it could not hear.
+= La orquesta da las gracias a unos aviones a los que, por desgracia, no pudo oír.
+_: Mercer doesn't say a word for eleven minutes. Ruth burns the potatoes.
+= Mercer no dice nada en once minutos. A Ruth se le queman las patatas.
 else
-_: They have not asked anybody to stand in. Where the second horn should come, there is nothing. Then the others go on.
-= No han buscado sustitutos. Donde tendría que entrar la segunda trompa no hay nada. Luego los demás siguen.
-_: It happens five times. Nobody in the kitchen moves.
-= Pasa cinco veces. En la cocina no se mueve nadie.
-picture kitchen
 music sad
-slate, sad: Number nineteen.
-= Número diecinueve.
-_: She does not say how it goes on.
-= No dice cómo sigue.
+_: The orchestra is playing on the radio. Where the horn should come in, there is nothing.
+= La orquesta toca en la radio. Donde tendría que entrar la trompa, no suena nada.
+_: That happens five times. In the kitchen nobody moves.
+= Pasa cinco veces. En la cocina no se mueve nadie.
 end
-picture doorway
-_: Cross has been standing in the doorway for the whole of the second movement.
-= Cross lleva todo el segundo movimiento de pie en la puerta.
 picture corner
-cross, sad: Miss Falk. The sergeant who wanted to have a look first. His name was Falk too.
-= Señorita Falk. El sargento que quiso mirar antes. También se llamaba Falk.
-_: Slate's pencil stops.
-= El lápiz de Pizarra se para.
-slate, sad: He always said that he had been too slow for the army.
-= Mi padre siempre decía que era demasiado lento para el ejército.
-cross, sad: Yes. That is how I put it.
-= Sí. Así lo redacté yo.
+music dark
+noor: The machine has recorded every word that was said on the radio in the last seven years. Every voice.
+= La máquina ha grabado todo lo que se ha dicho por radio en los últimos siete años. Todas las voces.
+iris, hard: Then how do we know who is real?
+= ¿Y cómo sabemos quién es de verdad?
+voss, hard: We ask something that was never said on the radio.
+= Preguntando algo que nunca se haya dicho por radio.
 
 scene crates
 look hangar 9.2 clear
 music calm
 where: In front of the hangar, the next morning
 = Delante del hangar, a la mañana siguiente
-ruth: Three crates. Bulbs, wicks, batteries. The lighthouses have been dark for four weeks, and nobody is responsible.
-= Tres cajas. Bombillas, mechas y pilas. Los faros llevan cuatro semanas a oscuras, y no es competencia de nadie.
-ruth, sad: That used to be our job. Before we became important.
-= Antes ese era nuestro trabajo. Antes de ser importantes.
+ruth: Three crates for the lighthouses. Lamps with batteries. Nobody can switch those off from far away.
+= Tres cajas para los faros. Lámparas con pilas. Esas no las puede apagar nadie desde lejos.
 choice
 ask: She has already tied parachutes to them.
 = Ya les ha atado los paracaídas.
-> Load them up.
-= Cárgalas.
-~ Somebody out there may need the light one day.
+> I'll take them there.
+= Las llevo yo.
+~ One day somebody may need that light.
 = Puede que un día alguien necesite esa luz.
 visit parts then after
-> We have a war to stop, Ruth.
-= Tenemos una guerra que parar, Ruth.
-~ She will not say anything. She will sweep a little louder.
-= No dirá nada. Barrerá un poco más fuerte.
+> There's no time for that now, Ruth.
+= Ahora no hay tiempo para eso, Ruth.
+~ The lighthouses will stay dark.
+= Los faros seguirán a oscuras.
 ruth, sad: Of course. I'll put them over there.
 = Claro. Las dejo ahí.
 end
 scene after
-report: Eight of the twelve fighters were straw. Three were Vesna and her people, who had counted twelve as well.
-= Ocho de los doce cazas eran paja. Tres eran Vesna y los suyos, que también habían contado doce.
-report [silent.saved]: The one that did not answer was an orchestra. It gave a concert that evening.
-= El que no contestaba era una orquesta. Esa noche dio un concierto.
-report [silent.hit]: The one that did not answer was an orchestra. Five of the forty-four are missing.
-= El que no contestaba era una orquesta. De los cuarenta y cuatro, faltan cinco.
-report: SPECTRE wants both sides to shoot at whatever they cannot see.
-= SPECTRE quiere que los dos bandos disparen a lo que no pueden ver.
+report: Of the twelve fighters eight were painted. Three were Vesna and her people, who had counted twelve of us.
+= De los doce cazas, ocho estaban pintados. Tres eran Vesna y los suyos, que también habían contado doce.
+report [silent.saved]: The last one was an orchestra with a broken radio. They all got home.
+= El último era una orquesta con la radio rota. Todos llegaron a casa.
+report [silent.hit]: The last one was an orchestra with a broken radio. Five of the musicians are missing.
+= El último era una orquesta con la radio rota. Faltan cinco músicos.
+report: The machine knows every voice. It only doesn't know what was never said on the radio.
+= La máquina conoce todas las voces. Solo ignora lo que nunca se ha dicho por radio.

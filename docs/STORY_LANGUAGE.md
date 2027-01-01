@@ -191,6 +191,7 @@ brings it home. The aircraft flies on by itself meanwhile, nobody harms it, cloc
 | `look VIEW` | One of the views from `01_places.txt`, between black bars like in the cinema |
 | `look photo VIEW` | The same as a photograph with a white edge. Nothing moves in it |
 | `look along SOMEBODY ahead,right,up` | The camera flies beside one of the cast, or `you`, and looks at them. The width of the view in degrees and the light may follow |
+| `look past SOMEBODY at SOMEBODY` | The camera looks over the shoulder of the first one at the second, however far away that is. Degrees and light may follow |
 
 Between `look` and `look back` there are only lines, `music`, `sound`, `set`, `wait` with a number of seconds, and what one is supposed to see: `boom`, `burn`,
 `smoke`, `lights`, `lamps`, `gone` and the like. Nobody is told to do anything there. A test measures how long each of them takes in both languages, and another
@@ -225,7 +226,7 @@ one looks for earth and trees in front of every view.
 | `fight NAME ahead,right,up` | Helps against the opponents and comes back to the player's side |
 | `land NAME`, `leave NAME`, `still NAME`, `down NAME`, `gone NAME` | Lands at Calder, flies away, stops, goes down, is not there any more |
 | `smoke NAME 0.6`, `hurt NAME 0.3`, `heal NAME` | |
-| `lights off NAME …`, `lights on NAME …` | The lights of their aircraft, or of `all` |
+| `lights off NAME …`, `lights on NAME …`, `lights bright NAME …` | The lights of their aircraft, or of `all`. `bright` is a searchlight, which is seen from very far away; after `lights off` it is the only one |
 | `guard NAME`, `unguard NAME` | Opponents may go for it, and a bar shows how it is |
 | `named NAME`, `named NAME off` | Whether its name is shown |
 | `hostile NAME tough 1 gives 0` | Becomes an opponent, with its name |

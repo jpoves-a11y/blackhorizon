@@ -358,7 +358,7 @@ def package(at, turn, long, wide, high, color, label=None, name="package", seed=
 @film(9, loop=6)
 def freezer(s):
     """Somebody lifts a fish out of the way. Under it lies a second set of everything."""
-    p = s.who("slate", hair=None, brows=False)
+    p = s.who("iris", hair=None, brows=False)
     c = np.array((0, 0, .46))                                                              # the bottom of what one sees
     wide, deep, up = .92, .52, .34
     wall = "#dfeaf0"

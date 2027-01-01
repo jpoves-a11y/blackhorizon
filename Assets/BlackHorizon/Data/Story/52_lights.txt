@@ -1,96 +1,61 @@
-// The first flight, backwards. Nobody can see anything, everybody follows the one in front, and then four people stand round a matchbox.
+// The first flight, backwards. Nobody can see anything, and everybody follows the one in front. Then eighty ships look out of the window.
 
 chapter lights 5 16
 title: Lights On
 = Enciende la luz
-when: 9 April 2034, ten to five in the morning
-= 9 de abril de 2034, cinco menos diez de la mañana
-sofar: You have the key to the machine, in Mercer's matchbox. The lock is at Calder, behind the washing machine.
-= Tienes la llave de la máquina, en la caja de cerillas de Mercer. La cerradura está en Calder, detrás de la lavadora.
-sofar: Without the key nobody can switch anything on. That is what everybody believes.
-= Sin la llave, nadie puede encender nada. Eso es lo que creen todos.
+when: 9 April 2034. The last day.
+= 9 de abril de 2034. El último día.
+sofar: You have the key. The lock is in Calder, behind the washing machine. And Reave has just switched off the light on the whole coast.
+= Tienes la llave. La cerradura está en Calder, detrás de la lavadora. Y Reave acaba de apagar la luz de toda la costa.
 
 scene blanket
-look meadow 4.7 clear
-picture meadownight
-music off
+look meadow 4.8 clear
+music dark
 where: Beside Mercy
 = Junto a la Misericordia
-_: You can't sleep. You are sitting with your back against the lighthouse and looking across to the town. It is a handful of crumbs.
-= No puedes dormir. Tienes la espalda contra el faro y miras hacia el pueblo. Es un puñado de migas.
-picture crumbs
-_: Then somebody wipes the table.
-= Entonces alguien limpia la mesa.
-_: First the town goes. Then the ships on the line, from south to north, as if somebody were pulling a blanket over them.
-= Primero desaparece el pueblo. Luego, los barcos de la raya, de sur a norte, como si alguien les echara una manta por encima.
 picture meadowdark
+voss, hard: How? We have the key!
+= ¿Cómo? ¡Si la llave la tenemos nosotros!
 if kessler.gone
-sokolov, sad: That is what it looked like. In the winter.
-= Así fue. Aquel invierno.
+haddad, hard: There was a clock on the machine. Like on an oven.
+= La máquina tenía un reloj. Como los hornos.
 else
-kessler, sad: That's what it looked like. That time.
-= Así fue. Aquella vez.
+kessler, hard: He has set the timer. Like on a washing machine. Once it has started, it has started.
+= Ha puesto el temporizador. Como en una lavadora. Cuando arranca, arranca.
 end
-voss, hard: How? You've got the key.
-= ¿Cómo? La llave la tenemos nosotros.
-if kessler.gone
-brenner: The nice gentleman had a clock on the machine. Like the one on my oven. Nobody asked him about it.
-= Ese señor tan amable le había puesto un reloj a la máquina. Como el de mi horno. Nadie se lo preguntó.
-else
-kessler, hard: It's got a timer. Like a washing machine. He wanted us to ask him.
-= Tiene temporizador. Como una lavadora. Él quería que se lo preguntáramos.
-end
-_: "Is there anything else that you would like to ask me?" he had said. "What a pity."
-= «¿Hay algo más que quiera preguntarme?», había dicho. «Qué lástima.»
-voss, hard: Once it has started, it has started.
-= Cuando arranca, arranca.
-sokolov, hard: Out there are forty of my ships and forty of yours. Each of them can hear engines. And none of them knows whose they are.
-= Ahí fuera hay cuarenta barcos míos y cuarenta suyos. Todos oyen motores. Y ninguno sabe de quién son.
-voss, hard: How long until somebody shoots?
-= ¿Cuánto falta para que dispare alguien?
-sokolov, sad: Until the first one gets frightened.
-= Hasta que se asuste el primero.
-_: No radio. No display. Nothing that has a plug.
-= Ni radio, ni pantalla, ni nada que tenga un enchufe.
-if not slate.gone
-slate, wide: How are we supposed to find Calder? I can't see my own hands.
-= ¿Y cómo vamos a encontrar Calder? No me veo ni las manos.
-end
-_: Voss looks at you.
-= Voss te mira.
-voss, hard: Four lamps. We've done it before. Only the other way round.
-= Cuatro faros. Ya lo hemos hecho. Solo que al revés.
+voss, sad: "Is there anything else that you would like to ask me?"
+= «¿Quiere preguntarme algo más?»
+sokolov, hard: My forty ships are lying opposite your forty. They can hear engines, and they can't see whose they are.
+= Mis cuarenta barcos están frente a los cuarenta suyos. Oyen motores y no ven de quién son.
+sokolov, sad: As soon as the first one gets frightened, they will all shoot.
+= En cuanto se asuste el primero, dispararán todos.
+haddad: No radio and no screens. How do we find Calder?
+= Sin radio y sin pantallas. ¿Cómo encontramos Calder?
+voss, hard: {you.call}. Your first day. Four lighthouses.
+= {you.call}. Tu primer día. Cuatro faros.
+voss, warm: Only the other way round.
+= Solo que al revés.
 
 scene stairs
+look meadow 4.9 clear
 music sad
-_: Mercer is already standing on the first step. The match is behind his ear.
-= Mercer ya está en el primer escalón, con la cerilla detrás de la oreja.
-mercer, warm: Two hundred and eleven steps. One match. No wind, please.
-= Doscientos once escalones. Una cerilla. Que no haya viento, por favor.
-_: You hear him go up. At fifty he is counting. At a hundred he is talking to somebody. At two hundred he is quiet.
-= Lo oyes subir. A los cincuenta cuenta. A los cien habla con alguien. A los doscientos se calla.
-if mercer.beard
-picture matchbeard
-else
+picture meadowdark
+_: Mercer is already standing on the first of the two hundred and eleven steps.
+= Mercer ya está en el primero de los doscientos once escalones.
+voss (quietly | en voz baja): Now?
+= ¿Ahora?
+mercer: Now.
+= Ahora.
 picture match
-end
-_: A scratch. Nothing.
-= Un roce. Nada.
-_: Nobody breathes.
-= Nadie respira.
-_: A scratch. A very small light, a little crooked. It wanders, and then it stands still.
-= Un roce. Una luz muy pequeña, un poco torcida. Tiembla, y luego se queda quieta.
+_: One match. One single match.
+= Una cerilla. Una sola.
 music hope
 picture mercy
-_: And then Mercy opens her eye.
-= Y entonces la Misericordia abre el ojo.
-mercer, wide: NOW I KNOW WHEN! MUM! I KNOW WHEN!
-= ¡YA SÉ CUÁNDO! ¡MAMÁ! ¡YA SÉ CUÁNDO!
+mercer, wide: MUM! NOW I KNOW WHEN!
+= ¡MAMÁ! ¡YA SÉ CUÁNDO!
 picture meadowlit
-_: Down in the meadow a general of the other side takes off his cap.
-= Abajo, en el prado, un general del otro bando se quita la gorra.
-brenner, warm: I've mended engine two. With a table-tennis bat. What is everybody waiting for?
-= He arreglado el motor dos. Con una pala de pimpón. ¿A qué estáis esperando?
+haddad, warm: I've mended engine two. With a table-tennis bat. What is everybody waiting for?
+= He arreglado el motor dos. Con una pala de pimpón. ¿A qué esperáis?
 
 flight lamps
 sky 5 clear
@@ -102,41 +67,38 @@ map drunk widow tom base
 weapons off
 add voss kestrel beside you -420,-130,20
 add sokolov korshun beside you -640,170,40
-if not slate.gone
-add slate kestrel beside you -240,60,16
+if not iris.gone
+add iris kestrel beside you -240,60,16
 end
 if not vesna.gone
 add vesna korshun beside you -820,-190,50
 end
-if reed.back
-add reed wraith beside you -540,20,60
+if jonah.back
+add jonah wraith beside you -540,20,60
 end
-add white drover beside you -1100,20,40
+add haddad drover beside you -1100,20,40
 lights off all
-brief: No radio, no display. Four lamps, and then home. The others can only see yours.
-= Sin radio y sin pantalla. Cuatro faros, y luego a casa. Los demás solo ven tu luz.
+brief: No radio and no screens. Fly from lighthouse to lighthouse until you are home. The others will follow your light.
+= Sin radio y sin pantallas. Vuela de faro en faro hasta casa. Los demás siguen tu luz.
 fly
 goal: Find the Drunk
 = Encuentra al Borracho
-hint: No arrow this time. Look for a light, straight ahead.
+hint: There is no arrow this time. Look for a light straight ahead.
 = Esta vez no hay flecha. Busca una luz, justo delante.
 task reach drunk 1600
 on done
 set at.drunk = 1
 end
-_: No arrow. No numbers. In front of you it is black, and somewhere in it is the sea.
-= Ni flecha ni números. Delante todo es negro, y en algún sitio está el mar.
 look along you 40,3,-6 42 2.6
 wait 0.5
 lights on voss
-_: Behind you a lamp goes on.
+_: Behind you a light goes on.
 = Detrás de ti se enciende una luz.
 lights on sokolov
-_: Then another one.
-= Luego otra.
+wait 0.8
 lights on all
-_: Then all of them.
-= Luego todas.
+_: Then all the others.
+= Luego, todas las demás.
 _: They can't see where you are flying. They only see that you are.
 = No ven adónde vas. Solo ven que vas.
 look back
@@ -147,18 +109,18 @@ wait 20 or fact at.drunk
 end
 lamps on Drunk
 if lamps.fed
-_: There. A light. It isn't quite straight.
+_: There. A light. Not quite straight.
 = Ahí. Una luz. No está del todo recta.
 else
-_: There. Small and red. That isn't a bulb. Somebody is burning a chair.
-= Ahí. Pequeña y roja. Eso no es una bombilla. Alguien está quemando una silla.
+_: There. Small and red. The Drunk has no lamp. Somebody is burning a chair.
+= Ahí. Pequeña y roja. El Borracho no tiene lámpara. Alguien está quemando una silla.
 end
 wait fact at.drunk or 75
 if not at.drunk
-_: Voss flies past you and shows you her lamp.
+_: Voss flies past you and shows you her light.
 = Voss te adelanta y te enseña su luz.
 lead voss 230 drunk+0,0,158
-hint: Follow Voss's lamp.
+hint: Follow Voss's light.
 = Sigue la luz de Voss.
 wait fact at.drunk or 120
 end
@@ -171,32 +133,25 @@ task reach widow 1300
 on done
 set at.widow = 1
 end
-_: The Drunk. Two degrees crooked. You learn to walk with him.
-= El Borracho. Dos grados torcido. Aprendes a irte con él.
 if lamps.fed
 wait 2 or fact at.widow
-lamps on Widow
-_: The next one goes on before you get there. How does she know that you're coming?
-= La siguiente se enciende antes de que llegues. ¿Cómo sabe que vienes?
 else
 wait 9 or fact at.widow
-lamps on Widow
-_: The Widow is burning a wardrobe. Three crates are standing in the hangar at Calder. You remember them very exactly.
-= La Viuda está quemando un armario. En el hangar de Calder hay tres cajas. Las recuerdas perfectamente.
 end
-_: For thirty years she kept the light on for somebody. Tonight it's for you.
-= Durante treinta años dejó la luz encendida para alguien. Esta noche es para ti.
+lamps on Widow
+_: For thirty years the Widow kept her light on for somebody. Tonight it is for you.
+= Durante treinta años, la Viuda dejó la luz encendida para alguien. Esta noche es para ti.
 wait fact at.widow or 60
 if not at.widow
 lead voss 230 widow+0,0,162
-hint: Follow Voss's lamp.
+hint: Follow Voss's light.
 = Sigue la luz de Voss.
 wait fact at.widow or 100
 end
 checkpoint
-goal: Fly on to Old Tom. Don't turn round
-= Sigue hasta el Viejo Tomás sin mirar atrás
-hint: Whoever has no lamp doesn't belong to you. The others will see to it.
+goal: Fly to Old Tom. Don't look back
+= Vuela al Viejo Tomás sin mirar atrás
+hint: Whoever has no light isn't one of yours. The others will look after that.
 = Quien no lleva luz no es de los tuyos. Ya se ocupan los demás.
 task reach tom 1200
 on done
@@ -204,26 +159,26 @@ set at.tom = 1
 end
 music dark
 lamps on Tom
-_: Something black flies past a star. It has no lamp.
+_: Something black flies past a star. It has no light on.
 = Algo negro pasa por delante de una estrella. No lleva luz.
 enemies 2 wraith behind tough 0.4
 fight voss
 fight sokolov
 wait 5 or clear
-_: Somebody is behind you. You know what to do.
+_: There is somebody behind you. You know what to do.
 = Llevas a alguien detrás. Ya sabes qué hacer.
-hint: Don't run. Brake.
-= No huyas. Frena.
+hint: Everybody runs away. You brake.
+= Todo el mundo huye. Tú frena.
 point brake
 wait brake or clear or 12
 point none
-if reed.back
-_: A shadow shoots past you. Behind it comes another one, just as black. That one has its lamp on.
-= Te adelanta una sombra. Detrás va otra, igual de negra. Esa lleva la luz encendida.
-fight reed
+if jonah.back
+_: One black shadow shoots past you. Behind it comes another one, and that one has its light on.
+= Te adelanta una sombra negra. Detrás va otra, y esa lleva la luz encendida.
+fight jonah
 else
-_: A shadow shoots past you. Behind it come two lamps, close together, one grey, one blue-grey.
-= Te adelanta una sombra. Detrás van dos luces, muy juntas: una gris y otra azul grisácea.
+_: A shadow shoots past you. Behind it come two lights, close together.
+= Te adelanta una sombra. Detrás van dos luces, muy juntas.
 end
 hint: Fly on to Old Tom.
 = Sigue hasta el Viejo Tomás.
@@ -232,21 +187,19 @@ home
 music hope
 wait fact at.tom or 90
 checkpoint
-_: Old Tom. He has burned down twice. Both times it was the lamp.
-= El Viejo Tomás. Se ha quemado dos veces. Las dos veces fue el farol.
+_: Old Tom. The first one that you saw, on your first day.
+= El Viejo Tomás. El primero que viste, tu primer día.
 goal: Fly home
 = Vuelve a casa
 hint: Straight on. There must be a runway somewhere.
 = Todo recto. En algún sitio tiene que haber una pista.
 task reach base 2100
 _: And behind him there is nothing. No runway. No town.
-= Y detrás de él no hay nada. Ni pista. Ni pueblo.
+= Y detrás de él no hay nada. Ni pista, ni pueblo.
 wait 1
 lamps on Cars
-_: Then a car. Then another one.
-= Luego, un coche. Luego, otro.
-_: The baker. Both teachers. The undertaker.
-= El panadero. Las dos maestras. El de la funeraria.
+_: Then a car. Then another one. The baker. The two teachers. The undertaker.
+= Luego, un coche. Luego, otro. El panadero. Las dos maestras. El de la funeraria.
 wait done or 60
 fade out 2.5
 wait 3
@@ -259,37 +212,119 @@ where: The laundry
 = El lavadero
 set cross.coatless = 1
 picture candle
-_: You run. Nobody has ever run in this building, not even when it was on fire.
-= Corres. En este edificio no ha corrido nunca nadie, ni siquiera cuando se quemó.
-_: A candle. Beside the washing machine stands Adrian Cross, with his sleeves rolled up. He has pushed it to one side, on his own.
-= Una vela. Junto a la lavadora está Adrian Cross, arremangado. La ha apartado él solo.
-cross, warm: It is heavier than one thinks.
-= Pesa más de lo que parece.
-noor, wide: The old wire, {you.call}! 1911! It's in no network, so nobody could switch it off! I've been talking to the lighthouses the whole time!
-= ¡El cable viejo, {you.call}! ¡El de 1911! ¡No está en ninguna red, así que nadie lo ha podido apagar! ¡Llevo todo el rato hablando con los faros!
-noor, warm: And at the other end there is somebody! The cloakroom, in Zhelan! He asked who was calling. I said: the neighbours.
-= ¡Y al otro lado hay alguien! ¡El guardarropa, en Zhelan! Me preguntó quién era. Le dije: los vecinos.
+cross, wide: Here! I have already moved the washing machine. It is heavier than one thinks.
+= ¡Aquí! La lavadora ya la he apartado yo. Pesa más de lo que parece.
+noor, wide: The old telephone still works! I've been talking to the lighthouses all night!
+= ¡El teléfono viejo todavía funciona! ¡Llevo toda la noche hablando con los faros!
 picture lock
-_: Behind the washing machine is a grey box, and in the box a lock. You take the key out of the matchbox.
-= Detrás de la lavadora hay una caja gris, y en la caja, una cerradura. Sacas la llave de la caja de cerillas.
-_: It turns as easily as if it had been waiting.
-= Gira como si te hubiera estado esperando.
-_: Click.
-= Clic.
-picture kitchendawn
-_: In the kitchen the fridge begins to hum. This time it doesn't abstain.
-= En la cocina arranca la nevera. Esta vez no se abstiene.
-
-scene count
-look field 5.7 clear
+_: The key turns as if it had been waiting for you.
+= La llave gira como si te hubiera estado esperando.
 music hope
 picture lightsback
-_: Then the runway. The town. The ships on the line, from north to south, as if somebody were pulling the blanket off again.
-= Luego, la pista. El pueblo. Los barcos de la raya, de norte a sur, como si alguien les quitara la manta.
-noor, wide: I can see them! They're all coming in!
-= ¡Los veo! ¡Están entrando todos!
+noor, wide: I can see you! I can see all of you!
+= ¡Os veo! ¡Os veo a todos!
+haddad: Calder, this is flight 117. I have medicine, seventeen passengers, and I'm very hungry.
+= Calder, aquí el vuelo 117. Llevo medicinas, diecisiete pasajeros y mucha hambre.
+noor, warm: You're late, Captain Haddad.
+= Llega tarde, comandante Haddad.
+haddad, warm: On the radio, I'm Papa.
+= Por la radio soy papá.
+noor, warm: Then come and land, Papa. Dinner's waiting.
+= Pues aterriza, papá. Te espera la cena.
+haddad: Ten minutes. First I have to show eighty ships that we're alive.
+= Diez minutos. Antes tengo que enseñarles a ochenta barcos que estamos vivos.
+noor, sad: That's what you said last time.
+= Eso dijiste la última vez.
+haddad, warm: Last time I was on my own.
+= La última vez iba solo.
+
+flight window
+sky 5.9 clear
+start -24500,-7800,230 0 430
+map line
+weapons off
+add haddad drover beside you 420,40,-20
+route haddad 330 -24500,-3000,150 -24500,7000,150 -20000,11000,300
+lights bright haddad
+add voss kestrel beside haddad -150,-240,40
+add sokolov korshun beside haddad -150,240,40
+if jonah.back
+add jonah wraith beside haddad -420,60,90
+end
+add ours1 boat at -23950,-3300,0 270
+add ours2 boat at -24000,-1100,0 270
+add ours3 boat at -23950,1100,0 270
+add ours4 boat at -24000,3300,0 270
+add theirs1 boat at -25050,-2200,0 90
+add theirs2 boat at -25000,0,0 90
+add theirs3 boat at -25050,2200,0 90
+add theirs4 boat at -25000,4400,0 90
+brief: The 117 is going to fly between the two fleets with all its lights on. Stay beside it, so that nobody dares to shoot.
+= El 117 va a pasar entre las dos flotas con todas las luces encendidas. Quédate a su lado, para que nadie se atreva a disparar.
+fly
+music dark
+goal: Fly beside the 117
+= Vuela al lado del 117
+hint: Throttle down. It is in no hurry.
+= Baja la potencia. No tiene prisa.
+task stay haddad 75 900
+mark haddad
+haddad, warm: Everybody to the windows, please. And wave.
+= Todos a las ventanillas, por favor. Y saludad.
+command, hard: All ships! The 117 on your radar is false. The real one is at the bottom of the sea. Prepare to fire!
+= ¡A todos los barcos! El 117 que ven en el radar es falso. El de verdad está en el fondo del mar. ¡Prepárense para disparar!
+voss, hard: Command, is there a window where you are?
+= Mando, ¿ahí tienen alguna ventana?
+command, wide: What?
+= ¿Cómo?
+voss, hard: Don't look at the radar. Look out of the window.
+= No miren el radar. Miren por la ventana.
+wait 5
+music off
+tern, wide: This is a patrol boat of Varkos. I can see it. It's white, and there are people inside.
+= Aquí una patrullera de Varkos. Lo veo. Es blanco, y dentro hay gente.
+wait 1
+tern, wide: They're waving.
+= Están saludando.
+wait 1.5
+ship, wide: We can see them, too! One of them is holding up a table-tennis bat!
+= ¡Nosotros también los vemos! ¡Uno enseña una pala de pimpón!
+music hope
+sokolov, hard: Sokolov to the fleet. Those are the fourteen people for whom you were about to shoot. Turn round.
+= Aquí Sokolov, a toda la flota. Esas son las catorce personas por las que iban a disparar. Den la vuelta.
+route theirs1 26 -28500,-3200,0
+route theirs2 26 -28500,400,0
+wait 1
+route theirs3 26 -28500,2000,0
+route theirs4 26 -28500,5200,0
+wait 2
+command, sad: All ships. Turn round.
+= A todos los barcos. Media vuelta.
+route ours1 26 -20500,-2600,0
+route ours2 26 -20500,-1600,0
+wait 1
+route ours3 26 -20500,1700,0
+route ours4 26 -20500,3000,0
+wait 2
+noor (quietly | en voz baja): Papa? The ten minutes are over.
+= ¿Papá? Ya han pasado los diez minutos.
+haddad, warm: I'm coming home.
+= Voy para casa.
+wait 1.5
+jonah (quietly | en voz baja) [jonah.back]: So am I.
+= Yo también.
+wait done or 60
+fade out 3
+wait 3.4
+end
+
+scene count
+look field 5.95 clear
+music hope
+where: Calder
+==
 set others = 4
-if not slate.gone
+if not iris.gone
 set others += 1
 end
 if not vesna.gone
@@ -299,93 +334,52 @@ noor, warm: One. Two. Three. Four.
 = Uno. Dos. Tres. Cuatro.
 noor, warm [others >= 5]: Five.
 = Cinco.
-noor, wide [others >= 6]: Six.
+noor, warm [others >= 6]: Six.
 = Seis.
-if reed.back
-_: She stops. One is still up there. She knows that engine. She has been listening for it for seven years.
-= Se para. Arriba queda uno. Ese motor lo conoce. Lleva siete años esperando oírlo.
-if others = 6
-noor, wide: Seven.
-= Siete.
-_: Nobody in the tower says a word.
-= En la torre no dice nada nadie.
-brenner, warm: There you are, girl. It doesn't bite.
-= ¿Lo ves, hija? No muerde.
-else
-noor, sad: Harbor.
-= Puerto.
-end
-reed, warm: Good evening, Calder. This time your lights were going the right way.
-= Buenas noches, Calder. Esta vez vuestras luces iban en la buena dirección.
-else
-_: She waits a little longer. Everybody knows for whom.
-= Espera un poco más. Todos saben a quién.
-brenner, warm: Calder, one-one-seven. We're a little late.
-= Calder, aquí uno-uno-siete. Llegamos un poco tarde.
-noor, warm: Good evening, one-one—
-= Buenas noches, uno-uno—
-noor, sad: One-one-seven.
-= Uno-uno-siete.
-brenner, warm: There you are, girl. It doesn't bite.
-= ¿Lo ves, hija? No muerde.
-end
-if reed.back
-look seven 5.9 clear
-if mercer.gone
-picture seventh
-_: Stand seven has been swept. The second broom is leaning beside it. The black aircraft rolls on to it, very slowly, as if it might wake somebody.
-= La plaza siete está barrida. Al lado está apoyada la segunda escoba. El avión negro entra muy despacio, como para no despertar a nadie.
-else
+if jonah.back
+_: There is one more up there. She has been waiting for that engine for seven years.
+= Arriba queda uno más. Lleva siete años esperando oír ese motor.
+noor (very quietly | en voz muy baja): Everybody's home.
+= Todos en casa.
 picture aside
-_: On stand seven stands Ruth with her broom. She sweeps it once more, although there is nothing there. Then she steps aside.
-= En la plaza siete está Ruth con la escoba. La barre otra vez, aunque no hay nada que barrer. Luego se aparta.
 ruth, hard: It's dripping oil. On my stand.
 = Pierde aceite. En mi plaza.
-reed, warm: I'm sorry, Chief.
+jonah, warm: I'm sorry, Chief.
 = Lo siento, jefa.
 ruth, sad: Don't you dare move it.
 = Ni se te ocurra moverlo.
+picture off
+else
+noor, sad: Almost everybody.
+= Casi todos.
 end
-end
+_: The door of the 117 opens. Noor runs down the stairs of the tower. This time she doesn't count the steps.
+= Se abre la puerta del 117. Noor baja corriendo las escaleras de la torre. Esta vez no cuenta los escalones.
 
 scene box
-look laundry 6 clear
+look laundry 5.97 clear
 music dark
 where: The laundry, five to six
 = El lavadero, seis menos cinco
 picture laundrydawn
-noor, sad: It was dark for forty minutes. That was enough for them. They still want to sign. At six.
-= Ha estado oscuro cuarenta minutos. Les ha bastado. Todavía quieren firmar. A las seis.
+cross: At six they will sign all the same. They say that something like this must never happen again.
+= A las seis firmarán igual. Dicen que esto no puede volver a pasar.
 picture standing
-_: On the washing machine lies a matchbox. Four people are standing round it, and none of them has a weapon.
-= Encima de la lavadora hay una caja de cerillas. Alrededor hay cuatro personas, y ninguna lleva un arma.
+_: On the washing machine lies the matchbox with the key.
+= Encima de la lavadora está la caja de cerillas, con la llave dentro.
 picture laundrydawn
-cross: I'll take that.
-= Esto me lo quedo yo.
-_: He says it as he has always said it. But this time his hand stays in his pocket.
-= Lo dice como siempre. Pero esta vez no saca la mano del bolsillo.
-cross, hard: In 2022 a hundred and forty-four people were sitting in an airliner, and we had a finger on the button. That is what it was built for. It wasn't stupid.
-= En 2022, en un avión iban ciento cuarenta y cuatro personas, y nosotros teníamos el dedo en el botón. Para eso se construyó. No era ninguna tontería.
-cross, hard: Somebody has to be able to make it dark before somebody shoots. I would be careful. You know how careful I am.
-= Alguien tiene que poder apagar la luz antes de que alguien dispare. Yo tendría cuidado. Ya saben ustedes el cuidado que tengo.
-sokolov, hard: I know. I have a notebook full of careful people.
-= Lo sé. Tengo una libreta llena de gente que tuvo cuidado.
-sokolov, hard: As long as this key exists, somebody is holding the switch for my winter. Burn it.
-= Mientras exista esa llave, alguien tendrá la mano en el interruptor de mi invierno. Quémela.
-cross, hard: Then the next mistake will be made in the light, General. With everybody watching.
-= Entonces el próximo error se cometerá con la luz encendida, general. Con todos mirando.
-sokolov: Yes. That is called peace, Mr Cross. One has to keep watching.
-= Sí. Eso se llama paz, señor Cross. Hay que seguir mirando.
-picture standing
-_: Both of them look at Voss. Voss looks at you.
-= Los dos miran a Voss. Voss te mira a ti.
-picture laundrydawn
+cross, hard: Give it to me. Somebody must be able to switch everything off before a war begins. I would be careful.
+= Démela a mí. Alguien tiene que poder apagarlo todo antes de que empiece una guerra. Yo tendría cuidado.
+sokolov, hard: I have a list of four thousand names because somebody was careful. Burn it.
+= Tengo una lista de cuatro mil nombres porque alguien tuvo cuidado. Quémela.
+cross, hard: Without the key there is no machine left to show to anybody. Then you need proofs.
+= Sin la llave no queda ninguna máquina que enseñar. Entonces hacen falta pruebas.
 voss: {you.call} decides.
 = Decide {you.call}.
 cross, wide: Why?
 = ¿Por qué?
-voss, warm: Because {you.call} is the only one in this room who has never signed anything.
-= Porque en este cuarto es la única persona que nunca ha firmado nada.
+voss, warm: Because all the rest of us have signed something.
+= Porque todos los demás hemos firmado algo.
 set proofs = 0
 if proof.lantern
 set proofs += 1
@@ -406,24 +400,24 @@ if proof.tape
 set proofs += 1
 end
 choice
-ask: Four minutes to six. The box is as light as if there were nothing in it.
-= Las seis menos cuatro. La caja pesa tan poco como si no llevara nada.
-> [proofs >= 5 and respect.sokolov >= 30 and not mercer.gone and not kessler.gone] Unscrew the key.
-= Desenroscar la llave.
-~ One half for each side. It only turns when both turn it at once. So they would have to talk to each other. Every morning.
-= Una mitad para cada bando. Solo gira si los dos la giran a la vez. Así que tendrían que hablarse. Todas las mañanas.
-locked: It takes proof that both sides believe, a general who trusts you, and everybody back at the table.
-= Hacen falta pruebas que se crean los dos bandos, un general que se fíe de ti y que no falte nadie en la mesa.
+ask: Proofs that you have: {proofs} of 6.
+= Pruebas que tienes: {proofs} de 6.
+> [proofs >= 5 and respect.sokolov >= 30 and not mercer.gone and not kessler.gone] Share the key.
+= Repartir la llave.
+~ One half for each country. It only turns if both of them turn it at once. So they would have to talk to each other.
+= Una mitad para cada país. Solo gira si los dos la giran a la vez. Así que tendrían que hablarse.
+locked: That takes five proofs, a general who trusts you, and nobody missing at the table.
+= Hacen falta cinco pruebas, un general que se fíe de ti y que no falte nadie en la mesa.
 goto common
-> Burn the box.
-= Quemar la caja.
-~ Nobody will ever hold that switch again. And there will be no machine left to show to anybody. Only what you can prove.
-= Nadie volverá a tener ese interruptor. Y no quedará ninguna máquina que enseñar. Solo lo que puedas demostrar.
+> Burn the key.
+= Quemar la llave.
+~ Nobody will ever have that switch again. And you will have to prove what happened.
+= Nadie volverá a tener ese interruptor. Y tendrás que demostrar lo que ha pasado.
 goto burn
 > "Take it, Mr Cross."
 = «Quédesela, señor Cross.»
-~ Order, and quickly. He is careful. And then it is his.
-= Orden, y rápido. Él tiene cuidado. Y entonces es suya.
+~ It will be quiet at once. And then the switch is his.
+= Habrá calma enseguida. Y entonces el interruptor es suyo.
 goto somebody
 end
 
@@ -431,107 +425,81 @@ scene common
 look kitchen 6 clear
 music hope
 picture halves
-_: The key squeaks when you unscrew it. Two halves. One of them has a blue edge, the other one a grey one.
-= La llave chirría al desenroscarla. Dos mitades. Una tiene el borde azul y la otra, gris.
-_: You put one down in front of the General, and the other one in front of Noor.
-= Dejas una delante del general y la otra delante de Noor.
+_: One half for the General. One half for Noor.
+= Una mitad para el general. La otra, para Noor.
 picture kitchendawn
-cross: And who decides when?
-= ¿Y quién decide cuándo?
-noor, warm: Nobody. We'd have to ring each other up.
-= Nadie. Tendríamos que llamarnos.
-sokolov: I have breakfast at seven. I read then.
-= Desayuno a las siete. A esa hora leo.
-noor, warm: I could wait until you've finished.
-= Puedo esperar a que termine.
-_: Sokolov looks at his half for a long time.
-= Sokolov mira su mitad un buen rato.
-sokolov, sad: It is only one name, Miss Haddad. It doesn't take long.
-= Solo es un nombre, señorita Haddad. No tardo mucho.
+cross: And who decides when it is turned?
+= ¿Y quién decide cuándo se gira?
+noor, warm: Both of us, at the same moment. So we'd have to telephone each other.
+= Los dos, a la vez. Así que tendremos que llamarnos.
+sokolov: I have breakfast at seven.
+= Yo desayuno a las siete.
+noor, warm: Then I'll ring at seven.
+= Pues le llamo a las siete.
+picture radarsame
+noor, hard: Good morning, everybody. This is Calder. Here are the two recordings for which we nearly had a war.
+= Buenos días a todos. Aquí Calder. Estas son las dos grabaciones por las que casi hay una guerra.
 picture cornerdawn
-_: At one minute to six Noor lays the old telephone beside the microphone and plays both tapes. The same minute, the same path. Two plates in the same place. Eighty ships are listening.
-= A las seis menos un minuto, Noor deja el teléfono viejo junto al micrófono y pone las dos cintas. El mismo minuto, el mismo camino. Dos platos en el mismo sitio. Escuchan ochenta barcos.
-_: Then it is quiet. Two pens are lying on two tables. And there is a crackling on the line. It comes from Mercy.
-= Luego hay silencio. En dos mesas hay dos plumas. Y en la línea se oye un crujido. Viene de la Misericordia.
-mercer, warm: Is this thing on? Good. General? Say a fish swims over this line.
-= ¿Se oye? Vale. ¿General? Digamos que un pez cruza esta raya.
-_: Sokolov sits down. On a chair, this time. He takes off his shoes.
-= Sokolov se sienta. Esta vez, en una silla. Se quita los zapatos.
-sokolov, warm: From the beginning, please, Mr Mercer. We have time.
-= Desde el principio, por favor, señor Mercer. Tenemos tiempo.
-_: At six o'clock nobody signs anything. Eighty ships want to know whose fish it is.
-= A las seis no firma nadie. Ochenta barcos quieren saber de quién es el pez.
+_: At six o'clock nobody signs anything. And on the wall the old telephone rings, the one that only goes to the lighthouses.
+= A las seis no firma nadie. Y en la pared suena el teléfono viejo, el que solo llega a los faros.
+mercer, warm: Is the General still there? Good. General: a fish swims across the border.
+= ¿Sigue ahí el general? Bien. General: un pez cruza la frontera.
+_: Sokolov sits down and takes off his shoes.
+= Sokolov se sienta y se quita los zapatos.
+sokolov, warm: From the beginning, please. We have time.
+= Desde el principio, por favor. Tenemos tiempo.
 set end.common = 1
-changed: You unscrewed the key, and gave half of it to each side.
-= Desenroscaste la llave y le diste una mitad a cada bando.
+changed: You shared the key. Each country has one half of it.
+= Repartiste la llave. Cada país tiene una mitad.
 goto after/morning
 
 scene burn
 look kitchen 6 clear
 music off
 picture kitchendawn
-_: In the kitchen the stove is still warm. You open the little door.
-= En la cocina, el fogón todavía está caliente. Abres la puertecita.
-cross, sad: Please.
-= Por favor.
-_: Nobody in this room has ever heard him say that word.
-= En ese cuarto nadie le había oído nunca decir eso.
+cross, sad: Please. Don't do it.
+= Por favor. No lo haga.
 picture burning
 _: A matchbox burns quickly. The key takes a little longer.
 = Una caja de cerillas arde enseguida. La llave tarda un poco más.
 set end.burnt = 1
-picture kitchendawn
 if proofs >= 4
-noor: And now?
-= ¿Y ahora?
-voss, hard: Now we tell them. Both of them. At the same time.
-= Ahora se lo contamos. A los dos. A la vez.
-_: Noor takes the old telephone off the wall and holds it to the microphone, mouth to ear. Somebody did that once before. This time they will talk.
-= Noor descuelga el teléfono viejo y lo junta con el micrófono de la radio, boca con oreja. Eso ya lo hizo alguien una vez. Esta vez van a hablar.
-noor, wide: But at six in the morning nobody listens to strangers. We need something first.
-= Pero a las seis de la mañana nadie escucha a desconocidos. Hace falta algo antes.
 music hope
-if silent.saved
-_: At the other end of the old wire, in the cloakroom, somebody puts down the receiver. You hear chairs. Then you hear forty-four people tuning up.
-= Al otro lado del cable viejo, en el guardarropa, alguien deja el auricular. Se oyen sillas. Luego, cuarenta y cuatro personas afinando.
-_: They play something slow. On eighty ships people stand on deck in their socks and don't touch anything.
-= Tocan algo lento. En ochenta barcos hay gente en cubierta, en calcetines, sin tocar nada.
-else
-_: Then Noor begins to hum. She always does it when she is frightened. It is the slow piece from the radio, the one with the gaps in it.
-= Entonces Noor empieza a tararear. Lo hace siempre que tiene miedo. Es la pieza lenta de la radio, la de los huecos.
-_: On eighty ships somebody turns up the loudspeaker. At the fifth gap a voice from the other side joins in.
-= En ochenta barcos alguien sube el altavoz. En el quinto hueco se le une una voz del otro lado.
-end
 picture cornerdawn
-noor: Good morning, everybody. This is Calder. And this is the third of March, 17:38. Twice.
-= Buenos días a todos. Aquí Calder. Y esto es el tres de marzo, 17:38. Dos veces.
-_: Two tapes. The same minute, the same path. Two plates in the same place.
-= Dos cintas. El mismo minuto, el mismo camino. Dos platos en el mismo sitio.
-_: At two minutes to six a ship turns round. You can't tell whose it is. Then the next one.
-= A las seis menos dos, un barco da la vuelta. No se distingue de quién es. Luego, el siguiente.
+voss: Noor. Tell them everything. Both countries, at the same time.
+= Noor. Cuéntaselo todo. A los dos países a la vez.
+noor: Good morning, everybody. This is Calder. Get yourselves a coffee. This is going to take a while.
+= Buenos días a todos. Aquí Calder. Preparaos un café, que va para largo.
+if proof.tape
+picture radarsame
+_: She begins with the two recordings that are one.
+= Empieza por las dos grabaciones que son una sola.
+picture cornerdawn
+end
+_: She puts one proof beside the other. On eighty ships nobody says a word.
+= Pone una prueba al lado de otra. En ochenta barcos no habla nadie.
 _: At six o'clock two pens are lying on two tables. Nobody picks them up.
 = A las seis hay dos plumas en dos mesas. No las coge nadie.
 set end.open = 1
-changed: You burned the key, and told both sides why.
-= Quemaste la llave y les contaste a los dos bandos por qué.
+changed: You burned the key, and everybody knows why.
+= Quemaste la llave, y todo el mundo sabe por qué.
 else
-voss, hard: Command. There was a machine. It drew the fighters. All of it was drawn.
-= Mando. Había una máquina. Dibujaba los cazas. Era todo un dibujo.
-command: Where is it?
-= ¿Dónde está?
-voss, hard: We've switched it off. The key is in our stove.
-= La hemos apagado. La llave está en nuestro fogón.
-command: I see. And what can you show us?
-= Ya. ¿Y qué nos pueden enseñar?
-_: Voss looks at what is lying on the table. It isn't much. A room full of people saw it. Nobody has a picture.
-= Voss mira lo que hay en la mesa. No es gran cosa. Un cuarto lleno de gente lo ha visto todo. Nadie tiene una foto.
-command: Go to bed, Commander. It has been a long night for all of us.
-= Acuéstese, comandante. Ha sido una noche muy larga para todos.
+picture cornerdawn
+voss, hard: Command. There was a machine that painted false aircraft.
+= Mando. Había una máquina que pintaba aviones falsos.
+command: And where is it?
+= ¿Y dónde está?
+voss: We've switched it off. And burned the key.
+= La hemos apagado. Y hemos quemado la llave.
+command: I see. And what can you prove?
+= Ya. ¿Y qué pueden demostrar?
+_: Voss looks at what is lying on the table. It isn't enough.
+= Voss mira lo que hay en la mesa. No es bastante.
 music sad
-_: At six o'clock two men sign two sheets of paper. They are smiling, like people who have been very frightened.
-= A las seis, dos hombres firman dos hojas. Sonríen, como quien ha pasado mucho miedo.
-_: It turns out that Ansel Reave doesn't need a machine for it any more. The paper is enough.
-= Resulta que a Ansel Reave ya no le hace falta ninguna máquina. Le basta con el papel.
+reave, warm: Good morning to both countries. I am delighted to tell you that my system has found the missing people.
+= Buenos días a los dos países. Me alegra comunicarles que mi sistema ha encontrado a los desaparecidos.
+_: At six o'clock both governments sign. They thank him.
+= A las seis firman los dos gobiernos. Le dan las gracias.
 set end.dark = 1
 changed: You burned the key. Without the machine nobody believes that there ever was one.
 = Quemaste la llave. Sin la máquina, nadie se cree que la hubiera.
@@ -542,30 +510,20 @@ scene somebody
 look kitchen 6 clear
 music calm
 picture kitchendawn
-_: He takes the box. He holds it as one holds a bird.
-= Coge la caja. La sostiene como se sostiene un pájaro.
-_: Then he makes a telephone call. He speaks quietly, for eleven seconds.
-= Luego hace una llamada. Habla en voz baja, durante once segundos.
-_: At six o'clock nobody signs anything. At five past six there is not a single unknown aircraft on any screen in Asteria.
-= A las seis no firma nadie. A las seis y cinco no hay ni un avión sin identificar en ninguna pantalla de Asteria.
-_: There will never be one again.
-= No volverá a haberlo nunca.
-_: Sokolov puts on his shoes. He takes a long time over the laces.
-= Sokolov se pone los zapatos. Tarda mucho con los cordones.
+_: Cross takes the key and makes one single telephone call.
+= Cross coge la llave y hace una sola llamada.
+_: At six o'clock nobody signs anything. At five past six there is no unknown aircraft left on any screen.
+= A las seis no firma nadie. A las seis y cinco ya no queda ni un avión desconocido en ninguna pantalla.
 sokolov, hard: So now it is your switch, Mr Cross.
 = Así que ahora el interruptor es suyo, señor Cross.
 cross, hard: I shall be careful.
 = Tendré cuidado.
-sokolov, sad: I know. That is what I shall write down.
-= Lo sé. Eso es lo que voy a apuntar.
 music off
 voss, sad: Adrian. How many things are you not telling us now?
-= Adrian. ¿Cuántas cosas son las que no nos cuentas ahora?
-_: He thinks about it. He was well brought up.
-= Se lo piensa. Es un hombre bien educado.
+= Adrian. ¿Cuántas cosas te callas ahora?
 cross, sad: One.
 = Una.
 set end.somebody = 1
-changed: You gave the key to Cross. There is one thing that he is not telling you.
+changed: You gave the key to Cross. There is one thing that he isn't telling you.
 = Le diste la llave a Cross. Hay una cosa que no te cuenta.
 goto after/morning

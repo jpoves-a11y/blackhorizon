@@ -3,309 +3,244 @@
 The story of Operation Black Horizon: world, people, chapters, decisions and endings. **Spoilers throughout.**
 Names, places, organisations, insignia and aircraft are invented for this project.
 
-The words that are spoken in the game are in `Assets/BlackHorizon/Data/Story`, one screenplay per chapter in English and Spanish;
+The words that are read in the game are in `Assets/BlackHorizon/Data/Story`, one screenplay per chapter in English and Spanish;
 [STORY_LANGUAGE.md](STORY_LANGUAGE.md) explains how such a file is written. This document says what stands behind them: what is true, who knows it,
 and why a scene is there. Where the two disagree, the screenplay is right and this document has to be corrected.
 
 ## 1. The story in one page
 
-March 2034, the Asteria Sea. A relief flight and a radar aircraft vanish in the same minute. The western alliance, AERIS, has a tape on which
-two fighters of the eastern federation, VARKOS, are there. VARKOS has a tape on which two AERIS fighters are there. **Both tapes are genuine.
-Both are wrong.**
+On your first day a relief aircraft disappears with fourteen people on board. Its captain is the father of Noor, the voice that guides you by radio.
+The country on the other shore shows a radar recording: two fighters fly up to the relief aircraft, and it is gone. **The fighter on the left is you, and
+you have not shot at anybody.** You have thirty-seven days to find these people and to show that the recording is a lie. After that you are handed over,
+or there is war.
 
-You are the newest pilot of the Lamplighters, the least important squadron at the least important base of that sea. In five weeks you learn three
-things, one after the other:
+**What the story is about:** do not believe a thing because somebody says so. *Go and look.* It is the first rule that Voss teaches you, it is how every
+chapter is solved, and it is how the war is stopped: the crews of eighty ships leave their screens and look out of the window.
 
-1. **Who shot at flight 117?** Nobody.
-2. **Who is Nobody?** A man. Seven years ago the squadron left its best pilot in the water and wrote into the report: *Nobody was left behind.* He
-   has read the report. He took the name.
-3. **What do you do with a machine that can lie to everybody?** It was built by both sides, to prevent a war by mistake. The company that runs it
-   has decided that people cannot be trusted with peace, and stages a war to be asked to end it.
+**One question for each act.** The player always knows which one it is, and each of them is answered before the next one is asked.
 
-The question under all three: *who switches on the light for whom?*
-
-### Tagline
-
-**Everybody saw the missile. Nobody fired it.** / **Todos vieron el misil. No lo disparó nadie.**
+| Act | Question | Answer |
+| --- | --- | --- |
+| 1 | What happened to the 117? | It did not fall. Somebody led it away, with Noor's voice |
+| 2 | Who is fooling us? | A machine that both countries paid for. It sends false messages, and everybody believes them |
+| 3 | Who is the black fighter? | Jonah Reed, whom Voss had to leave in the sea seven years ago |
+| 4 | Whom can you trust? | Less than you thought, and then more than you thought |
+| 5 | How do we bring them home? | At night, without radar and without radio, with four lighthouses |
 
 ## 2. How it is told
 
-The model is the talkative crime film: people who are very good at a dangerous job talk about something else. Nothing is quoted or copied; the
-devices are common property, the scenes and lines are ours.
+The model is the talkative crime film: people who are good at a dangerous job talk about something else while the danger comes closer. Nothing is quoted or
+copied. Clarity comes before cleverness.
 
-- **Numbered chapters with titles.** Big letters, a plain colour, a hit of guitar. The title is a joke first and turns out to be the truth.
-- **A cold open.** The game begins in the middle of a stand-off that belongs to chapter 3, stops at the worst moment, and goes back nine days.
-- **One chapter out of order.** Chapter 7 is 2026. The player flies as the commander and has to leave a man behind. Chapter 13 opens with its
-  own ending, forty minutes early. Every jump says so on the screen, in words.
-- **People are introduced by a frozen picture** with name, callsign and one sentence that says who they are.
-- **Everybody is seen and heard.** Drawn portraits that talk, blink and change their mood, in front of short films that show what the scene is
-  about; a narrator for what nobody says.
-- **Long talk about nothing, then not.** Whose is a fish that swims over a border? What is in the thermos? Six ways to leave an aircraft. The
-  small subject carries the large one, and nobody says so.
-- **Things travel.** A matchbox, a stopped watch, a notebook, a thermos, a sandwich. Each is introduced as a joke and pays for it later.
-- **Everybody has a code**, and it costs them something exactly once.
-- **Stand-offs.** Four aircraft and a missile that is not there at the beginning; four people and a matchbox at the end.
-- **Violence is short and talk is long.** Nobody enjoys a hit. No blood, no swearing beyond mild words.
+- **One mystery at a time.** Every chapter answers something and ends with a hook.
+- **One name for each person**, and it stands over everything they say. Only the player has a callsign, because the player chooses it.
+- **The narrator says only what cannot be seen.** What a picture shows is not told again.
+- **The joke comes when one already knows what is going on.** A joke never takes the place of a piece of information.
+- **Short sentences, plain words.** No line repeats the one before it, and no line only repeats the objective.
+- **A cold open.** The game begins with the radar recording and five sentences. Then it goes back a few hours, and says so.
+- **One chapter out of order.** Chapter 7 is 2026, and the player flies as Voss. It says so in big letters.
+- **Everybody is seen.** Drawn faces that move their lips, blink and change their mood, in front of short films that show what the scene is about.
+  Nobody is heard: the story is read, with music and sounds.
+- **Whenever the recording is mentioned, the radar screen is shown.**
+- **What is planted comes back**, see section 6. The funny thing of act one is the moving thing of act five.
+- **Violence is short and talk is long.** No blood, no swearing beyond mild words.
 
 ### Easy to follow
 
-This is a promise to the player, and it outranks cleverness.
-
-- Every chapter opens with one sentence that says what has happened so far, a date and a place.
-- One new person at a time. Each of them gets a picture that stands still, a name and one sentence before they matter.
-- One question, one decision that matters, one consequence for each chapter. The consequence is said in words at the end.
-- Every decision shows what is at stake before the player takes it. What is locked says what it would have taken.
-- A book can be opened at any time. It has five pages: **The story** so far, **Chapters** that can be played again, **Who is who**, which changes with
-  what has happened, **What we know**, the proofs in plain words, and **Endings**, the ones seen and a hint for the others.
+- Every chapter opens with one sentence that says what has happened so far, a date, and how many days are left.
+- One new person at a time. Each of them gets a picture that stands still, a name and one sentence.
+- One decision that matters in each chapter. It shows what is at stake before one decides, and the consequence is said in words.
+- A book can be opened at any time: the story so far, chapters that can be played again, who is who, the proofs in plain words, and the endings.
 - The page before a flight shows a map with the way of this flight and nothing else.
-- In the air lines are short, at most about twelve words. Whatever takes longer to say is said on the way, when nothing else happens.
 - Whoever loses the same flight again and again may go on with the story without it, and nothing that has to be decided is left out.
 
 ## 3. What is true
 
-| Year | Event |
+**The machine** is called Black Horizon, and it does one thing: it sends false messages, and everybody believes them.
+
+| It sends to | What happens | Where one learns it |
+| --- | --- | --- |
+| radios | A voice that one knows says something that it never said | 2, and live in 12 and 15 |
+| screens | Aircraft and missiles that do not exist | 3, 11 |
+| power stations | The light goes out | 1, 4, 16 |
+| engines | They stop | 6 |
+
+It has kept every word that was ever said on the radio, and it can say all of them again. It does not know what was never said on the radio: what there is
+for dinner, for example. What one sees with one's own eyes it cannot forge, and a lamp that somebody lights by hand it cannot put out.
+
+| When | What |
 | --- | --- |
-| 2022 | An AERIS patrol almost shoots down a VARKOS airliner with 144 people because its radio is broken. A sergeant called Falk wants to have a look first, and gets a reprimand for it, written by Cross. Both governments are so frightened that they do something sensible together, and secretly: they pay for **HORIZON**. If a war is about to start by mistake, the machine makes every screen of both armies black for three days. No eyes, no shots. The contractor is SPECTRE. The place is **Vesper**, an old gas platform right on the line |
-| 19 November 2026 | **Zhelan.** Unknown aircraft sink a relief convoy of four small boats: "Flour, blankets and two midwives." Each command insists that they belong to the other. The Lamplighters are there and may not shoot. **Jonah Reed** does it anyway, is hit, and goes into the water alive. Commander Voss has fuel for fourteen minutes, and five others who would stay with her. Seven went out; six come back. Officially nobody was there, so officially nobody was left behind |
-| The same night | The radio officer of the convoy, **Ansel Reave**, had a radio in each hand and heard both sides say the same sentence. He pulls Reed out of the water. He is the only one who comes |
-| 19 to 22 November 2026 | Voss asks eleven times, in writing, for permission to go back. The eleventh page has one word on it: "Please." Major **Adrian Cross** refuses eleven times. He knows from the first evening that Reed is alive. On the third day he tells her in person, with his hat in his hand, that Reed was found dead and that it was quick, because otherwise she would have gone |
-| After Zhelan | Neither government wants to depend on the other any longer. HORIZON had a key of two halves, one for each side, that had to be turned at the same moment. Each of them gives its half to Reave to look after |
-| Winter of 2031 | **The Dark Winter.** A test over the eastern shore, fifteen seconds of black, takes nineteen days. There is no light and no heating. 4,112 people die. The west is blamed. **Mara Kessler** flew the test and said: switch it on. Two governments know better and say nothing |
-| 2034 | Somebody at SPECTRE has noticed that whoever can paint screens black can also paint fighters on them. The machine is now called **BLACK HORIZON**. AERIS begins an operation to watch the line. Cross is asked for a name and puts that of the machine on four thousand sleeves, hoping that somebody will ask why. It takes five weeks |
-| 3 March 2034 | Relief flight **117**, fourteen people and nine tonnes of medicine, sees a light where none should be. The machine takes it off every screen, and the radar aircraft **Lantern** with it. Both crews are forced down at Vesper: eighteen people, alive. Of five on Lantern one is still in the water |
+| 19 November 2026 | **Zhelan.** A convoy of four boats with flour and blankets is attacked by aircraft without a flag. Each command says that they belong to the other side, and forbids its own people to shoot. **Jonah Reed** shoots all the same, is hit, and comes down in the sea alive. **Voss** is ordered home. Seven went out, six come back. The report says: *nobody was left behind*. She signs it |
+| The same night | The radio officer of the convoy, **Ansel Reave**, had a radio in each hand and heard both commands say the same sentence. He fishes Jonah out of the water. Nobody else came |
+| The days after | Voss asks eleven times, in writing, to go back. **Cross** refuses eleven times. On the third day he tells her that Jonah is dead. He knows that it is not true |
+| 2027 to 2030 | Both governments are so frightened by Zhelan that they do something sensible together, in secret: they pay Reave to build a machine that makes every screen black if a war begins by mistake. It has two keys, one for each country, and it only obeys if both are turned at the same moment. Soon they are not speaking to each other any more, and each of them gives its key to Reave to look after |
+| Winter of 2031 | A test on the other shore, fifteen seconds of darkness, takes nineteen days. **4,112 people** die of cold. Each country blames the other, and the two governments, who know better, say nothing. **Kessler** flew the test and said: switch it on. **Sokolov** lost his mother |
+| 2034 | Reave does not believe in governments any more. He wants them to hand over the sky to him: no pilots, no lines, no mistakes. For that they have to be frightened as never before. On 9 April at six in the morning both of them are to sign |
+| 3 March 2034 | The machine tells the 117 in Noor's voice to follow a light. The light is Jonah's black fighter. Both governments get a recording on which the other side shoots it down. The radar aircraft **Lantern**, which goes out to look for it, is fetched the same way. Nobody is killed. "I don't shoot at anybody. You do that yourselves" |
 
-**What SPECTRE wants.** Two fleets, face to face, in the dark, for one night: close enough to be terrified. At six in the morning both governments sign,
-and the sky over Asteria belongs to the company. "No lines, no pilots, no mistakes." Reave expects a few hundred dead and counts them against the next
-war. He is not mad. That is the difficult thing about him. It is also Cross's own way of counting, and Cross hears it.
+**Where the people are.** Fourteen from the 117 and four from Lantern are on **Vesper**, an old gas platform on the line. The 117 itself was hidden at an airfield
+in the fjord. Haddad drew a plate, a knife and a fork into the dust of its window. Noor understands it: keep my dinner for me.
 
-**What proves it.** The false fighters on the two tapes fly the same path at the same second. Slate lays it out with plates on the kitchen table: Mercer
-wants to put the second plate down, and there is already a plate there. One tape is an accusation. Two tapes are the truth.
+**What proves it.** On our recording two of their fighters come from above, on theirs two of ours come from below. If one is turned upside down, they are the
+same drawing. "He couldn't even be bothered to draw it twice."
 
-**Stopping it.** Three masts hold up the false fighters, like the three nails that hold Noor's map. They fall in chapter 14. But Reave can still tip
-over the whole pot of paint, and for that he needs no nails. Against that there is only the key, as long as a match, which he wears round his neck. There
-are two locks: one in the cloakroom of the Philharmonic in Zhelan, and one behind the washing machine at Calder, in a box that everybody took for the
-fuse box. That is why nobody has ever closed down the least important squadron of the alliance. And there is a timer on the machine, like the one on a
-washing machine. He wanted to be asked about it, and nobody did.
+**How one switches it off.** With the key, which Reave wears round his neck, in the lock behind the washing machine at Calder. Everybody took the box for the
+fuses. That is why nobody has ever closed down the most useless base of the country.
+
+**The three things** that Cross is not telling: **1** the recording is false, and he has known it from the first day; **2** the people are alive, and he knows
+where; **3** so was Jonah, and he has known it for seven years. "Which three?" "If I told you, there would be two."
 
 ## 4. The four sides
 
 | | AERIS | VARKOS | SPECTRE | CIVITAS |
 | --- | --- | --- | --- | --- |
-| **What** | The alliance of the western shore | The federation of the eastern shore | A private company that has worked for both | Volunteers who fly relief |
-| **Wants** | To show small states that a promise holds | That nobody ever again holds the switch to its winter | To be the switch | To get through |
-| **Is right about** | If one island is given up, every island is next | Its people froze because somebody else decided | Both commands really did argue while the boats burned | Neutral crews come back |
-| **Is blind to** | Its secrets are not a protection, they are the cause | Safety and obedience are not the same | People who are left out of a decision do not forgive it | It flies for everybody and asks nobody |
-| **Looks like** | Two cool greys, a little cyan; an open ring broken by a rising chevron | Blue-grey splinters, amber light, old and well kept; an eleven-pointed star over a bar | Matt graphite, no marks but one: a thin line through an empty circle | White and orange, mended by hand; two open hands |
-| **People** | Voss, Mercer, Falk, Haddad, Adeyemi, Cross, Pike | Sokolov, Reznik, the patrol boat Tern | Reave, "Nobody", Kessler until she leaves | Brandt, the boy with the cap; Brenner, the captain of flight 117; the keeper of the Widow |
+| **What** | Our country | The country on the other shore | Reave's company, which has worked for both | Volunteers who fly relief |
+| **Wants** | To keep its islands | That nobody ever again can switch off its winter | To be the one who decides | To get through |
+| **Is right about** | If one island is given up, every island is next | Its people froze, and nobody has said sorry | Both commands argued while the boats burned | Somebody has to go, whoever started it |
+| **Is blind to** | Its secrets do not protect anybody | Being safe is not the same as being obeyed | Nobody can look after peace for other people | It flies for everybody and asks nobody |
+| **Looks like** | Two cool greys, a little cyan; an open ring broken by a rising chevron | Blue-grey splinters, amber light; an eleven-pointed star over a bar | Matt graphite, no marks but one: a thin line through an empty circle | White and orange, mended by hand; two open hands |
+| **People** | Voss, Mercer, Iris, Noor, Ruth, Cross, Pike | Sokolov, Vesna | Reave, Jonah, Kessler until she leaves | Haddad, Brandt and his boy, the keeper of the Widow |
 
-The squadron began long before AERIS: its first aircraft flew oil and wicks to the lighthouses of the islands. Hence the Lamplighters, *los
-Faroleros*. In Spanish a *farolero* is also somebody who bluffs. In English there is another word for making people doubt their eyes. Both
-jokes are made once.
+In the story they are called "our country", "Varkos", "Reave's company" and "the relief aircraft" wherever that is clearer.
 
 ## 5. The people
 
-What each of them wants, hides and carries, and how it ends for them. Callsigns are translated in the Spanish version, because most of them mean
-something. How they look stands in `tools/art/story/cast.py`, how they sound in `tools/audio/cast.json`; both were written from this page.
+| | Who they are | How they talk | What becomes of them |
+| --- | --- | --- | --- |
+| **Elena Voss** | Commands the squadron of the lighthouses. Left a man in the sea because she was told to | Little, and quietly. The worse it is, the more quietly | Goes back for him, seven years late |
+| **Daniel Mercer** | Your wingman. His mother flew here, and so did his brother. Carries a box with one last match: "You'll know when" | Too much, and faster when he is frightened | Is so frightened in act four that he tells Cross where the proofs are. Lights the last lighthouse by hand |
+| **Ruth Adeyemi** | Mechanic and cook. Every aircraft is hers, you only drive it. Sweeps a stand on which nothing is parked | In orders | Gives the aircraft to you |
+| **Noor Haddad** | The voice of the tower. Counts everybody home. Her father flies the 117 | Warm, exact. Gets quiet when it hurts | Recognises her father, and he recognises her |
+| **Iris Falk** | The best shot of the squadron. Twenty-four on 14 March. Afraid of landing in the dark | In numbers. "Don't tell me that it will be fine. Tell me how many metres" | Lands in the dark, with your voice or without it |
+| **Adrian Cross** | Secret service. Well brought up. Has three things that he is not telling you | Courteously. Every refusal is a polite sentence | Says them. Either stays at the table, or gets the key |
+| **Samir Haddad** | Captain of the 117, Noor's father. Always ten minutes late | Like somebody who is looking forward to his dinner | Comes home |
+| **Tomas Brandt** | Flies a white transport. Noor's uncle. Haddad owes him forty crowns | Dry. "He isn't allowed to die before he has paid" | Gets his forty crowns, or has held the door until everybody was out |
+| **Viktor Sokolov** | General of the other side. Still flies. Reads one of the 4,112 names every morning; one of them is his mother's | Like somebody who looks up every word. Never raises his voice | Believes you, and holds back a fleet |
+| **Vesna Reznik** | His best pilot. Shoots as fast as Mercer, and talks as much as he does | Straight out | Never settles with Mercer whose fish it was |
+| **Mara Kessler** | Test pilot of Reave's company. Has jumped out of six aircraft | "The good news… The bad news…" | Goes back in to fetch the people |
+| **Jonah Reed** | The best pilot that Calder ever had. Invented the trick with the brake. Waited in the water, and nobody came | Like somebody who has had seven years to choose his words | What you make of him |
+| **Ansel Reave** | Runs the machine. Answers every question truthfully | Like the manager of a good hotel | Nobody had ever asked him what he would do when he lost |
+| **Owen Pike** | Radio operator of Lantern | Cold, wet, polite | Is fished out by the enemy, or not in time |
 
-### Elena Voss — "Keeper" / «Farera»
+**You** choose where you come from, your helmet and your callsign. You speak only in the answers you pick. Nobody calls you he or she, in either language.
 
-Commands the Lamplighters. **Speaks** quietly, in short sentences, and more quietly the worse it gets. Asks questions to which she knows the
-answer. **Carries** a watch that stopped at nineteen past six, when she turned round, and that she has never had repaired. Asked for the time she says
-nineteen past six. **Teaches** every new pilot that nobody is left behind, which is, word for word, the lie she signed. Whoever has eaten with her knows
-that she salts the soup twice when she lies. **Becomes** somebody who disobeys, seven years late.
-
-### Daniel Mercer — "Match" / «Cerilla»
-
-Your wingman and friend. **Speaks** too much, in lists; faster when he is frightened. **Carries** a matchbox with one match. It was his mother's, who had
-eleven medals. "You'll know when," she said, and he was too proud to ask *when what*. Two Mercers hang on the wall of the squadron, mother and brother. He
-has measured the space for the third: forty centimetres by thirty. **Hides** that his thumb was on the trigger on the line because he was afraid and not
-because he was brave. **Becomes** the one who stays when he is trusted with something real, or the one who leaves when he is not. If he is there at the
-end he climbs two hundred and eleven steps and lights a lighthouse by hand with his mother's match.
-
-### Adrian Cross
-
-Intelligence. No callsign: not a pilot, the reason pilots are told to wait. **Speaks** with courtesy and counts, aloud, what he is not telling you.
-**Carries** the pen with which he signed. **Believes** that secrets keep people alive, against all evidence. **Becomes** either the seventh person at the
-table or the owner of the sky.
-
-The four things: **1** the fighters on the tapes never existed; **2** the operation bears the name of the machine, and he chose it; **3** the crews of 117
-and Lantern are alive; **4** so is Jonah Reed, and he has known it for seven years. There is a fifth. It is about the jam.
-
-### General Viktor Sokolov — "The Bookkeeper" / «El Contable»
-
-Commands the other side and still flies. **Speaks** a foreign language with great care, like somebody who has looked up every word. Never insults anybody.
-**Carries** a notebook with the 4,112 names of the Dark Winter and reads one at breakfast every day; he will be finished in 2042. One is his mother, who
-taught the piano for forty years, and burned it. Number 2,907 is Hanna Brandt. **Wants** nobody ever again to hold the switch for his winter. **Would** shoot
-you down politely and write you in. **Becomes**, if he is given reason to, the owner of a second notebook, for the names of those who are still there.
-
-### Mara Kessler — "Six" / «Seis»
-
-Test pilot. Has left six aircraft before they landed and reports disasters as if they were weather. "The engine did exactly what it was designed to do.
-That was the good news. It was also the bad news." The drones of SPECTRE learned to fly from her. **Hides** the sixth time, which she jokes around: she was
-the test. She saw the lights of the far shore go out below her, from south to north, as if somebody were pulling a blanket over them. **Becomes** the one who
-stays until the last one is out, and in one version of the story does not come out herself.
-
-### "Nobody" / «Nadie» — Jonah Reed, once "Harbor" / «Puerto»
-
-The best pilot the squadron ever had, and dead. **Speaks** like a man who has had seven years to choose his words, and is polite. **Carries** the
-sentence from the report. Uses the squadron's own trick, the one the player is taught in the first hour. **Believes** that Reave came and Voss did not.
-He is right about the first and wrong about the second, and only eleven sheets of paper can tell him so. **Becomes** what the player makes of him; "Nobody
-comes home" can be true in two ways.
-
-### Ansel Reave
-
-Director of SPECTRE. Sounds like the manager of a good hotel. Answers every question truthfully, so people should ask. In 2026 he held a radio in each hand
-and heard both sides say the same sentence. He put the two together, mouth to ear. "They wished each other a good evening. Then the fourth boat went."
-Cross was on one of them and Sokolov on the other. They find that out over a fish.
-
-### Around them
-
-| | |
-| --- | --- |
-| **Noor Haddad, "Compass" / «Brújula»** | The voice of the tower. Never says the number after six: says *six plus one*. People think it is superstition. On her first night alone, 19 November 2026, she counted the squadron home, "five, six", and nobody came after that. Her last words to flight one-one-seven were a joke |
-| **Ruth Adeyemi**, 55 | Crew chief. "That aircraft is mine. You are borrowing it." Speaks more kindly to aircraft than to people. Sweeps stand seven every morning, makes one sandwich too many every day, and does not explain either |
-| **Iris Falk, "Slate" / «Pizarra»**, 24 since 14 March | The best shot of the wing. Afraid of the last thirty seconds of a flight at night. Writes a numbered list of the things that nobody tells you. Calms down when she is given numbers and not when she is told that it is easy. The sergeant of 2022 was her father |
-| **Tomas Brandt, "Anvil" / «Yunque»** | Flies a white transport for CIVITAS. Has a thermos that he never opens, and the whole base has a bet on. It is empty. His wife Hanna filled it in the Dark Winter; he has not been able to wash it |
-| **Anya Reznik, "Vesna"**, 27 | Sokolov's pilot. As quick to fire as Mercer, and as ashamed of it. The two of them never settle the question of the fish |
-| **Lukas Brenner** | Captain of flight 117. Brandt's brother-in-law, who owes him forty crowns. His dinner stands in the oven for thirty-seven days |
-| **Owen Pike** | Radio operator of Lantern. One man, one raft, one whistle |
-| **The boy with the cap** | Flies with Brandt, and in one version of the story after him |
-| **The keeper of the Widow** | Has been waiting since 1983 for the Drunk to make his move at chess |
-| **Two military policemen** | One of them was in the band until Monday |
-
-### You
-
-You choose where you come from, your helmet, and which of the callsigns that Mercer proposes sticks. You speak only in the answers you pick. Nobody
-calls you he or she, in either language.
-
-## 6. Things that travel
+## 6. What is planted, and what comes of it
 
 | Thing | First | In between | Last |
 | --- | --- | --- | --- |
-| **Mercer's matchbox** | One match left, a joke | It is YES, NO and HUNGRY when he may not talk. He leaves it on your seat if you have lost him | The match lights a lighthouse. The empty box carries the key to the sky |
-| **Voss's watch** | "Nineteen past six." "It's noon." "Not here." | The player sees it stop | It runs again, or a watchmaker needs five minutes |
-| **The notebook** | Sokolov reads a name every morning | You give him one: Hanna Brandt | He opens a second one, with the names of those who are still there |
-| **The thermos** | A bet: coffee, soup or spirits | It survives what its owner may not | There is coffee in it. It isn't very good |
-| **Number seven** | Noor skips it | Stand seven, the seventh chair, the second broom | She says it |
-| **The fish** | Whose is it? | An invitation arrives inside one; then it is evidence, in the freezer | It is eaten, by both sides. It turns into the first telephone call of the day |
-| **The sandwich** | Kessler loses an aircraft to one | There is always one left over in the tin | It holds down a lever, or feeds somebody who has not eaten for seven years |
-| **The plate in the oven** | "She keeps it warm" | Noor cannot bring herself to telephone | It was a little dry |
-| **Two plates in one place** | | Slate's table, chapter 10 | Both tapes over the old wire, at one minute to six |
-| **Cross's sentence** | "I'll take that," on the first evening | Every proof goes that way, if you let it | He says it once more, and you can say no |
+| **"Keep my dinner for me"** | The last that Haddad says before he disappears. Noor's mother puts a plate into the oven: meatballs | The plate that he draws into the dust of a window | Two Noors on the radio. "If you are my daughter, tell me what there is for dinner." The machine does not know |
+| **"Ten minutes"** | How late he will be, on the first day | | He says it again when he flies between the two fleets. This time he comes back |
+| **The last match** | There are candles to be lit, and Mercer does not want to: "Not this one" | Whenever it is dark somebody asks: "Now?" "No. Not now, either" | "Now." |
+| **"Two of two. Everybody's home"** | Noor, after your first flight. Then, quietly: "Almost everybody" | 2026: "Six. I'm one short" | "Seven. Everybody's home" |
+| **Go and look** | Why one does not simply telephone the lighthouses | A missile that is on every screen and not in the window. Twelve enemies, half of them paint. An aircraft that does not answer | Eighty ships look out of the window |
+| **The trick with the brake** | "Only two of us know it. With you, three" | The black fighter does it | "Somebody is behind you. What do you do?" |
+| **"This aircraft is mine. You just drive it"** | Ruth, first sentence | | "It's yours. I just mend it" |
+| **The fish** | Whose is it, if it swims across the line? | Sokolov's letter comes inside one, because everything else can be overheard | What the two sides talk about every morning |
+| **The washing machine** | It makes so much noise that nobody can listen | The uniforms of the two policemen are in it | Behind it is the lock |
+| **"Nothing ever happens here"** | Mercer, second sentence | | Mercer, last sentence |
 
 ## 7. Chapters
 
-Each chapter is a few scenes, a briefing, a flight, and what comes of it. Every flight does something that no other does. The whole campaign happens
-on the Calder Coast, in the region that exists.
+Every chapter is a few scenes, a flight and what comes of it. Every flight does something that no other does.
 
-### Act I: First contact
+### Act I: What happened to the 117?
 
-| | Chapter | Flight | Decision |
-| --- | --- | --- | --- |
-| 0 | **Everybody Saw the Missile** / *Todos vieron el misil*. 12 March, 17:52. Four aircraft along the line, a talk about a fish, and every screen shows a missile. Cut | Formation with the enemy beside you | None. That is the point |
-| 1 | **The Lamplighters** / *Los Faroleros*. 3 March. Ruth looks at your hands. Voss shows you four lighthouses and one trick. In the tower flight 117 asks for the plate in the oven, sees a light where none should be, and stops in mid-word | Take-off, following a leader, the trick of the brake, landing | What you tell Cross about the call. Your callsign |
-| 2 | **Nobody Was There** / *Allí no había nadie*. 4 March. The briefing room is the laundry, and the washing machine cannot be stopped. A tape shows the enemy at the scene. A beacon still beeps out at sea. In the evening the other side shows its own tape on television | Search by a sound that grows faster; a raft | Call the enemy's boat, which is near, or keep the secret |
-| 3 | **A Line Painted on the Water** / *Una raya pintada en el agua*. 12 March. Somebody has been at Ruth's plum jam, and there are two true witnesses against each other. Then the scene from the beginning, from its beginning to its end | Look at the others, do not shoot | Mercer is about to fire: order him, fly in front of him, or say nothing. Ruth's camera has filmed the window behind the display |
+| | Chapter | What happens | Decision | How it ends |
+| --- | --- | --- | --- | --- |
+| 0 | **The Recording** / *La grabación*. 3 March, 17:38 | The radar screen. A white dot, two fighters, no white dot | None | The fighter on the left is you |
+| 1 | **Nothing Ever Happens Here** / *Aquí nunca pasa nada*. 3 March, 37 days | Ruth, Mercer, Voss, four lighthouses, the trick with the brake. The 117 sees a light. The lighthouses go out one after another. On television: the recording | Where you come from, helmet, callsign. What you say to Noor | "Did you shoot at my father?" |
+| 2 | **Not One Suitcase** / *Ni una maleta*. 4 March, 36 days | Looking for a wreck with Iris. There is none. Pike on a raft: the tower told them to go down. "I didn't speak to anybody last night." Our own recording shows *their* fighters | Call the enemy's boat, which is near, or wait for ours | An aircraft that falls leaves something behind. So it didn't fall. Where is it? |
+| 3 | **The Missile Nobody Saw** / *El misil que nadie vio*. 12 March, 28 days | Two fleets, the line, a fish. A missile on every screen and nothing in the window. Ruth's camera has filmed it | Mercer is about to fire: words, fly in between, or nothing | Whoever can paint a missile can paint two fighters. Somebody wants us to shoot |
 
-### Act II: Broken shield
+### Act II: Who is fooling us?
 
-| | Chapter | Flight | Decision |
-| --- | --- | --- | --- |
-| 4 | **Happy Birthday, Everybody** / *Cumpleaños feliz*. 14 March. Slate turns 24. The only light left at the base is on the cake. Somebody switched the power off, politely, with a valid password: the printer has asked "Are you sure?" and somebody has answered "Yes, please" | Night, no lights, drones; landing between headlights | The fuel or the houses. What becomes of Noor's page |
-| 5 | **Ninety People and One Thermos** / *Noventa personas y un termo*. 17 March. Three white transports leave the islands, with ninety people each and two goats | Escort | One falls behind. Mercer can take the other two, if you have given him reason to |
-| 6 | **Soup at the End of the Runway** / *Sopa al final de la pista*. 20 March. A mast in the hills that is on no map stops your engine. Voss brings you in, and you wait out the storm together in the alert hut | Gliding home without an engine | Whether you ask her for the true story |
-| 7 | **Nobody Was Left Behind** / *Nadie se quedó atrás*. 19 November 2026. You are Voss | A convoy you may not defend; circling over a man in the water; turning away | None is offered |
+| | Chapter | What happens | Decision | How it ends |
+| --- | --- | --- | --- | --- |
+| 4 | **Twenty-Four Candles** / *Veinticuatro velas*. 14 March, 26 days | Iris's birthday. The light goes out on the whole coast. Drones in the dark. Somebody has used Cross's password, and Cross was holding a plate | The houses or the fuel. How Iris is brought down. What Cross gets | The lighthouses were put out with the same password, the minute the 117 disappeared |
+| 5 | **Ninety People and Two Goats** / *Noventa personas y dos cabras*. 17 March, 23 days | Three white transports, Brandt, fighters that do not say a word. Then a black one, which brakes in the middle of the sky | The slow one or the other two | "Only two of us knew that trick." "And the other one?" "Has been dead for seven years" |
+| | side: **In the Dark** / *A oscuras* | Iris learns to land at night behind you | | She can |
+| 6 | **Without an Engine** / *Sin motor*. 20 March, 20 days | The false signals come from our own mountains. A mast stops your engine in the storm. Voss brings you in. The plate on the mast: property of both governments | Whether you believe what she says about Jonah | The true story begins |
+| 7 | **The One Who Stayed Behind** / *El que se quedó*. 19 November 2026 | You are Voss | None. That is the point | "Who told you that he was dead?" "Cross" |
 
-### Act III: Ghost protocol
+### Act III: Who is the black fighter?
 
-| | Chapter | Flight | Decision |
-| --- | --- | --- | --- |
-| 8 | **The Airfield That Isn't** / *El aeródromo que no existe*. 23 March. Radio silence, and Mercer has bet fifty crowns that he can do it for an hour. A stranger on a channel that nobody has used since 2026 says that your map is lying, and that the power line on it does not exist | Low through the fjord, unseen; photographs | Believe the map or the voice |
-| 9 | **Six** / *Seis*. 25 March. The voice has a name, an aircraft that does not belong to her, and six stories. Somebody is after her who knows your trick. "Good evening, Keeper." | Escort, first fight with Nobody | Kessler goes with Cross, into a room without windows, or with CIVITAS, and leaves you thirty pages |
-| 10 | **Two Tapes and a Notebook** / *Dos cintas y un cuaderno*. 28 March. An invitation inside a fish. Sokolov and the piano. Then two plates in the same place | Formation with the enemy at sunset, then a fight side by side | Exchange the tapes or refuse. A name for his notebook |
+| | Chapter | What happens | Decision | How it ends |
+| --- | --- | --- | --- | --- |
+| 8 | **Two Tins of Paint** / *Dos botes de pintura*. 23 March, 17 days | Low through the fjord without a word. A stranger says that the map is lying. Two fighters, one painted as ours, one as theirs. Behind them the 117, empty | The map or the stranger | The plate in the dust: he is alive |
+| | side: **Ninety-One Seconds** / *Noventa y un segundos* | Mercer and his brother's record | The record, or look out of the window | |
+| 9 | **Hello, Elena** / *Hola, Elena*. 25 March, 15 days | Kessler leaves her job, in one of its aircraft. The black fighter comes after her, and knows Voss by name. Kessler explains the machine, and what is to happen on 9 April | Who takes Kessler with them | Jonah Reed is alive |
+| 10 | **A Letter in a Fish** / *Una carta en un pez*. 28 March, 12 days | Sokolov at sunset. Two recordings that are one drawing. Cross's first thing | Show him our recording or not | He believes you. But on the ninth his fleet will be on the line |
 
-### Act IV: Black horizon
+### Act IV: Whom can you trust?
 
-| | Chapter | Flight | Decision |
-| --- | --- | --- | --- |
-| 11 | **Half of Them Aren't Real** / *La mitad no existe*. 31 March. Twelve enemies on the screen. "A ghost leaves no smoke, and it never says good morning." One contact does not answer at all | Telling true from false with your eyes | Shoot the silent one or go and look. It is the Philharmonic of Zhelan, forty-four people, and its radio has been broken since Tuesday |
-| 12 | **The Long Night** / *La noche más larga*. 2 April. Salt, bread and four forks. The ferries carry four hundred people; the Exchange is the last line between two governments | Night defence in waves | The ferries or the Exchange, or both, if Slate can fly in the dark. Talking her down, if you have been there with her |
-| 13 | **Arrest Me After Lunch** / *Detenme después de comer*. 5 April. Cross has a warrant and accepts a plate of stew. Things three, four and five | Escape from your own side without hurting anybody, or escort for Cross | Hand over the proofs, or take off with them. Mercer goes the way you have prepared |
+| | Chapter | What happens | Decision | How it ends |
+| --- | --- | --- | --- | --- |
+| 11 | **Twelve Enemies** / *Doce enemigos*. 31 March, 9 days | Half of them are not there. The other side sees twelve of us, too. One aircraft does not answer: forty-four musicians with a broken radio | Shoot or go and look | The machine has heard every word that we ever said on the radio |
+| | side: **Light Bulbs** / *Bombillas*. 1 April, 8 days | New lamps for three lighthouses, with batteries. Nobody can switch them off from far away | | There was none left for Mercy |
+| 12 | **The Longest Night** / *La noche más larga*. 2 April, 7 days | Four hundred people on two ferries, and the last telephone line between the governments. Iris is hit. A false Noor tells her a false height | The ferries or the line, or both | Iris, or her empty chair |
+| 13 | **Arrest Me After Lunch** / *Detenme después de comer*. 5 April, 4 days | Cross has come to hand you over. He knows where the proofs are, because Mercer told him. Two uniforms in the washing machine. The second thing and the third | What you say to Mercer. Trust Cross with the proofs, or flee | They are all alive, on Vesper. And Voss has been lied to for seven years |
 
-### Act V: Final vector
+### Act V: Bringing them home
 
-| | Chapter | Flight | Decision |
-| --- | --- | --- | --- |
-| 14 | **An Unlikely Formation** / *Una formación improbable*. 7 April. Two enemies, one kitchen, one fish. Reave telephones and asks to be put on the loudspeaker. Everybody asks him something, and you may ask one question | Joint strike on three masts at six o'clock sharp, in mixed pairs | What you ask Reave. Who takes the worst of the three |
-| 15 | **Nobody Comes Home** / *Nadie vuelve a casa*. 8 April. Vesper. Reed knows every trick you have. Voss has eleven sheets of paper clipped to her knee. They land at the old strip beside Mercy, where there are sheep | Duel; formation under fire while Kessler gets the people and the key | The last sandwich. Shoot, or let her talk |
-| 16 | **Lights On** / *Enciende la luz*. 9 April, before dawn. No instruments, no radio, two fleets. The first flight, backwards: Mercy, the Drunk, the Widow, Old Tom, home | Flight by lighthouses alone | The matchbox: burn it, hand it over, or unscrew the key |
-| 17 | **Six Plus One** / *Seis y uno*. What became of everybody, and one number | | |
-
-### Between chapters
-
-Short flights that somebody asks you for. They can be refused.
-
-| | |
-| --- | --- |
-| **Slate in the Dark** / *Pizarra a oscuras* (after 5) | You lead, she follows, at night. Fly so that somebody can trust it. On the long night this decides whether she lives |
-| **The Third Mercer** / *El tercer Mercer* (after 8) | His brother's record through the fjord: one minute and thirty-one seconds |
-| **Spare Parts for the Widow** / *Recambios para la Viuda* (after 11) | Parcels for the lighthouses, dropped where otherwise the bombs go. Without them the keeper burns her furniture on the last night |
+| | Chapter | What happens | Decision | How it ends |
+| --- | --- | --- | --- | --- |
+| 14 | **Enemies at the Table** / *Enemigos a la mesa*. 7 April, 2 days | Sokolov and Vesna in our kitchen. Reave telephones. Three masts at the same minute, in mixed pairs | One question to Reave. Who takes the worst mast | No more false fighters. Now he can only switch everything off |
+| 15 | **The Platform** / *La plataforma*. 8 April, 1 day | Kessler goes in. Jonah is waiting. Voss has eleven sheets of paper. Two Noors | Shoot or let her talk. How one finds out which Noor is real | All the lights go out |
+| 16 | **Lights On** / *Enciende la luz*. 9 April, 0 days | Mercer's match. Four lighthouses, the first flight backwards. Father and daughter. The washing machine. Then the 117 flies between the two fleets, with all its lights on | What becomes of the machine | One of four endings |
+| 17 | **Dinner** / *La cena* | What became of everybody | | Nothing ever happens here |
 
 ## 8. The lighthouses
 
-Numbered as in the first flight. Each has a name, a story of one sentence, and a turn on the last night.
+Numbered as in the first flight. On the last night they come in the opposite order.
 
 | | Name | Story |
 | --- | --- | --- |
-| 1 | **Old Tom** / *Viejo Tomás* | Burned down twice. Both times it was the lamp |
-| 2 | **The Widow** / *La Viuda* | Her husband went to buy tobacco in 1911. She kept the light on for him for thirty years |
-| 3 | **The Drunk** / *El Borracho* | Built two degrees crooked. Sailors learned to walk with him |
-| 4 | **Mercy** / *Misericordia* | The last one before the open sea. If you can see her, you are not lost yet |
-
-A copper wire from 1911 runs from lighthouse to lighthouse and on to the eastern shore. It is in no network, so the machine does not know it, and nobody can
-switch it off. It is the only line on which both fleets can hear one another on the last morning. At the other end is the cloakroom of the Philharmonic.
+| 1 | **Old Tom** / *Viejo Tomás* | The first one that one sees on the way out, and the last on the way home |
+| 2 | **The Widow** / *La Viuda* | Her husband went out for tobacco and came back thirty years later. She had left the light on for him every night. She did not open the door |
+| 3 | **The Drunk** / *El Borracho* | Built crooked |
+| 4 | **Mercy** / *Misericordia* | Behind her there is only sea |
 
 ## 9. What the game remembers
 
 | Value | Moves when |
 | --- | --- |
-| `trust.voss`, `trust.mercer`, `trust.slate`, `trust.cross`, `trust.kessler`, `respect.sokolov` | You back them, listen, keep your word, or do not. Shown in words, never as a number |
-| `lives` | People who are alive because of where you were. The number that ends the story |
+| `trust.voss`, `trust.mercer`, `trust.iris`, `trust.cross`, `trust.kessler`, `respect.sokolov` | You back them, listen, keep your word, or do not. Shown in words, never as a number |
+| `lives` | People who are alive because of where you were. The number that ends the story: people who are having dinner at home tonight |
 | `proof.*` | The six proofs, below |
-| Facts | Who is alive, who was where, what was said. For example `slate.gone`, `mercer.gone`, `kessler.free`, `silent.saved` |
+| Facts | Who is alive, who was where, what was said. For example `iris.gone`, `mercer.gone`, `kessler.free`, `silent.saved`, and `promise`, what you said to Noor on the first evening |
+
+The proofs are your defence. They are called for twice: in chapter 13, when you are to be handed over, and at the end, when somebody has to believe it.
 
 | Proof | Chapter | In plain words |
 | --- | --- | --- |
-| **The recorder of Lantern** | 2, or 10 | Somebody polite told them to turn round, and there was nobody on the screen |
-| **The film** | 3 | The display shows a missile. The window behind it shows an evening |
-| **Noor's paper log** | 4 | The power was switched off properly, with one of our own passwords |
-| **The photographs** | 8 | Two fighters side by side in one hangar, one painted as ours, one as theirs |
-| **Six's flight data** | 9 | How to put an aircraft on every screen without putting it in the sky |
-| **The other tape** | 10 | Two genuine tapes that cannot both be true |
+| **The false voice** (`lantern`) | 2, or 10 | Noor's voice says something that Noor never said |
+| **The film** (`film`) | 3 | The radar shows a missile. The camera, at the same second, shows an empty sky |
+| **The printout** (`log`) | 4 | The light was switched off with Cross's password, while he was holding a plate |
+| **The photographs** (`photos`) | 8 | Two fighters side by side, painted as ours and as theirs, and the 117 behind them |
+| **Kessler's papers** (`data`) | 9 | How the machine puts an aircraft on every screen without putting it into the sky |
+| **The other recording** (`tape`) | 10 | Turned upside down, it is ours |
 
 ## 10. Endings
 
-All four begin in the laundry, at four minutes to six, with a matchbox on the washing machine.
+All four begin in the laundry, in the morning, after the fleets have turned round. The key is in Mercer's matchbox.
 
 | Ending | When | What happens |
 | --- | --- | --- |
-| **Open Sky** / *Cielo abierto* | The key is burned, and there are at least four proofs | Noor holds the old telephone to the microphone, mouth to ear. Both fleets hear both tapes and turn round. Nobody can lie to the sky any more, and nobody can guard it either |
-| **Somebody's Sky** / *El cielo de alguien* | The key goes to Cross | Order, quickly. On the screens there is never again an unknown aircraft. "So now it is your switch, Mr Cross." |
-| **Dark Horizon** / *Horizonte oscuro* | The key is burned without enough proof. The machine was the proof | Nobody believes a word. Two men sign. You go on flying, without marks. Somebody asks who is there, and the answer is: nobody |
-| **Common Frequency** / *Frecuencia común* | The key is unscrewed: five proofs, Sokolov's respect, Mercer and Kessler both there | One half each. The machine works only if both sides turn at once, so they have to call each other every morning. They always start with the fish |
+| **Open Sky** / *Cielo abierto* | The key is burned, and there are at least four proofs | Everybody learns what it was. Nobody watches the sky for anybody any more, so everybody has to look |
+| **Somebody's Sky** / *El cielo de alguien* | The key goes to Cross | Order, quickly. "How many things are you not telling us now?" "One" |
+| **Dark Horizon** / *Horizonte oscuro* | The key is burned without enough proof. The machine was the proof | Reave says that his system found the fourteen. Both governments thank him, and sign |
+| **Two Keys** / *Dos llaves* | The key is unscrewed: five proofs, Sokolov's respect, Mercer and Kessler both there | One half for each country. It only turns if both turn it at once. So they have to call each other, every morning. They always begin with the fish |
 
-After the ending every person who mattered gets one frozen picture and one sentence, which depends on what the player did. Then the kitchen, one table
-and seven chairs, and the last number: `lives`.
+After the ending every person who mattered gets one picture and one sentence, which depends on what the player did. Then the kitchen, and dinner.
 
 ## 11. Rules for writing it
 
-- Cover the names: everybody must still be recognisable. Voss asks, Mercer lists, Cross counts, Sokolov is exact, Kessler reports, Ruth orders,
-  Noor hums, Slate notes, Brandt shrugs, Reave serves, Reed remembers.
-- A scene is about something small that somebody can hold in the hand.
+- Cover the names: everybody must still be recognisable.
+- Every scene tells the player one thing that they did not know. If it does not, it goes.
+- If a sentence can go without anybody missing it, it goes.
 - Nobody explains the theme, and nobody explains a joke.
 - Emergencies make professionals quieter.
-- No line only repeats the objective. The screen already says it.
+- Numbers, days and places are said the same way every time.
 - Plain words for tactical calls. No real codes, weapons or places.
 - Both languages are originals. A joke that only works in one gets a different joke in the other.
 - In Spanish the player has no gender. Cross, Sokolov and Reave say *usted*.
-- Every line is spoken, so it has to be possible to say it in one breath. A line that is changed has to be spoken again, in both languages.

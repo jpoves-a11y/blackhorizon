@@ -1,82 +1,36 @@
-// Whoever is slowest needs company most. A bet, a goat, an empty thermos.
+// Whoever is slowest needs company most. Two Noors, two goats, and somebody who can do Voss's trick.
 
 chapter ninety 2 5
-title: Ninety People and One Thermos
-= Noventa personas y un termo
-when: 17 March 2034
-= 17 de marzo de 2034
-sofar: Somebody switched off the coast for one night. Out on the islands it has been dark for two weeks. Today their people are being fetched.
-= Alguien dejó la costa a oscuras una noche. En las islas llevan así dos semanas. Hoy van a sacar de allí a la gente.
+title: Ninety People and Two Goats
+= Noventa personas y dos cabras
+when: 17 March 2034. 23 days left.
+= 17 de marzo de 2034. Quedan 23 días.
+sofar: Whoever switched off the lighthouses took the 117 away. The islands are still dark, and today their people are being fetched.
+= Quien apagó los faros se llevó el 117. Las islas siguen a oscuras, y hoy vamos a sacar de allí a la gente.
 
-scene bet
+scene crowns
 look kitchen 10.2 breezy
 music calm
 where: The kitchen
 = La cocina
-picture thermos
-_: On the table stands a thermos. Behind it sits a man of sixty-one, as if he were guarding it.
-= En la mesa hay un termo. Detrás está sentado un hombre de sesenta y un años, como si lo vigilara.
-mercer: Coffee.
-= Café.
-slate: Soup.
-= Sopa.
-ruth, warm: Plum spirit. Look at him.
-= Aguardiente de ciruela. Miradlo bien.
 picture kitchenday
-brandt, warm: Everybody asks. I've been carrying it around for three years.
-= Todos preguntan. Llevo tres años con él a cuestas.
+noor, warm: This is my uncle. He flies relief, like my father.
+= Este es mi tío. Lleva ayuda, como mi padre.
+brandt: Your father isn't dead. He isn't allowed to be. He owes me forty crowns.
+= Tu padre no está muerto. No tiene permiso. Me debe cuarenta coronas.
 meet brandt
-mercer, warm: I'm taking bets. Ten crowns each. {you.call}?
-= Acepto apuestas. Diez coronas por cabeza. ¿{you.call}?
-choice
-ask: What is in the thermos?
-= ¿Qué hay en el termo?
-> Coffee.
-= Café.
-set bet.thermos = 1
-mercer, warm: That's mine! All right. We share.
-= ¡Ese es el mío! Bueno. A medias.
-> Tea.
-= Té.
-set bet.thermos = 2
-brandt, warm: Tea. I haven't heard that one before.
-= Té. Ese no me lo habían dicho.
-> Nothing.
-= Nada.
-set bet.thermos = 3
-_: Brandt looks at you a little longer than at the others.
-= Brandt te mira un poco más que a los demás.
-brandt: Ten crowns on nothing. That's a lot of money.
-= Diez coronas a nada. Es mucho dinero.
-end
-brandt, sad: My brother-in-law flew one-one-seven.
-= El uno-uno-siete lo llevaba mi cuñado.
-_: Nobody is laughing any more.
-= Se acaban las risas.
-brandt, sad: He owes me forty crowns. He is the kind of man who would rather disappear than pay.
-= Me debe cuarenta coronas. Es de los que desaparecen con tal de no pagar.
-_: He stirs his coffee for a long time. There is no sugar in it.
-= Le da vueltas al café mucho rato. No le ha puesto azúcar.
-brandt, sad: My sister still cooks for him.
-= Mi hermana le sigue haciendo la cena.
-voss, sad: Tell them about the winter, Tomas.
-= Cuéntales lo del invierno, Tomas.
-music dark
-picture cornerday
-brandt: There isn't much to tell. Winter of 2031. On the far shore the power goes. Nineteen days, twenty below zero.
-= No hay mucho que contar. Invierno de 2031. En la otra orilla se va la luz. Diecinueve días, a veinte bajo cero.
-brandt, sad: Four thousand one hundred and twelve people. Most of them sitting in an armchair.
-= Cuatro mil ciento doce personas. La mayoría, sentadas en un sillón.
-slate, sad: They say that it was us.
-= Dicen que fuimos nosotros.
-brandt: They say so. I flew blankets. If you fly blankets, nobody tells you anything.
-= Eso dicen. Yo llevaba mantas. Al que lleva mantas no le cuentan nada.
-brandt, warm: Afterwards a few of us carried on. We painted the aircraft white. It was the only paint we had.
-= Después, unos cuantos seguimos. Pintamos los aviones de blanco. Era la única pintura que había.
-voss: Three transports. Ninety people in each. They fly slowly and straight ahead. That's their whole defence.
-= Tres transportes. Noventa personas en cada uno. Vuelan despacio y en línea recta. No tienen otra defensa.
-slate, hard [fuel.hit]: And I stay on the ground. Because somebody has burned my fuel.
-= Y yo me quedo en tierra. Porque alguien ha quemado mi combustible.
+mercer: Only forty?
+= ¿Solo cuarenta?
+brandt, warm: From eleven years ago. With the interest we're family by now.
+= De hace once años. Con los intereses, ya somos familia.
+brandt: I've got three transports and ninety people in each of them. We fly slowly, and always straight ahead.
+= Tengo tres transportes y noventa personas en cada uno. Volamos despacio y siempre en línea recta.
+voss: You fly to Calder. And if a voice tells you to turn, you don't believe it.
+= Ustedes vuelan a Calder. Y si una voz les dice que giren, no se la crean.
+noor, hard: Not even if it's mine.
+= Ni aunque sea la mía.
+iris, sad [fuel.hit]: I'm staying here. My fuel has burned.
+= Yo me quedo. Mi combustible se ha quemado.
 
 flight convoy
 sky 11.2 breezy
@@ -102,14 +56,24 @@ goal: Stay near the transports
 hint: Throttle down. They are slow.
 = Baja la potencia. Van despacio.
 mark brandt
-brandt, warm: Good morning. Anvil here. Ninety people and two goats. Nobody told me about the goats.
-= Buenos días. Aquí Yunque. Noventa personas y dos cabras. De las cabras no me habían avisado.
-mercer, warm: Have the goats got tickets?
+brandt, warm: Good morning. Ninety people and two goats. Nobody had told me about the goats.
+= Buenos días. Noventa personas y dos cabras. De las cabras no me había avisado nadie.
+mercer, warm: Do the goats have tickets?
 = ¿Las cabras llevan billete?
-brandt, warm: One of them has eaten the passenger list. I'm writing a new one. By hand.
-= Una se ha comido la lista de pasajeros. Estoy haciendo otra. A mano.
-mercer, wide: Contacts! Fighters! VARKOS!
-= ¡Contactos! ¡Cazas! ¡VARKOS!
+brandt, warm: They've eaten them.
+= Se los han comido.
+echo: Transports, this is Calder. Turn left, out to the open sea.
+= Transportes, aquí Calder. Girad a la izquierda, hacia mar abierto.
+noor, wide: That isn't me! Don't listen to her!
+= ¡Esa no soy yo! ¡No le hagáis caso!
+echo, wide: That isn't me! Don't listen to her!
+= ¡Esa no soy yo! ¡No le hagáis caso!
+brandt, wide: There are two of them! Which one is my niece?
+= ¡Hay dos! ¿Cuál es mi sobrina?
+voss, hard: To Calder. Straight ahead. Whatever they say.
+= A Calder. Todo recto. Digan lo que digan.
+mercer, wide: Fighters! From Varkos!
+= ¡Cazas! ¡De Varkos!
 enemies 2 korshun at brandt
 goal: Protect the transports
 = Protege los transportes
@@ -118,8 +82,8 @@ hint: The red marks are after them. Get their attention.
 mark none
 fight mercer
 on lost brandt
-fail: Ninety people, two goats, and a thermos.
-= Noventa personas, dos cabras y un termo.
+fail: Brandt has been shot down, with ninety people.
+= Han derribado a Brandt, con noventa personas.
 end
 on lost second
 fail: The second transport has gone down.
@@ -129,12 +93,12 @@ on lost third
 fail: The third transport has gone down.
 = Ha caído el tercer transporte.
 end
-voss, hard: What do they say?
+voss: What do they say?
 = ¿Qué dicen?
-mercer, wide: Nothing. They're not saying a word.
-= Nada. No dicen ni palabra.
-voss, hard: Vesna couldn't keep quiet for forty minutes.
-= Vesna no aguantó callada ni cuarenta minutos.
+mercer, wide: Nothing. Not a single word.
+= Nada. Ni una palabra.
+voss, hard: Vesna couldn't keep quiet under water. Those aren't from Varkos.
+= Vesna no se calla ni debajo del agua. Esos no son de Varkos.
 wait clear or 100
 checkpoint
 brandt: There goes engine two. That was the good one.
@@ -142,34 +106,32 @@ brandt: There goes engine two. That was the good one.
 smoke brandt 0.5
 route brandt 285 -7000,1900,430 -2600,0,300
 brandt, warm: Don't wait for me. I know the way.
-= No me esperéis. Ya me sé el camino.
-voss, hard: More of them. Behind you and in front of you.
-= Vienen más. Por detrás y por delante.
+= No me esperéis. Me sé el camino.
+voss, hard: More of them! Behind you and in front of you!
+= ¡Vienen más! ¡Por detrás y por delante!
 choice 18
-ask: The slow one, or the two in front?
-= ¿El que va despacio o los dos de delante?
-> [trust.mercer >= 15] "Match, take the two in front. I'll stay with Anvil."
-= «Cerilla, a por los dos de delante. Yo, con Yunque.»
-~ He will do it, because it is you who asks.
+ask: Brandt is falling behind. Where do you go?
+= Brandt se queda atrás. ¿Adónde vas tú?
+> [trust.mercer >= 15] "Mercer, take the two in front. I'll stay with Brandt."
+= «Mercer, tú con los dos de delante. Yo, con Brandt.»
+~ He'll do it because it is you who asks.
 = Lo hará, porque se lo pides tú.
-locked: For that he would have to trust you more.
-= Para eso tendría que fiarse más de ti.
+locked: For that Mercer would have to trust you more.
+= Para eso, Mercer tendría que fiarse más de ti.
 set brandt.stayed = 1
 set mercer.led = 1
 set trust.mercer += 8
 mercer, wide: Me? On my own?
 = ¿Yo? ¿Solo?
-mercer, warm: All right. All right! Ladies, follow me.
-= Vale. ¡Vale! Señoras, síganme.
+mercer, warm: All right. All right! Follow me!
+= Vale. ¡Vale! ¡Seguidme!
 > Stay with Brandt.
 = Quedarte con Brandt.
-~ Ninety people and two goats. The other two fly on without you.
-= Noventa personas y dos cabras. Los otros dos siguen sin ti.
+~ Ninety people. The other two fly on alone.
+= Noventa personas. Los otros dos siguen solos.
 set brandt.stayed = 1
-mercer, sad: And they? Who goes with them?
-= ¿Y ellos? ¿Quién va con ellos?
-> Fly with the two.
-= Ir con los dos.
+> Fly with the two in front.
+= Ir con los dos de delante.
 ~ A hundred and eighty people. Brandt stays behind, alone.
 = Ciento ochenta personas. Brandt se queda atrás, solo.
 set brandt.left = 1
@@ -182,8 +144,8 @@ unguard second
 unguard third
 beside mercer second 200,120,60
 end
-goal: Protect Anvil
-= Protege a Yunque
+goal: Protect Brandt
+= Protege a Brandt
 hint: The red marks are after him.
 = Las marcas rojas van a por él.
 enemies 2 korshun behind at brandt
@@ -191,14 +153,14 @@ wait clear or 100
 brandt, warm: One of the goats has fallen asleep. That's a compliment.
 = Una de las cabras se ha dormido. Es un cumplido.
 if mercer.led
-mercer, wide: Two transports, on the ground! Both! I've never been so good!
-= ¡Dos transportes, en tierra! ¡Los dos! ¡En mi vida he volado así de bien!
+mercer, wide: I can see the runway! Two transports, in one piece! I've never been this good!
+= ¡Ya veo la pista! ¡Dos transportes, enteros! ¡En mi vida he volado así de bien!
 set lives += 271
 else
 unguard second
 smoke second 0.8
-voss, sad: The second one is hit. It's still flying. Somehow.
-= Le han dado al segundo. Sigue volando. No sé cómo.
+voss, sad: They've hit the second one. It's still flying.
+= Le han dado al segundo. Sigue volando.
 set lives += 260
 end
 enemies 2 korshun ahead at brandt
@@ -213,25 +175,60 @@ hint: The red marks are after them.
 enemies 2 korshun ahead at second
 wait clear or 100
 brandt, warm: Don't turn round. I'm putting her down on the water. Everybody can swim, except for the goats.
-= No deis la vuelta. La voy a posar en el agua. Saben nadar todos, menos las cabras.
+= No deis la vuelta. Lo voy a posar en el agua. Saben nadar todos, menos las cabras.
 gone brandt
 enemies 2 korshun behind at third
 wait 6
-brandt: Eighty-eight. Eighty-nine. Go on, madam. I'll hold the door.
+brandt: Eighty-eight. Eighty-nine. Go on, madam. I'll hold the door for you.
 = Ochenta y ocho. Ochenta y nueve. Vamos, señora. Yo le sujeto la puerta.
 wait clear or 100
-noor, wide: Anvil?
-= ¿Yunque?
+noor, wide: Uncle?
+= ¿Tío?
 wait 3
-noor, sad: Anvil?
-= ¿Yunque?
+noor, sad: Uncle, answer me.
+= Tío, contesta.
 set brandt.gone = 1
 set lives += 270
 end
+checkpoint
 goal: Fly home
 = Vuelve a casa
 mark base
-wait near base 6500 or 45
+wait 3
+add shadow wraith beside you 1500,260,60
+lights off shadow
+route shadow 560 you^6000,500,120 you^13000,-700,60 you^20000,400,60
+music dark
+mercer, wide: There's one more! A black one! He doesn't show on the radar!
+= ¡Hay otro! ¡Negro! ¡En el radar no sale!
+goal: Get behind the black fighter
+= Ponte detrás del avión negro
+hint: Keep him in the middle and get closer.
+= Mantenlo en el centro y acércate.
+weapons locked
+mark shadow
+task behind shadow 1.2 1100
+wait done or 40
+mark none
+beside shadow you -240,24,16
+wait 3
+_: He brakes. You shoot past him. Now he is behind you.
+= Frena. Tú pasas de largo. Ahora lo llevas detrás.
+mercer, wide: He's got you! Why isn't he shooting?
+= ¡Te tiene! ¿Por qué no dispara?
+voss, hard (very quietly | en voz muy baja): What did he do? Say that again.
+= ¿Qué ha hecho? Repítemelo.
+beside shadow you 9,-30,3
+wait 3.5
+look along shadow 24,-17,5 40 1.2
+_: He draws level with you and looks across.
+= Se pone a tu lado y te mira.
+route shadow 1000 you^9000,2500,900 you^30000,6000,1500
+wait 1.5
+look back
+wait 2
+mercer, wide: He's going. Who was that?
+= Se va. ¿Quién era ese?
 fade out 2
 wait 2.4
 end
@@ -243,64 +240,32 @@ music calm
 where: On the apron
 = Junto a los aviones
 picture arrival
-_: Ninety people climb out of a white aircraft. Then two goats. One of them eats Mercer's gloves.
-= De un avión blanco bajan noventa personas. Luego, dos cabras. Una se come los guantes de Mercer.
-brandt, warm: Nobody stays with the slow one. It's a rule of the trade.
-= Con el que va despacio no se queda nadie. Es ley del oficio.
-picture empty
-_: He unscrews the thermos and shows it to you.
-= Desenrosca el termo y te lo enseña.
-_: It is empty.
-= Está vacío.
-music sad
+_: Ninety people climb out of the white aircraft. Then two goats. One of them eats Mercer's gloves.
+= Del avión blanco bajan noventa personas. Luego, dos cabras. Una se come los guantes de Mercer.
 picture arrived
-brandt, sad: My wife filled it. On the eleventh day of that winter. "For the way home," she said.
-= Lo llenó mi mujer. El día once de aquel invierno. «Para la vuelta», me dijo.
-brandt, sad: I drank it over the sea. When I came home she was sitting in her armchair.
-= Me lo bebí encima del mar. Cuando llegué a casa, estaba sentada en su sillón.
-brandt, warm: I ought to wash it.
-= Tendría que lavarlo.
-_: He screws it shut again.
-= Lo vuelve a cerrar.
-set know.thermos = 1
-brandt, warm [bet.thermos = 3]: You have won ten crowns. Don't tell them why.
-= Has ganado diez coronas. No les digas por qué.
-changed: You stayed with the slowest. Brandt showed you what is in the thermos.
-= Te quedaste con el más lento. Brandt te enseñó lo que hay en el termo.
-if mercer.led
-mercer, wide: Two! I brought two of them home! Is there anybody here who takes photographs?
-= ¡Dos! ¡He traído a dos! ¿Aquí hay alguien que haga fotos?
+brandt, warm: Nobody ever stays with the slow one. Thank you.
+= Con el que va despacio no se queda nunca nadie. Gracias.
+brandt, sad: If Samir comes back, I'll let him off ten crowns. Don't tell him.
+= Si Samir vuelve, le perdono diez coronas. Pero no se lo digáis.
+changed: You stayed with Brandt, and all ninety came home with him.
+= Te quedaste con Brandt, y los noventa volvieron con él.
 else
-_: From the second transport they carry eleven people, very carefully, although it makes no difference to them any more.
-= Del segundo transporte sacan a once personas, con mucho cuidado, aunque a ellas ya les dé igual.
-mercer, sad: I was behind you. I should have been in front of them.
-= Yo iba detrás de ti. Tendría que haber ido delante de ellos.
-set trust.mercer -= 3
-end
-else
-scene thermos
+scene forty
 look kitchen 20 breezy
 music sad
 where: The kitchen, that evening
 = La cocina, esa noche
-picture flask
-_: On the table stands the thermos. He had left it here so that it wouldn't break.
-= En la mesa está el termo. Lo había dejado aquí para que no se rompiera.
-noor, sad: A fishing boat has picked them up. All ninety. Both goats.
-= Los ha recogido un pesquero. A los noventa. Y a las dos cabras.
-noor, sad: He held the door until the last one was out.
-= Él sujetó la puerta hasta que salió el último.
-_: Beside the thermos lies a passenger list, written by hand. The last line says: Brandt, T., pilot.
-= Junto al termo hay una lista de pasajeros escrita a mano. En la última línea pone: Brandt, T., piloto.
 picture kitchen
-mercer, sad: And the bet?
-= ¿Y la apuesta?
-ruth, hard: Nobody touches it.
-= Que no lo toque nadie.
-_: Nobody touches it.
-= Nadie lo toca.
-changed: You went with the two. Tomas Brandt held the door for ninety people.
-= Te fuiste con los dos. Tomas Brandt les sujetó la puerta a noventa personas.
+noor, sad: A fishing boat picked them up. All ninety. Both goats.
+= Los recogió un pesquero. A los noventa. Y a las dos cabras.
+noor, sad: He held the door until everybody else was out.
+= Él sujetó la puerta hasta que salieron todos los demás.
+_: She puts forty crowns on the table, in coins.
+= Deja cuarenta coronas en la mesa, en monedas.
+noor, sad: They're his. My father would want it.
+= Son suyas. Mi padre lo querría así.
+changed: You flew with the other two. Brandt held the door for ninety people.
+= Te fuiste con los otros dos. Brandt les sujetó la puerta a noventa personas.
 end
 
 scene favour
@@ -309,33 +274,54 @@ music calm
 where: The stairs of the tower
 = La escalera de la torre
 picture tower
-slate, sad: Have you got an hour? I need somebody who doesn't laugh.
+iris, sad: Have you got an hour? I need somebody who doesn't laugh.
 = ¿Tienes una hora? Necesito a alguien que no se ría.
-slate, hard: I want to fly at night. On purpose. Behind you.
-= Quiero volar de noche. A propósito. Detrás de ti.
+iris, hard: I want to learn to land in the dark. Behind you.
+= Quiero aprender a aterrizar a oscuras. Detrás de ti.
 choice
-ask: A short flight, if you like.
-= Un vuelo corto, si quieres.
+ask: A short extra flight, if you like.
+= Un vuelo corto aparte, si quieres.
 > Get your helmet.
 = Coge el casco.
-~ She will remember it when it matters.
-= Se acordará cuando haga falta.
-set trust.slate += 4
-visit dark then after
+~ It could save her one day.
+= Un día la puede salvar.
+set trust.iris += 4
+visit dark then seven
 > Not tonight.
 = Esta noche no.
-~ There may not be another quiet one.
-= Puede que no haya otra tranquila.
-set trust.slate -= 3
-slate, sad: Of course not. Number sixteen: ask earlier.
-= Claro. Número dieciséis: pedirlo antes.
+~ She will have to manage without it.
+= Tendrá que apañarse sin eso.
+set trust.iris -= 3
+iris, sad: No. Of course not.
+= Ya. Claro.
 end
-scene after
-report [mercer.led]: Three transports, two hundred and seventy people, two goats. Everybody is there.
+
+scene seven
+look seven 23.4 clear
+music sad
+where: Stand seven. It is empty
+= La plaza siete. Está vacía
+voss: Once more. He brakes, you shoot past him, and then he is behind you.
+= Otra vez. Él frena, tú pasas de largo, y luego lo tienes detrás.
+choice
+ask: She has been asking you for hours.
+= Lleva horas preguntándote lo mismo.
+> Exactly the way you showed me.
+= Igual que me lo enseñaste tú.
+> Who taught it to him?
+= ¿Quién se lo enseñó a él?
+end
+voss, sad: Only two of us ever knew that trick. I am one of them.
+= Ese truco solo lo supimos dos personas. Una soy yo.
+voss, sad (very quietly | en voz muy baja): The other one has been dead for seven years.
+= La otra lleva siete años muerta.
+report [mercer.led]: Three transports, two hundred and seventy people, two goats. Everybody is here.
 = Tres transportes, doscientas setenta personas, dos cabras. Están todos.
-report [brandt.stayed and not mercer.led]: All three transports came home. In the second one eleven people are missing.
-= Los tres transportes volvieron a casa. En el segundo faltan once personas.
-report [brandt.gone]: All two hundred and seventy passengers are alive. The pilot of the third aircraft is not.
-= Los doscientos setenta pasajeros están vivos. El piloto del tercer avión, no.
-report: The fighters had the colours of VARKOS. They did not say a single word.
-= Los cazas llevaban los colores de VARKOS. No dijeron ni una palabra.
+report [brandt.stayed and not mercer.led]: All three transports are here. In the second one eleven people died.
+= Han llegado los tres transportes. En el segundo murieron once personas.
+report [brandt.gone]: All two hundred and seventy passengers are alive. Brandt is not.
+= Los doscientos setenta pasajeros están vivos. Brandt, no.
+report: The fighters were painted like those of Varkos. They were not from Varkos.
+= Los cazas iban pintados como los de Varkos. Pero no eran de Varkos.
+report: There is a black fighter that no radar can see. Its pilot knows Voss's trick.
+= Hay un avión negro que no sale en ningún radar. Su piloto conoce el truco de Voss.

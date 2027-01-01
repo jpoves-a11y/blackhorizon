@@ -208,6 +208,21 @@ wait 999");
             Assert.That(Until(() => _teller.Facts.Is("left"), 120, Around), Is.True);
         }
 
+        /// <summary>They come from anywhere, and the player is waiting to hear that everybody is home.</summary>
+        [TestCase(-5200, -1900, 60, 75)]
+        [TestCase(-4000, 900, 110, 75)]
+        [TestCase(-3000, -1500, 30, 130)]
+        [TestCase(-7000, 4000, 180, 130)]
+        [TestCase(2500, -2500, 270, 170)]
+        [TestCase(5600, 1500, 250, 75)]
+        [TestCase(4300, -700, 300, 75)]
+        public void Somebody_lands_from_wherever_they_are(double east, double north, double heading, double most)
+        {
+            Fly($"add bo kestrel at {east},{north},400 {heading} 430\nland bo\nwait arrived bo\nset home = 1\nwait 999");
+            Assert.That(Until(() => _teller.Facts.Is("home"), most, Around), Is.True, $"still at {Who("bo").position}");
+            Assert.That(Math.Abs(Who("bo").position.x), Is.LessThan(8), "on the runway");
+        }
+
         [Test]
         public void A_ghost_is_gone_as_soon_as_somebody_comes_to_look()
         {
@@ -739,6 +754,25 @@ wait 99");
         }
 
         [Test]
+        public void The_camera_can_look_past_somebody_at_somebody_else()
+        {
+            Fly("add bo kestrel at reef+900,0,700 90 400\nwait 1\nlook past you at bo 30\nwait 5\nlook back\nwait 99");
+            Assert.That(Until(() => Mission.Sight == MissionSight.Film, 2), Is.True);
+            int seen = 0;
+            Until(() => Mission.Sight == MissionSight.Flight, 6, () =>
+            {
+                if (Mission.Sight == MissionSight.Film && _session.Camera.Mode == CameraMode.Scene)
+                {
+                    seen++;
+                    Vec3d eye = _session.Camera.Pose.position, ahead = _session.Camera.Pose.attitude.Rotate(new Vec3d(1, 0, 0));
+                    Assert.That(Vec3d.Dot(ahead, (Who("bo").position - eye).Normalized), Is.GreaterThan(0.999), "the other one is in the middle");
+                    Assert.That(Vec3d.Dot(ahead, (_session.Position - eye).Normalized), Is.InRange(0.9, 0.975), "and the first one beside it");
+                }
+            });
+            Assert.That(seen, Is.GreaterThan(10));
+        }
+
+        [Test]
         public void Whoever_speaks_finishes_first_and_everything_else_waits()
         {
             Fly("on 1\nbo: Wait for me.\n= Espérame.\nwait 2\nbo: Done.\n= Ya.\nend\nwait 1.5\nlook far\nada: There.\n= Ahí.\nwait 2\nlook back\nwait 99");
@@ -870,6 +904,23 @@ wait 99");
         }
 
         [Test]
+        public void Somebody_without_lights_can_still_carry_a_searchlight()
+        {
+            int Burning()
+            {
+                Run(0.3);
+                return _session.Combat.Lights.Count;
+            }
+
+            Fly("sky 23 clear\nadd bo korshun beside you 60,80,5\nlights off bo\nwait 1\nlights bright bo\nwait 1\nlights off bo\nwait 99");
+            int none = Burning();
+            Run(1);
+            int one = Burning();
+            Run(1);
+            Assert.That((one, Burning()), Is.EqualTo((none + 1, none)));
+        }
+
+        [Test]
         public void A_picture_of_the_night_can_be_lighter_than_the_eye_would_see_it()
         {
             Fly("sky 22 clear\nwait 1\nlook along you 30,5,2 50 2\nwait 1\nlook far\nwait 1\nlook along you 30,5,2 50 2\nwait 1\nlook back\nwait 99");
@@ -920,6 +971,7 @@ wait 99");
         [TestCase("look nowhere")]
         [TestCase("look photo nowhere")]
         [TestCase("look along nobody 1,2,3")]
+        [TestCase("look past you at nobody")]
         public void A_view_that_does_not_exist_is_found_before_anybody_flies(string line)
         {
             Fly("wait 1\n" + line + "\nwait 1", start: false);

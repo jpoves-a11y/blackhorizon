@@ -66,8 +66,12 @@ namespace BlackHorizon.Gameplay
         public int fire;
         /// <summary>Its lights are switched off.</summary>
         public bool dark;
+        /// <summary>A searchlight burns in its nose, which is seen from very far away.</summary>
+        public bool bright;
         /// <summary>It has come to the last of its places, or it stands on the runway.</summary>
         public bool arrived;
+        /// <summary>It lands coming from the east, because it is quicker at that end of the runway.</summary>
+        public bool westward;
         public double turning;
         public double speed;
         public double clock;
@@ -216,6 +220,7 @@ namespace BlackHorizon.Gameplay
             m.order = order;
             m.clock = 0;
             m.arrived = false;
+            m.westward = order == CastOrder.Land && Way(m, -1) < Way(m, 1);
         }
 
         /// <summary>Takes health from somebody. True when that was the last of it.</summary>
@@ -422,29 +427,47 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // From the west along the runway: down the glide path, a touch, and slower and slower.
+        /// <summary>Metres from the middle of the runway, along it: where they touch it, and where they line up if they have to begin anew.</summary>
+        private const double Touch = -1200, Gate = Touch - 4600;
+
+        // So much way is needed to get to the middle from so far aside.
+        private static double Needed(double aside) => 300 + (aside > 550 ? 2 * aside - 276 : 1100 * Math.Log(Math.Max(1, aside / 260)));
+
+        private static double Off(in CastMember m, double side) => Math.Abs(SimMath.WrapPi(m.heading - side * 0.5 * Math.PI));
+
+        // About how far it has to fly until it touches the runway on its way to the east (side 1) or to the west (-1).
+        private static double Way(in CastMember m, double side)
+        {
+            double along = side * m.position.y, aside = m.position.x;
+            return Touch - along > Needed(Math.Abs(aside)) && Off(m, side) < 1.3
+                ? Touch - along
+                : Touch - Gate + Math.Sqrt((along - Gate) * (along - Gate) + aside * aside);
+        }
+
+        // Along the runway: down the glide path, a touch, and slower and slower.
         private void Land(ref CastMember m, IGroundModel ground, double dt)
         {
-            const double Threshold = -1500, Slope = 0.0524, Touch = -1200, Stand = 1050;
-            double east = m.position.y, up = -m.position.z, field = ground.Elevation(0, 0);
-            if (up < field + 3.2 && east > Threshold && east < Stand + 400)
+            const double Threshold = -1500, Slope = 0.0524, Stand = 1050;
+            double side = m.westward ? -1 : 1, along = side * m.position.y, up = -m.position.z, field = ground.Elevation(0, 0);
+            if (up < field + 3.2 && along > Threshold && along < Stand + 400)
             {
-                m.speed = Math.Max(0, m.speed - (east > Stand - 250 ? 12 : 4.2) * dt);
-                m.heading = 0.5 * Math.PI;
+                m.speed = Math.Max(0, m.speed - (along > Stand - 250 ? 12 : 4.2) * dt);
+                m.heading = side * 0.5 * Math.PI;
                 m.climb = m.bank = 0;
                 m.position.x = SimMath.Damp(m.position.x, 0, 1, dt);
-                m.position.y += m.speed * dt;
+                m.position.y += side * m.speed * dt;
                 m.position.z = -(field + 2.1);
-                m.velocity = new Vec3d(0, m.speed, 0);
+                m.velocity = new Vec3d(0, side * m.speed, 0);
                 m.arrived |= m.speed < 1;
                 return;
             }
 
-            double before = Touch - east, aside = Math.Abs(m.position.x), off = Math.Abs(SimMath.WrapPi(m.heading - 0.5 * Math.PI));
-            bool lined = aside < 260 && before > -1200 && off < 0.7, joins = before > 1400 && aside < 0.6 * before && off < 1.3;
-            Vec3d goal = lined ? new Vec3d(0, east + 900, -(field + 1.5 + Slope * Math.Max(0, before - 900)))
-                : joins ? new Vec3d(0, east + Math.Max(1100, 2 * aside), -(field + 40 + Slope * before))
-                : new Vec3d(0, Touch - 4600, -(field + 270));
+            // Whoever is too close already begins once more from further out.
+            double before = Touch - along, aside = Math.Abs(m.position.x), off = Off(m, side);
+            bool lined = aside < 260 && before > -1200 && off < 0.7, joins = before > Needed(aside) && off < 1.3;
+            Vec3d goal = lined ? new Vec3d(0, side * (along + 900), -(field + 1.5 + Slope * Math.Max(0, before - 900)))
+                : joins ? new Vec3d(0, side * (along + Math.Max(1100, 2 * aside)), -(field + 40 + Slope * before))
+                : new Vec3d(0, side * Gate, -(field + 270));
             Steer(ref m, goal, lined ? 72 : joins ? 95 : 120, null, dt);
             if (lined)
             {

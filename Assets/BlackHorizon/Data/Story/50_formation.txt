@@ -1,361 +1,249 @@
-// Both sides at one table. A sock with a hole in it, a guest on the telephone who answers everything, and three nails.
+// Two fishermen who are not fishermen, a telephone that rings, and three nails.
 
 chapter formation 5 14
-title: An Unlikely Formation
-= Una formación improbable
-when: 7 April 2034
-= 7 de abril de 2034
-sofar: We know who draws the false fighters, and where. Neither side can stop him on its own, and neither may talk to the other.
-= Sabemos quién dibuja los cazas falsos y desde dónde. Ningún bando puede pararlo solo, y ninguno de los dos puede hablar con el otro.
-sofar [mercer.gone]: Mercer is gone. Nobody talks at breakfast any more.
-= Mercer se ha ido. En el desayuno ya no habla nadie.
-sofar [slate.gone]: Slate's list hangs on the wall of the kitchen.
-= La lista de Pizarra está colgada en la pared de la cocina.
+title: Enemies at the Table
+= Enemigos a la mesa
+when: 7 April 2034. 2 days left.
+= 7 de abril de 2034. Quedan 2 días.
+sofar: Our people are on Vesper, and on our own we can't get them out. So Voss has written to the enemy.
+= Los nuestros están en Vesper, y solos no podemos sacarlos. Así que Voss ha escrito al enemigo.
 
 scene shoes
-look kitchen 12 clear
+look kitchen 15.8 clear
 music calm
-where: The kitchen, noon
-= La cocina, a mediodía
+where: The kitchen
+= La cocina
 set sokolov.guest = 1
 picture kitchenday
-_: In the doorway stands a fisherman. Behind him stand two people in oilskins that are much too big for them.
-= En la puerta hay un pescador. Detrás de él, dos personas con unos impermeables que les están enormes.
-_: The fisherman wants a signature.
-= El pescador quiere una firma.
-_: One of the two takes off his hood. Under it he is wearing a tie.
-= Uno de los dos se quita la capucha. Debajo lleva corbata.
-sokolov: Good day. I hope that we are not disturbing your lunch.
-= Buenos días. Espero que no interrumpamos la comida.
-_: That is the commander of the other side. For five weeks this whole coast has been afraid of him.
-= Es el comandante del otro bando. Toda esta costa lleva cinco semanas teniéndole miedo.
-ruth, hard: Shoes.
-= Los zapatos.
-picture sock
-_: He takes off his shoes. In his left sock there is a hole. Nobody looks. Everybody has seen it.
-= Se quita los zapatos. En el calcetín izquierdo tiene un agujero. No mira nadie. Lo han visto todos.
-picture kitchenday
-ruth, hard: Give me that sock, General. I'll darn it.
-= Deme ese calcetín, general. Lleva un tomate.
-sokolov, wide: There is no need to curse, madam.
-= ¿Un tomate?
-_: Vesna whispers something to him. He writes the new word on his cuff.
-= Vesna le dice algo al oído. Él se apunta la palabra en el puño de la camisa.
+_: In the doorway stand two fishermen. Their oilskins are much too big for them.
+= En la puerta hay dos pescadores. Los impermeables les quedan enormes.
+sokolov: Good afternoon. We have received your fish.
+= Buenas tardes. Hemos recibido su pez.
+ruth, hard: Shoes off.
+= Los zapatos, fuera.
+_: The man whom this whole coast is afraid of takes off his shoes.
+= El hombre al que teme toda esta costa se quita los zapatos.
+picture cornerday
 if mercer.gone
 vesna: Where is the one who talks so much?
 = ¿Y el que habla tanto?
-_: Nobody answers. She does not ask again.
-= No contesta nadie. No vuelve a preguntar.
+noor, sad: He has left.
+= Se ha ido.
 else
-_: Vesna has stopped in front of Mercer. She comes up to his chin.
-= Vesna se ha parado delante de Mercer. Le llega por la barbilla.
-vesna: On the radio you are taller.
-= Por la radio eres más alto.
-_: For the first time since anybody has known him, Mercer has nothing to say.
-= Por primera vez desde que alguien lo conoce, Mercer no tiene nada que decir.
+vesna: So you are Mercer. On the radio you sounded taller.
+= Así que tú eres Mercer. Por la radio parecías más alto.
+_: Mercer has nothing to say. That has never happened before.
+= Mercer no sabe qué contestar. Es la primera vez que le pasa.
 end
-picture cornerday
-voss: Sit down, General. There is a chair free.
-= Siéntese, general. Queda una silla libre.
-_: Sokolov looks at the seventh chair for a while. Then he sits down on a crate.
-= Sokolov mira un rato la séptima silla. Luego se sienta en una caja.
-sokolov, sad: That one is taken. I have one like it at home. It stands where the piano used to be.
-= Esa está ocupada. En casa tengo una igual. Está donde antes estaba el piano.
-_: Ruth opens the freezer and takes out the fish.
-= Ruth abre el congelador y saca el pez.
-noor, wide: Ruth. That's evidence.
-= Ruth, que es una prueba.
-ruth: It was. Now it's dinner.
+_: Ruth takes the other fish out of the freezer and puts it into the pan.
+= Ruth saca el otro pez del congelador y lo echa a la sartén.
+noor, wide: Ruth! That's evidence!
+= ¡Ruth! ¡Que es una prueba!
+ruth: It was. Now it's lunch.
 = Lo era. Ahora es la comida.
 
 scene evening
-_: There is a knock at the door. He always knocks.
-= Llaman a la puerta. Él siempre llama.
+look kitchen 15.9 clear
+picture cornerday
 if cross.with
-cross, warm: I have brought my own crate.
-= Me he traído mi propia caja.
+cross: Chief, I have peeled the potatoes. They are all exactly—
+= Jefa, ya he pelado las patatas. Están todas exactamente—
 else
-cross: I have to search this house for a person who has fled abroad.
-= Tengo que registrar esta casa. Busco a una persona que ha huido al extranjero.
+cross: I have to search this house for two people who have fled abroad.
+= Tengo que registrar esta casa. Busco a dos personas que han huido al extranjero.
 ruth, warm: Then sit down and search.
 = Pues siéntese y busque.
 end
-_: Then he sees who is sitting at the table. He was well brought up.
-= Entonces ve quién está sentado a la mesa. Es un hombre bien educado.
-cross, wide: Good day, General.
-= Buenos días, general.
+cross, wide: Good afternoon, General.
+= Buenas tardes, general.
 music off
-_: Sokolov puts down his fork.
-= Sokolov deja el tenedor.
-sokolov, hard: Say that again, please.
-= Dígalo otra vez, por favor.
-cross, wide: Good day?
-= ¿Buenos días?
-sokolov, hard: No. That time it was "good evening".
-= No. Aquella vez fue «buenas tardes».
-_: The fish goes on sizzling. Apart from that you can't hear anything.
-= El pez sigue chisporroteando. Por lo demás, no se oye nada.
-sokolov: 19 November 2026. Somebody put two radios together. I was on one of them.
-= 19 de noviembre de 2026. Alguien juntó dos radios. En una estaba yo.
-cross, sad: And I was on the other.
-= Y en la otra, yo.
-sokolov, hard: "Good evening," you said.
-= «Buenas tardes», dijo usted.
-cross, sad: "Good evening," you said.
-= «Buenas tardes», dijo usted.
-sokolov, sad: Eleven seconds. We could have asked each other: are those yours?
-= Once segundos. Nos podríamos haber preguntado: ¿esos son suyos?
-cross, sad: I was not authorised to.
-= No estaba autorizado.
-sokolov, sad: No. Neither was I.
-= No. Yo tampoco.
-voss, hard: Four boats.
-= Cuatro barcos.
-_: The two men look at each other like people who have found the same scar.
-= Los dos hombres se miran como quien se descubre la misma cicatriz.
+sokolov, hard: I know that voice. From a radio, on 19 November 2026.
+= Conozco esa voz. De una radio, el 19 de noviembre de 2026.
+cross, sad: And I know yours.
+= Y yo la suya.
+_: They are the two officers who wished each other a good evening while the boats were burning.
+= Son los dos oficiales que se dieron las buenas tardes mientras ardían los barcos.
+sokolov, sad: We could have asked each other: are those yours?
+= Podríamos habernos preguntado: «¿Esos son suyos?»
+cross, sad: I was not allowed to.
+= No me dejaban.
+sokolov, sad: Nor was I.
+= A mí tampoco.
+music calm
 if kessler.free
-_: The back door opens. Mara Kessler comes in with a goat on a rope.
-= Se abre la puerta de atrás. Entra Mara Kessler con una cabra atada a una cuerda.
-kessler, warm: Good news: I've got a new employer, and she pays in cheese. Bad news: this is her.
+_: Through the back door comes Kessler, with a goat on a rope.
+= Por la puerta de atrás entra Kessler, con una cabra atada a una cuerda.
+kessler, warm: The good news: I have a new boss, and she pays in cheese. The bad news: this is her.
 = La buena noticia: tengo jefa nueva y paga en queso. La mala: es esta.
 else
-_: The back door opens. Mara Kessler comes in. She is holding a door handle.
-= Se abre la puerta de atrás. Entra Mara Kessler. Lleva un picaporte en la mano.
-kessler, warm: Good news: that door was designed to keep people out.
-= La buena noticia: esa puerta estaba hecha para que no entrara nadie.
-cross: And the bad news?
-= ¿Y la mala?
-kessler, hard: I was on the inside.
-= Que yo ya estaba dentro.
-_: She puts the handle beside his plate, like a knife.
-= Deja el picaporte junto a su plato, como si fuera un cubierto.
+_: Through the back door comes Kessler, with a door handle in her hand.
+= Por la puerta de atrás entra Kessler, con un picaporte en la mano.
+kessler, warm: The good news: nobody gets into your room without windows. The bad news: getting out is quite easy.
+= La buena noticia: en su habitación sin ventanas no entra nadie. La mala: salir es bastante fácil.
 end
+_: Then she sees who is sitting at the table.
+= Entonces ve quién está sentado a la mesa.
+music sad
+if test.told
+sokolov, hard: Miss Kessler. The winter in my country. That was you.
+= Señorita Kessler. El invierno de mi país. Fue usted.
+kessler, sad: Yes.
+= Sí.
+else
+kessler, sad: General. The winter in your country was a test. And it was me who said: switch it on.
+= General. El invierno de su país fue una prueba. Y quien dijo «encendedla» fui yo.
+end
+_: Nobody breathes.
+= No respira nadie.
+sokolov, sad: Sit down. There is enough for everybody.
+= Siéntese. Hay para todos.
+set trust.kessler += 6
 
 scene guest
-look laundry 12.2 clear
+look kitchen 16.1 clear
+music off
 picture kitchenday
-_: Two telephones hang on the wall of the kitchen. One of them rings.
-= En la pared de la cocina hay dos teléfonos. Suena uno.
-slate, wide [not slate.gone]: The old one?
-= ¿El viejo?
-noor, wide: No. That one only goes to the lighthouses. A copper wire from 1911. It hasn't rung since I've been here.
-= No. Ese solo llega a los faros. Un cable de cobre de 1911. No ha sonado desde que estoy aquí.
-noor, wide [exchange.gone]: But the other one has been dead since the second of April.
-= Pero el otro lleva muerto desde el dos de abril.
-picture phone
-_: Ruth picks it up and listens. Then she holds the receiver away from her, like something that has gone off.
-= Ruth descuelga y escucha. Luego aparta el auricular, como si oliera mal.
-picture kitchenday
-ruth, hard: Somebody with manners. He'd like to be put on the loudspeaker.
-= Alguien con modales. Pide que lo pongamos por el altavoz.
+_: There are two telephones on the wall. The old one only goes to the lighthouses. The new one is ringing.
+= En la pared hay dos teléfonos. El viejo solo llega a los faros. Suena el nuevo.
+noor, wide [exchange.gone]: But that one has been dead since the second of April!
+= ¡Si ese lleva muerto desde el dos de abril!
 music dark
 picture phone
 reave, warm: Good afternoon, everybody. Enjoy your meal.
 = Buenas tardes a todos. Que aproveche.
 meet reave
 picture cornerday
-reave: Ansel Reave. I am the director of SPECTRE. I believe that you have been wanting to talk to me.
-= Ansel Reave, director de SPECTRE. Tengo entendido que querían hablar conmigo.
-noor, wide: How do you know that we're eating?
+noor, hard: How do you know that we're eating?
 = ¿Cómo sabe que estamos comiendo?
-reave, warm: One can hear the fish, Miss Haddad. It needs another four minutes.
+reave, warm: One can hear the fish, Miss Haddad. It needs four more minutes.
 = Se oye el pescado, señorita Haddad. Le faltan cuatro minutos.
-_: Ruth looks into the pan. He is right.
-= Ruth mira la sartén. Tiene razón.
 voss, hard: What do you want?
 = ¿Qué quiere?
-reave: To answer. People shout at me, and people shoot at me. In seven years nobody has asked me a question. Please.
-= Contestar. A mí me gritan y me disparan. En siete años nadie me ha hecho una pregunta. Por favor.
-ruth, hard: The people from one-one-seven. Are they alive?
-= La gente del uno-uno-siete. ¿Está viva?
-reave, warm: All eighteen, Chief, with the four from Lantern. They play table tennis. Captain Brenner cheats.
-= Los dieciocho, jefa, contando a los cuatro del Linterna. Juegan al pimpón. El capitán Brenner hace trampas.
-brandt, warm [not brandt.gone]: That's him.
+reave: To answer you. For seven years people have shouted at me and shot at me. Nobody has ever asked me anything.
+= Contestarles. Llevan siete años gritándome y disparándome. Nunca me ha preguntado nadie.
+noor (quietly | en voz baja): Is my father alive?
+= ¿Está vivo mi padre?
+reave, warm: They are all alive. Your father cheats at table tennis.
+= Están todos vivos. Su padre hace trampas al pimpón.
+noor, warm: That's him.
 = Es él.
-sokolov, hard: What do you sell, Mr Reave?
-= ¿Usted qué vende, señor Reave?
-reave, warm: Silence, General. Both of your governments buy it. They don't like it when I mention the other customer.
-= Silencio, general. Me lo compran sus dos gobiernos. No les gusta que mencione al otro cliente.
-voss, hard: Zhelan.
-==
-_: For the first time he has to look for the answer.
-= Por primera vez tiene que buscar la respuesta.
-reave, sad: I was the radio officer of that convoy, Commander. "It's good to see you," I said. I meant it.
-= Yo era el radio de aquel convoy, comandante. «Qué alegría veros», les dije. Lo decía de verdad.
-reave: I had a radio in each hand. One said: they're yours. The other said: no, they're yours.
-= Tenía una radio en cada mano. Una decía: son vuestros. La otra decía: no, vuestros.
-reave, sad: So I put them together, mouth to ear. I thought that now they would talk to each other.
-= Así que las junté, boca con oreja. Pensé: ahora hablarán.
-reave, sad: They wished each other a good evening. Then the fourth boat went.
-= Se dieron las buenas tardes. Luego cayó el cuarto barco.
-_: Cross looks at his plate. Sokolov looks at his plate.
-= Cross mira su plato. Sokolov mira su plato.
-reave, warm: I can hear two gentlemen not saying anything. How nice. Then all three of us are on the line again.
-= Oigo a dos caballeros que no dicen nada. Qué bien. Entonces volvemos a estar los tres en línea.
+sokolov, hard: Why are you doing this?
+= ¿Por qué hace usted esto?
+reave, sad: I was the man with the two radios, in Zhelan. I held them together so that the two of you would talk. You said "good evening", and my boats burned.
+= Yo era el de las dos radios, en Zhelan. Las junté para que ustedes dos hablaran. Se dieron las buenas tardes, y mis barcos ardieron.
 set know.radios = 1
-
-scene question
-kessler, hard: And that's why you're starting a war?
-= ¿Y por eso monta usted una guerra?
-reave: I'm staging one, Miss Kessler. The night after tomorrow, two fleets, face to face, in the dark. Everybody will be very frightened.
-= La pongo en escena, señorita Kessler. Dos flotas, cara a cara, a oscuras. Todos pasarán mucho miedo.
-reave: At six in the morning both governments will sign. After that the sky belongs to me. No lines, no pilots, no mistakes.
-= A las seis de la mañana firmarán los dos gobiernos. Y el cielo será mío. Ni rayas, ni pilotos, ni errores.
-reave: It will cost a few hundred people. The next real war would cost a few hundred thousand. I do the sum every evening. It always comes out.
-= Costará unos cientos de personas. La próxima guerra de verdad costaría cientos de miles. Hago la cuenta cada noche. Siempre sale.
-_: Cross closes his eyes. He knows that sentence. It is his own.
-= Cross cierra los ojos. Conoce esa frase. Es suya.
-ruth, hard: And how do you switch the damned thing off?
+_: Cross looks at his plate. So does Sokolov.
+= Cross mira su plato. Sokolov, también.
+reave, hard: It must never depend on people like you again. On the ninth, at six, both of your countries will sign the sky over to me. No pilots, no borders, no mistakes.
+= Eso no puede volver a depender de gente como ustedes. El día nueve, a las seis, sus dos países me entregan el cielo. Sin pilotos, sin fronteras y sin errores.
+ruth, hard: And how does one switch the damned thing off?
 = ¿Y cómo se apaga ese trasto?
-reave, warm: With a key, Chief. It's as long as a match. There used to be two of them, one for each side. They had to be turned at the same moment.
-= Con una llave, jefa. Es del tamaño de una cerilla. Antes había dos, una para cada bando. Había que girarlas a la vez.
-reave: After Zhelan neither of you wanted to depend on the other. So each of you gave me his half to look after.
-= Después de Zhelan, ninguno quiso depender del otro. Así que cada uno me dio su mitad para que se la guardara.
-voss, hard: And the lock?
-= ¿Y la cerradura?
-reave, warm: There are two. One is in Zhelan, in the cloakroom of the Philharmonic. The other one is with you. Behind the washing machine.
-= Hay dos. Una está en Zhelan, en el guardarropa de la Filarmónica. La otra la tienen ustedes. Detrás de la lavadora.
-picture laundrysock
-_: Everybody turns round. Through the open door you can see the washing machine, and behind it a grey box. The General's sock is drying on it.
-= Todos se dan la vuelta. Por la puerta se ve la lavadora y, detrás, una caja gris. Encima se está secando el calcetín del general.
-ruth, wide: I thought that was the fuse box.
-= Yo creía que eran los plomos.
-reave, warm: Everybody does. Have you never wondered why nobody closes down the least important squadron of the alliance?
-= Como todo el mundo. ¿Nunca se han preguntado por qué nadie cierra el escuadrón menos importante de la alianza?
-_: Voss has wondered. For eleven years.
-= Voss sí se lo ha preguntado. Durante once años.
+reave, warm: With a key, Chief. And the lock is behind your washing machine.
+= Con una llave, jefa. La cerradura está detrás de su lavadora.
+picture laundry
+ruth, wide: I thought that was the fuse box!
+= ¡Yo creía que eran los plomos!
+reave, warm: Have you never wondered why nobody closes the most useless base in the country?
+= ¿Nunca se han preguntado por qué nadie cierra la base más inútil del país?
 picture cornerday
-reave: But I'm calling to ask you for something. Do nothing. Stay at your table for two days. Then I'll send you your eighteen people, in clean shirts.
-= Pero yo llamaba para pedirles algo. No hagan nada. Quédense dos días a la mesa. Luego les mando a sus dieciocho, con la camisa planchada.
-reave, warm: You're good at it. Forty minutes along that line, and you did nothing. I have never seen anything so beautiful.
-= Se les da bien. Cuarenta minutos en aquella raya sin hacer nada. No he visto nunca nada tan bonito.
-reave, warm: One of you hasn't asked anything yet. {you.call}, isn't it? Please. One question.
-= Hay alguien que aún no ha preguntado. {you.call}, ¿verdad? Adelante. Una pregunta.
+mercer, sad [not mercer.gone]: That hurt a little.
+= Eso ha dolido un poco.
+reave: {you.call} hasn't asked me anything yet. One question. I shall tell the truth.
+= {you.call} todavía no me ha preguntado nada. Una pregunta. Diré la verdad.
 choice
-ask: He will answer it, and he will tell the truth. He always does.
-= La va a contestar, y va a decir la verdad. Siempre la dice.
-> "Where is the key now?"
-= «¿Dónde está la llave ahora?»
-~ Whoever goes looking for it will save a lot of time.
-= Quien vaya a buscarla se ahorrará mucho tiempo.
+ask: He always tells the truth.
+= Siempre dice la verdad.
+> "Where is the key?"
+= «¿Dónde está la llave?»
+~ Then Kessler won't have to search for it.
+= Así Kessler no tendrá que buscarla.
 set asked.key = 1
-reave, warm: On a ribbon round my neck. In the mornings it's a little cold.
+reave, warm: Round my neck, on a ribbon. In the mornings it's a little cold.
 = Colgada de mi cuello, con una cinta. Por las mañanas está un poco fría.
-kessler: I always thought that it was a whistle.
-= Siempre pensé que era un silbato.
-> "Does Jonah Reed know that she asked for him eleven times?"
-= «¿Sabe Jonah Reed que ella pidió once veces volver a por él?»
+kessler, wide: I always thought that was a whistle.
+= Yo siempre pensé que era un silbato.
+> "Does Jonah know that Voss asked eleven times to go back for him?"
+= «¿Sabe Jonah que Voss pidió once veces volver a por él?»
 ~ Somebody ought to tell him.
-= Alguien debería contárselo.
-set asked.reed = 1
-reave, sad: No. He has never asked me, and I have never mentioned it. That was not honest. I know.
-= No. Nunca me lo ha preguntado, y yo nunca lo he mencionado. No fue honrado. Lo sé.
-_: You can hear a chair being pushed back. Not here. At the other end.
-= Se oye cómo alguien aparta una silla. Aquí no. Al otro lado.
-reave: I beg your pardon. I ought to have said that I've put you on the loudspeaker, too.
-= Les pido disculpas. Tendría que haber dicho que yo también les he puesto por el altavoz.
-_: At the other end a door closes, very quietly.
-= Al otro lado se cierra una puerta, con mucho cuidado.
-set reed.knows = 1
-changed: You asked Reave a question, and Jonah Reed heard the answer.
-= Le hiciste una pregunta a Reave, y Jonah Reed oyó la respuesta.
+= Alguien debería decírselo.
+set asked.jonah = 1
+reave, sad: No. I have never told him. That was not honest of me.
+= No. Nunca se lo he dicho. No fue honrado por mi parte.
+_: At the other end somebody pushes back a chair. Then a door closes.
+= Al otro lado, alguien aparta una silla. Luego se cierra una puerta.
+set jonah.knows = 1
+changed: You asked Reave a question. Jonah was listening.
+= Le hiciste una pregunta a Reave. Jonah lo estaba oyendo.
 > "Do you sleep well?"
 = «¿Duerme usted bien?»
-~ Nobody has asked him that either.
+~ Nobody has asked him that, either.
 = Eso tampoco se lo ha preguntado nadie.
 set asked.sleep = 1
-_: For a moment you can hear that somebody is breathing there.
-= Por un momento se oye que ahí hay alguien que respira.
-reave, sad: No. Not since 2026. I still hear them wishing each other a good evening.
-= No. Desde 2026, no. Todavía oigo cómo se dan las buenas tardes.
-reave: Thank you. You are the first.
-= Gracias. Es la primera vez que me lo preguntan.
+reave, sad: No. Not since Zhelan.
+= No. Desde Zhelan, no.
+reave, warm: Thank you. You are the first person who has wanted to know.
+= Gracias. Es la primera vez que alguien quiere saberlo.
 end
-reave, warm: One has so few conversations. And, Chief: the fish. Now.
-= Uno conversa tan poco. Ah, jefa: el pescado. Ahora.
-_: Ruth takes the pan off the stove. The fish is perfect.
-= Ruth aparta la sartén del fuego. El pescado está en su punto.
+reave, warm: Chief: the fish. Now.
+= Jefa: el pescado. Ya.
+_: Ruth takes it out of the pan. It is perfect.
+= Ruth lo saca de la sartén. Está en su punto.
 ruth, hard: I hate that man.
 = Odio a ese hombre.
 
 scene nails
-look kitchen 12.8 clear
+look kitchen 16.3 clear
 music calm
-picture kitchenday
-_: They eat the fish. It is the best one that anybody at this table has ever eaten. Nobody says so.
-= Se comen el pez. Es el mejor que ha probado nadie en esa mesa. No lo dice nadie.
-if mercer.gone
-sokolov, warm: It belonged to the fish. Now it belongs to all of us. An untidy case.
-= El pez era del pez. Ahora es de todos. Un caso complicado.
-else
-mercer, warm: So whose was it now, in the end?
-= Entonces, ¿al final de quién era?
-sokolov, warm: It belonged to the fish. Now the case is closed.
-= Era del pez. Ahora el caso está cerrado.
-end
-kessler: So. He sits out there on Vesper and paints. But a picture has to hang on something.
-= Bueno. Él está en Vesper y pinta. Pero un cuadro tiene que colgar de algo.
-picture nails
-_: On the wall hangs Noor's map, on three nails. Kessler pulls one out. The map hangs crooked.
-= En la pared está el mapa de Noor, con tres clavos. Kessler quita uno. El mapa queda torcido.
-kessler, hard: HORIZON has three masts. Those are the nails. Take one away, and you can still read it.
-= HORIZON tiene tres mástiles. Son los clavos. Si quitas uno, todavía se lee.
 picture cornerday
-_: She pulls out the second one.
-= Quita el segundo.
-kessler: You still can. If you hold your head like this.
-= Todavía se lee. Si pones la cabeza así.
-_: She pulls out the third one. The map falls into the sauce.
-= Quita el tercero. El mapa se cae en la salsa.
-kessler, warm: That was the good news. No nails, no false fighters.
-= Esa era la buena noticia. Sin clavos no hay cazas falsos.
+kessler: Imagine that this map is everything he shows you. It hangs on three nails: his three antennas.
+= Imaginad que este mapa es todo lo que os enseña. Cuelga de tres clavos: sus tres antenas.
+picture nails
+_: She pulls out the first nail, the second, the third. The map falls into the sauce.
+= Quita el primer clavo, el segundo y el tercero. El mapa se cae en la salsa.
+picture cornerday
+kessler, warm: The good news: no antennas, no false aircraft.
+= La buena noticia: sin antenas no hay aviones falsos.
+kessler, hard: The bad news: he can still switch everything off. For that we need the key.
+= La mala: aún puede apagarlo todo. Para eso hace falta la llave.
 noor, sad: That was my map.
 = Ese era mi mapa.
-kessler, hard: The bad news: he can still tip over the whole pot of paint. Then it's black. For that he doesn't need any nails.
-= La mala: aún puede volcar el bote entero de pintura. Entonces todo queda negro. Para eso no le hacen falta clavos.
-voss, hard: Where are they?
-= ¿Dónde están?
-noor: One in the hills behind us. One on the big island, behind Mercy. One on the small one. It says "weather station" on it.
-= Uno en las colinas, detrás de nosotros. Otro en la isla grande, detrás de la Misericordia. Y otro en la pequeña. Pone «estación meteorológica».
-cross, hard: They are the property of two governments, Elena. If you destroy one, that is treason.
-= Son propiedad de dos gobiernos, Elena. Si destruyes uno, es traición.
-sokolov: And if I destroy it?
-= ¿Y si lo destruyo yo?
-_: Cross thinks about it.
-= Cross se lo piensa.
+voss, hard: First the antennas, all three at the same moment. Then Vesper.
+= Primero las antenas, las tres a la vez. Luego, Vesper.
+cross, hard: They belong to both governments. If we destroy them, that is treason.
+= Son de los dos gobiernos. Si las destruimos nosotros, es traición.
+sokolov: And if I destroy them?
+= ¿Y si las destruyo yo?
 cross, warm: Then it is only war.
 = Entonces solo es guerra.
-sokolov, hard: I'll take the one in the hills.
-= Yo me quedo con el de las colinas.
-voss, hard: All three have to fall in the same moment. Six o'clock this evening. And we fly in mixed pairs. One of ours, one of theirs.
-= Los tres tienen que caer a la vez. A las seis de la tarde. Y volamos por parejas mixtas. Uno de los nuestros y uno de los suyos.
-vesna, wide: Why?
+voss: We fly in mixed pairs. One of ours and one of theirs.
+= Volamos por parejas mixtas. Uno de los nuestros y uno de los suyos.
+vesna: Why?
 = ¿Por qué?
 voss, warm: So that nobody shoots out of habit.
 = Para que nadie dispare por costumbre.
 choice
-ask: The big island is the worst of the three: two guns, a launcher, and whatever he sends. Who takes it?
-= La isla grande es la peor: dos cañones, un lanzador y lo que mande él. ¿Quién se la queda?
+ask: The antenna on the big island is the best guarded one. Who takes it?
+= La antena de la isla grande es la más vigilada. ¿Quién va?
 > "Me."
 = «Yo.»
-~ Then the guns are aiming at you, and at nobody else.
-= Entonces los cañones te apuntan a ti, y a nadie más.
+~ Then they will all be shooting at you.
+= Entonces te dispararán todos a ti.
 set worst.you = 1
 set trust.voss += 6
 set respect.sokolov += 4
-_: Nobody says anything. Ruth gives you a second helping of fish.
-= Nadie dice nada. Ruth te sirve más pescado.
+ruth: Then you get the biggest piece.
+= Pues para ti el trozo más grande.
 > "The General."
 = «El general.»
-~ He won't refuse. That is precisely the trouble.
-= No va a decir que no. Ese es justo el problema.
+~ He won't say no. That's just it.
+= No va a decir que no. Eso es lo malo.
 set worst.sokolov = 1
 sokolov, warm: I was about to suggest it.
 = Iba a proponerlo yo.
-> "The commander."
-= «La comandante.»
-~ She never says how it was. You have to look at the aircraft.
-= Nunca cuenta cómo le ha ido. Hay que mirar el avión.
+> "Voss."
+==
+~ She won't say how it was. One has to look at her aircraft.
+= No dirá cómo le ha ido. Hay que mirarle el avión.
 set worst.voss = 1
 voss: Agreed.
 = De acuerdo.
@@ -373,8 +261,8 @@ start 3200,-900,300 247 640
 map tall small base
 weapons free
 add vesna korshun beside you -40,150,16
-brief: Three masts, six o'clock sharp. Vesna flies with you. Don't get used to each other.
-= Tres mástiles, a las seis en punto. Vesna vuela contigo. Que no os coja cariño.
+brief: Three antennas have to fall at six o'clock exactly. One of them is yours. Vesna flies with you.
+= Tres antenas tienen que caer a las seis en punto. Una es tuya. Vesna vuela contigo.
 fly
 if worst.you
 goal: Fly to the big island
@@ -387,56 +275,56 @@ mark small
 end
 hint: Stay low. Vesna is on your right.
 = Vuela bajo. Tienes a Vesna a la derecha.
-vesna, warm: I have never had one of you on this side. My thumb is itching.
-= Nunca había llevado a uno de los vuestros a este lado. Me pica el pulgar.
-if slate.gone
-sokolov, sad: Your place on my left is empty. I have left it so.
-= El sitio a mi izquierda está vacío. Lo he dejado así.
+vesna, warm: I still have to get used to not shooting at you.
+= Todavía me tengo que acostumbrar a no dispararos.
+if iris.gone
+sokolov, sad: On my left there is an empty place. I have kept it free for your pilot.
+= A mi izquierda hay un sitio vacío. Lo he guardado para su piloto.
 noor, sad: Thank you, General.
 = Gracias, general.
 else
-slate, wide: He gives me numbers! Without being asked! "Eleven kilometres, four minutes, wind from the left!"
+iris, wide: He gives me numbers! Without being asked! "Eleven kilometres, four minutes, wind from the left."
 = ¡Me da números! ¡Sin pedírselos! «Once kilómetros, cuatro minutos, viento por la izquierda.»
-sokolov, warm: She would like two decimal places. I have waited thirty years for a pilot like that.
+sokolov, warm: She wants two decimal places. I have waited thirty years for such a pilot.
 = Quiere dos decimales. Llevo treinta años esperando a alguien así.
 end
 if mercer.gone
 vesna, sad: What was he like, the one with the fish?
 = ¿Cómo era, el del pez?
-noor, sad: Loud. I'd never have thought that you could miss that.
+noor, sad: Loud. I'd never have thought that one could miss that.
 = Ruidoso. Nunca pensé que eso se pudiera echar de menos.
 else
 vesna: Does he always talk like that?
-= ¿Siempre habla así?
+= ¿Siempre habla tanto?
 mercer, hard: I can hear you!
 = ¡Que te oigo!
 vesna, warm: I know.
 = Ya lo sé.
 end
 checkpoint
-sokolov, hard: Two minutes. Your watches, please.
-= Dos minutos. Los relojes, por favor.
+sokolov, hard: Two minutes.
+= Dos minutos.
 if worst.you
-goal: Bomb the mast on the big island
-= Bombardea el mástil de la isla grande
+goal: Bomb the antenna on the big island
+= Bombardea la antena de la isla grande
 task wrecked tall
 else
-goal: Bomb the mast on the small island
-= Bombardea el mástil de la isla pequeña
+goal: Bomb the antenna on the small island
+= Bombardea la antena de la isla pequeña
 task wrecked small
 end
-hint: Hold BOMB and let go when the ring is over the mast.
-= Mantén BOMBA y suelta cuando el anillo esté sobre el mástil.
+hint: Hold BOMB and let go when the ring is over the antenna.
+= Mantén BOMBA y suelta cuando el anillo esté sobre la antena.
 clock 120
 if worst.you
 enemies 2 wraith ahead tough 0.8
-vesna, hard: There they are. I take them. You take the mast.
-= Ahí están. Yo me ocupo de ellos. Tú, del mástil.
+vesna, hard: There they are. They're mine. You take the antenna.
+= Ahí están. Esos son míos. Tú, la antena.
 fight vesna
 else
 enemies 1 wraith ahead tough 0.8
-vesna, warm: One. That is almost an insult.
-= Uno. Casi es un insulto.
+vesna, warm: Only one? That's almost an insult.
+= ¿Solo uno? Casi es un insulto.
 fight vesna
 end
 wait done or time
@@ -455,119 +343,92 @@ if mast.down
 sokolov, hard: Six o'clock. To the second.
 = Las seis. En punto.
 else
-sokolov, hard: Two have fallen. Yours is still standing. He is awake now.
-= Han caído dos. El tuyo sigue en pie. Ahora ya está avisado.
+vesna, wide: Two are down. Ours is still standing!
+= Han caído dos. ¡La nuestra sigue en pie!
 enemies 2 wraith behind
 if worst.you
-goal: Bomb the mast on the big island
-= Bombardea el mástil de la isla grande
+goal: Bomb the antenna on the big island
+= Bombardea la antena de la isla grande
 else
-goal: Bomb the mast on the small island
-= Bombardea el mástil de la isla pequeña
+goal: Bomb the antenna on the small island
+= Bombardea la antena de la isla pequeña
 end
-hint: Hold BOMB and let go when the ring is over the mast.
-= Mantén BOMBA y suelta cuando el anillo esté sobre el mástil.
+hint: Hold BOMB and let go when the ring is over the antenna.
+= Mantén BOMBA y suelta cuando el anillo esté sobre la antena.
 wait done or 150
 if not mast.down
-fail: One nail is enough. The picture still hangs.
-= Con un clavo basta. El cuadro sigue colgado.
+fail: One antenna is enough for him. The false aircraft are still there.
+= Con una antena le basta. Los aviones falsos siguen ahí.
 end
 end
 forget
 checkpoint
 music hope
-noor, wide: My screen! It's empty! No. There you are.
-= ¡Mi pantalla! ¡Está vacía! No. Ahí estáis.
-noor, warm: Exactly as many as there are. I'd forgotten what that looks like.
-= Justo los que sois. Se me había olvidado cómo era.
+noor, wide: My screen is empty! No. There you are. Exactly as many as there really are.
+= ¡Mi pantalla está vacía! No. Ahí estáis. Justo los que sois de verdad.
 goal: Drive the last of them away
 = Ahuyenta a los últimos
 hint: Turn towards the red marks.
 = Vira hacia las marcas rojas.
 wait clear or 90
 music off
+if worst.you
+vesna, warm: What you did there was completely mad. I liked it.
+= Lo que has hecho es una locura. Me ha gustado.
+end
 if worst.sokolov
-sokolov, warm: I have a hole in my coat. And one in the notebook.
-= Tengo un agujero en el abrigo. Y otro en la libreta.
-sokolov, sad: It goes through eleven names. I shall have to write them again.
-= Atraviesa once nombres. Tendré que volver a escribirlos.
-set note.hole = 1
+sokolov, warm: I have a hole in my wing. It whistles.
+= Tengo un agujero en el ala. Silba.
+vesna, hard: That is not funny, General.
+= No tiene gracia, general.
 end
 if worst.voss
-if mercer.gone
-voss, hard: My left wing is burning. It is only a wing.
-= Se me quema el ala izquierda. No es más que un ala.
-else
-voss, wide: Match has been hit.
-= A Cerilla le han dado.
-mercer, hard: Only the hands! Five reasons why it doesn't hurt! One!
-= ¡Solo son las manos! ¡Cinco razones por las que no me duele! ¡Una!
-_: He doesn't get to two.
-= No llega a la segunda.
-set mercer.burnt = 1
-end
+voss: I've been hit. It's nothing.
+= Me han dado. No es nada.
+noor, sad: Can somebody look at her wing, please?
+= ¿Alguien le puede mirar el ala, por favor?
 end
 beside vesna you -40,150,16
-vesna, sad: Now I have got used to you. That is very bad.
-= Ya os he cogido cariño. Qué mala cosa.
+vesna, sad: Now I have got used to you. That's very bad.
+= Ahora ya me he acostumbrado a vosotros. Qué mala cosa.
 goal: Fly home
 = Vuelve a casa
-hint: No false fighter will ever come out of this sky again.
-= De este cielo ya no va a salir ningún caza falso.
+hint: From now on, whatever you see is really there.
+= Desde ahora, todo lo que veas existe de verdad.
 mark base
 wait 6
 fade out 2.5
 wait 3
 end
 
-scene sock
+scene dishes
 look kitchen 19.6 clear
 music calm
 where: The kitchen, that evening
 = La cocina, esa noche
 picture kitchen
-if mercer.burnt
-_: Mercer's hands are bandaged. Vesna cuts his bread into small pieces.
-= Mercer tiene las manos vendadas. Vesna le corta el pan a trocitos.
-vesna, hard: Not a word.
-= Ni una palabra.
-mercer, wide: I didn't say anything.
-= No he dicho nada.
-vesna, warm: You were thinking it.
-= Lo estabas pensando.
+if mercer.gone
+_: The General dries the plates. He has never done that before.
+= El general seca los platos. No lo había hecho nunca.
 else
-if not mercer.gone
-_: Mercer washes up, Vesna dries. They are arguing about where exactly the line between clean and dirty runs.
-= Mercer friega y Vesna seca. Discuten por dónde pasa exactamente la raya entre lo limpio y lo sucio.
+_: Mercer washes the dishes, Vesna dries them. They are arguing about where exactly the border between clean and dirty runs.
+= Mercer friega y Vesna seca. Discuten por dónde pasa exactamente la frontera entre lo limpio y lo sucio.
 end
-end
-if note.hole
-_: Sokolov is writing eleven names again. He writes slowly, as if each of them were watching him.
-= Sokolov vuelve a escribir once nombres. Despacio, como si cada uno lo estuviera mirando.
-end
-picture darned
-_: Ruth puts something down in front of the General. It is his sock. The sock is grey. The darn is blue.
-= Ruth le deja algo delante al general. Es su calcetín. El calcetín es gris. El zurcido es azul.
-ruth, sad: I only had blue.
-= Solo me quedaba hilo azul.
-_: He puts it on. He looks at his foot for quite a while.
-= Se lo pone. Se mira el pie un buen rato.
-sokolov, sad: Nobody has done that for me since 2031.
-= Nadie me hacía eso desde 2031.
+sokolov, sad: At home it is very quiet now. I had forgotten what this sounds like.
+= En mi casa ahora hay mucho silencio. Se me había olvidado cómo suena esto.
 look seven 19.7 clear
-_: Outside, Voss is standing at stand seven. Somebody has swept it again.
-= Fuera, Voss está junto a la plaza siete. Alguien la ha vuelto a barrer.
+music hope
+where: Stand seven
+= La plaza siete
 voss, hard: Tomorrow, before sunset. Vesper.
 = Mañana, antes de que se ponga el sol. Vesper.
 noor, sad: How many of you are flying?
 = ¿Cuántos vais a volar?
 voss, warm: Count us when we come home.
 = Cuéntanos cuando volvamos.
-report: Three masts fell. SPECTRE can no longer draw fighters that do not exist.
-= Han caído tres mástiles. SPECTRE ya no puede dibujar cazas que no existen.
-report: He can still make everything black. That can only be stopped with a key. Reave wears it round his neck.
-= Aún puede dejarlo todo a oscuras. Eso solo se para con una llave. Reave la lleva colgada del cuello.
-report: The lock is behind our washing machine.
-= La cerradura está detrás de nuestra lavadora.
-report [asked.reed]: Jonah Reed now knows that Voss asked for him eleven times.
-= Jonah Reed ya sabe que Voss pidió once veces volver a por él.
+report: The three antennas have fallen. Reave can't paint false aircraft any more.
+= Han caído las tres antenas. Reave ya no puede pintar aviones falsos.
+report: But he can still switch everything off. Only his key can stop that, and the lock is behind our washing machine.
+= Pero aún puede apagarlo todo. Eso solo se para con su llave, y la cerradura está detrás de nuestra lavadora.
+report [asked.jonah]: Jonah now knows that Voss asked eleven times to go back for him.
+= Jonah ya sabe que Voss pidió once veces volver a por él.

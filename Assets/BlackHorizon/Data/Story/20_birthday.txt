@@ -1,66 +1,69 @@
-// Somebody switches off the light. It is done politely, with a password.
+// A birthday in the dark. Somebody has switched off the whole coast, and has left a name.
 
 chapter birthday 2 4
-title: Happy Birthday, Everybody
-= Cumpleaños feliz
-when: 14 March 2034, nine in the evening
-= 14 de marzo de 2034, nueve de la noche
-sofar: On the line all the displays showed a missile that did not exist. Somebody is lying to both sides. Nobody knows who.
-= En la raya, todas las pantallas enseñaron un misil que no existía. Alguien miente a los dos bandos. Nadie sabe quién.
+title: Twenty-Four Candles
+= Veinticuatro velas
+when: 14 March 2034. 26 days left.
+= 14 de marzo de 2034. Quedan 26 días.
+sofar: Somebody imitates voices and paints false aircraft on the radars, so that the two countries shoot at each other.
+= Alguien imita voces y pinta aviones falsos en los radares para que los dos países se disparen.
 
 scene cake
 look kitchen 21 clear
 music calm
-where: The kitchen
-= La cocina
+where: The kitchen, nine in the evening
+= La cocina, nueve de la noche
 picture kitchen
-_: The cake has twenty-four candles and leans to the left. Noor made it. Nobody mentions the left.
-= La tarta tiene veinticuatro velas y se inclina a la izquierda. La ha hecho Noor. Nadie comenta lo de la izquierda.
-mercer, warm: From me. Open it.
-= De mi parte. Ábrelo.
-_: It is a torch. Slate switches it on. Nothing happens.
-= Es una linterna. Pizarra la enciende. No pasa nada.
-mercer, warm: Batteries are extra.
-= Las pilas van aparte.
-slate: Number five: read the box.
-= Número cinco: lee la caja.
-ruth, warm: Make a wish, girl. My coffee is getting cold.
-= Pide un deseo, niña, que se me enfría el café.
-mercer, warm: Something useful. A pay rise.
-= Algo útil. Un aumento.
-slate, warm: If you say it out loud, it doesn't count. Number six.
-= Si lo dices en voz alta, no se cumple. Número seis.
-_: She takes a deep breath.
-= Coge aire.
+_: Iris is twenty-four today. The cake leans to the left.
+= Iris cumple hoy veinticuatro años. La tarta se inclina hacia la izquierda.
+noor: I made it. Three eggs.
+= La he hecho yo. Con tres huevos.
+iris: And who has got a light?
+= ¿Y quién tiene fuego?
+picture matchbox
+_: Mercer takes out a box with one single match in it. Then he puts it away again.
+= Mercer saca una caja con una sola cerilla. Y la vuelve a guardar.
+mercer: Not this one. My mother gave it to me. "You'll know when," she said.
+= Esta no. Me la dio mi madre. «Ya sabrás cuándo», me dijo.
+iris: When what?
+= ¿Cuándo qué?
+mercer, warm: I was too embarrassed to ask.
+= Me dio vergüenza preguntárselo.
+set know.match = 1
+picture kitchen
+_: Ruth lights the candles at the stove. There is a knock at the door.
+= Ruth enciende las velas en el fogón. Llaman a la puerta.
+cross: Good evening. Am I disturbing you?
+= Buenas noches. ¿Molesto?
+ruth, hard: Always. Here, have a plate.
+= Siempre. Toma, un plato.
+iris, warm: Quiet, please. I'm making a wish.
+= Silencio, por favor. Voy a pedir un deseo.
 music off
 sound dark
 picture cake
-_: And the light goes out. All of it. The lamp, the fridge, the runway, the whole town.
-= Y se va la luz. Toda. La lámpara, la nevera, la pista, el pueblo entero.
-_: Twenty-four candles are left.
-= Quedan veinticuatro velas.
-voss, hard (very quietly | en voz muy baja): Slate. Don't blow them out.
-= Pizarra. No las soples.
+_: And the light goes out. In the kitchen, on the runway, in the whole town.
+= Y se va la luz. En la cocina, en la pista, en el pueblo entero.
+iris, wide (quietly | en voz baja): I haven't even blown yet.
+= Pero si no he soplado.
+ruth: Mercer. Your match. Now?
+= Mercer. La cerilla. ¿Ahora?
+mercer: No. Not now, either.
+= No. Ahora tampoco.
 
-scene engines
+scene stairs
 look towerfar 21.1 clear dark
 music dark
-where: The stairs of the tower
-= La escalera de la torre
-noor, wide: No radar, no telephone, no radio beyond the hill. I've got a candle and a pencil.
-= Sin radar, sin teléfono y sin radio más allá de la colina. Tengo una vela y un lápiz.
-mercer, wide: Then how do we know if somebody is coming?
-= ¿Y cómo sabemos si viene alguien?
-noor, hard: By being quiet, Match.
-= Callándonos, Cerilla.
-_: They are quiet. Far out over the sea something is humming, like a wasp in a glass. Like many wasps.
-= Se callan. Lejos, sobre el mar, algo zumba, como una avispa en un vaso. Como muchas avispas.
-voss, hard: Can we take off?
-= ¿Podemos despegar?
-ruth, hard: I walked down the runway with a candle. There's nothing on it. Go.
-= He recorrido la pista con una vela. No hay nada encima. Salid.
-slate, sad: And land?
-= ¿Y aterrizar?
+where: Outside, in the dark
+= Fuera, a oscuras
+noor, wide: No radar. No telephone. No lights on the runway.
+= Sin radar. Sin teléfono. Sin luces en la pista.
+_: Out over the sea something is humming, like a wasp in a glass. Like a lot of wasps.
+= Sobre el mar se oye un zumbido, como una avispa en un vaso. Como muchas avispas.
+voss, hard: Drones. Everybody up!
+= Drones. ¡Todos arriba!
+iris, sad: And then? How do we land?
+= ¿Y luego? ¿Cómo aterrizamos?
 _: Nobody answers her.
 = Nadie le contesta.
 
@@ -72,38 +75,38 @@ map by town base
 weapons free
 add voss kestrel at -300,40,30 270 0
 add mercer kestrel at -420,-20,30 270 0
-add slate kestrel at 1560,30,30 270 0
-brief: It is dark, and small aircraft without lights are coming in from the sea. They know where they want to go.
-= Está oscuro, y del mar vienen aviones pequeños sin luces. Saben muy bien adónde van.
+add iris kestrel at 1560,30,30 270 0
+brief: The whole coast is dark, and drones are coming in from the sea. Take off and stop them.
+= Toda la costa está a oscuras y del mar vienen drones. Despega y páralos.
 fly
 goal: Take off in the dark
 = Despega a oscuras
-hint: Throttle up. There is nothing in the way. Ruth has looked.
-= Dale potencia. No hay nada en medio. Ruth lo ha mirado.
+hint: Throttle up. Ruth has looked: there is nothing on the runway.
+= Dale potencia. Ruth lo ha mirado: en la pista no hay nada.
 route voss 700 -9000,-1500,500 -14000,-2500,600
 route mercer 700 -9000,-1700,500 -14000,-2700,600
 task airborne
 wait done
-beside slate you -160,190,60
-voss, hard: Match and I take the ones furthest out. The rest is yours.
-= Cerilla y yo vamos a por los de más lejos. El resto es vuestro.
-slate, hard: I see six. Three for the fuel tanks. Three for the town.
-= Veo seis. Tres van a los depósitos. Tres, al pueblo.
-slate, sad: There are two of us, and I can't see my own hands.
-= Somos dos, y yo no me veo ni las manos.
+beside iris you -160,190,60
+voss, hard: Mercer and I take the ones furthest out. The rest is yours.
+= Mercer y yo vamos a por los de más lejos. El resto es vuestro.
+iris, hard: I see six. Three are heading for our fuel. Three for the town.
+= Veo seis. Tres van a por nuestro combustible. Tres, al pueblo.
+iris, sad: We can't be in both places.
+= No podemos estar en los dos sitios.
 choice 16
 ask: Where do you go?
 = ¿Adónde vas tú?
-> To the houses.
-= A las casas.
-~ People live there. If the fuel burns, half of the squadron stays on the ground.
-= Ahí vive gente. Si arde el combustible, medio escuadrón se queda en tierra.
+> To the town.
+= Al pueblo.
+~ People live there. But without fuel we can't take off any more.
+= Ahí vive gente. Pero sin combustible no podremos despegar.
 set houses.chosen = 1
-set trust.slate += 4
+set trust.iris += 4
 > To the fuel.
-= A los depósitos.
-~ Without it nobody flies any more. The town has to be lucky.
-= Sin eso no vuela nadie. El pueblo tendrá que tener suerte.
+= Al combustible.
+~ Without it nobody flies. The town has only Iris.
+= Sin él no vuela nadie. Al pueblo solo le queda Iris.
 end
 if houses.chosen
 goal: Protect the town
@@ -118,13 +121,13 @@ hint: Turn towards the red marks.
 = Vira hacia las marcas rojas.
 drones 3 from -10500,2600,340 to -815,495,30 300
 end
-route slate 640 -4000,3500,500 -6000,5000,500
-slate, sad: Then I'll take the others. In the dark. It's my birthday.
-= Pues yo voy a por los otros. A oscuras. Es mi cumpleaños.
+route iris 640 -4000,3500,500 -6000,5000,500
+iris, sad: Then I'll take the others. In the dark. On my birthday.
+= Pues yo voy a por los otros. A oscuras. El día de mi cumpleaños.
 on leaks 3
 if houses.chosen
-fail: The street by the harbour is burning.
-= Está ardiendo la calle del puerto.
+fail: The drones have reached the town.
+= Los drones han llegado al pueblo.
 else
 fail: The tanks are burning. Nobody will take off from Calder any more.
 = Arden los depósitos. De Calder ya no va a despegar nadie.
@@ -140,11 +143,11 @@ boom -815,495,36 4
 wait 0.25
 boom -830,508,36 3.4
 burn -818,498,34 4 500
-_: Behind the runway a second evening rises. That was the fuel.
-= Detrás de la pista se levanta un segundo atardecer. Eran los depósitos.
+ruth, sad: There goes our fuel.
+= Adiós a nuestro combustible.
 look back
-slate, sad: One got through. I'm sorry. I only got two.
-= Se me ha escapado uno. Lo siento. Solo le he dado a dos.
+iris, sad: One got past me. I'm sorry.
+= Se me ha escapado uno. Lo siento.
 drones 3 from 3200,13500,420 to town 300
 else
 set houses.hit = 1
@@ -152,199 +155,191 @@ look roof
 wait 0.7
 boom 2877,4262,113 1.6
 burn 2877,4262,113 1.3 500
-_: In the town a roof is burning. From up here it looks like a candle.
-= En el pueblo arde un tejado. Desde aquí parece una vela.
+ruth, sad (quietly | en voz baja): That roof. That's my house.
+= Ese tejado. Es mi casa.
 look back
-slate, sad: One got through. I'm sorry. I only got two.
-= Se me ha escapado uno. Lo siento. Solo le he dado a dos.
+iris, sad: One got past me. I'm sorry, Ruth.
+= Se me ha escapado uno. Lo siento, Ruth.
 drones 3 from -8200,-6400,420 to -815,495,30 300
 end
-voss, hard: Three more. {you.call}, they're yours. Quickly.
-= Tres más. {you.call}, son tuyos. Deprisa.
+voss, hard: Three more! {you.call}, hurry!
+= ¡Tres más! ¡{you.call}, deprisa!
 wait clear or 130
-beside slate you -160,190,60
+beside iris you -160,190,60
 beside voss you -320,-260,120
 beside mercer you -420,-330,140
 checkpoint
 goal: Fly back to the base
 = Vuelve a la base
-hint: Without lamps the arrow is all there is.
-= Sin luces, la flecha es lo único que hay.
+hint: The arrow shows you the way.
+= La flecha te dice por dónde.
 mark base
-voss: That was all of them. Everybody home.
+voss: That was all of them. Home.
 = Eran todos. A casa.
-mercer, wide: What home? I can't see any home.
-= ¿Qué casa? Yo no veo ninguna casa.
+mercer, wide: What home? I can't see a thing!
+= ¿Qué casa? ¡Yo no veo nada!
 noor: I have twenty-four candles.
-= Tengo veinticuatro velas.
-ruth, warm: I've got something better. Wait.
-= Yo tengo algo mejor. Esperad.
+= Yo tengo veinticuatro velas.
+ruth, warm: I've got something better.
+= Yo tengo algo mejor.
 wait near base 5200 or 70
 wait 1
 lamps on Cars
 music hope
-ruth, warm: The baker. Both teachers. The undertaker. He says that he's not superstitious.
-= El panadero. Las dos maestras. El de la funeraria. Dice que no es supersticioso.
-_: Two rows of headlights. Half of the town has parked beside the runway.
-= Dos filas de faros. Medio pueblo ha aparcado junto a la pista.
+ruth, warm: The baker, both teachers and the undertaker. They have all come by car.
+= El panadero, las dos maestras y el de la funeraria. Han venido todos en coche.
 checkpoint
-slate, sad: I can't. {you.call}, I can't do it. It's a black hole with cars.
-= No puedo. {you.call}, no puedo. Es un agujero negro con coches.
+iris, sad: I can't do it. That isn't a runway. It's a black hole with cars.
+= No puedo. Eso no es una pista. Es un agujero negro con coches.
 choice 20
-ask: Slate has to land first. She has fuel for one attempt.
-= Pizarra aterriza la primera. Le queda combustible para un intento.
-> [know.numbers] Give her numbers.
+ask: Iris lands first. She has fuel for one single attempt.
+= Iris aterriza primero. Solo le queda combustible para un intento.
+> Give her numbers.
 = Darle números.
-~ She told you once what helps her.
-= Una vez te dijo lo que la ayuda.
-set slate.numbers = 1
-> "You'll be fine."
+~ She told you that they help her.
+= Te dijo que eso la ayuda.
+set iris.numbers = 1
+> "Everything will be fine."
 = «Todo irá bien.»
-~ What people say.
-= Lo que se dice siempre.
+~ That's what people say.
+= Es lo que se dice siempre.
 > Let Voss talk to her.
 = Que hable Voss con ella.
-~ Voss has done it before. It will be all right, and it will not be yours.
-= Voss ya lo ha hecho otras veces. Saldrá bien, y no habrás sido tú.
-set slate.voss = 1
+~ Voss knows how it's done.
+= Voss sabe hacerlo.
+set iris.voss = 1
 end
 goal: Stay near the runway
 = Quédate cerca de la pista
-hint: Fly around it until Slate is down.
-= Vuela alrededor hasta que Pizarra esté en tierra.
-add slate kestrel at -4700,30,214 90 260
-land slate
-if slate.numbers
-you: Two hundred metres high. Three kilometres. That is all right.
-= Doscientos metros de altura. Tres kilómetros. Está bien.
-slate, sad: Two hundred. Three. Go on.
+hint: Fly around it until Iris is down.
+= Vuela alrededor hasta que Iris esté en tierra.
+add iris kestrel at -4700,30,214 90 260
+land iris
+if iris.numbers
+you: Two hundred metres high. Three kilometres to go.
+= Doscientos metros de altura. Te faltan tres kilómetros.
+iris, sad: Two hundred. Three. Go on.
 = Doscientos. Tres. Sigue.
 wait 4
 you: A hundred and twenty. Two kilometres. A little to the left.
 = Ciento veinte. Dos kilómetros. Un poco a la izquierda.
-slate: Go on.
+iris: Go on.
 = Sigue.
 wait 5
-you: Sixty. The baker is waving. Thirty. Ten.
+you: Sixty. The baker is waving at you. Thirty. Ten.
 = Sesenta. El panadero te saluda. Treinta. Diez.
 wait 5
-slate, wide: Zero. Zero! Zero is the best number there is!
-= Cero. ¡Cero! ¡El cero es el mejor número que hay!
-set trust.slate += 15
-changed: You brought Slate down with numbers. She wrote yours on the list.
-= Bajaste a Pizarra con números. El tuyo está apuntado en su lista.
+iris, wide: Zero. Zero! That's the best number there is!
+= Cero. ¡Cero! ¡Es el mejor número que hay!
+set trust.iris += 15
+changed: You brought Iris down with numbers.
+= Bajaste a Iris con números.
 else
-if slate.voss
-voss: Slate. What colour is the car on the left?
-= Pizarra. ¿De qué color es el coche de la izquierda?
-slate, wide: What? Red. I think it's red.
-= ¿Qué? Rojo. Creo que es rojo.
+if iris.voss
+voss: Iris. What colour is the first car on the left?
+= Iris. ¿De qué color es el primer coche de la izquierda?
+iris, wide: What? Red.
+= ¿Qué? Rojo.
 voss: And the one behind it?
 = ¿Y el de detrás?
 wait 9
-slate, wide: White. It's got a dent. I'm down. I'm on the ground!
-= Blanco. Tiene un golpe. Estoy abajo. ¡Estoy en tierra!
+iris, wide: White. With a dent. I'm down. I'm down!
+= Blanco. Con un golpe. Estoy en tierra. ¡Estoy en tierra!
 voss, warm: So you are.
 = Pues sí.
 set trust.voss += 3
 else
-slate, sad: I'll be fine. I'll be fine. I'll be fine.
-= Todo irá bien. Todo irá bien. Todo irá bien.
+iris, sad: Everything will be fine. Everything will be fine.
+= Todo irá bien. Todo irá bien.
 wait 14
-_: She comes down hard, loses a wheel and slides past eleven cars. She stops in front of the twelfth.
-= Baja de golpe, pierde una rueda y pasa patinando junto a once coches. Se para delante del doce.
-slate, sad: Number fifteen: it wasn't fine.
-= Número quince: no ha ido bien.
-set trust.slate -= 10
-changed: You told Slate that she would be fine. She broke a wheel and two fingers.
-= Le dijiste a Pizarra que todo iría bien. Rompió una rueda y dos dedos.
+_: She comes down hard and loses a wheel. She stops in front of the twelfth car.
+= Cae de golpe y pierde una rueda. Se para delante del coche número doce.
+iris, hard: Never say that to me again.
+= No me lo vuelvas a decir en la vida.
+set trust.iris -= 10
+changed: You told Iris that everything would be fine. She broke a wheel and two fingers.
+= Le dijiste a Iris que todo iría bien. Se rompió una rueda y dos dedos.
 end
 end
 land voss
+land mercer
 goal: Land between the headlights
 = Aterriza entre los coches
 hint: Fly to the ring and tap GEAR. Then let go of the joystick.
 = Ve hacia el anillo y toca TREN. Luego suelta el joystick.
 task landed
 wait done
-noor, warm: Four. Everybody's home. I'll put it on paper.
-= Cuatro. Ya estáis todos en casa. Lo apunto en papel.
-wait 2
+fade out 1.6
+wait 1.8
+noor, warm: Four of four. Everybody's home.
+= Cuatro de cuatro. Todos en casa.
+wait 1
 end
 
 scene page
 look tower 23.5 clear dark
 music dark
-where: The tower. One candle
-= La torre. Una vela
+where: The tower, by candlelight
+= La torre, a la luz de una vela
 picture printer
-noor, hard: It wasn't a short circuit. My old printer writes down everything that is typed here. Look.
-= No ha sido un cortocircuito. Mi impresora vieja apunta todo lo que se teclea aquí. Mira.
-_: "21:04. Switch off Calder? Yes. Are you sure? Yes, please."
-= «21:04. ¿Apagar Calder? Sí. ¿Seguro? Sí, por favor.»
-noor: Yes, please. Who says please?
-= Sí, por favor. ¿Quién dice por favor?
-_: Below it stands the name of whoever did it. The name is Cross, A.
-= Debajo pone el nombre de quien lo ha hecho. El nombre es Cross, A.
-noor: At 21:04 he was standing beside me with a plate of cake.
-= A las 21:04 lo tenía al lado, con un plato de tarta.
+noor, hard: This wasn't a power cut. My old printer writes down every order. Look.
+= No ha sido un apagón. Mi impresora vieja apunta todas las órdenes. Mira.
+_: "21:04. Switch off Calder? Yes. Password: A. Cross."
+= «21:04. ¿Apagar Calder? Sí. Contraseña: A. Cross.»
+noor: At 21:04 Cross was standing beside me with a plate of cake.
+= A las 21:04, Cross estaba a mi lado con un plato de tarta.
+noor, sad: And there is an older page. "3 March, 17:38. Switch off the four lighthouses? Yes."
+= Y hay una hoja más antigua. «3 de marzo, 17:38. ¿Apagar los cuatro faros? Sí.»
+noor, hard: That was the minute when my father disappeared. Whoever has this password has my father.
+= Fue el minuto en que desapareció mi padre. Quien tiene esta contraseña tiene a mi padre.
 picture towercandle
 _: There is a knock at the door. He always knocks.
 = Llaman a la puerta. Él siempre llama.
-cross: Good evening. I believe that a printer has printed something.
-= Buenas noches. Creo que una impresora ha impreso algo.
+cross: I hear that a printer has printed something with my name on it.
+= Me dicen que una impresora ha impreso algo con mi nombre.
+noor, hard: What are you hiding from us?
+= ¿Qué nos está ocultando?
+cross: Three things.
+= Tres cosas.
+noor, hard: Which?
+= ¿Cuáles?
+cross: If I told you, there would be two.
+= Si se lo digo, serían dos.
 choice
-ask: He holds out his hand.
-= Extiende la mano.
+ask: He holds out his hand for the page.
+= Extiende la mano para que le des la hoja.
 > Give him the page.
 = Darle la hoja.
-~ He will trust you. There is no second one.
-= Se fiará de ti. No hay otra.
+~ He will trust you more. There is no second one.
+= Se fiará más de ti. No hay otra copia.
 set trust.cross += 12
-_: He reads his own name. For the first time he has no sentence ready.
-= Lee su propio nombre. Por primera vez no tiene una frase preparada.
-cross, sad: Thank you. I'll take that.
-= Gracias. Esto me lo quedo yo.
-changed: You gave Cross the page with his name on it.
-= Le diste a Cross la hoja con su nombre.
+_: He reads his own name, twice.
+= Lee su propio nombre. Dos veces.
+cross, sad: Thank you. It wasn't me. I hope that you believe me.
+= Gracias. No he sido yo. Espero que me crea.
+changed: You gave Cross the page with his password on it.
+= Le diste a Cross la hoja con su contraseña.
 > Give him the recipe of the cake.
 = Darle la receta de la tarta.
-~ The page stays with Noor. He is no fool.
-= La hoja se la queda Noor. Él no es tonto.
+~ You keep the page. But he is no fool.
+= La hoja te la quedas tú. Pero él no es tonto.
 set trust.cross -= 6
 set trust.voss += 4
-cross, wide: Three eggs.
-= Tres huevos.
-_: He reads it to the end, folds it and puts it into his coat.
+cross: "Three eggs."
+= «Tres huevos.»
+_: He reads it to the end, folds it up and puts it into his coat.
 = La lee hasta el final, la dobla y se la guarda en el abrigo.
-cross, warm: I see. Four would have been better. Then it doesn't lean.
-= Ya veo. Con cuatro no se habría inclinado.
+cross, warm: With four it would have stood up straight.
+= Con cuatro no se habría inclinado.
 learn log
-changed: You gave Cross a recipe. He took it as if it had been the truth.
-= Le diste a Cross una receta. La aceptó como si fuera la verdad.
+changed: You gave Cross the recipe of a cake. You still have the page.
+= Le diste a Cross la receta de una tarta. La hoja la tienes tú.
 end
-
-scene morning
-look windows 6.2 clear
-music calm
-where: The kitchen, at dawn
-= La cocina, al amanecer
-picture kitchendawn
-_: The electricity comes back at five, without a word, like somebody who has stayed out too long.
-= La luz vuelve a las cinco, sin decir nada, como quien ha llegado demasiado tarde a casa.
-ruth, sad [houses.hit]: My house has no roof. I'll sleep in the hangar. It's nearer anyway.
-= Mi casa no tiene tejado. Dormiré en el hangar. Total, me pilla más cerca.
-ruth, hard [fuel.hit]: Two tanks gone. I've got fuel for three aircraft, and for four if somebody pedals.
-= Dos depósitos menos. Tengo combustible para tres aviones. Para cuatro, si alguno pedalea.
-_: The candles have burned down by themselves. Slate looks at the cake.
-= Las velas se han apagado solas. Pizarra mira la tarta.
-mercer, warm: And? What did you wish for?
-= ¿Y? ¿Qué pediste?
-slate: Number six.
-= Número seis.
-report: Somebody switched off the coast with a password. It is Cross's, and he had cake in his hands.
-= Alguien apagó la costa con una contraseña. Es la de Cross, y él tenía tarta en las manos.
-report [houses.hit]: The tanks are whole. In the town a street burned, and Ruth's house with it.
-= Los depósitos están enteros. En el pueblo ardió una calle, y la casa de Ruth con ella.
-report [fuel.hit]: The town is whole. Two fuel tanks burned.
-= El pueblo está entero. Ardieron dos depósitos de combustible.
+report: Somebody has Cross's password, and can switch off our light with it.
+= Alguien tiene la contraseña de Cross, y con ella puede apagarnos la luz.
+report: The same password put out the lighthouses, in the minute when the 117 disappeared.
+= Con la misma contraseña apagaron los faros, en el minuto en que desapareció el 117.
+report [houses.hit]: Ruth has lost her house.
+= Ruth se ha quedado sin casa.
+report [fuel.hit]: Half of our fuel has burned.
+= Ha ardido la mitad de nuestro combustible.

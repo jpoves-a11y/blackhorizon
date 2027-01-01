@@ -220,16 +220,16 @@ namespace BlackHorizon.Tests
             Assert.That(dark, Is.GreaterThanOrEqualTo(3), "the evening of the birthday and the morning of the lamps");
         }
 
-        /// <summary>They go out on the first evening, and nobody has been up there since. So no flight may begin with one of them burning.</summary>
+        /// <summary>They go out on the first evening, and nobody has been up there since. So no flight may begin with one of them burning before the last night.</summary>
         [Test]
         public void The_lighthouses_stay_dark_until_somebody_brings_bulbs()
         {
-            string[] before = { "lamps/round", "behind/zhelan" }, all = { "Tom", "Widow", "Drunk", "Mercy" };
+            string[] lit = { "lamps/round", "behind/zhelan", "lights/window" }, all = { "Tom", "Widow", "Drunk", "Mercy" };
             foreach (Step flight in Play.Steps.Where(s => s.Kind == StepKind.Flight))
             {
                 IEnumerable<Step> first = Play.Steps.SkipWhile(s => s != flight).Skip(1).TakeWhile(s => s.Kind != StepKind.Do || s.Words[0] != "fly");
                 bool dark = first.Any(s => s.Kind == StepKind.Do && s.Words[0] == "lamps" && s.Words[1] == "off" && (s.Words[2] == "all" || all.All(s.Words.Contains)));
-                Assert.That(dark, Is.EqualTo(!before.Contains(flight.Label)), flight.Label);
+                Assert.That(dark, Is.EqualTo(!lit.Contains(flight.Label)), flight.Label);
             }
         }
 
@@ -315,7 +315,7 @@ namespace BlackHorizon.Tests
         public void Every_flight_can_be_flown_to_its_end(string flight)
         {
             FlightSession session = Session();
-            var facts = new Facts { ["you.call"] = 1, ["trust.mercer"] = 10, ["trust.slate"] = 12, ["trust.voss"] = 12, ["slate.dark"] = 1, ["reed.knows"] = 1 };
+            var facts = new Facts { ["you.call"] = 1, ["trust.mercer"] = 10, ["trust.iris"] = 12, ["trust.voss"] = 12, ["iris.dark"] = 1, ["jonah.knows"] = 1 };
             var bot = new StoryPilot(session);
             Mission mission = session.Story;
             mission.Prepare(new Storyteller(Play, facts), Play.Steps[Play.Labels[flight]]);
@@ -340,7 +340,7 @@ namespace BlackHorizon.Tests
         /// <summary>What can go wrong in a flight so that people still talk about it afterwards.</summary>
         private static readonly Dictionary<string, string> Mishaps = new Dictionary<string, string>
         {
-            { "nobody/beacon", "pike.lost" }, { "birthday/candles", "houses.hit" }, { "third/race", "race.lost" }, { "night/dark", "slate.gone" },
+            { "nobody/beacon", "pike.lost" }, { "birthday/candles", "houses.hit" }, { "third/race", "race.lost" }, { "night/dark", "iris.gone" },
         };
 
         /// <summary>Goes through the whole story without flying, and looks at every page on the way.</summary>
@@ -413,13 +413,13 @@ namespace BlackHorizon.Tests
             }
         }
 
-        /// <summary>Somebody who has no opinion at all, sixty times. Together they have to see every line that is written.</summary>
+        /// <summary>Somebody who has no opinion at all, two hundred times. Together they have to see every line that is written.</summary>
         [Test]
         public void Every_way_through_the_story_comes_to_an_end()
         {
             var endings = new Dictionary<string, int>();
             var shown = new HashSet<string>();
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 200; seed++)
             {
                 var dice = new Random(seed);
                 string ending = Walk(page =>
@@ -461,19 +461,18 @@ namespace BlackHorizon.Tests
         [Test]
         public void Whoever_looks_and_asks_and_brings_everybody_home_can_share_the_key()
         {
-            Assert.That(Decide("The enemy's boat, on the open channel.", "Fly in front of him.", "Give him the recipe of the cake.", "Stay with Brandt.",
-                "Straight on. Through the power line.", "CIVITAS. The white transport.", "\"Is there a Brandt in your book?\"", "Send him our tape.", "Go and look.",
-                "\"Take them. Through the front door.\"", "\"The General.\"", "Put it in Kessler's pocket.", "Take your thumb off the trigger.",
-                "Unscrew the key."), Is.EqualTo("common"));
+            Assert.That(Decide("The enemy's boat.", "Fly in front of him.", "Give him the recipe of the cake.", "Stay with Brandt.", "Stay low. Through the power line.",
+                "The white transport.", "\"I am sorry.\"", "Send him our recording.", "Go and look.", "\"I'm afraid, too. Stay.\"", "\"Take the proofs, Mr Cross.\"",
+                "Take your finger off the trigger.", "Share the key."), Is.EqualTo("common"));
         }
 
         [Test]
         public void The_same_fire_is_another_ending_with_and_without_proof()
         {
-            Assert.That(Decide("Give him the recipe of the cake.", "Straight on. Through the power line.", "CIVITAS. The white transport.", "Send him our tape.",
-                "\"Take them. Through the front door.\"", "Burn the box."), Is.EqualTo("open"));
-            Assert.That(Decide("Nobody. We wait for our own.", "Give him the page.", "Climb over it.", "Cross. The room without windows.", "Keep it.",
-                "\"Enjoy your coffee.\"", "Burn the box."), Is.EqualTo("dark"));
+            Assert.That(Decide("Give him the recipe of the cake.", "Stay low. Through the power line.", "The white transport.", "Send him our recording.",
+                "\"Take the proofs, Mr Cross.\"", "Burn the key."), Is.EqualTo("open"));
+            Assert.That(Decide("Our helicopter.", "Give him the page.", "Climb over it.", "Cross.", "Keep it.", "\"Enjoy your coffee.\"", "Burn the key."),
+                Is.EqualTo("dark"));
             Assert.That(Decide("\"Take it, Mr Cross.\""), Is.EqualTo("somebody"));
         }
     }

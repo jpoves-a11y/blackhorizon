@@ -253,7 +253,7 @@ end
             Assert.That(_session.Weather.Wetness, Is.GreaterThan(0.5));
 
             page = Next();
-            Assert.That((page.text, page.mood, page.name), Is.EqualTo(("Moth?", "yawning", "Ada Lum")));
+            Assert.That((page.text, page.mood, page.name), Is.EqualTo(("Moth?", "yawning", "Lamp")), "whoever speaks goes by the short name");
             page = Next();
             Assert.That(page.kind, Is.EqualTo((int)PageKind.Choice));
             Assert.That(page.answers.Select(a => a.text), Is.EqualTo(new[] { "Two.", "Moth." }));
@@ -268,7 +268,7 @@ end
             Assert.That((page.start.name, page.start.east, page.start.north, page.route), Is.EqualTo(("You", 0.0, -9000.0, true)));
             Assert.That(page.marks.Select(m => (m.name, m.east, m.north)), Is.EqualTo(new[] { ("", 4000.0, -7000.0), ("The tower", 2000.0, -8000.0) }), "a place without a name is a bend on the way");
             page = Next();
-            Assert.That((page.name, page.text, page.last), Is.EqualTo(("Ada Lum", "Far.", false)), "whatever is said before \"fly\" belongs to the briefing");
+            Assert.That((page.name, page.text, page.last), Is.EqualTo(("Lamp", "Far.", false)), "whatever is said before \"fly\" belongs to the briefing");
             page = Next();
             Assert.That((page.name, page.text, page.last), Is.EqualTo(("", "Now.", true)));
             Assert.That(Next().kind, Is.EqualTo((int)PageKind.Flight));

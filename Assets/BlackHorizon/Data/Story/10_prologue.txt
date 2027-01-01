@@ -1,71 +1,32 @@
-// The middle of it all, before anybody knows what it is the middle of.
+// What the whole story is about, before it begins: a recording that everybody believes.
 
 chapter prologue 0 0
-title: Everybody Saw the Missile
-= Todos vieron el misil
-when: 12 March 2034, 17:52
-= 12 de marzo de 2034, 17:52
-sofar: Nobody fired it.
-= No lo disparó nadie.
+title: The Recording
+= La grabación
+when: 3 March 2034, 17:38
+= 3 de marzo de 2034, 17:38
+sofar: A relief aircraft has disappeared with fourteen people on board.
+= Ha desaparecido un avión de ayuda con catorce personas a bordo.
 
-flight standoff
-sky 17.86 clear
-lamps off Tom Widow Drunk Mercy
-start -24380,-9000,1150 0 610
-map by line
-weapons locked
-display on
-add voss kestrel beside you 190,-42,14
-add mercer kestrel beside you 125,72,4
-add vesna korshun beside you 250,-160,20
-add sokolov korshun beside you 430,-190,52
-goal: Fly straight ahead
-= Vuela recto
-hint: One thumb on the joystick is enough. Let go, and you keep your course.
-= Basta un pulgar en el joystick. Si lo sueltas, mantienes el rumbo.
-fly
-where: The Asteria Sea. 12 March 2034, 17:52.
-= Mar de Asteria. 12 de marzo de 2034, 17:52.
-mercer: Say a fish swims over this line. From them to us.
-= Un pez cruza esta raya. De su lado al nuestro.
-mercer, warm: Whose fish is it?
-= ¿De quién es el pez?
-meet mercer
-voss, hard: Match.
-= Cerilla.
-mercer, warm: It's a legal question, Keeper.
-= Es una pregunta jurídica, Farera.
-vesna, hard: It is ours. It was born here.
-= Es nuestro. Nació aquí.
-mercer, wide: She talks! And it's a grown fish. It made a decision.
-= ¡Si habla! Y es un pez adulto. Ha tomado una decisión.
-vesna: It is a fish. It has not emigrated.
-= Es un pez. No ha emigrado.
-voss, hard: Match. Two enemy fighters, forty metres. And you are discussing seafood.
-= Cerilla. Dos cazas enemigos a cuarenta metros. Y tú hablando de pescado.
-meet voss
-mercer, warm: I'm calm. I always talk this fast.
-= Estoy tranquilo. Yo hablo siempre así de deprisa.
-sokolov: Captain. The fish belongs to the fish.
-= Capitana. El pez es del pez.
-mercer, wide: Who was that?
-= ¿Ese quién es?
-voss, hard: Their general.
-= Su general.
-mercer, warm: Damn. I like him.
-= Vaya. Me cae bien.
-alarm 30
-vesna, wide: Missile! Missile!
-= ¡Misil! ¡Misil!
-mercer, wide: It's theirs! It's coming straight at us!
-= ¡Es suyo! ¡Viene derecho!
-vesna, wide: They fired! They fired!
-= ¡Han disparado! ¡Han disparado!
-voss, hard (very quietly | en voz muy baja): Nobody fires. I said nobo—
-= Que no dispare nadie. He dicho que na—
-cut
-end
-watch thumb
+scene radar
+look sea 17.6 clear
+music dark
+where: A radar screen
+= Una pantalla de radar
+picture radarwhite
+_: This dot is a relief aircraft. There are fourteen people on board.
+= Este punto es un avión de ayuda. Dentro van catorce personas.
+picture radarpair
+_: These two are fighters.
+= Estos dos son cazas.
+watch radargone
+_: The country next door says that they shot it down. This recording is its proof.
+= El país vecino dice que lo han derribado ellos. Esta grabación es su prueba.
+picture radarleft
+_: The fighter on the left is you.
+= El caza de la izquierda eres tú.
+_: And you haven't shot at anybody.
+= Y tú no has disparado a nadie.
 title
-card: Nine days earlier
-= Nueve días antes
+card: A few hours earlier
+= Unas horas antes

@@ -512,7 +512,7 @@ def slosh(t, period):
 @film(4)
 def jam(s):
     """The jar, laid out like a body. Slate points at Mercer, Mercer points at Slate."""
-    ruth, slate, mercer = (s.who(n) for n in ("ruth", "slate", "mercer"))
+    ruth, iris, mercer = (s.who(n) for n in ("ruth", "iris", "mercer"))
     sets.kitchen("noon", photos=photos(), chairs=(), lamp=False, far=1.09)
     y0 = -.46
     sets.put("cloth", sets.box((.42, .20, .004), (0, y0, .754), rotation(z=2)), "#f1ede0", "cloth", False)
@@ -532,7 +532,7 @@ def jam(s):
         Act(ruth, mood("ruth", "hard", blink=blink(t, 1.2))).stand((0, 1.27), 0).lean(25 + 200 * b(0)).hand("L", (.27, .985, .860), (.12, -.22, -1), (-.8, .7, 0), "fist", elbow=(1, .6, .1)).hand("R", (-.27, .985, .860), (-.12, -.22, -1), (.8, .7, 0), "fist", elbow=(-1, .6, .1)) \
             .look((.05, -1.0, .95), eyes=.3).do()
         q = swing(t, 4, (.010, 2, .2))
-        Act(slate, mood("slate", "hard", blink=blink(t, 2.6))).stand((-1.00, .42), 78).lean(6).hand("R", (-.60, .17, 1.27 + q), (1, .10, .05), (0, .3, -1), "point", elbow=(-.2, -.9, -.6)).look((.95, .30, 1.62), eyes=.2).do()
+        Act(iris, mood("iris", "hard", blink=blink(t, 2.6))).stand((-1.00, .42), 78).lean(6).hand("R", (-.60, .17, 1.27 + q), (1, .10, .05), (0, .3, -1), "point", elbow=(-.2, -.9, -.6)).look((.95, .30, 1.62), eyes=.2).do()
         Act(mercer, mood("mercer", "wide", blink=blink(t, .5, 3.3))).stand((1.02, .42), -78).lean(6).hand("L", (.62, .17, 1.31 - q), (-1, .10, .03), (0, .3, -1), "point", elbow=(.2, -.9, -.6)).look((-.95, .30, 1.58), eyes=.2).do()
     return at
 
@@ -563,7 +563,7 @@ def mercer(s):
 @film(5.5, loop=1.5)
 def cake(s):
     """She takes a deep breath, and the light goes out. All of it."""
-    slate, mercer, ruth, noor = (s.who(n) for n in ("slate", "mercer", "ruth", "noor"))
+    iris, mercer, ruth, noor = (s.who(n) for n in ("iris", "mercer", "ruth", "noor"))
     sets.kitchen("dark", photos=photos(), chairs=(), near=-1.9, far=.03)
     tops = sets.cake((0, -.62, .755))
     s.camera((.0, -2.05, 1.30), (.0, .10, 1.135), 31)
@@ -596,7 +596,7 @@ def cake(s):
         wide = "wide" if t > 2.1 else "warm"
         k = lambda i: swing(t, 4, (.004, 1, i))
         see = lambda a, first, then: np.array(first) * (1 - ease(t, a, a + .4)) + np.array(then) * ease(t, a, a + .4)
-        Act(slate, mood("slate", "calm" if t < 2.1 else "wide", blink=blink(t, .3, 4.6), lips="u" if .1 < breath else "x", how=breath)).stand((0, .22), 0, floor=-.16 + k(0)).lean(10 + 6 * breath).look(see(2.2, (0, -.62, .92), (.1, -1.6, 1.30)), eyes=.4).do()
+        Act(iris, mood("iris", "calm" if t < 2.1 else "wide", blink=blink(t, .3, 4.6), lips="u" if .1 < breath else "x", how=breath)).stand((0, .22), 0, floor=-.16 + k(0)).lean(10 + 6 * breath).look(see(2.2, (0, -.62, .92), (.1, -1.6, 1.30)), eyes=.4).do()
         Act(mercer, mood("mercer", wide, blink=blink(t, 1.3, 5.4))).stand((-.56, .30), 26, floor=k(.3) - .26).lean(9).look(see(2.3, (-.02, -.5, .95), (-.05, -.9, 1.75)), eyes=.35).do()
         Act(ruth, mood("ruth", wide, blink=blink(t, 1.6, 6.1))).stand((.58, .28), -26, floor=k(.6) - .16).lean(7).look(see(2.4, (0, -.5, .95), (-.45, .1, 1.34)), eyes=.35).do()
         Act(noor, mood("noor", wide, blink=blink(t, .8, 3.9))).stand((.27, .80), -8, floor=k(.8) + .02).look(see(2.5, (0, -.5, 1.0), (.75, .1, 1.66)), eyes=.4).do()
@@ -965,7 +965,7 @@ def sign(s):
 @film(10, loop=6)
 def left(s):
     """One lamp in black water. The other lights are going the wrong way."""
-    p = s.who("harbor", wears=[("suit", dict(color="#4f5f6b", seed=3)), ("float", dict()), ("collar", dict(kind="stand", color="#55666f", gap=30, high=.30))])
+    p = s.who("young", wears=[("suit", dict(color="#4f5f6b", seed=3)), ("float", dict()), ("collar", dict(kind="stand", color="#55666f", gap=30, high=.30))])
     me = np.array((-.62, 2.05, 0))
     with sets.Group():
         water = sets.put("sea", sets.sea(.35, 90, 1.25, 0, .30), "#22364a", "water")
@@ -991,7 +991,7 @@ def left(s):
         near = np.exp(-((waves[:, 0] - me[0]) ** 2 + (waves[:, 1] - me[1]) ** 2) / .09)
         bob = float((waves[:, 2] * near).sum() / near.sum()) - .05             # he rises and sinks with the water round him
         g.place(lamp + (0, 0, bob))
-        a = Act(p, mood("harbor", "sad")).stand(me[:2], 176 + swing(t, 4, (2, 1, .2)), floor=.17 - p.mid[2] + .36 + bob).lean(-9)
+        a = Act(p, mood("young", "sad")).stand(me[:2], 176 + swing(t, 4, (2, 1, .2)), floor=.17 - p.mid[2] + .36 + bob).lean(-9)
         a.hand("L", me + (-.56, .20, .015 + bob), (-.80, .60, -.05), (0, 0, -1), "flat", elbow=(-.8, -.3, -.3)).hand("R", me + (.54, .22, .015 + bob), (.80, .60, -.05), (0, 0, -1), "flat", elbow=(.8, -.3, -.3))
         a.look((.2, 40, 12), eyes=.2).do()
         on = .35 + .65 * (np.sin(2 * np.pi * t / 2) > -.35)
@@ -1493,7 +1493,7 @@ def letter(s):
 def plates(both):
     """The table is the sea, the glass is the airliner. There is one plate; and where it stands no other one fits."""
     def make(s):
-        slate, mercer = s.who("slate", hair=None), s.who("mercer", hair=None)
+        iris, mercer = s.who("iris", hair=None), s.who("mercer", hair=None)
         s1, c1 = sets.boards(2.25, 1.9, 9, .05, "#9c6b42", (-.575, 0, .725))
         sets.put("table", s1, c1, "wood", False)
         sets.put("floor", *sets.tiles((-2, 2.5), (-2, 2.5), .36, ("#c9c3ad", "#5d7a78")), "wall", False)
@@ -1520,7 +1520,7 @@ def plates(both):
             x, y = side[:2]                                               # turned round what lies across `side`, by as much as the rim is higher there
             v = high / .118
             one.place(a, np.array(((1, 0, -x * v), (0, 1, -y * v), (x * v, y * v, 1))))
-            she = lambda: Act(slate).stand((-.36, .72), -28, floor=-.28).lean(16 + swing(t, 2, (.35, 1, 0)))
+            she = lambda: Act(iris).stand((-.36, .72), -28, floor=-.28).lean(16 + swing(t, 2, (.35, 1, 0)))
             q = she().dish("L", a + side * .10 * out + (0, 0, high), side, gap=.009 + .020 * round(8 * out) / 8, elbow=(.6, .6, -.3))
             if gone > 0:                                                  # she takes it back and lays it on the table before her
                 q.mix(she().rest("L", .752, out=.12, ahead=.20), gone)
@@ -1711,7 +1711,7 @@ def loaf(at, turn=0.0, name="bread"):
 def set_out(taken):
     """The salt, the bread, and between them four forks. When they are `taken`, the table is empty."""
     def make(s):
-        left, right = s.who("voss", hair=None), s.who("slate", hair=None)
+        left, right = s.who("voss", hair=None), s.who("iris", hair=None)
         s1, c1 = sets.boards(3.6, 1.9, 9, .05, "#9c6b42", (0, 0, .725))
         sets.put("table", s1, c1, "wood", False)
         sets.salt((-.47, .03, .752))
@@ -1755,7 +1755,7 @@ film(8, loop=4, name="forks")(set_out(True))
 @film(5)
 def asleep(s):
     """Slate sleeps between the salt and the bread. Two fingers are still counting."""
-    p = s.who("slate")
+    p = s.who("iris")
     sets.kitchen("dawn", photos=photos(), chairs=(0, 1, 3, 4), lamp=False, far=1.19)
     o = np.array((0, 1.60, 0))                                                      # she sits at the far end of the table
     sets.salt(o + (-.30, -.72, .752))
@@ -1776,7 +1776,7 @@ def asleep(s):
 
     def at(t):
         b = swing(t, 5, (.0035, 1, 0))
-        a = Act(p, dict(mood("slate", "calm"), blink=1.0)).sit((.02, o[1] - .07), 0, seat=.44).lean(66 + 260 * b, side=4)
+        a = Act(p, dict(mood("iris", "calm"), blink=1.0)).sit((.02, o[1] - .07), 0, seat=.44).lean(66 + 260 * b, side=4)
         a.hand("R", o + (.10, -.70, .815), (.96, -.22, -.10), (0, 0, -1), "rest", elbow=(-.9, .1, -.1))
         a.hand("L", o + (.045, -.750, .808), (-.62, -.76, -.08), (.0, .0, -1), "rest", elbow=(.9, -.1, -.1))
         tap = lambda k: max(0.0, np.sin(2 * np.pi * (t / 1.25 + k)))

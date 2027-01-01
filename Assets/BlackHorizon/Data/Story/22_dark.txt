@@ -1,12 +1,12 @@
-// Slate and the last thirty seconds.
+// Iris and the last thirty seconds.
 
 side dark 2
-title: Slate in the Dark
-= Pizarra a oscuras
+title: In the Dark
+= A oscuras
 when: The same night
 = Esa misma noche
-sofar: Slate is afraid of only one thing: landing at night. Tonight she wants to do it on purpose.
-= Pizarra solo le tiene miedo a una cosa: aterrizar de noche. Hoy quiere hacerlo a propósito.
+sofar: Iris is afraid of landing in the dark. Tonight she wants to do it on purpose.
+= A Iris le da miedo aterrizar a oscuras. Esta noche quiere hacerlo a propósito.
 
 flight follow
 sky 22.4 clear
@@ -14,37 +14,33 @@ lamps off Tom Widow Drunk Mercy
 start -1800,300,420 275 430
 map widow tom base
 weapons off
-add slate kestrel beside you -150,46,12
-brief: You fly in front, she follows. Fly so that somebody can rely on it.
-= Tú vas delante y ella te sigue. Vuela de manera que alguien se pueda fiar.
+add iris kestrel beside you -150,46,12
+brief: You fly ahead, and Iris follows your light. Fly gently.
+= Tú vas delante e Iris sigue tu luz. Vuela con suavidad.
 fly
-goal: Lead Slate to the Widow
-= Lleva a Pizarra hasta la Viuda
+goal: Lead Iris to the Widow
+= Lleva a Iris hasta la Viuda
 hint: Gently. She does everything that you do.
 = Con suavidad. Ella hace todo lo que haces tú.
 task reach widow 1200
 on brake
-slate, wide: Don't brake! I nearly ate your tail!
+iris, wide: Don't brake! I nearly flew into you!
 = ¡No frenes! ¡Casi me como tu cola!
-set trust.slate -= 2
+set trust.iris -= 2
 end
 on low 90
-slate, wide: That's low. That's very low. Seventy metres. I'm counting!
-= Vas muy bajo. Muy bajo. Setenta metros. ¡Que los cuento!
+iris, wide: Seventy metres! That's low! I'm counting them!
+= ¡Setenta metros! ¡Vas muy bajo! ¡Que los estoy contando!
 end
-slate: Good. I see your lamp. One lamp. One is a good number.
-= Bien. Veo tu luz. Una luz. El uno es un buen número.
+iris: Good. I can see one light. One is a good number.
+= Bien. Veo una luz. El uno es un buen número.
 wait 4
-slate, sad: Do you want to know why?
-= ¿Quieres saber por qué?
-slate, sad: My first landing at night. Thirty seconds before the ground the lamps go out. All of them.
-= Mi primer aterrizaje de noche. A treinta segundos del suelo se apagan las luces. Todas.
-slate, sad: They came back. After eleven seconds.
-= Volvieron. A los once segundos.
-slate, sad: You have no idea how long eleven is. I counted every one of them.
-= No sabes lo largo que es once. Los conté de uno en uno.
-slate: Since then I count everything. As long as I'm counting, I'm still there.
-= Desde entonces lo cuento todo. Mientras cuento, sigo aquí.
+iris, sad: On my first landing at night all the lamps went out. Just before I touched the ground.
+= En mi primer aterrizaje de noche se apagaron todas las luces. Justo antes de tocar el suelo.
+iris, sad: It took eleven seconds until they came back. I counted them.
+= Tardaron once segundos en volver. Los conté.
+iris, sad: I've been counting everything ever since. As long as I count, I'm alive.
+= Desde entonces lo cuento todo. Mientras cuento, sigo viva.
 wait done or 90
 checkpoint
 goal: Lead her to Old Tom
@@ -52,50 +48,43 @@ goal: Lead her to Old Tom
 hint: A wide turn to the left.
 = Un giro amplio a la izquierda.
 task reach tom 1100
-slate, sad: The Widow left the lamp on for thirty years. And we don't manage eleven seconds.
-= La Viuda dejó la luz encendida treinta años. Y nosotros no aguantamos ni once segundos.
+iris, warm: Do you want to know what I wished for? With the cake?
+= ¿Quieres saber qué deseo pedí? ¿Con la tarta?
+noor, warm: Don't say it, or it won't come true.
+= No lo digas, que no se cumple.
 wait done or 90
 forget
 lamps on Cars
-slate, wide: Why are there cars beside the runway?
+iris, wide: Why are there cars beside the runway?
 = ¿Por qué hay coches junto a la pista?
-noor, warm: Because the baker has asked whether you're flying again tonight.
-= Porque el panadero ha preguntado si esta noche vuelas otra vez.
-wait 1.5
-slate, warm: Tell him the car with the dent is standing crooked.
-= Dile que el coche del golpe está torcido.
-add slate kestrel at -5200,30,238 90 260
-land slate
+noor, warm: The baker asked whether you were flying tonight.
+= El panadero preguntó si esta noche volabas.
+add iris kestrel at -5200,30,238 90 260
+land iris
 goal: Stay near the runway
 = Quédate cerca de la pista
-hint: Now she flies in front.
+hint: Now she flies ahead.
 = Ahora va ella delante.
-mark slate
-slate, hard: Two hundred. A hundred and fifty. I'm doing it myself. Don't say anything.
-= Doscientos. Ciento cincuenta. Lo hago yo. Tú no digas nada.
+mark iris
+iris, hard: I'm doing this on my own. Don't say anything.
+= Esto lo hago yo sola. Tú no digas nada.
 wait 9
-slate, hard: Sixty. Forty.
+iris, hard: Sixty. Forty.
 = Sesenta. Cuarenta.
 wait 9
-slate, hard: Twenty. Ten.
+iris, hard: Twenty. Ten.
 = Veinte. Diez.
 wait 6
-slate, warm: Zero.
+iris, warm: Zero.
 = Cero.
 music hope
 wait 2
-slate, warm: You want to know what I wished for? With the cake?
-= ¿Quieres saber qué pedí? ¿Con la tarta?
-slate, sad: That somebody would leave a lamp on for me.
-= Que alguien me dejara una luz encendida.
-noor, warm: If you say it out loud, it doesn't count.
-= Si lo dices en voz alta, no se cumple.
-slate, warm: It has already happened, Compass.
-= Ya se ha cumplido, Brújula.
-set slate.dark = 1
-set trust.slate += 14
+iris, warm: I wished that somebody would leave a light on for me.
+= Pedí que alguien me dejara una luz encendida.
+set iris.dark = 1
+set trust.iris += 14
 fade out 2
 wait 2.4
 end
-report: Slate has landed at night. She counted, and nobody helped her.
-= Pizarra ha aterrizado de noche. Contó ella, y no la ayudó nadie.
+report: Iris has landed in the dark, and nobody had to help her.
+= Iris ha aterrizado a oscuras, y no la ha tenido que ayudar nadie.

@@ -18,7 +18,10 @@ namespace BlackHorizon.Story
             public int[] values = Array.Empty<int>();
         }
 
-        public int version = 1;
+        /// <summary>Goes up when the story is told anew, and what somebody has decided in the old one no longer means anything.</summary>
+        public const int Current = 2;
+
+        public int version = Current;
         /// <summary>There is a story to go on with.</summary>
         public bool begun;
         /// <summary>It has been told to the end at least once.</summary>
@@ -37,6 +40,16 @@ namespace BlackHorizon.Story
         /// <summary>Repairs what an edited or half-written file may contain.</summary>
         public void Sanitise()
         {
+            if (version != Current)
+            {
+                version = Current;
+                begun = finished = false;
+                chapter = label = back = "";
+                names = endings = Array.Empty<string>();
+                values = Array.Empty<int>();
+                beginnings = Array.Empty<Beginning>();
+            }
+
             chapter ??= "";
             label ??= "";
             back ??= "";

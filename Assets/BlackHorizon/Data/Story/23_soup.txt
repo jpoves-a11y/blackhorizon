@@ -1,43 +1,36 @@
-// A storm, an engine that stops, a hut, a pot. She tells the story that she always tells.
+// An antenna that is on no map, an engine that stops, and a pot of soup.
 
 chapter soup 2 6
-title: Soup at the End of the Runway
-= Sopa al final de la pista
-when: 20 March 2034
-= 20 de marzo de 2034
-sofar: Somebody attacks refugees in the colours of VARKOS and does not say a word. Somebody has a polite voice and a password.
-= Alguien ataca a refugiados con los colores de VARKOS y no dice ni palabra. Alguien tiene una voz educada y una contraseña.
+title: Without an Engine
+= Sin motor
+when: 20 March 2034. 20 days left.
+= 20 de marzo de 2034. Quedan 20 días.
+sofar: Somebody imitates Noor's voice. And a black fighter knows a trick that only Voss could know.
+= Alguien imita la voz de Noor. Y un avión negro conoce un truco que solo podía saber Voss.
 
 scene broom
 look seven 8.1 storm
 music calm
-where: Stand seven
-= La plaza siete
+where: Stand seven, in the rain
+= La plaza siete, bajo la lluvia
 picture broom
-_: It is raining sideways. Ruth is sweeping a parking space. There is no aircraft on it.
-= Llueve de lado. Ruth está barriendo una plaza de aparcamiento. No hay ningún avión en ella.
+_: Ruth is sweeping a stand on which no aircraft is parked.
+= Ruth barre una plaza en la que no hay ningún avión.
 picture off
 choice
 ask: She does it every morning.
 = Lo hace todas las mañanas.
-> But nobody parks there.
-= Pero si ahí no aparca nadie.
-ruth, hard: That's why you can see the dirt.
-= Por eso se ve tanto la suciedad.
-> Can I help?
+> Why do you sweep it if it's empty?
+= ¿Por qué la barres, si está vacía?
+ruth, sad: Because somebody could come back.
+= Porque alguien podría volver.
+> Can I help you?
 = ¿Te ayudo?
 set trust.voss += 3
-ruth, sad: There's a second broom. It has been standing there for seven years. You're the first to ask.
-= Hay otra escoba. Lleva ahí siete años. Nadie me lo había preguntado hasta hoy.
+ruth, sad: There's a second broom. Sweep properly. Somebody could come back.
+= Ahí hay otra escoba. Barre bien. Alguien podría volver.
 end
 set know.stand = 1
-ruth: I'll tell you something about Elena. You didn't hear it from me.
-= Te voy a contar una cosa de Elena. Tú de mí no la has oído.
-ruth, sad: When she lies, she salts her soup twice. She doesn't know it. Nobody has ever told her.
-= Cuando miente, le echa sal a la sopa dos veces. No lo sabe. Nunca se lo ha dicho nadie.
-ruth, hard: So if you ever eat soup with her, look at her hand and not at her face.
-= Así que si algún día comes sopa con ella, mírale la mano y no la cara.
-set know.salt = 1
 
 scene map
 look towerfar 15.8 storm
@@ -45,14 +38,14 @@ music dark
 where: The tower
 = La torre
 picture towerstorm
-noor: I've found the polite voice. It isn't out at sea. It's behind us, in the hills.
-= He encontrado la voz educada. No está en el mar. Está detrás de nosotros, en las colinas.
-voss, hard: There is nothing in the hills.
-= En las colinas no hay nada.
+noor: I know where the voice comes from that imitates me. From the mountains behind us.
+= Ya sé de dónde sale la voz que me imita. De las montañas de aquí detrás.
+mercer: But there's nothing there.
+= Pero si ahí no hay nada.
 noor: That's what the map says, too.
 = Eso dice también el mapa.
-voss, hard: {you.call}, you're coming with me. In this weather nobody will ask us where we're going.
-= {you.call}, tú vienes conmigo. Con este tiempo no nos preguntará nadie adónde vamos.
+voss: Then let's go and look.
+= Pues vamos a mirar.
 
 flight mast
 sky 16.4 storm
@@ -62,25 +55,22 @@ map by base exchange
 weapons off
 add voss kestrel beside you 230,60,20
 add horizon radar at relay 236
-brief: Something in the hills is transmitting. It is on no map. Find it by its sound.
-= En las colinas hay algo que emite. No sale en ningún mapa. Encuéntralo por el sonido.
+brief: In the mountains something transmits with Noor's voice. It is on no map. Find it by its beeping.
+= En las montañas hay algo que emite con la voz de Noor. No sale en ningún mapa. Búscalo por el pitido.
 fly
 goal: Find the transmitter
 = Encuentra el emisor
 hint: The faster it beeps, the closer you are.
 = Cuanto más deprisa pita, más cerca estás.
 task search mast 900
-voss: Can you hear it? It says please.
-= ¿Lo oyes? Pide las cosas por favor.
-wait 6
-voss: When I began, everybody on this coast knew every mast by name. Now they all look the same, and nobody knows whose they are.
-= Cuando empecé, aquí todos conocíamos cada antena por su nombre. Ahora son iguales, y nadie sabe de quién son.
+voss: If it isn't on the map, then somebody has asked for it to be left out.
+= Si no sale en el mapa, es que alguien ha pedido que no salga.
 wait done
 checkpoint
 flash
 look photo plate
-voss, hard: There. A mast. Freshly painted. Who paints a mast that doesn't exist?
-= Ahí. Una antena. Recién pintada. ¿Quién pinta una antena que no existe?
+voss, hard: There. An antenna. And freshly painted.
+= Ahí. Una antena. Y recién pintada.
 look back
 wait 0.6
 display off
@@ -88,53 +78,47 @@ wait 1.2
 display on
 wait 0.6
 display off
-voss, wide: My display has gone. Yours too? Climb. Now. As high as you can.
-= Se me ha ido la pantalla. ¿A ti también? Sube. Ya. Todo lo que puedas.
+voss, wide: My screens are going out. Climb! As high as you can!
+= Se me apagan las pantallas. ¡Sube! ¡Todo lo que puedas!
 goal: Climb
 = Sube
 hint: Throttle up, and pull the joystick towards you.
 = Dale potencia y tira del joystick hacia ti.
 task high 1400
-voss, hard: Height is money, {you.call}. Take it while it's free.
-= La altura es dinero, {you.call}. Coge toda la que puedas mientras sea gratis.
 wait done or 60
 engine off
 music off
 checkpoint
 wait 2
-_: It gets quiet. The engine has stopped.
-= Se hace el silencio. Se ha parado el motor.
+_: Silence. Your engine has stopped.
+= Silencio. Se te ha parado el motor.
 display on
-lead voss 240 4300,-2400,900 3400,0,240 1500,0,60
-voss (quietly | en voz baja): {you.call}. What do you hear?
-= {you.call}. ¿Qué oyes?
-wait 1.5
-voss: Exactly. Nothing. Nothing is fine. Now come to me, slowly.
-= Eso es. Nada. Nada está bien. Ahora ven hacia mí, despacio.
+lead voss 240 7000,-4200,900 6900,-1500,700 5600,0,460
+voss (quietly | en voz baja): Mine, too. Now we are two very expensive kites.
+= El mío también. Ahora somos dos cometas carísimas.
+voss, warm: A kite wants to fly. Let it. And stay behind me.
+= Una cometa quiere volar. Déjala. Y quédate detrás de mí.
 goal: Glide home behind Voss
 = Planea hasta casa detrás de Voss
 hint: Keep the nose just a little down. Steer gently.
 = Mantén el morro solo un poco bajo. Dirige con suavidad.
 mark voss
-voss, warm: An aircraft without an engine is an expensive kite. It wants to fly. Let it.
-= Un avión sin motor es una cometa muy cara. Quiere volar. Déjalo.
-voss, warm: I'm in front of you. Where I have been, there is air.
-= Voy delante de ti. Por donde he pasado yo hay aire.
 wait 4
 voss, warm: Do you like soup?
 = ¿Te gusta la sopa?
 wait 2
-voss, warm: Good. There is some in the hut at the end of the runway. So that's how far you have to come.
-= Bien. Hay en la caseta, al final de la pista. O sea que hasta ahí tienes que llegar.
-wait near base 4300 or 80
+voss, warm: There is some in the hut at the end of the runway. All you have to do is get there.
+= Hay en la caseta, al final de la pista. Solo tienes que llegar.
+wait near base 5900 or 80
 goal: Land without an engine
 = Aterriza sin motor
 hint: Fly to the ring and tap GEAR only when you are close.
 = Ve hacia el anillo y toca TREN solo cuando estés cerca.
 land voss
 task landed
-voss, warm: Now the wheels. There. You see? A kite.
-= Ahora, las ruedas. Así. ¿Ves? Una cometa.
+wait near base 3600 or done
+voss, warm: Now the wheels. Gently. You see?
+= Ahora, las ruedas. Despacito. ¿Ves?
 wait done
 wait 2.5
 end
@@ -142,79 +126,61 @@ end
 scene hut
 look hut 17.2 storm
 music calm
-where: The alert hut at the end of the runway
-= La caseta de guardia, al final de la pista
+where: The hut at the end of the runway
+= La caseta, al final de la pista
 picture hut
-_: A stove, two chairs, a pot. Outside you can't even see your own aircraft. It will be two hours before anybody can fetch you.
-= Una estufa, dos sillas, una olla. Fuera no se ve ni tu propio avión. Hasta dentro de dos horas no os puede recoger nadie.
 voss, warm: You didn't scream.
 = No has gritado.
 choice
-ask: She is cutting bread, very exactly.
-= Está cortando pan, con mucha precisión.
+ask: She fills two plates with soup.
+= Llena dos platos de sopa.
 > I did. With the microphone off.
 = Sí que he gritado. Con el micrófono apagado.
 set trust.voss += 4
-voss, warm: So did I, the first time.
-= Yo también, la primera vez.
+voss, warm: So did I.
+= Yo también.
 > I didn't have time.
 = No me ha dado tiempo.
-voss: That comes later. Usually at about three in the morning.
-= Eso viene después. A las tres de la mañana, más o menos.
+voss, warm: It'll come. Usually at three in the morning.
+= Ya te dará. Suele ser a las tres de la mañana.
 end
-_: On your camera there is a picture of the mast. On the mast there is a small plate: "HORIZON 3. Property of two governments."
-= En tu cámara hay una foto de la antena. Y en la antena, una placa pequeña: «HORIZON 3. Propiedad de dos gobiernos.»
-voss, hard: Two governments. And our operation is called Black Horizon. Who chose that name?
-= Dos gobiernos. Y nuestra operación se llama Black Horizon. ¿Quién eligió ese nombre?
-_: She says it like all her questions: she knows the answer.
-= Lo dice como todo lo que pregunta: sabiendo la respuesta.
-set know.plate = 1
-picture salting
-_: She fills two plates and puts salt in hers.
-= Llena dos platos y le echa sal al suyo.
-music sad
+look plate 16.6 storm
+_: On your photograph one can read what is written on the antenna: "HORIZON. Property of the governments of Aeris and Varkos."
+= En tu foto se lee lo que pone en la antena: «HORIZONTE. Propiedad de los gobiernos de Aeris y de Varkos.»
+look hut 17.3 storm
 picture hut
-voss: You've seen the chair in the kitchen. And Ruth's parking space.
-= Has visto la silla de la cocina. Y la plaza de Ruth.
-voss, warm: His name was Jonah Reed. He flew better than anybody I've ever met. He knew it, too, and you forgave him for it.
-= Se llamaba Jonah Reed. Volaba mejor que nadie que yo haya conocido. Y encima lo sabía, y se lo perdonabas.
-voss, sad: The trick with the brake was his.
-= Lo del freno era suyo.
-voss: November 2026, over Zhelan. He was hit. It was very quick. He didn't feel anything.
-= Noviembre de 2026, encima de Zhelan. Le dieron. Fue muy rápido. No se enteró de nada.
-picture salting
-_: She reaches for the salt.
-= Alarga la mano hacia la sal.
-_: She salts her soup a second time.
-= Le echa sal a la sopa por segunda vez.
+voss, hard: In public they blame each other. And this machine belongs to both of them.
+= En público se echan la culpa. Y esta máquina es de los dos.
+set know.plate = 1
+music sad
+voss, sad: You asked me who the other one was. His name was Jonah Reed. He was the best of us.
+= Me preguntaste quién era el otro. Se llamaba Jonah Reed. Era el mejor de todos.
+voss, sad: And I left him in the sea.
+= Y yo lo dejé en el mar.
 choice
 ask: The rain drums on the roof.
 = La lluvia golpea el tejado.
-> You've salted it twice.
-= Le has echado sal dos veces.
-~ She will know who has told you. And she will have to answer.
-= Sabrá quién te lo ha contado. Y tendrá que contestar.
+> Tell me how it was.
+= Cuéntame cómo fue.
+~ She has never told anybody.
+= No se lo ha contado nunca a nadie.
 set voss.asked = 1
 set trust.voss += 15
-_: She looks at the salt. Then at her hand, as if it belonged to somebody else.
-= Mira la sal. Luego se mira la mano, como si fuera de otra persona.
-picture hut
-voss, wide: Ruth.
-==
-voss, sad: That's the story I tell. Now ask me for the other one.
-= Esa es la historia que cuento. Ahora pídeme la otra.
-_: You ask for the other one.
-= Le pides la otra.
-changed: You asked Voss for the true story. She told it to you.
-= Le pediste a Voss la historia de verdad. Te la contó.
-> I'm sorry.
-= Lo siento.
-~ She will be grateful that you don't ask.
-= Te agradecerá que no preguntes.
-set trust.voss += 4
-picture hut
-voss, sad: Yes. Eat, before it gets cold.
-= Sí. Come, que se enfría.
-_: You eat. Hers must be terribly salty. What she has not told you is this.
-= Coméis. La suya tiene que estar saladísima. Lo que no te ha contado es esto.
+voss, sad: Then sit down. For a while you will have to be me.
+= Entonces siéntate. Durante un rato vas a tener que ser yo.
+changed: You asked Voss for the whole story, and she told it to you.
+= Le pediste a Voss la historia entera, y te la contó.
+> You don't have to tell me.
+= No hace falta que me lo cuentes.
+~ She will be grateful.
+= Te lo agradecerá.
+set trust.voss += 6
+voss, sad: I do. Somebody else has to know it.
+= Sí que hace falta. Alguien más tiene que saberlo.
+changed: You told Voss that she could keep her secret. She told you all the same.
+= Le dijiste a Voss que podía callárselo. Te lo contó igual.
 end
+report: In our own mountains there is an antenna that imitates voices and stops engines.
+= En nuestras montañas hay una antena que imita voces y para motores.
+report: It belongs to both governments. They are hiding the same thing.
+= Es de los dos gobiernos. Los dos esconden lo mismo.

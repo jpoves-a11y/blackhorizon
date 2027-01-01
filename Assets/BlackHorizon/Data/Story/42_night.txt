@@ -1,88 +1,78 @@
-// Salt and bread. Whoever has two things to protect has to choose, and somebody is listening who knows how that is.
+// Two things to protect, one night without a moon, and two Noors.
 
 chapter night 4 12
-title: The Long Night
+title: The Longest Night
 = La noche más larga
-when: 2 April 2034
-= 2 de abril de 2034
-sofar: SPECTRE needs one night on which both sides are frightened enough. The weather for it is perfect tonight: there is no moon.
-= SPECTRE necesita una noche en la que los dos bandos tengan suficiente miedo. Hoy hace el tiempo ideal: no hay luna.
+when: 2 April 2034. 7 days left.
+= 2 de abril de 2034. Quedan 7 días.
+sofar: In a week both countries are to hand over the sky to Reave. For that he still needs one night that really frightens them.
+= Dentro de una semana, los dos países le entregarán el cielo a Reave. Para eso le hace falta una noche que les dé miedo de verdad.
 
 scene salt
 look kitchen 19.4 clear
 music dark
 where: The kitchen
 = La cocina
-picture saltbread
-_: Voss clears the table. She leaves a salt cellar, a loaf of bread and some forks.
-= Voss recoge la mesa. Deja un salero, un pan y unos tenedores.
-voss, hard: The salt is the Exchange. An old telephone cable, a woman on the night shift. It is the last line on which the two governments can talk to each other.
-= La sal es la central. Un cable de teléfono viejo y una mujer en el turno de noche. Es la última línea por la que se pueden hablar los dos gobiernos.
-voss, hard: If it goes, they can only shout.
-= Si la perdemos, solo les queda gritar.
-voss: The bread is the harbour. Two ferries, four hundred people from the islands. They leave at ten.
-= El pan es el puerto. Dos ferris con cuatrocientas personas de las islas. Salen a las diez.
 picture kitchen
-mercer: And the forks?
-= ¿Y los tenedores?
-voss, hard: We're the forks.
-= Los tenedores somos nosotros.
-picture saltbread
-_: There are four of them. There is a lot of table between the salt and the bread.
-= Hay cuatro. Entre la sal y el pan hay mucha mesa.
-picture kitchen
-cross, sad: Command has decided. The salt.
-= El mando ya ha decidido. La sal.
-ruth, hard: And who has decided about the bread?
-= ¿Y quién ha decidido sobre el pan?
-cross, sad: Nobody.
-= Nadie.
-slate, hard: Number twenty: if they give you two things to protect, they already know which one they can spare.
-= Número veinte: si te dan dos cosas para proteger, ya saben cuál les sobra.
-voss: Nobody has to take off tonight.
-= Esta noche no tiene que despegar nadie que no quiera.
+voss, hard: There is no moon tonight. Reave will switch off the light, and then he will attack.
+= Esta noche no hay luna. Reave apagará la luz, y luego atacará.
+iris: Mercer. The match. Now?
+= Mercer. La cerilla. ¿Ahora?
+mercer: No. Not now, either.
+= No. Ahora tampoco.
+voss: Either the harbour, where two ferries with four hundred people are leaving. Or the Exchange, behind the town.
+= O el puerto, de donde salen dos ferris con cuatrocientas personas. O la central, detrás del pueblo.
+iris: The telephone exchange?
+= ¿La de teléfonos?
+voss, hard: The last line between the two governments. Without it they can't even call each other any more.
+= La última línea entre los dos gobiernos. Sin ella ya no podrán ni llamarse.
 picture forks
-_: Four forks are lying on the table. A moment later the table is empty.
-= En la mesa hay cuatro tenedores. Un momento después, la mesa está vacía.
+_: She puts four forks between the salt and the bread: Mercer, Iris, you and herself.
+= Pone cuatro tenedores entre la sal y el pan: Mercer, Iris, tú y ella.
+cross, sad: Command has decided. You are to protect the Exchange.
+= El mando ha decidido. Tienen que proteger la central.
+ruth, hard: And the people?
+= ¿Y la gente?
+cross, sad: It didn't say anything about people.
+= De la gente no ha dicho nada.
+voss: Nobody has to fly tonight.
+= Esta noche no está obligado a volar nadie.
+_: A moment later there are no forks left on the table.
+= Un momento después, en la mesa ya no quedan tenedores.
 
 scene stairs
 look towerfar 21.6 clear
-where: On the stairs of the tower
-= En la escalera de la torre
-if slate.dark
-slate, sad: I'm not afraid. That's not true. I'm afraid, but now it has a number. Four.
-= No tengo miedo. Es mentira. Tengo miedo, pero ahora tiene número. Cuatro.
-slate: Before our flight it was a nine.
-= Antes de nuestro vuelo era un nueve.
-else
-slate, sad: What does it look like out there, without any lamps?
-= ¿Cómo se ve ahí fuera, sin ninguna luz?
-_: Mercer opens his mouth. Ruth looks at him. He closes it again.
-= Mercer abre la boca. Ruth lo mira. La vuelve a cerrar.
-end
+where: The stairs of the tower
+= La escalera de la torre
+iris, warm [iris.dark]: I'm afraid. But less than before I had practised.
+= Tengo miedo. Pero menos que antes de practicar.
+iris, sad [not iris.dark]: I have never landed in the dark on my own.
+= Nunca he aterrizado a oscuras yo sola.
 choice
-ask: She gives you her pencil. "Hold this for me. I want it back."
+ask: She gives you her pencil. "Keep this for me. I want it back."
 = Te da su lápiz. «Guárdamelo. Quiero que me lo devuelvas.»
 > Put it in your pocket.
 = Guardártelo en el bolsillo.
-set trust.slate += 6
-slate, warm: Number twenty-one: always lend somebody something.
-= Número veintiuno: presta siempre algo a alguien.
-> "Take it with you. You'll need it for number twenty-one."
-= «Llévatelo. Te hará falta para la veintiuno.»
-set trust.slate += 6
-slate, warm: That is a good answer. I hate it.
-= Qué buena respuesta. Me da una rabia.
+set trust.iris += 6
+> "You'll get it back tomorrow morning."
+= «Mañana por la mañana te lo devuelvo.»
+set trust.iris += 6
+iris, warm: At seven. I'm going to write that down. No. You've got the pencil.
+= A las siete. Me lo apunto. No. El lápiz lo tienes tú.
 end
 
 flight dark
 sky 22.4 clear
+if lamps.fed
+lamps off Field Houses Mercy
+else
 lamps off all
+end
 start 900,-2600,560 8 560
 map by harbour exchange
 weapons free
 add voss kestrel beside you 120,-110,20
-add slate kestrel beside you -120,150,20
+add iris kestrel beside you -120,150,20
 add ferry ferry at 200,4700,0 300 20
 add second ferry at 700,4500,0 300 20
 route ferry 20 -9000,8600,0
@@ -92,8 +82,8 @@ guard ferry
 guard second
 guard wire
 named wire
-brief: A dark coast and two things to protect: the ferries in the harbour, and the Exchange behind the town.
-= Una costa a oscuras y dos cosas que proteger: los ferris del puerto y la central, detrás del pueblo.
+brief: The whole coast is dark. Protect the two ferries in the harbour, and the telephone exchange behind the town.
+= Toda la costa está a oscuras. Protege los dos ferris del puerto y la central de teléfonos, detrás del pueblo.
 fly
 on lost ferry
 fail: The first ferry has sunk.
@@ -107,48 +97,46 @@ goal: Protect the ferries and the Exchange
 = Protege los ferris y la central
 hint: Turn towards the red marks.
 = Vira hacia las marcas rojas.
-noor: I'm back to candles. Match stays over the field. The rest of you I can see with my ears.
-= He vuelto a las velas. Cerilla se queda sobre la pista. A los demás os veo con los oídos.
+noor: I'm sitting here with a candle. I can hear you, but I can't see you.
+= Estoy aquí con una vela. Os oigo, pero no os veo.
 drones 3 from -7600,7200,360 to ferry 300
-fight slate
+fight iris
 fight voss
-slate, hard: Three. Small ones. I only see them when they cover a star.
-= Tres. Pequeños. Solo los veo cuando tapan una estrella.
+iris, hard: Three of them. I only see them when they cover a star.
+= Son tres. Solo los veo cuando tapan una estrella.
 wait clear or 120
 forget
 checkpoint
 music off
 wait 1.5
-reed: Good evening, Keeper. A beautiful night. One can't see a thing.
-= Buenas noches, Farera. Hermosa noche. No se ve nada.
+jonah: Good evening, Elena. How dark it is.
+= Buenas noches, Elena. Qué oscuro está.
 wait 1.5
-reed, hard: You have two things to protect. I remember you at such moments.
-= Tiene dos cosas que proteger. Me acuerdo de usted en esos momentos.
-_: Voss breathes in. She does not breathe out.
-= Voss coge aire. No lo suelta.
-reed, hard: Let somebody else choose this time.
-= Que esta vez elija otro.
-slate, wide: They're coming from both sides. To the harbour and to the Exchange.
-= Vienen por los dos lados. Al puerto y a la central.
+jonah, hard: You have two things to protect. And you can only save one of them. Like that night.
+= Tienes dos cosas que proteger. Y solo puedes salvar una. Como aquella noche.
+jonah, hard: This time, let somebody else choose.
+= Esta vez, que elija otro.
+iris, wide: They're coming from both sides! To the harbour, and to the Exchange!
+= ¡Vienen por los dos lados! ¡Al puerto y a la central!
 choice 24
-ask: The bread or the salt?
-= ¿El pan o la sal?
-> [slate.dark and trust.slate >= 10] "Slate takes the ferries. I'll take the Exchange."
-= «Pizarra se queda con los ferris. Yo, con la central.»
-~ She has flown in the dark before. You were there.
-= Ya ha volado a oscuras. Tú estabas allí.
+ask: Where do you go?
+= ¿Adónde vas tú?
+> [iris.dark and trust.iris >= 10] "Iris, you take the ferries. I'll take the Exchange."
+= «Iris, tú con los ferris. Yo, con la central.»
+~ She can fly in the dark. You have practised it.
+= Sabe volar a oscuras. Lo habéis practicado.
 locked: She has never flown alone in the dark. You could have practised it.
 = Nunca ha volado sola a oscuras. Lo podríais haber practicado.
 set night.both = 1
-> The ferries.
-= Los ferris.
-~ Four hundred people. After this the two governments can only shout.
-= Cuatrocientas personas. Después, a los dos gobiernos solo les queda gritar.
+> To the ferries.
+= A los ferris.
+~ Four hundred people. The governments will lose their last telephone.
+= Cuatrocientas personas. Los gobiernos perderán su último teléfono.
 set night.ferries = 1
-> The Exchange.
-= La central.
-~ As ordered. The ferries have life jackets, no weapons, and Slate.
-= Es la orden. Los ferris tienen chalecos salvavidas y a Pizarra. Armas, ninguna.
+> To the Exchange.
+= A la central.
+~ Those are your orders. The ferries have no weapons.
+= Es la orden. Los ferris no llevan armas.
 set night.exchange = 1
 end
 if night.ferries
@@ -158,7 +146,7 @@ hint: The red marks are after them.
 = Las marcas rojas van a por ellos.
 mark none
 enemies 2 wraith ahead at ferry
-fight slate
+fight iris
 wait clear or 110
 set exchange.gone = 1
 set lives += 400
@@ -166,13 +154,11 @@ look behindtown
 wait 0.7
 boom exchange 8
 gone wire
-_: Behind the town the sky turns red for a moment. Then it is dark again, and no telephone on this coast has a tone any more.
-= Detrás del pueblo el cielo se pone rojo. Luego vuelve la oscuridad, y en toda la costa no hay un teléfono que dé tono.
+noor, sad: The Exchange has gone. All the telephones are dead.
+= Hemos perdido la central. No funciona ningún teléfono.
 look back
-noor, sad: The Exchange has gone. The woman on the night shift is standing in the street in her slippers. She's swearing.
-= Hemos perdido la central. La mujer del turno de noche está en la calle, en zapatillas. Está jurando.
-changed: You chose the ferries. Two governments can no longer telephone each other.
-= Elegiste los ferris. Dos gobiernos ya no pueden llamarse por teléfono.
+changed: You protected the ferries. The two governments can't telephone each other any more.
+= Protegiste los ferris. Los dos gobiernos ya no pueden llamarse.
 else
 goal: Protect the Exchange
 = Protege la central
@@ -180,21 +166,21 @@ hint: The red marks are after it.
 = Las marcas rojas van a por ella.
 mark none
 if night.both
-circle slate -900,5200,420 1300 520
-slate, hard: I'll take the bread. Go!
-= Me quedo con el pan. ¡Corre!
+circle iris -900,5200,420 1300 520
+iris, hard: The ferries are mine. Go!
+= Los ferris son míos. ¡Corre!
 end
 enemies 2 wraith ahead at wire
 wait clear or 110
 if night.both
-slate, wide: Four! I got four! I didn't see a single one of them, I just counted!
-= ¡Cuatro! ¡Le he dado a cuatro! ¡No he visto ninguno, solo he contado!
-ferry: Whoever that was: we have a cabin free for you.
-= A quien haya sido: tenemos un camarote libre para usted.
+iris, wide: Four! I got four! I couldn't see a single one, I just counted!
+= ¡Cuatro! ¡Le he dado a cuatro! ¡No veía ninguno, solo contaba!
+ferry, warm: Whoever that was: we have a cabin free for you.
+= Quien haya sido: tenemos un camarote libre para usted.
 set lives += 400
-set trust.slate += 8
-changed: You gave Slate the ferries. She brought all four hundred through, by counting.
-= Le dejaste los ferris a Pizarra. Salvó a los cuatrocientos, contando.
+set trust.iris += 8
+changed: You left the ferries to Iris. She brought all four hundred through.
+= Le dejaste los ferris a Iris. Salvó a los cuatrocientos.
 else
 look along second 150,110,26 44 1.7
 wait 0.7
@@ -202,18 +188,18 @@ boom second 2.6
 burn second 1.5 300
 smoke second 0.9
 hurt second 0.4
-ferry: The second one is on fire! We're turning round! We need light, does anybody have light?
-= ¡El segundo está ardiendo! ¡Damos la vuelta! ¡Necesitamos luz! ¿Alguien tiene luz?
+ferry, wide: The second ferry is on fire! We're turning round!
+= ¡El segundo ferri está ardiendo! ¡Damos la vuelta!
 look back
 wait 1
-noor, sad: Three hundred and thirty-seven are on the quay. Sixty-three aren't.
-= En el muelle hay trescientos treinta y siete. Faltan sesenta y tres.
+noor, sad: There are three hundred and thirty-seven people on the quay. Sixty-three are missing.
+= En el muelle hay trescientas treinta y siete personas. Faltan sesenta y tres.
 set ferry.hit = 1
 set lives += 337
-set trust.slate -= 6
+set trust.iris -= 6
 set trust.cross += 8
-changed: You chose the Exchange. The line between the two governments is still there. Sixty-three people are not.
-= Elegiste la central. La línea entre los dos gobiernos sigue ahí. Sesenta y tres personas, no.
+changed: You protected the Exchange. Sixty-three people from the ferries are missing.
+= Protegiste la central. Faltan sesenta y tres personas de los ferris.
 end
 end
 unguard ferry
@@ -221,113 +207,104 @@ unguard second
 unguard wire
 checkpoint
 music off
-boom slate 1.2
-smoke slate 0.9
-route slate 330 -5200,1200,460 -5600,-200,420 -1200,0,180
-slate, wide: I'm hit. My display has gone. Everything's gone.
-= Me han dado. Me he quedado sin pantalla. Sin nada.
-noor, wide: The cars can't come. The road is full of people.
-= Los coches no pueden venir. La carretera está llena de gente.
-if slate.dark
-slate, warm: It's all right. I know this place. I've been here before. Come and stand beside me.
-= No pasa nada. Este sitio me lo sé. Ya he estado aquí. Ven a mi lado.
+boom iris 1.2
+smoke iris 0.9
+route iris 330 -5200,1200,460 -5600,-200,420 -1200,0,180
+iris, wide: I'm hit! My screens are dead! I don't know how high I am!
+= ¡Me han dado! ¡Se me han apagado las pantallas! ¡No sé a qué altura voy!
+echo: Iris, this is the tower. You are much too high. Go down.
+= Iris, aquí la torre. Vas demasiado alta. Baja.
+noor, wide: No! That isn't me! Don't go down!
+= ¡No! ¡Esa no soy yo! ¡No bajes!
+iris, wide: Which of you is real? {you.call}! Where are you?
+= ¿Cuál de las dos es de verdad? ¡{you.call}! ¿Dónde estás?
+if iris.dark
 clock 80
 else
-slate, wide: How high am I? {you.call}? How high am I? I don't know how high I am!
-= ¿A qué altura voy? ¿{you.call}? ¿A qué altura voy? ¡No sé a qué altura voy!
 clock 52
 end
-goal: Be Slate's eyes
-= Sé los ojos de Pizarra
-hint: Fly beside her and stay there. Then you can read out her height.
-= Vuela a su lado y quédate ahí. Así puedes leerle la altura.
-task stay slate 15 480
-mark slate
-on near slate 480
-you: Here I am. Four hundred metres. You are flying straight ahead.
-= Ya estoy aquí. Cuatrocientos metros. Vas recta.
-slate, sad: Four hundred. Go on. Don't stop.
+goal: Be Iris's eyes
+= Sé los ojos de Iris
+hint: Fly beside her and stay there. Then you can tell her how high she is.
+= Vuela a su lado y quédate ahí. Así puedes decirle a qué altura va.
+task stay iris 15 480
+mark iris
+on near iris 480
+you: I'm beside you. Four hundred metres.
+= Estoy a tu lado. Cuatrocientos metros.
+iris, sad: Four hundred. Go on. Don't stop.
 = Cuatrocientos. Sigue. No pares.
-you: Three hundred and fifty. Your left wing is a little low. That is better.
-= Trescientos cincuenta. El ala izquierda, un poco baja. Así, mejor.
-slate: Go on.
+you: Three hundred and fifty. Your left wing a little higher. That's it.
+= Trescientos cincuenta. El ala izquierda, un poco más arriba. Así.
+iris: Go on.
 = Sigue.
 end
 wait done or time
 on done
-set slate.saved = 1
+set iris.saved = 1
 end
 wait 0.4
 clock off
-if slate.saved
+if iris.saved
 forget
 goal: Stay near the runway
 = Quédate cerca de la pista
-mark slate
-add slate kestrel at -3900,20,160 90 250
-land slate
-you: A hundred and fifty. The runway is in front of you. You can't see it. It's there.
-= Ciento cincuenta. Tienes la pista delante. No la ves. Está ahí.
-slate, sad: If you say so.
-= Si tú lo dices.
-wait 5
+mark iris
+add iris kestrel at -3900,20,160 90 250
+land iris
+you: A hundred and fifty. The runway is right in front of you.
+= Ciento cincuenta. Tienes la pista justo delante.
+iris, sad: I can't see it.
+= No la veo.
+you: I can.
+= Yo sí.
+wait 3
 you: Eighty. Forty. Twenty.
 = Ochenta. Cuarenta. Veinte.
 wait 7
-slate, warm: Zero.
+iris, warm: Zero.
 = Cero.
 music hope
 wait 2.5
-reed, sad: Somebody should have done that for me.
-= Eso lo tendría que haber hecho alguien por mí.
-_: Then there is only static.
-= Luego solo se oye ruido.
-set trust.slate += 15
-changed: You flew beside Slate until she was down. You were her lamp.
-= Volaste al lado de Pizarra hasta que estuvo en tierra. Tú fuiste su luz.
+jonah, sad: I wish that somebody had done that for me.
+= Ojalá alguien hubiera hecho eso por mí.
+set trust.iris += 15
+changed: You flew beside Iris until she was down. You were her eyes.
+= Volaste al lado de Iris hasta que estuvo en tierra. Fuiste sus ojos.
 else
 forget
-slate, wide: {you.call}? How high—
+iris, wide: {you.call}? How high—
 = ¿{you.call}? ¿A qué alt—?
-boom slate 2.4
-gone slate
-set slate.gone = 1
+boom iris 2.4
+gone iris
+set iris.gone = 1
 wait 3
-noor, wide: Slate?
-= ¿Pizarra?
+noor, wide: Iris?
+= ¿Iris?
 wait 3
-noor, sad: Slate, say a number.
-= Pizarra, di un número.
+noor, sad: Iris, say a number.
+= Iris, dime un número.
 wait 3
-reed, sad: I am sorry, Keeper. I mean that.
-= Lo siento, Farera. Se lo digo de verdad.
-changed: Slate did not come back. Nobody could tell her how high she was.
-= Pizarra no volvió. Nadie pudo decirle a qué altura volaba.
+jonah, sad: I'm sorry, Elena. I mean it.
+= Lo siento, Elena. Lo digo de verdad.
+changed: Iris did not come back. Nobody could tell her how high she was.
+= Iris no volvió. Nadie pudo decirle a qué altura iba.
 end
 fade out 2.5
 wait 3.2
 end
 
-if slate.gone
+if iris.gone
 scene wall
 look kitchen 6.1 clear
 music sad
 where: The kitchen, at dawn
 = La cocina, al amanecer
 picture kitchendawn
-_: Ruth has found the list. It was in her locker, between two jumpers. Twenty-two numbers. The twenty-third is empty.
-= Ruth ha encontrado la lista. Estaba en su taquilla, entre dos jerséis. Veintidós números. El veintitrés está en blanco.
-_: "Twenty-two: if somebody flies beside you, you don't need a lamp."
-= «Veintidós: si alguien vuela a tu lado, no te hace falta ninguna luz.»
-_: Nobody knows where to put it. Then Mercer gets up.
-= Nadie sabe dónde ponerla. Entonces se levanta Mercer.
-mercer, sad: She can have my place.
-= Que se quede con mi sitio.
-picture cornerdawn
-_: He holds the list against the wall, beside his mother and his brother. Forty centimetres by thirty.
-= Sujeta la lista contra la pared, al lado de su madre y de su hermano. Cuarenta centímetros por treinta.
-mercer, sad: It fits. I measured it.
-= Cabe. Lo medí yo.
+_: Ruth has laid the table as always. Nobody takes away Iris's plate.
+= Ruth ha puesto la mesa como siempre. Nadie quita el plato de Iris.
+_: Her pencil is still in your pocket.
+= Su lápiz sigue en tu bolsillo.
 set trust.mercer += 6
 else
 scene asleep
@@ -336,27 +313,28 @@ music calm
 where: The kitchen, at dawn
 = La cocina, al amanecer
 picture asleep
-_: Slate is asleep with her head on the table, between the salt and the bread. Two fingers of her left hand are still counting.
-= Pizarra duerme con la cabeza en la mesa, entre la sal y el pan. Dos dedos de su mano izquierda todavía cuentan.
-_: On her list there is a new line. "Twenty-two: if somebody flies beside you, you don't need a lamp."
-= En su lista hay una línea nueva. «Veintidós: si alguien vuela a tu lado, no te hace falta ninguna luz.»
+_: Iris has fallen asleep on the table. She asked you for her pencil before she took off her helmet.
+= Iris se ha quedado dormida encima de la mesa. El lápiz te lo pidió antes de quitarse el casco.
 mercer, warm (whispering | en un susurro): Shall I wake her?
 = ¿La despierto?
 ruth, hard (whispering | en un susurro): Touch her, and you'll sleep in the oven.
 = Como la toques, duermes en el horno.
 end
 picture cornerdawn
-_: Voss is standing at the window. She has the watch in her hand.
-= Voss está junto a la ventana. Tiene el reloj en la mano.
-voss, sad: He was right. He does know me at such moments.
-= Tenía razón. En esos momentos me conoce muy bien.
-report [night.ferries]: The ferries are through, with all four hundred. The Exchange has burned down.
-= Los ferris han pasado, con los cuatrocientos. La central ha ardido.
-report [night.exchange]: The Exchange is standing. The second ferry burned. Sixty-three people are missing.
-= La central sigue en pie. El segundo ferri ardió. Faltan sesenta y tres personas.
-report [night.both]: The ferries are through, and the Exchange is standing. Nobody had expected that.
-= Los ferris han pasado y la central sigue en pie. No se lo esperaba nadie.
-report [slate.gone]: Iris Falk did not come back.
-= Iris Falk no ha vuelto.
-report: The next night will be worse. SPECTRE has seen that it works.
-= La próxima noche será peor. SPECTRE ha visto que funciona.
+voss: Jonah had us in front of him all night. He didn't fire once.
+= Jonah nos ha tenido delante toda la noche. No ha disparado ni una vez.
+music dark
+noor: Where is Cross?
+= ¿Dónde está Cross?
+ruth, hard: Gone. Since midnight. And he didn't say goodbye.
+= Se ha ido. A medianoche. Y sin despedirse.
+report [night.ferries]: The ferries are safe, with all four hundred people. The last telephone between the governments has burned.
+= Los ferris están a salvo, con las cuatrocientas personas. El último teléfono entre los gobiernos ha ardido.
+report [night.exchange]: The last telephone between the governments still works. Sixty-three people from the ferries are missing.
+= El último teléfono entre los gobiernos sigue funcionando. Faltan sesenta y tres personas de los ferris.
+report [night.both]: The ferries are safe, and the last telephone still works. Nobody had expected that.
+= Los ferris están a salvo y el último teléfono sigue funcionando. No se lo esperaba nadie.
+report [iris.gone]: Iris did not come back.
+= Iris no ha vuelto.
+report: Now both countries are really frightened. That is exactly what Reave needed.
+= Ahora los dos países tienen miedo de verdad. Justo lo que le hacía falta a Reave.

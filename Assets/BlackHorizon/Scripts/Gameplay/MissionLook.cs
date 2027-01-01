@@ -29,11 +29,14 @@ namespace BlackHorizon.Gameplay
         /// <summary>Whom the camera flies along with: somebody of the cast, the player, or nobody.</summary>
         private string _along;
         private Vec3d _offset;
+        /// <summary>Whom it looks at past the shoulder of the first one, or nothing when it looks at the first one.</summary>
+        private string _past;
         private static readonly Predicate<Step> Ending = Ends;
 
         public MissionSight Sight => _looking == null ? MissionSight.Flight : _photo ? MissionSight.Photo : MissionSight.Film;
 
-        // look VIEW | look photo VIEW | look along somebody|you ahead,right,up [degrees] [light] | look back
+        // look VIEW | look photo VIEW | look along somebody|you ahead,right,up [degrees] [light]
+        // look past somebody|you at somebody|you [degrees] [light] | look back
         private void Look(Course course, string[] words, string at)
         {
             if (words.Length == 0 || words[0] == "back")
@@ -43,16 +46,19 @@ namespace BlackHorizon.Gameplay
             }
 
             bool photo = words[0] == "photo";
-            _along = words[0] == "along" && words.Length > 2 ? words[1] : null;
+            bool past = words[0] == "past" && words.Length > 3 && words[2] == "at";
+            _along = past || words[0] == "along" && words.Length > 2 ? words[1] : null;
+            _past = past ? words[3] : null;
             if (_along != null)
             {
-                _offset = Offset(words, 2);
+                _offset = past ? new Vec3d(-22, 6.5, 3.6) : Offset(words, 2);
                 if (!Carry(out Vec3d from, out Vec3d to))
                 {
-                    throw new FormatException($"{at}: there is nobody called \"{_along}\" to fly along with");
+                    throw new FormatException($"{at}: there is nobody called \"{_along}\"{(past ? " or \"" + _past + "\"" : "")} to fly along with");
                 }
 
-                _session.Show(from, to, Number(words, 3, UsualView), 0, Number(words, 4, 1));
+                int more = past ? 4 : 3;
+                _session.Show(from, to, Number(words, more, UsualView), 0, Number(words, more + 1, 1));
             }
             else
             {
@@ -93,31 +99,29 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // Ahead, right and up of somebody, whichever way they fly, and looking at them.
+        // Ahead, right and up of somebody, whichever way they fly, and looking at them. Or behind their shoulder, looking at somebody else.
         private bool Carry(out Vec3d from, out Vec3d to)
         {
-            double heading;
-            if (_along == You)
+            bool there = Whereabouts(_along, out to, out double heading);
+            from = to;
+            if (there && _past != null)
             {
-                Company you = Company();
-                to = you.position;
-                heading = you.heading;
-            }
-            else
-            {
-                int index = Cast.Find(_along);
-                to = index < 0 ? Vec3d.Zero : Cast[index].position;
-                heading = index < 0 ? 0 : Cast[index].heading;
-                if (index < 0)
-                {
-                    from = to;
-                    return false;
-                }
+                there = Whereabouts(_past, out to, out _);
+                heading = Math.Atan2(to.y - from.y, to.x - from.x);
             }
 
             double c = Math.Cos(heading), s = Math.Sin(heading);
-            from = to + new Vec3d(c * _offset.x - s * _offset.y, s * _offset.x + c * _offset.y, -_offset.z);
-            return true;
+            from += new Vec3d(c * _offset.x - s * _offset.y, s * _offset.x + c * _offset.y, -_offset.z);
+            return there;
+        }
+
+        private bool Whereabouts(string who, out Vec3d place, out double heading)
+        {
+            int index = who == You ? -1 : Cast.Find(who);
+            Company you = Company();
+            place = index < 0 ? you.position : Cast[index].position;
+            heading = index < 0 ? you.heading : Cast[index].heading;
+            return index >= 0 || who == You;
         }
 
         private static Vec3d Place(double[] eastNorthUp) => new Vec3d(eastNorthUp[1], eastNorthUp[0], -eastNorthUp[2]);

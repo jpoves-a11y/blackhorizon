@@ -1,5 +1,6 @@
 // Who is who. "says" is the one sentence under the frozen picture; the lines called "about" fill the page of each of them as the story goes on.
-// docs/STORY_LANGUAGE.md explains the words, docs/NARRATIVE_BIBLE.md what stands behind the people.
+// "call" is the short name that stands over a line and on the display. docs/STORY_LANGUAGE.md explains the words, docs/NARRATIVE_BIBLE.md what
+// stands behind the people.
 
 list you.call
 - Two
@@ -44,14 +45,6 @@ list you.helmet
 = amarillo
 end
 
-// Nobody has a name of his own until somebody says it.
-list reed.known
-- Nobody
-= Nadie
-- Jonah Reed
-==
-end
-
 person you
 side aeris
 face you_white [you.helmet = 0]
@@ -61,30 +54,28 @@ face you_green [you.helmet = 3]
 face you_yellow
 name: {you.call}
 ==
-role: Pilot of the Lamplighters
-= Piloto de los Faroleros
-about: From {you.home}. Soft hands, says Ruth. She means it as a compliment.
-= De {you.home}. Manos suaves, dice Ruth. Lo dice como un cumplido.
-about [cross.knows]: Tells people the truth, even people who do not say thank you.
-= Dice la verdad, también a quien no da las gracias.
-about [static]: Knows when to hear only static.
-= Sabe cuándo solo se oye ruido.
-about [pike.alive]: Called an enemy boat to save a man, with the whole sea listening.
-= Llamó a un barco enemigo para salvar a un hombre, con todo el mar escuchando.
+role: Pilot at Calder
+= Piloto de Calder
+about: Comes from {you.home}. Arrived on 3 March. By the evening a whole country was after them.
+= De {you.home}. Llegó el 3 de marzo. Esa misma noche ya le buscaba un país entero.
+about [promise = 1]: Told Noor: I am going to find him.
+= Le dijo a Noor: voy a encontrarlo.
+about [pike.alive]: Called an enemy boat to save a man.
+= Llamó a un barco enemigo para salvar a un hombre.
 about [line.between]: Has flown between two people who were about to shoot.
 = Se ha puesto entre dos personas que iban a disparar.
-about [line.words]: Has stopped a war with seven words.
-= Ha parado una guerra con siete palabras.
+about [line.words]: Has stopped a war by talking.
+= Ha parado una guerra hablando.
 about [brandt.stayed]: Stays with whoever is slowest.
 = Se queda con quien va más despacio.
-about [voice.followed]: Believes a stranger sooner than a map.
-= Se fía antes de una desconocida que de un mapa.
-about [tapes.shared]: Has shown the enemy everything there was to show.
-= Le ha enseñado al enemigo todo lo que había que enseñar.
+about [voice.followed]: Believed a stranger sooner than a map.
+= Se fió antes de una desconocida que de un mapa.
+about [tapes.shared]: Has shown the enemy the recording that accuses them.
+= Le enseñó al enemigo la grabación que lo acusa.
 about [silent.saved]: Goes and looks before shooting.
 = Va y mira antes de disparar.
-about [wanted]: Is wanted by the very people whose uniform hangs in the locker.
-= En busca y captura, por la misma gente que le dio el uniforme.
+about [wanted]: Is wanted by both countries now.
+= Ahora le buscan los dos países.
 end
 
 person voss
@@ -92,24 +83,20 @@ side aeris
 trust trust.voss
 name: Elena Voss
 ==
-call: Keeper
-= Farera
-role: Commander of the Lamplighters
-= Comandante de los Faroleros
-says: Her watch stopped seven years ago. She says it is right.
-= Su reloj se paró hace siete años. Dice que va en hora.
-about: Asks questions to which she knows the answer. Gets quieter the worse things are.
-= Pregunta cosas que ya sabe. Cuanto peor va todo, más bajo habla.
-about [know.salt]: Salts her soup twice when she lies. Ruth told you. You did not hear it from Ruth.
-= Cuando miente, le echa sal a la sopa dos veces. Te lo ha dicho Ruth. Ruth no te ha dicho nada.
-about [voss.asked]: Told you the true story when you asked for it.
-= Te contó la historia de verdad cuando se la pediste.
-about [seen.zhelan]: On 19 November 2026 she was ordered to leave a man in the water, and did.
-= El 19 de noviembre de 2026 le ordenaron dejar a un hombre en el agua. Y lo dejó.
-about [cross.told]: Asked eleven times, in writing, to go back for him.
-= Pidió once veces, por escrito, volver a por él.
-about [reed.back]: Her watch is running again.
-= Su reloj vuelve a andar.
+call: Voss
+==
+role: Commander at Calder
+= Comandante de Calder
+says: Leads the squadron of the lighthouses. The worse things get, the quieter she talks.
+= Manda el escuadrón de los faros. Cuanto peor van las cosas, más bajo habla.
+about: Has one rule: before you believe something, go and look.
+= Tiene una sola regla: antes de creerte algo, ve a mirar.
+about [seen.zhelan]: Left a man in the sea seven years ago, because she was ordered to.
+= Hace siete años dejó a un hombre en el mar, porque se lo ordenaron.
+about [cross.told]: Asked eleven times, in writing, to go back for him. Then they told her that he was dead. It was not true.
+= Pidió once veces, por escrito, volver a por él. Luego le dijeron que estaba muerto. Era mentira.
+about [jonah.back]: Went back for him. Seven years late.
+= Volvió a por él. Siete años tarde.
 end
 
 person mercer
@@ -119,41 +106,43 @@ face mercer_beard [mercer.beard]
 face mercer
 name: Daniel Mercer
 ==
-call: Match
-= Cerilla
+call: Mercer
+==
 role: Your wingman
 = Tu compañero de vuelo
-says: Has an opinion on everything, and a list of the opinions.
-= Tiene una opinión sobre todo, y una lista de las opiniones.
-about: Talks faster when he is frightened. Talks fast.
-= Cuando tiene miedo habla más deprisa. Habla deprisa.
-about [know.match]: Carries a box with one match. His mother gave it to him. "You'll know when."
+says: Talks all the time. When he is frightened, he talks faster.
+= Habla todo el rato. Cuando tiene miedo, habla más deprisa.
+about: His mother and his brother flew here before him. Neither of them flies any more.
+= Su madre y su hermano volaron aquí antes que él. Ya no vuela ninguno de los dos.
+about [know.match]: Carries a box with one match in it. His mother gave it to him. "You'll know when."
 = Lleva una caja con una sola cerilla. Se la dio su madre. «Ya sabrás cuándo.»
-about [know.wall]: Two Mercers hang on the wall of the squadron. He has measured the space for the third.
-= Hay dos Mercer en la pared del escuadrón. Él ya ha medido el hueco para el tercero.
-about [mercer.fired]: Fired on the line. He has not made a list since.
-= Disparó en la raya. Desde entonces no ha vuelto a hacer una lista.
-about [mercer.free]: Could have beaten his brother's record, and did not.
-= Pudo batir el récord de su hermano. No quiso.
-about [mercer.gone and not mercer.found]: Gone. He left the box on your seat.
-= Se ha ido. Dejó la caja en tu asiento.
+about [mercer.fired]: Fired at the border. At something that was not there.
+= Disparó en la frontera. A algo que no existía.
+about [mercer.free]: Could have beaten his brother's record. He preferred to look out of the window.
+= Pudo batir el récord de su hermano. Prefirió mirar por la ventana.
+about [mercer.told]: Told Cross where the proofs were. He only wanted it to be over.
+= Le dijo a Cross dónde estaban las pruebas. Solo quería que se acabara.
+about [mercer.gone and not mercer.found]: Gone. He left you the box with the match.
+= Se ha ido. Te ha dejado la caja con la cerilla.
 end
 
 person ruth
 side aeris
 name: Ruth Adeyemi
 ==
-role: Crew chief
-= Jefa de mecánicos
-says: Every aircraft here belongs to her. You are allowed to borrow one.
-= Todos los aviones de aquí son suyos. A ti te deja uno.
-about: Speaks more kindly to aircraft than to people.
-= Trata mejor a los aviones que a las personas.
-about [know.stand]: Sweeps stand seven every morning. Nothing has stood there for years.
-= Barre la plaza siete todas las mañanas. Hace años que ahí no hay nada.
-about [houses.hit]: Her house burned on the night of the birthday. She sleeps in the hangar and says it is nearer.
-= Su casa ardió la noche del cumpleaños. Duerme en el hangar y dice que le pilla más cerca.
-about [reed.back]: Stand seven is taken.
+call: Ruth
+==
+role: Chief mechanic, and cook
+= Jefa de mecánicos y cocinera
+says: Every aircraft here belongs to her. So does the kitchen.
+= Aquí todos los aviones son suyos. La cocina, también.
+about: Speaks more kindly to aircraft than to people. Feeds both.
+= Trata mejor a los aviones que a las personas. Da de comer a todos.
+about [know.stand]: Sweeps stand seven every morning, although it is empty. "Because somebody could come back."
+= Barre la plaza siete cada mañana, aunque está vacía. «Porque alguien podría volver.»
+about [houses.hit]: Her house burned down on the night of the birthday. She sleeps in the hangar.
+= Su casa ardió la noche del cumpleaños. Duerme en el hangar.
+about [jonah.back]: Stand seven is taken.
 = La plaza siete está ocupada.
 end
 
@@ -161,39 +150,49 @@ person noor
 side aeris
 name: Noor Haddad
 ==
-call: Compass
-= Brújula
+call: Noor
+==
 role: The voice of the tower
 = La voz de la torre
-says: Brings everybody home. Never says the number after six.
-= Trae a todo el mundo a casa. Nunca dice el número que va después del seis.
-about: Says "six plus one". People think that it is superstition.
-= Dice «seis y uno». La gente cree que es superstición.
-about [know.log]: Writes everything down on paper. Paper does not change its mind.
-= Lo apunta todo en papel. El papel no cambia de opinión.
-about [seen.zhelan]: Her first night in the tower was 19 November 2026. She counted five, six, and went on waiting.
-= Su primera noche en la torre fue el 19 de noviembre de 2026. Contó cinco, seis, y se quedó esperando.
+says: Guides everybody home by radio, and counts them when they are back.
+= Guía a todos a casa por radio, y los cuenta cuando llegan.
+about: The captain of the 117 is her father. At home his dinner is still in the oven.
+= El comandante del 117 es su padre. En casa, su cena sigue en el horno.
+about [know.voice]: Somebody can imitate her voice. Not even her father noticed.
+= Alguien sabe imitar su voz. No lo notó ni su padre.
+about [seen.zhelan]: Her first night in the tower was the night when Jonah Reed did not come back.
+= Su primera noche en la torre fue la noche en que Jonah Reed no volvió.
 end
 
-person slate
+// The machine, when it speaks with Noor's voice. Nobody can tell the two apart, and neither can the player.
+person echo
 side aeris
-trust trust.slate
+face noor
+name: Noor Haddad
+==
+call: Noor
+==
+end
+
+person iris
+side aeris
+trust trust.iris
 name: Iris Falk
 ==
-call: Slate
-= Pizarra
-role: Pilot of the Lamplighters
-= Piloto de los Faroleros
-says: The best shot of the wing. Keeps a list of the things that nobody tells you.
-= La mejor puntería del ala. Lleva una lista de cosas que nadie te cuenta.
-about: Is afraid of one thing: the last thirty seconds of a flight at night.
-= Solo le tiene miedo a una cosa: los últimos treinta segundos de un vuelo de noche.
-about [know.numbers]: Give her numbers and she can do anything. Tell her it is easy and she cannot.
-= Dale números y puede con todo. Dile que es fácil y no puede con nada.
-about [slate.dark]: Has flown behind you through the dark. Number twenty-two on the list is about that.
-= Ha volado detrás de ti a oscuras. El número veintidós de la lista va de eso.
-about [slate.gone]: Did not come back from the long night. Her list is on the wall of the kitchen.
-= No volvió de la noche más larga. Su lista está en la pared de la cocina.
+call: Iris
+==
+role: Pilot at Calder
+= Piloto de Calder
+says: The best shot of the squadron. Trusts numbers more than people.
+= La mejor puntería del escuadrón. Se fía más de los números que de la gente.
+about: Is afraid of only one thing: landing in the dark.
+= Solo le tiene miedo a una cosa: aterrizar a oscuras.
+about [know.numbers]: Give her numbers and she can do anything. Just don't tell her that it will be fine.
+= Dale números y puede con todo. Lo que no soporta es que le digan que todo irá bien.
+about [iris.dark]: Has landed behind you without a single lamp.
+= Ha aterrizado detrás de ti sin una sola luz.
+about [iris.gone]: Did not come back from the longest night.
+= No volvió de la noche más larga.
 end
 
 person cross
@@ -203,20 +202,20 @@ face cross_shirt [cross.coatless]
 face cross
 name: Adrian Cross
 ==
-role: Intelligence
-= Inteligencia
-says: Not a pilot. The reason pilots are told to wait.
-= No es piloto. Es el motivo por el que a los pilotos les dicen que esperen.
-about: Counts, aloud, what he is not telling you. There are four things.
-= Cuenta en voz alta lo que no te cuenta. Son cuatro cosas.
-about [learned.one]: One: the fighters on the two tapes never existed.
-= Una: los cazas de las dos cintas no existieron nunca.
-about [learned.two]: Two: the operation bears the name of the machine. He chose it, and hoped that somebody would ask.
-= Dos: la operación se llama igual que la máquina. El nombre lo puso él, y esperaba que alguien preguntara.
-about [cross.told]: Three: the crews of 117 and Lantern are alive. Four: so is Jonah Reed. He has known it for seven years.
-= Tres: las tripulaciones del 117 y del Linterna están vivas. Cuatro: Jonah Reed también. Lo sabe desde hace siete años.
-about [cross.with]: Has asked for a chair in the kitchen, and got one.
-= Ha pedido una silla en la cocina, y se la han dado.
+call: Cross
+==
+role: Secret service
+= Servicio secreto
+says: Very polite. He knows more than he says, and he tells you so.
+= Muy educado. Sabe más de lo que cuenta, y lo avisa.
+about: Three things he is not telling you. If he told you which, there would be two.
+= Hay tres cosas que se calla. Si te dijera cuáles, serían dos.
+about [learned.one]: One: the recording is false. He has known it from the first day.
+= Una: la grabación es falsa. Lo sabía desde el primer día.
+about [cross.told]: Two: the missing people are alive, and he knew where. Three: so was Jonah Reed, for seven years.
+= Dos: los desaparecidos están vivos, y sabía dónde. Tres: Jonah Reed también, desde hace siete años.
+about [cross.with]: Asked for a chair in the kitchen, and got one.
+= Pidió una silla en la cocina, y se la dieron.
 end
 
 person sokolov
@@ -226,56 +225,66 @@ face sokolov_guest [sokolov.guest]
 face sokolov
 name: Viktor Sokolov
 ==
-call: Bookkeeper
-= Contable
-role: General of VARKOS
-= General de VARKOS
+call: Sokolov
+==
+role: General of Varkos
+= General de Varkos
 says: Commands the other side. Has never raised his voice. Has never needed to.
-= Manda en el otro bando. No ha levantado la voz nunca. Nunca le ha hecho falta.
-about: Still flies. Speaks like somebody who has looked up every word.
+= Manda en el otro bando. Nunca ha levantado la voz. Nunca le ha hecho falta.
+about: Still flies. Speaks as if he had looked up every word.
 = Todavía vuela. Habla como si hubiera buscado cada palabra en el diccionario.
-about [know.winter]: Carries a notebook with the names of the 4,112 dead of the Dark Winter. Reads one at breakfast.
-= Lleva un cuaderno con los nombres de los 4.112 muertos del Invierno Oscuro. Lee uno cada mañana, en el desayuno.
-about [know.piano]: One of them is his mother. She burned the piano first.
-= Uno es el de su madre. Primero quemó el piano.
-about [second.book]: Has bought a second notebook. For those who are still there.
-= Se ha comprado otro cuaderno. Para los que siguen aquí.
+about [know.winter]: Three years ago 4,112 people froze in his country when the light went out. Every morning he reads one of the names.
+= Hace tres años, en su país, 4.112 personas murieron de frío al irse la luz. Cada mañana lee uno de sus nombres.
+about [know.piano]: One of them is his mother. She taught the piano. It was the last thing she burned.
+= Uno es el de su madre. Era profesora de piano. Fue lo último que quemó.
 end
 
 person vesna
 side varkos
-name: Anya Reznik
+name: Vesna Reznik
 ==
 call: Vesna
 ==
-role: Pilot of VARKOS
-= Piloto de VARKOS
-says: Flies for the other side. Quick, proud, and right about the fish.
-= Vuela para el otro bando. Rápida, orgullosa, y con razón en lo del pez.
-about: As quick to shoot as Mercer, and as ashamed of it.
-= Tan rápida para disparar como Mercer, y le da la misma vergüenza.
-about [vesna.hurt]: Lost an engine over the line because of a missile that was there, and one that was not.
-= Perdió un motor en la raya por un misil que existía, y por otro que no.
-about [vesna.gone]: Flew into your missile so that it would not hit somebody else.
-= Se puso delante de tu misil para que no le diera a otro.
+role: Pilot of Varkos
+= Piloto de Varkos
+says: Flies for the other side. Quick, proud, and sure that the fish is theirs.
+= Vuela en el otro bando. Rápida, orgullosa y segura de que el pez es suyo.
+about: Shoots as quickly as Mercer, and talks just as much.
+= Dispara tan deprisa como Mercer, y habla igual que él.
+about [vesna.hurt]: Mercer hit her at the border. She still talks to him.
+= Mercer le dio en la frontera. Aun así, le habla.
+about [vesna.gone]: Put herself in front of your missile so that it would not hit Jonah.
+= Se puso delante de tu misil para que no le diera a Jonah.
 end
 
 person brandt
 side civitas
 name: Tomas Brandt
 ==
-call: Anvil
-= Yunque
-role: Pilot of CIVITAS
-= Piloto de CIVITAS
-says: Flies a white transport for whoever needs one. Nobody has ever seen him open the thermos.
-= Lleva un transporte blanco a quien lo necesite. Nadie le ha visto abrir el termo.
-about: The captain of flight 117 is his brother-in-law, and owes him forty crowns.
-= El comandante del vuelo 117 es su cuñado, y le debe cuarenta coronas.
-about [know.thermos]: The thermos is empty. His wife filled it in the Dark Winter. He has not been able to wash it.
-= El termo está vacío. Lo llenó su mujer en el Invierno Oscuro. No ha sido capaz de lavarlo.
+call: Brandt
+==
+role: Flies relief, in a white transport
+= Lleva ayuda en un transporte blanco
+says: Noor's uncle. The captain of the 117 owes him forty crowns.
+= Tío de Noor. El comandante del 117 le debe cuarenta coronas.
+about: Will not hear that his brother-in-law is dead. "He isn't allowed to. Not before he has paid."
+= No quiere oír que su cuñado ha muerto. «No tiene permiso. Primero, que pague.»
 about [brandt.gone]: Held the door open until everybody else was out.
 = Sujetó la puerta hasta que salieron todos los demás.
+end
+
+person haddad
+side civitas
+name: Samir Haddad
+==
+call: Haddad
+==
+role: Captain of the 117
+= Comandante del 117
+says: Noor's father. Has been late for dinner for nineteen years.
+= El padre de Noor. Lleva diecinueve años llegando tarde a cenar.
+about: Said "ten minutes, keep my dinner for me". That was on 3 March.
+= Dijo «diez minutos, guárdame la cena». Eso fue el 3 de marzo.
 end
 
 person kessler
@@ -283,132 +292,127 @@ side spectre
 trust trust.kessler
 name: Mara Kessler
 ==
-call: Six
-= Seis
-role: Test pilot
-= Piloto de pruebas
-says: Has left six aircraft before they landed. Says that they started it.
-= Se ha bajado de seis aviones antes de que aterrizaran. Dice que empezaron ellos.
-about: Reports disasters as if they were the weather.
-= Da los desastres como quien da el tiempo.
-about [know.drones]: The drones learned to fly from her. "You're fighting me on a bad day."
-= Los drones aprendieron a volar de ella. «Estáis peleando conmigo en un mal día.»
-about [know.six]: The sixth time was the Dark Winter. She was the test.
-= La sexta vez fue el Invierno Oscuro. La prueba era ella.
-about [kessler.gone]: Got out too early six times. The seventh time she stayed until everybody else was out.
-= Seis veces salió antes de tiempo. La séptima se quedó hasta que salieron todos.
+call: Kessler
+==
+role: Test pilot of Reave's company
+= Piloto de pruebas de la empresa de Reave
+says: Has jumped out of six aircraft. Says that they started it.
+= Ha saltado de seis aviones. Dice que empezaron ellos.
+about: Reports disasters as if they were the weather. The good news always comes first.
+= Cuenta los desastres como quien da el tiempo. Siempre empieza por la buena noticia.
+about [know.test]: Flew the test that switched off the winter of the others. She had said: it works.
+= Voló en la prueba que dejó a oscuras a los de enfrente. Había dicho ella: funciona.
+about [kessler.gone]: Six times she jumped first. The seventh time she stayed until everybody was out.
+= Seis veces saltó la primera. La séptima se quedó hasta que salieron todos.
 end
 
-person reed
+// As long as nobody knows who flies it.
+person shadow
 side spectre
-face harbor [reed.dead]
-face reed_mask [not reed.back]
-name: {reed.known}
+face jonah_mask
+name: Black fighter
+= Avión negro
+end
+
+person jonah
+side spectre
+face young [jonah.dead]
+face jonah_mask [not jonah.back]
+name: Jonah Reed
 ==
-call: Nobody
-= Nadie
-role: Pilot of SPECTRE
-= Piloto de SPECTRE
-says: That is his name. You will wish that it were a joke.
-= Se llama así. Ojalá fuera una broma.
-about: Knows the trick with the brake. Somebody must have taught him.
-= Se sabe el truco del freno. Alguien se lo tuvo que enseñar.
-about [seen.zhelan]: On 19 November 2026 he fell into the sea alive. The report says: nobody was left behind. He has read the report.
-= El 19 de noviembre de 2026 cayó al mar con vida. El informe dice: no se quedó atrás nadie. Él ha leído el informe.
-about [reed.back]: Came home seven years late, and asked what there was for dinner.
+call: Jonah
+==
+role: Flies the black fighter
+= Pilota el avión negro
+says: Waited in the water, and nobody came. Has had seven years to think about it.
+= Esperó en el agua y no vino nadie. Ha tenido siete años para pensarlo.
+about: The report says that nobody was left behind. He has read the report.
+= El informe dice que nadie se quedó atrás. Él ha leído el informe.
+about [jonah.back]: Came home seven years late, and asked what there was for dinner.
 = Volvió a casa siete años tarde, y preguntó qué había de cenar.
 end
 
-// The same man, seven years earlier. The two pages only meet when the player finds out.
-person harbor
+// The same man, seven years earlier.
+person young
 side aeris
 name: Jonah Reed
 ==
-call: Harbor
-= Puerto
-role: Pilot of the Lamplighters, in 2026
-= Piloto de los Faroleros, en 2026
-says: The best pilot Calder ever had. Every evening he asks what there is for dinner.
-= El mejor piloto que ha despegado de Calder. Cada tarde pregunta qué hay de cenar.
-about: Found the trick with the brake by accident, he says. Nobody believes him.
-= Dice que lo del freno lo descubrió por casualidad. No le cree nadie.
-about [seen.zhelan]: His chair in the kitchen has been empty since 19 November 2026.
-= Su silla en la cocina está vacía desde el 19 de noviembre de 2026.
-about [reed.known]: Is alive. Look under the name that he has now.
-= Está vivo. Mira en el nombre que tiene ahora.
+call: Jonah
+==
+role: Pilot at Calder, in 2026
+= Piloto de Calder, en 2026
+says: The best pilot Calder ever had. Asks every evening what there is for dinner.
+= El mejor piloto que ha tenido Calder. Cada tarde pregunta qué hay de cenar.
+about: Says that he found the trick with the brake by accident. Nobody believes him.
+= Dice que el truco del freno lo descubrió por casualidad. No le cree nadie.
 end
 
 person reave
 side spectre
 name: Ansel Reave
 ==
-role: Director of SPECTRE
-= Director de SPECTRE
-says: Answers every question truthfully. Until today nobody had asked him one.
-= Contesta la verdad a todo lo que le pregunten. Hasta hoy no le había preguntado nadie.
-about: Sounds like the manager of a good hotel.
-= Habla como el director de un buen hotel.
-about [know.radios]: In 2026 he held a radio in each hand and put the two together, mouth to ear.
-= En 2026 tuvo una radio en cada mano y las juntó, boca con oreja.
-end
-
-person brenner
-side civitas
-name: Lukas Brenner
+call: Reave
 ==
-call: 117
-==
-role: Captain of relief flight 117
-= Comandante del vuelo de socorro 117
-says: Nineteen years on this route. Never once in time for dinner.
-= Diecinueve años en esta ruta. Ni una vez ha llegado a cenar a su hora.
-about: Owes his brother-in-law forty crowns, and denies it.
-= Le debe cuarenta coronas a su cuñado, y lo niega.
+role: Owner of the machine
+= El dueño de la máquina
+says: Answers every question truthfully. Nobody had ever asked him any.
+= Contesta siempre la verdad. Hasta hoy no le había preguntado nadie.
+about: Sounds like the manager of a good hotel. He wants both countries to hand over the sky to him.
+= Habla como el director de un buen hotel. Quiere que los dos países le entreguen el cielo.
+about [know.radios]: In 2026 he had a radio in each hand, one for each side. Both said the same, and nobody helped.
+= En 2026 tenía una radio en cada mano, una por bando. Las dos decían lo mismo, y no ayudó nadie.
 end
 
 person pike
 side aeris
 name: Owen Pike
 ==
-call: Lantern
-= Linterna
-role: Radio operator
-= Operador de radio
-says: One man, one raft, one whistle. Sixteen hours in the water.
-= Un hombre, una balsa, un silbato. Dieciséis horas en el agua.
-about [pike.alive]: Is in a VARKOS hospital and complains about the soup.
-= Está en un hospital de VARKOS y se queja de la sopa.
-about [pike.lost]: Whistled for as long as he could.
-= Silbó mientras pudo.
+call: Pike
+==
+role: Radio operator of our radar aircraft
+= Operador de radio de nuestro avión radar
+says: One raft, one whistle, and a whole night in the water.
+= Una balsa, un silbato y una noche entera en el agua.
+about [pike.alive]: Is in a hospital in Varkos and complains about the soup.
+= Está en un hospital de Varkos y se queja de la sopa.
+about [pike.lost]: Blew his whistle for as long as he could.
+= Tocó el silbato mientras pudo.
 end
 
 // Things that have to be looked after.
 person wire
 side aeris
 face none
-name: The Exchange
-= La central
+name: Telephone
+= Teléfono
 end
 
 person second
 side civitas
 face none
-name: The second one
+name: Second transport
 = El segundo
 end
 
 person third
 side civitas
 face none
-name: The third one
+name: Third transport
 = El tercero
 end
 
 person white
 side civitas
 face none
-name: The white transport
-= El transporte blanco
+name: The 117
+= El 117
+end
+
+person relief
+side civitas
+face none
+name: White transport
+= Transporte blanco
 end
 
 // Voices on the radio. Most of them have no face.
@@ -416,12 +420,8 @@ person keeper
 side civitas
 name: The keeper of the Widow
 = El farero de la Viuda
-end
-
-person shadow
-face none
-name: Unknown
-= Desconocido
+call: Keeper
+= Farero
 end
 
 person news
@@ -437,144 +437,154 @@ name: Command
 = El mando
 end
 
+person ship
+side aeris
+face none
+name: Our ships
+= Nuestros barcos
+end
+
 person tern
 side varkos
-name: Patrol boat Tern
-= Patrullera Charrán
+name: Patrol boat
+= Patrullera
 end
 
 person voice
 side spectre
 face none
 name: A stranger
-= Alguien
-end
-
-person polite
-side spectre
-face none
-name: A polite voice
-= Una voz educada
+= Una desconocida
 end
 
 person radio
 side civitas
 face none
-name: The radio officer
-= El oficial de radio
+name: The boats
+= Los barcos
 end
 
 person ferry
 side civitas
 face none
-name: The ferry
-= El ferri
+name: Ferry
+= Ferri
 end
 
 person hunter
 side aeris
-name: Military police
-= La policía militar
+name: Policeman
+= Un policía
 end
 
 person deputy
 side aeris
-name: His colleague
-= Su compañero
+name: Second policeman
+= El otro policía
 end
 
 person boy
 side civitas
-name: The boy with the cap
-= El chico del gorro
+name: Nils Brandt
+==
+call: Nils
+==
+role: Brandt's son
+= El hijo de Brandt
+says: Flies his father's white transport. The cap is still too big for him.
+= Pilota el transporte blanco de su padre. La gorra todavía le queda grande.
 end
 
+// ---- The six proofs ------------------------------------------------------------------------------------------------------------------------
+
 proof lantern
-name: The recorder of Lantern
-= La grabadora del Linterna
-text: Somebody polite told them to turn round. On their screen there was nobody.
-= Alguien muy educado les dijo que dieran la vuelta. En su pantalla no había nadie.
-missing: The radar aircraft Lantern had a recorder on board. Somebody has fished it out.
-= El avión radar Linterna llevaba una grabadora. Alguien la ha pescado.
+name: The false voice
+= La voz falsa
+text: Noor's voice tells our radar aircraft to turn round. Noor never said it.
+= La voz de Noor le dice a nuestro avión radar que dé la vuelta. Noor nunca lo dijo.
+missing: Our radar aircraft had a recorder on board. The other side fished it out.
+= Nuestro avión radar llevaba una grabadora. La pescó el otro bando.
 end
 
 proof film
 name: The film
 = La película
-text: The display shows a missile. The window behind it shows an evening.
-= La pantalla enseña un misil. La ventana de detrás enseña un atardecer.
-missing: On the line everybody looked at the display. Nobody has a picture of the window.
-= En la raya todos miraron la pantalla. Nadie tiene una foto de la ventana.
+text: The radar shows a missile. At the same second Ruth's camera shows an empty sky.
+= El radar enseña un misil. En el mismo segundo, la cámara de Ruth enseña un cielo vacío.
+missing: At the border everybody looked at the radar. There is no picture of the sky.
+= En la frontera todos miraron el radar. Del cielo no hay ni una imagen.
 end
 
 proof log
-name: Noor's paper log
-= El diario de papel de Noor
-text: Nobody cut the power of the base. It was switched off, politely, with one of our own passwords.
-= A la base no le cortaron la luz. La apagaron, con educación, y con una contraseña nuestra.
-missing: Noor writes everything down on paper. One page is not here any more.
-= Noor lo apunta todo en papel. Falta una página.
+name: The printout
+= La hoja de la impresora
+text: Our light was switched off with Cross's password. At that minute Cross was holding a plate of cake.
+= Apagaron nuestra luz con la contraseña de Cross. En ese minuto, Cross tenía un plato de tarta en la mano.
+missing: A printer wrote down who switched off our light. Cross has taken the page with him.
+= Una impresora apuntó quién apagó nuestra luz. La hoja se la llevó Cross.
 end
 
 proof photos
 name: The photographs
 = Las fotografías
-text: Two fighters in the same hangar, wing to wing. One is painted as ours, the other as theirs.
-= Dos cazas en el mismo hangar, ala con ala. Uno pintado como los nuestros, el otro como los suyos.
-missing: There is an airfield at the end of the fjord. They closed the doors in time.
-= Al final del fiordo hay un aeródromo. Cerraron las puertas a tiempo.
+text: Two fighters in one hangar, painted as ours and as theirs. Behind them, the 117.
+= Dos cazas en un mismo hangar: uno pintado como nuestro y otro como suyo. Detrás, el 117.
+missing: There is a hidden airfield in the fjord. They closed the doors in time.
+= En el fiordo hay un aeródromo escondido. Cerraron las puertas a tiempo.
 end
 
 proof data
-name: Six's flight data
-= Los datos de vuelo de Seis
-text: How to put an aircraft on every screen without putting it in the sky.
-= Cómo poner un avión en todas las pantallas sin ponerlo en el cielo.
-missing: Kessler had it written down. Somebody else has it now.
-= Kessler lo tenía apuntado. Ahora lo tiene otro.
+name: Kessler's papers
+= Los papeles de Kessler
+text: How the machine puts an aircraft on every screen without putting it in the sky.
+= Cómo pone la máquina un avión en todas las pantallas sin ponerlo en el cielo.
+missing: Kessler had it in writing. Now somebody else has it.
+= Kessler lo tenía por escrito. Ahora lo tiene otro.
 end
 
 proof tape
-name: The other tape
-= La otra cinta
-text: Two genuine tapes of the same minute. If both were true, four aircraft would have been in the place of two.
-= Dos cintas auténticas del mismo minuto. Si las dos fueran verdad, habría cuatro aviones en el sitio de dos.
-missing: One tape is an accusation. The other one is in Sokolov's drawer.
-= Una cinta es una acusación. La otra está en un cajón de Sokolov.
+name: The other recording
+= La otra grabación
+text: Sokolov's recording is ours, turned upside down. Somebody drew it once and used it twice.
+= La grabación de Sokolov es la nuestra, puesta del revés. Alguien la dibujó una vez y la usó dos.
+missing: Sokolov has a recording, too. You never put the two side by side.
+= Sokolov también tiene una grabación. Nunca las habéis puesto juntas.
 end
+
+// ---- The four endings ----------------------------------------------------------------------------------------------------------------------
 
 ending open
 name: Open Sky
 = Cielo abierto
-text: The machine is off, and everybody knows what it was. Nobody guards the sky any more. Everybody looks at it.
-= La máquina está apagada y todos saben lo que era. El cielo ya no lo vigila nadie. Lo miran todos.
-hint: Burn the box when enough people know why.
-= Quema la caja cuando haya bastante gente que sepa por qué.
+text: The machine is off, and everybody knows what it did. Nobody watches the sky for you any more. You have to look yourself.
+= La máquina está apagada y todos saben lo que hacía. Ya nadie vigila el cielo por ti. Tienes que mirar tú.
+hint: Burn the key when enough people know why.
+= Quema la llave cuando bastante gente sepa por qué.
 end
 
 ending somebody
 name: Somebody's Sky
 = El cielo de alguien
-text: Order. No unknown aircraft on any screen, ever again. Somebody decides what is unknown.
-= Orden. Nunca más un avión sin identificar en ninguna pantalla. Alguien decide cuáles son.
-hint: Give the box to the man who always takes it.
-= Dale la caja a quien siempre se la lleva.
+text: Never again a false aircraft on a screen. So says the man who has the key.
+= Nunca más un avión falso en una pantalla. Lo dice quien tiene la llave.
+hint: Give the key to the man who always takes everything away with him.
+= Dale la llave a quien siempre se lo lleva todo.
 end
 
 ending dark
 name: Dark Horizon
 = Horizonte oscuro
-text: The machine is gone. It was the only thing that could have shown that you are not mad.
-= La máquina ya no existe. Era lo único que podía demostrar que no te lo has inventado.
-hint: Burn the box when nobody would believe you.
-= Quema la caja cuando nadie te creería.
+text: The machine is gone. It was the only thing that could have shown that you were telling the truth.
+= La máquina ya no existe. Era lo único que podía demostrar que decías la verdad.
+hint: Burn the key when you cannot prove anything.
+= Quema la llave cuando no puedas demostrar nada.
 end
 
 ending common
-name: Common Frequency
-= Frecuencia común
-text: Two halves of one key. It turns only when both sides turn it at once. So they have to call each other. Every morning.
-= Dos mitades de una llave. Solo gira si los dos lados la giran a la vez. Así que tienen que llamarse. Todas las mañanas.
-hint: Share the box. That takes proof, respect on the other side, and everybody at the table.
-= Reparte la caja. Hacen falta pruebas, respeto en el otro bando y todo el mundo en la mesa.
+name: Two Keys
+= Dos llaves
+text: Half a key for each country. It only turns if both turn it at once. So they have to call each other, every morning.
+= Media llave para cada país. Solo gira si la giran a la vez. Así que tienen que llamarse todas las mañanas.
+hint: Share the key. That takes proof, respect on the other side, and everybody at the table.
+= Reparte la llave. Hacen falta pruebas, respeto en el otro bando y todo el mundo en la mesa.
 end

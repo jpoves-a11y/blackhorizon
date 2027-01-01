@@ -1,97 +1,63 @@
-// The first tape, the first shots, the first person who can be saved, and what that costs.
+// Looking for a wreck. There is none, and that is the best news so far.
 
 chapter nobody 1 2
-title: Nobody Was There
-= Allí no había nadie
-when: 4 March 2034
-= 4 de marzo de 2034
-sofar: Flight 117 is gone, with fourteen people. The lighthouses are dark. The captain's last words were about a light.
-= El vuelo 117 ha desaparecido con catorce personas. Los faros están a oscuras. Lo último que dijo el comandante fue algo de una luz.
+title: Not One Suitcase
+= Ni una maleta
+when: 4 March 2034. 36 days left.
+= 4 de marzo de 2034. Quedan 36 días.
+sofar: The 117 has disappeared with fourteen people, and you are blamed for it. The four lighthouses have been dark since then.
+= El 117 ha desaparecido con catorce personas, y te echan la culpa a ti. Desde entonces, los cuatro faros siguen a oscuras.
 
 scene laundry
 look laundry 8.1 afterRain
 music calm
-where: The briefing room. It is also the laundry.
-= La sala de reuniones. También es el lavadero.
+where: The laundry of the base
+= El lavadero de la base
 picture drum
-_: The washing machine is running. Everybody waits, standing up, as if it were giving a speech.
-= La lavadora está en marcha. Todos esperan de pie, como si estuviera dando un discurso.
-picture washing
-cross: Could somebody turn it off?
-= ¿Podría alguien pararla?
-ruth, hard: No. Once it has started, it has started. You can pull the plug. Then you need buckets.
-= No. Cuando arranca, arranca. Se puede tirar del enchufe. Luego hacen falta cubos.
+_: Ruth switches on the washing machine. There is nothing in it.
+= Ruth pone la lavadora. Dentro no hay nada.
 picture laundry
-_: Cross waits. At last the machine shakes twice and is silent.
-= Cross espera. Por fin la máquina da dos sacudidas y se calla.
-cross: Yesterday, 17:38.
-= Ayer, 17:38.
-music dark
-picture radar
-_: A grey screen. Three points of light. One is fat and slow: flight 117. The other two are fast, and they come from the far shore.
-= Una pantalla gris. Tres puntos de luz. Uno es gordo y lento: el vuelo 117. Los otros dos son rápidos, y vienen de la otra orilla.
-_: Then there are only two.
-= Luego solo quedan dos.
-mercer, hard: It was carrying medicine.
-= Llevaba medicinas.
-picture laundry
-cross: VARKOS fighters. The tape is genuine. I have had it checked three times.
-= Cazas de VARKOS. La cinta es auténtica. La he mandado comprobar tres veces.
-voss, hard: And the third time, what were you hoping for, Adrian?
-= ¿Y la tercera vez qué esperabas, Adrian?
-_: Cross looks at his fountain pen.
-= Cross se mira la pluma.
-cross, sad: The radar aircraft that recorded this is called Lantern. It sent us the tape. Then it was gone as well. Five people.
-= El avión radar que grabó esto se llama Linterna. Nos envió la cinta. Y luego desapareció también. Cinco personas.
-cross: Officially, nobody else was out there.
-= Oficialmente, ahí fuera no había nadie más.
-noor: Something's beeping. Every four seconds, on a channel that is not used any more.
-= Hay algo que pita. Cada cuatro segundos, en un canal que ya no se usa.
-cross: Miss Haddad. There is nobody there.
-= Señorita Haddad. Allí no hay nadie.
-noor, warm: Then nobody has very good batteries.
-= Pues nadie tiene muy buenas pilas.
-picture watch
-_: Voss looks at her watch. It is still nineteen past six.
-= Voss mira su reloj. Siguen siendo las seis y diecinueve.
-picture laundry
-voss: {you.call} needs practice at flying in circles. Over the sea, for example.
-= A {you.call} le hace falta practicar los círculos. Sobre el mar, por ejemplo.
-cross: I am obliged not to have heard that.
-= Tengo la obligación de no haber oído eso.
-voss, warm: You're good at it.
-= Se te da muy bien.
+ruth, hard: Cross has microphones everywhere. With this noise he can't hear us.
+= Cross tiene micrófonos por todas partes. Con este ruido no nos oye.
+voss: When an aircraft falls into the sea, something always floats. Oil. Seats. Suitcases.
+= Cuando un avión cae al mar, siempre queda algo flotando. Aceite. Asientos. Maletas.
+voss, sad: Last night our radar aircraft went out to look. It hasn't come back, either.
+= Anoche salió a buscar nuestro avión radar. Tampoco ha vuelto.
+noor: Something is beeping out there. Every four seconds. An emergency radio.
+= Ahí fuera pita algo. Cada cuatro segundos. Una radio de emergencia.
+noor, sad (quietly | en voz baja): It could be him.
+= Podría ser él.
+voss: {you.call}, Iris. Go and look.
+= {you.call}, Iris. Id a mirar.
 
-scene list
+scene numbers
 look apron 8.6 afterRain
-music calm
 where: On the way to the aircraft
 = Camino del avión
-slate: Things nobody tells you. Number one: there's no toilet up there.
-= Cosas que nadie te cuenta. Número uno: ahí arriba no hay baño.
-meet slate
-slate: Number four: a raft is smaller than you think. Always.
-= Número cuatro: una balsa es más pequeña de lo que crees. Siempre.
-slate: Number nine: the sea doesn't hate you. It just hasn't noticed you.
-= Número nueve: el mar no te odia. Es que ni te ha visto.
+iris: Iris Falk. Three hundred and twelve landings. Three hundred and eleven good ones.
+= Iris Falk. Trescientos doce aterrizajes. Trescientos once buenos.
+meet iris
+iris: When I'm frightened, give me numbers. Metres, minutes. But never tell me that everything will be fine.
+= Cuando tenga miedo, dame números. Metros, minutos. Pero no me digas que todo irá bien.
+set know.numbers = 1
 choice
-ask: I've got as far as twelve. Have you got one?
-= Voy por la doce. ¿Tú tienes alguna?
-> The commander's watch has stopped.
-= El reloj de la comandante está parado.
-set trust.slate += 4
-slate: That's number two. Nobody mentions it.
-= Esa es la dos. No se le dice.
-> The seventh chair.
-= La séptima silla.
-set trust.slate += 4
-slate, sad: Number three. I sat on it on my first day. I still dream of the silence.
-= La tres. Yo me senté el primer día. Todavía sueño con el silencio.
-> What is the list for?
-= ¿Para qué es la lista?
-set trust.slate += 8
-slate, sad: For whoever comes after me. Nobody wrote one for me.
-= Para quien venga después de mí. A mí no me la escribió nadie.
+ask: And what do I give you when you're frightened?
+= ¿Y a ti qué te doy, cuando tengas miedo?
+> Numbers, too.
+= Números también.
+set trust.iris += 8
+iris, warm: At last. Somebody normal.
+= Por fin alguien normal.
+> A joke.
+= Un chiste.
+set trust.iris += 6
+iris: I only know one. It has numbers in it.
+= Solo me sé uno. Lleva números.
+> I'm never frightened.
+= Yo nunca tengo miedo.
+set trust.iris += 2
+iris: First lie, at 8.41. I'm writing it down.
+= Primera mentira, a las 8:41. Lo apunto.
 end
 
 flight beacon
@@ -100,63 +66,66 @@ lamps off Tom Widow Drunk Mercy
 start -12500,-1500,620 285 640
 map by mercy drunk
 weapons locked
-add slate kestrel beside you -190,260,120
+add iris kestrel beside you -190,260,120
 add pike raft at -23500,5300,0
 named pike off
-brief: Somewhere out there a small radio beeps. Officially nobody is there. Find out how nobody is doing.
-= En algún sitio, ahí fuera, pita una radio pequeña. Oficialmente no hay nadie. Averigua qué tal está nadie.
+brief: Look for what is left of the 117, and follow the beeping of the emergency radio.
+= Busca lo que quede del 117 y sigue el pitido de la radio de emergencia.
 fly
-goal: Find the beacon
-= Encuentra la radio
+goal: Find the emergency radio
+= Encuentra la radio de emergencia
 hint: The faster it beeps, the closer you are.
 = Cuanto más deprisa pita, más cerca estás.
 task search pike 600
-slate: Hear it? If it gets slower, you're going the wrong way. Number twelve.
-= ¿Lo oyes? Si va más despacio, vas mal. Número doce.
+iris: This is the place where he disappeared from the radar. Can you see anything?
+= Aquí es donde desapareció del radar. ¿Ves algo?
 on near pike 3200
 smoke pike 1
 mark pike
-slate, wide: Orange smoke! There! It's tiny. It's always tiny.
-= ¡Humo naranja! ¡Ahí! Es diminuta. Siempre es diminuta.
+iris, wide: Orange smoke! Over there! It's a raft!
+= ¡Humo naranja! ¡Allí! ¡Es una balsa!
 hint: Fly to the smoke.
 = Vuela hacia el humo.
+noor, wide: Is it him?
+= ¿Es él?
 end
-wait 9
-slate: On my first day Match told me: "You'll be fine."
-= Mi primer día, Cerilla me dijo: «Todo irá bien».
-slate, hard: That's the worst thing you can say to anybody.
-= Es lo peor que le puedes decir a alguien.
-slate, hard: Say a number. "Three minutes." "Two hundred metres." With that I can work.
-= Dime un número. «Tres minutos.» «Doscientos metros.» Con eso ya me apaño.
-set know.numbers = 1
+wait 7
+iris: No oil. No seats. Nothing at all.
+= Ni aceite. Ni asientos. Nada.
+wait 8
+noor: And the beeping?
+= ¿Y el pitido?
+iris: Still there.
+= Sigue ahí.
 wait done
 checkpoint
-_: Down there somebody is blowing a whistle.
-= Ahí abajo, alguien toca un silbato.
 goal: Stay near the raft
 = Quédate cerca de la balsa
 hint: Fly around it. The arrow shows you where it is.
 = Vuela a su alrededor. La flecha te dice dónde está.
-circle slate pike+0,0,420 900 560
+circle iris pike+0,0,420 900 560
 mark pike
 named pike
-pike, wide: Are you real? Please be real.
-= ¿Sois de verdad? Por favor, sed de verdad.
+pike, wide: It's Pike! From the radar aircraft! Please tell me that you're real!
+= ¡Soy Pike! ¡Del avión radar! ¡Decidme que sois de verdad!
 meet pike
-slate, warm: We're real. How many of you are there?
-= Somos de verdad. ¿Cuántos sois?
-pike, sad: One. Yesterday we were five.
-= Uno. Ayer éramos cinco.
-pike: There was a voice on the radio. Very polite. It told us to turn round.
-= Había una voz en la radio. Muy educada. Nos dijo que diéramos la vuelta.
-pike, wide: I looked at the screen. There was nobody there.
-= Miré la pantalla. Allí no había nadie.
+noor, sad (quietly | en voz baja): It isn't him.
+= No es él.
+iris: We're real. What happened to you?
+= Somos de verdad. ¿Qué os pasó?
+pike: The tower told us to turn round and go down. And down. Until there was only water.
+= La torre nos mandó dar la vuelta y bajar. Y bajar más. Hasta que solo hubo agua.
+pike, sad: It was your voice, miss.
+= Era su voz, señorita.
+noor, wide: I didn't speak to anybody last night.
+= Yo anoche no hablé con nadie.
+set know.voice = 1
 guard pike
-slate, hard: Contacts. Small ones, low. No flag, no number.
-= Contactos. Pequeños y bajos. Sin bandera, sin número.
+iris, hard: Contacts. Small, low, and no flag on them.
+= Contactos. Pequeños, bajos y sin bandera.
 on lost pike
 fail: They have reached the raft.
-= Han llegado hasta la balsa.
+= Han llegado a la balsa.
 end
 drones 3 from pike+-5200,4300,320 to pike 300
 goal: Protect the raft
@@ -164,23 +133,23 @@ goal: Protect the raft
 hint: Turn towards the red marks.
 = Vira hacia las marcas rojas.
 mark none
-slate, hard: They're not looking for him to help. They're far too fast for that.
-= No vienen a ayudarle. Van demasiado deprisa para eso.
-voss, hard: {you.call}. Whoever has no name gets no warning. Shoot.
-= {you.call}. A quien no lleva nombre no se le avisa. Dispara.
+iris, hard: Drones. They're not coming to help him.
+= Drones. Y no vienen a ayudarle.
+voss, hard: {you.call}, you may fire. Nobody touches that raft.
+= {you.call}, puedes disparar. Que nadie toque esa balsa.
 weapons free
 hint: Bring the circle to one of them and hold CANNON.
 = Lleva el círculo a uno de ellos y mantén CAÑÓN.
-fight slate
+fight iris
 wait clear or 100
-slate, wide: Three more. From the other side.
-= Tres más. Por el otro lado.
+iris, wide: Three more, from the other side!
+= ¡Tres más, por el otro lado!
 drones 3 from pike+5600,3600,300 to pike 300
 hint: Keep one in the circle until the ring is full, then tap MISSILE.
 = Mantén uno en el círculo hasta que se llene el anillo y toca MISIL.
 wait clear or 100
 unguard pike
-circle slate pike+0,0,420 900 560
+circle iris pike+0,0,420 900 560
 checkpoint
 goal: Stay near the raft
 = Quédate cerca de la balsa
@@ -189,29 +158,27 @@ hint: Fly around it.
 mark pike
 pike, warm: Thank you. I can't feel my feet any more. Is that good?
 = Gracias. Ya no me noto los pies. ¿Eso es bueno?
-slate, sad: {you.call}. He's blue. Our helicopter needs an hour.
-= {you.call}. Está azul. Nuestro helicóptero tarda una hora.
-slate: There is a VARKOS patrol boat. Ten minutes from here.
-= Hay una patrullera de VARKOS. A diez minutos de aquí.
-cross, hard: Nobody was there. Please let it stay like that.
-= Allí no había nadie. Hagan el favor de que siga siendo así.
+iris, sad: No. Our helicopter needs an hour. A patrol boat from Varkos would need ten minutes.
+= No. Nuestro helicóptero tarda una hora. Una patrullera de Varkos tardaría diez minutos.
+cross, hard: That false voice is on his recorder. If the enemy picks him up, the proof is theirs.
+= En su grabadora está esa voz falsa. Si lo recoge el enemigo, la prueba será suya.
 choice 18
 ask: Whom do you call?
 = ¿A quién llamas?
-> The enemy's boat, on the open channel.
-= Al barco enemigo, por el canal abierto.
-~ Pike lives. Everybody hears that we were here, and his recorder goes with him.
-= Pike vive. Todos se enteran de que estuvimos aquí, y su grabadora se va con él.
+> The enemy's boat.
+= Al barco enemigo.
+~ Pike lives. The enemy gets his recorder.
+= Pike vive. Su grabadora se la queda el enemigo.
 set pike.alive = 1
 set lives += 1
 set respect.sokolov += 15
-set trust.slate += 10
+set trust.iris += 10
 set trust.voss += 5
 set trust.cross -= 10
-tern: Aircraft of AERIS. Why are you calling us?
-= Avión de AERIS. ¿Por qué nos llama a nosotros?
-slate, hard: Because you are closer.
-= Porque estáis más cerca.
+tern: Aircraft of Aeris, this is patrol boat Tern. Why are you calling us?
+= Avión de Aeris, aquí la patrullera Charrán. ¿Por qué nos llama a nosotros?
+iris, hard: Because you're closer.
+= Porque están más cerca.
 wait 2
 tern: We're coming. Tell him that we have soup.
 = Vamos para allá. Dígale que tenemos sopa.
@@ -226,23 +193,19 @@ goal: Watch over the raft until the boat is there
 = Cuida de la balsa hasta que llegue el barco
 wait arrived tern or 75
 gone pike
-tern, warm: We have him. He complains about the soup.
-= Lo tenemos. Se queja de la sopa.
-tern: We did not see you here.
-= Nosotros no los hemos visto por aquí.
-slate: Nobody was here.
-= Aquí no había nadie.
-> Nobody. We wait for our own.
-= A nadie. Esperamos a los nuestros.
-~ Nobody learns anything, and we get Lantern's recorder. An hour is long in that water.
-= Nadie se entera, y la grabadora del Linterna es nuestra. En esa agua, una hora es mucho.
+tern, warm: We have him. He is complaining about the soup.
+= Ya lo tenemos. Se queja de la sopa.
+> Our helicopter.
+= A nuestro helicóptero.
+~ The recorder is ours. An hour is a long time in that water.
+= La grabadora será nuestra. En esa agua, una hora es mucho.
 set pike.lost = 1
 set trust.cross += 10
-set trust.slate -= 8
-slate, sad: All right. We wait.
+set trust.iris -= 8
+iris, sad: All right. We wait.
 = Vale. Esperamos.
-slate: Talk to me, Sergeant. What is your mother's name?
-= Hábleme, sargento. ¿Cómo se llama su madre?
+iris: Talk to me, Pike. What's your mother's name?
+= Háblame, Pike. ¿Cómo se llama tu madre?
 pike, sad: Marian. She doesn't know that I can't swim.
 = Marian. No sabe que no sé nadar.
 end
@@ -254,71 +217,68 @@ if pike.lost
 scene hour
 look sea 10.1 breezy dark
 music off
-_: He tells you about his mother. About a dog. About a girl who worked at the post office.
-= Os habla de su madre. De un perro. De una chica que trabajaba en Correos.
-_: After forty minutes the whistle stops.
-= A los cuarenta minutos, el silbato deja de sonar.
-_: The helicopter comes after fifty-eight. It is a very good time for a helicopter.
-= El helicóptero llega a los cincuenta y ocho. Para un helicóptero, es muy buen tiempo.
+_: He tells you about his mother, and about his dog. After forty minutes the whistle stops.
+= Os habla de su madre, y de su perro. A los cuarenta minutos, el silbato deja de sonar.
+_: The helicopter comes after fifty-eight.
+= El helicóptero llega a los cincuenta y ocho.
 scene copy
 look hangar 12.4 breezy
-music dark
+music sad
 where: In front of the hangar
 = Delante del hangar
-cross: Sergeant Pike had this in his jacket. I'll take it.
-= El sargento Pike llevaba esto en la chaqueta. Me lo quedo yo.
-_: Slate waits until he has gone. Then she opens her hand. There is a second one in it.
-= Pizarra espera a que se vaya. Luego abre la mano. Hay otra igual.
-slate, warm: Number thirteen: always make a copy.
-= Número trece: haz siempre una copia.
+cross: I'll take the recorder with me.
+= La grabadora me la llevo yo.
+_: Iris waits until he has gone. Then she opens her hand.
+= Iris espera a que se vaya. Luego abre la mano.
+iris, sad: I made a copy. At least he didn't do it for nothing.
+= He hecho una copia. Que por lo menos sirva de algo.
 learn lantern
-slate, sad: Number fourteen is about the hour. I'll write it tomorrow.
-= La catorce va de la hora. La escribiré mañana.
-changed: You waited. Slate counted the minutes.
-= Esperaste. Pizarra contó los minutos.
+changed: You waited for our helicopter. Pike did not hold out.
+= Esperaste a nuestro helicóptero. Pike no aguantó.
 else
 scene soup
 look hangar 12.1 breezy
 music calm
 where: In front of the hangar
 = Delante del hangar
-cross, hard: You have called an enemy ship. By name. On a channel that is heard by eleven countries.
-= Ha llamado usted a un barco enemigo. Por su nombre. En un canal que se oye en once países.
-voss, hard: Who was out there, Adrian?
-= ¿Quién había ahí fuera, Adrian?
-cross: Nobody.
-= Nadie.
-voss, warm: Then nobody was called, and nobody can be punished for it.
-= Entonces no se ha llamado a nadie, y no se puede castigar a nadie.
-_: Cross thinks about it. It is his own sentence. He takes the recorder and goes.
-= Cross se lo piensa. La frase es suya. Coge la grabadora y se va.
-slate, warm: Number thirteen: the enemy has soup.
-= Número trece: el enemigo tiene sopa.
-changed: You called the enemy's boat. Owen Pike is alive.
-= Llamaste al barco enemigo. Owen Pike está vivo.
+cross, hard: You called an enemy ship. Now our best proof is on board of it.
+= Ha llamado usted a un barco enemigo. Nuestra mejor prueba viaja ahora en él.
+iris: And our radio operator. Alive.
+= Y nuestro operador de radio. Vivo.
+cross, warm: I have to be angry with you. Officially, I am.
+= Tengo que enfadarme con ustedes. Oficialmente, estoy enfadado.
+changed: You called the enemy's boat. Pike is alive.
+= Llamaste al barco enemigo. Pike está vivo.
 end
 
-scene tape
+scene ours
 look kitchen 20.6 afterRain
 music dark
 where: The kitchen, that evening
 = La cocina, esa noche
 picture kitchen
-news: VARKOS has published a recording of its own. It shows flight 117 in the same minute.
-= VARKOS ha publicado su propia grabación. Es del vuelo 117, en el mismo minuto.
-picture radarours
-_: A grey screen. Three points of light. One is fat and slow. The other two are fast, and they come from this side.
-= Una pantalla gris. Tres puntos de luz. Uno es gordo y lento. Los otros dos son rápidos, y vienen de este lado.
-mercer, hard: That's a lie. None of us was even in the air.
-= Es mentira. Ni siquiera teníamos a nadie en el aire.
+cross: We have a recording of our own. The same place, the same minute.
+= Nosotros también tenemos una grabación. El mismo sitio y el mismo minuto.
+picture radar
+cross: Only that here the two fighters come from Varkos.
+= Solo que aquí los dos cazas vienen de Varkos.
 picture kitchen
-noor, sad: At 17:38 there were two in the air. I wrote it down.
-= A las 17:38 había dos en el aire. Lo tengo apuntado.
-_: Everybody looks at Voss. Then everybody looks at you.
-= Todos miran a Voss. Luego todos te miran a ti.
-report: On our tape two VARKOS fighters bring down flight 117. On theirs it is two of ours.
-= En nuestra cinta, dos cazas de VARKOS derriban el vuelo 117. En la suya, dos de los nuestros.
-report: In that minute two of ours were flying: Voss and you.
-= En ese minuto volaban dos de los nuestros: Voss y tú.
-report: Lantern was turned back by a polite voice. On its screen there was nobody.
-= Al Linterna le hizo dar la vuelta una voz educada. En su pantalla no había nadie.
+mercer: Then theirs is a fake!
+= ¡Entonces la falsa es la suya!
+cross: That is exactly what they say about ours.
+= Eso mismo dicen ellos de la nuestra.
+voss: {you.call}. What was out there?
+= {you.call}. ¿Qué había ahí fuera?
+iris: No oil. No seat. Not one suitcase.
+= Ni aceite, ni un asiento, ni una maleta.
+voss: Then it didn't fall.
+= Entonces no se cayó.
+music hope
+noor, wide (quietly | en voz baja): Then where is he?
+= Entonces, ¿dónde está?
+report: There is no wreck. The 117 did not fall into the sea.
+= No hay restos. El 117 no cayó al mar.
+report: Somebody imitates Noor's voice, and aircraft do what it says.
+= Alguien imita la voz de Noor, y los aviones le hacen caso.
+report: There are two recordings of the same minute. On theirs, we shoot down the 117. On ours, they do.
+= Hay dos grabaciones del mismo minuto. En la suya, el 117 lo derribamos nosotros. En la nuestra, ellos.

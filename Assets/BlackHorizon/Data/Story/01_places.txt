@@ -43,14 +43,14 @@ place bend4 10300,10550,120
 place bend5 12400,11850,120
 place bend6 14900,11240,120
 place strip 15752,11689,9
-name: The birds
-= Los pájaros
+name: Birds
+= Pájaros
 place zhelan -19000,-9600,60
 name: Zhelan
 ==
 place line -24500,0,400
-name: The line
-= La raya
+name: The border
+= La frontera
 place vesper -29000,-6000,60
 name: Vesper
 ==
