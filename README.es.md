@@ -3,9 +3,12 @@
 [English](README.md)
 
 Un juego de aviación militar para iPhone, hecho con Unity 6.3: una campaña con historia y un mundo abierto en torno al ficticio mar de
-Asteria, en el año 2034. El juego completo está diseñado en [`docs`](docs). Lo que se puede jugar hoy es el **hito 1, el prototipo de
-vuelo**: un caza, una base aérea y 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota, con objetivos y cazas
-enemigos por el camino, en español o en inglés.
+Asteria, en el año 2034. El juego completo está diseñado en [`docs`](docs). Hoy se pueden jugar dos cosas, en español o en inglés:
+
+- **La historia**, desde la primera página hasta uno de sus cuatro finales: un prólogo, dieciséis capítulos y un epílogo con veintiún vuelos, contados con
+  voces, caras, vídeos cortos y decisiones que la gente recuerda.
+- **El vuelo libre** con un caza sobre 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota, con objetivos y cazas
+  enemigos por el camino.
 
 ![Despegue con poscombustión hacia la puesta de sol](docs/pictures/takeoff.jpg)
 
@@ -19,12 +22,14 @@ que el juego.*
 
 | | |
 | --- | --- |
-| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven y se notan, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas. Comprobado con 1.343 pruebas automáticas y en la vista previa |
+| **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven y se notan, una pantalla de vuelo sencilla y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas |
+| | La historia entera: su guion, veintiún vuelos con gente a tu lado a la que seguir, escoltar y proteger, decisiones con consecuencias, cuatro finales, todas las frases habladas en los dos idiomas, veintiséis personas con caras que hablan, parpadean y cambian de gesto, sesenta y ocho vídeos cortos, música y un libro que lo recuerda todo |
+| **Comprobado con** | 1.530 pruebas automáticas, y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
-| **Provisional** | Todos los sonidos y la música, el piloto, los árboles, el icono de la app |
-| **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón, la campaña, la base explorable, el mundo abierto vivo |
+| **Provisional** | Todos los sonidos y la música; las voces, que las pone un ordenador; el piloto, los árboles, el icono de la app |
+| **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón fuera de la historia, la base explorable, el mundo abierto vivo |
 
-Los detalles están en el [informe del hito](docs/MILESTONE_1_REPORT.md). Los documentos de `docs` están en inglés.
+Los detalles están en la [hoja de ruta](docs/DEVELOPMENT_ROADMAP.md) y en el [informe del hito](docs/MILESTONE_1_REPORT.md). Los documentos de `docs` están en inglés.
 
 ## Qué necesitas
 
@@ -61,8 +66,14 @@ En un servidor: `Unity -batchmode -quit -projectPath . -buildTarget iOS -execute
 
 ## Cómo se juega
 
-**Primer vuelo** se explica solo, paso a paso, armas incluidas. **Vuelo libre** permite elegir el inicio, la hora del día y la meteorología. El idioma se
-cambia en la parte superior del menú principal o en **Ajustes**.
+**Historia** empieza por el prólogo y después sigue donde la dejaste. **Primer vuelo** enseña a volar paso a paso, armas incluidas. **Vuelo libre** permite
+elegir el inicio, la hora del día y la meteorología. El idioma se cambia en la parte superior del menú principal o en **Ajustes**.
+
+**La historia** solo pide toques y, de vez en cuando, una respuesta. Un toque escribe el resto de la frase y el siguiente pasa la página. Con **Auto** las
+páginas pasan solas, y en **Menú** se puede saltar una escena que ya conoces. En vuelo hay un solo objetivo cada vez, escrito arriba, y una flecha indica el
+camino. Si fallas, empiezas otra vez desde el último punto seguro, y a partir de la segunda vez puedes seguir sin ese vuelo. La gente recuerda lo que
+decides y cómo vuelas: algunas cosas solo se las dicen a alguien de quien se fían. **Historia**, en el menú principal, abre un libro con lo que ha pasado,
+quién es quién, lo que se ha probado y los finales que has visto. Cada capítulo se puede volver a jugar desde el principio.
 
 | Pilotaje | Cómo funciona |
 | --- | --- |
@@ -138,25 +149,27 @@ La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 | Prestaciones del avión en cifras | `dotnet run -c Release --project tools/dotnet/FlightTest` |
 | Buscar recursos que faltan o están mal colocados | **Black Horizon > Check Project** |
 | Vista previa para el navegador, y un programa que la juega con toques | [`preview/README.md`](preview/README.md) |
-| Volver a generar modelos y texturas | [`tools/art/README.md`](tools/art/README.md) |
+| Volver a generar modelos y texturas, las caras y los vídeos de la historia | [`tools/art/README.md`](tools/art/README.md) |
+| Volver a grabar la voz de una frase cambiada | El principio de [`tools/audio/voices.py`](tools/audio/voices.py) |
 
 ## Dónde está cada cosa
 
 | Carpeta | Contenido |
 | --- | --- |
-| `Assets/BlackHorizon/Scripts` | El juego sin Unity: vuelo, controles, pantallas, combate, mundo, sesión, partidas guardadas |
-| `Assets/BlackHorizon/Game` | La parte de Unity: dibujo, entrada, sonido, menús, configuración y compilación |
+| `Assets/BlackHorizon/Scripts` | El juego sin Unity: vuelo, controles, pantallas, combate, historia, mundo, sesión, partidas guardadas |
+| `Assets/BlackHorizon/Game` | La parte de Unity: dibujo, entrada, sonido, menús, páginas de la historia, configuración y compilación |
 | `Assets/BlackHorizon/Shaders` | Shaders. `Library` se comparte con la vista previa |
-| `Assets/BlackHorizon/Data` | Datos de vuelo, articulaciones del modelo, números del combate, textos en los dos idiomas |
-| `Assets/BlackHorizon/Art`, `Audio` | Modelos, texturas, tipografías y sonidos, con sus licencias |
+| `Assets/BlackHorizon/Data` | Datos de vuelo, articulaciones del modelo, números del combate, textos en los dos idiomas; `Story` es el guion |
+| `Assets/BlackHorizon/Art`, `Audio` | Modelos, texturas, tipografías, caras, vídeos, sonidos y voces, con sus licencias |
 | `Assets/BlackHorizon/Tests` | Pruebas |
 | `preview` | La vista previa para el navegador |
-| `tools` | Generadores de datos, arte y sonidos; programas de prueba |
+| `tools` | Generadores de datos, arte, sonidos y voces; programas de prueba |
 
 ## Documentos
 
 - [Diseño del juego](docs/GAME_DESIGN_DOCUMENT.md)
-- [Biblia narrativa](docs/NARRATIVE_BIBLE.md)
+- [Biblia narrativa](docs/NARRATIVE_BIBLE.md): quién es quién y qué pasa, con todos los finales
+- [El lenguaje del guion](docs/STORY_LANGUAGE.md): cómo se escriben escenas, decisiones y vuelos
 - [Especificaciones de los aviones](docs/AIRCRAFT_SPECIFICATIONS.md)
 - [Arquitectura técnica](docs/TECHNICAL_ARCHITECTURE.md)
 - [Hoja de ruta](docs/DEVELOPMENT_ROADMAP.md)
@@ -177,7 +190,7 @@ La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 ## Licencias
 
 - **Los archivos de terceros** están en [`Art/LICENSES.md`](Assets/BlackHorizon/Art/LICENSES.md): tipografías con la SIL Open Font License y texturas del
-  terreno a partir de escaneos de Poly Haven, con CC0.
+  terreno a partir de escaneos de Poly Haven, con CC0. Ahí está también de dónde salen las voces y las personas de la historia.
 - **El código y los demás recursos** se hicieron para este proyecto. Todavía no se ha elegido una licencia, así que otras personas pueden
   verlos aquí, pero no usarlos.
 - Los datos de vuelo parten de un informe de la NASA de dominio público. El avión es ficticio, y esto es un juego, no una herramienta de

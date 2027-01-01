@@ -1,7 +1,7 @@
 # Technical architecture
 
 How Operation Black Horizon is built, why it is built that way, and where the parts that do not exist yet will go.
-What works today is in [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md); how to open and build the project is in the
+What works today is in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md); how to open and build the project is in the
 [README](../README.md).
 
 | | |
@@ -31,17 +31,20 @@ What works today is in [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md); how to op
 ┌──────────────────────────────────────────┐   ┌───────────────────────────────┐
 │ BlackHorizon.Game          (Unity, URP)  │   │ preview/web   (WebGL2, HTML)  │
 │ Boot · Controls · Rendering · UI ·       │   │ preview/host  (WebAssembly)   │
-│ Audio · Performance · Data               │   │                               │
+│ Telling · Audio · Performance · Data     │   │                               │
 └───────────────────┬──────────────────────┘   └───────────────┬───────────────┘
                     │                                          │
 ┌───────────────────┴──────────────────────────────────────────┴───────────────┐
 │ Gameplay      FlightSession: one flight from start to landing or crash       │
+│               Campaign: the story, page by page · Mission: a flight of it    │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ Hud · Effects · Combat · Controls · Cameras · AircraftSystems · World · Audio│
 ├──────────────────────────────────────────────────────────────────────────────┤
+│ Story                                                                        │
+├──────────────────────────────────────────────────────────────────────────────┤
 │ FlightPhysics                    Localisation                 Saving         │
 └──────────────────────────────────────────────────────────────────────────────┘
-                  engine-independent, 12 assemblies, tested headless
+                  engine-independent, 13 assemblies, tested headless
 ```
 
 Everything below the two front ends is compiled with `noEngineReferences`, so a `using UnityEngine` there is a build error.
@@ -54,8 +57,8 @@ The same files are compiled three times: by Unity, by the .NET test project and 
 | `Assets/BlackHorizon/Scripts` | The engine-independent game |
 | `Assets/BlackHorizon/Game` | The Unity side, and `Game/Editor` with set-up, import rules, checks and the iPhone build |
 | `Assets/BlackHorizon/Shaders` | `Library` is shared with the preview; the rest is Unity only |
-| `Assets/BlackHorizon/Data` | Flight model, rig, numbers of the fight and texts as JSON |
-| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences |
+| `Assets/BlackHorizon/Data` | Flight model, rig, numbers of the fight and texts as JSON, and the screenplay of the story as plain text |
+| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences. `Art/Story` has the faces, the films and the map, `Audio/Voices` every spoken line |
 | `Assets/BlackHorizon/Settings` | URP assets |
 | `Assets/BlackHorizon/Tests` | `EditMode` runs with and without Unity; `Unity` needs the Editor |
 | `Assets/BlackHorizon/Content`, `Scenes` | Written by the Editor when the project is first opened |
@@ -77,13 +80,14 @@ The names in the first column are those of the project brief.
 | **InputSystem** | `Game/Controls`, `Scripts/Controls` | Touch, tilt, keyboard, game controller |
 | **UIManager** | `Game/Boot/GameFlow`, `Game/UI`, `Scripts/Hud` | Menus, flight display in an easy and a full form, marks of the fight, cockpit displays |
 | **AudioSystem** | `Scripts/Audio`, `Game/Audio` | Complete mix with placeholder sounds |
-| **SaveSystem** | `Scripts/Saving`, `Game/Boot/Profile` | Settings and pilot's record. Saving in mid-flight: M4 |
+| **SaveSystem** | `Scripts/Saving`, `Game/Boot/Profile` | Settings, pilot's record and the campaign, which is saved at every scene and after every flight |
 | **ProgressionSystem** | `PilotLog` in `Gameplay/GameSettings.cs` | A record of flights. Ranks and qualifications: M5 |
-| **MissionSystem** | `FlightGuide` and `LandingJudge` in `Gameplay` | One guided lesson and landing grades. Missions: M2 (training), M4 |
+| **MissionSystem** | `Mission*.cs`, `FlightGuide` and `LandingJudge` in `Gameplay` | The twenty-one flights of the story, all of them data; one guided lesson and landing grades |
 | **CombatSystem** | `Scripts/Combat`, `Gameplay/CombatDirector` | Cannon, missile, bomb and flares against thirteen targets and waves of fighters, all of which answer |
 | **EnemyAI** | `Combat/FighterSet.cs`, `WaveClock.cs`, `BattleFoes.cs` | Enemy fighters on three levels, as actors with moods |
-| **SquadronAI** | planned: `Scripts/Pilots` | M2 |
-| **CampaignSystem**, **NarrativeSystem** | planned: `Scripts/Campaign`, `Scripts/Narrative` | M4 |
+| **SquadronAI** | `Gameplay/MissionCast.cs`; planned for the open world: `Scripts/Pilots` | Everybody who flies, swims or drives beside the player in the story, as actors with orders. Pilots who fly the real model: later |
+| **CampaignSystem** | `Gameplay/Campaign.cs`, `Scripts/Story/CampaignSave.cs` | The whole story from the prologue to four endings, with its book |
+| **NarrativeSystem** | `Scripts/Story`, `Gameplay/Narration.cs`; `Game/Telling` | Screenplay, facts, conditions, decisions; voices, lips, portraits and films |
 | **EconomySystem** | planned: `Scripts/Career` | M5 |
 
 Section 13 says how the planned modules connect.
@@ -165,6 +169,40 @@ nothing: it is a game of circles, clocks and chances.
 - **The lesson** uses the same fight: `SendTame` sends a fighter that leads the player to a place and does no harm, `SendGentle` a missile that never
   hits.
 
+### The story
+
+Everything that happens in the story is written in `Data/Story`, in a small language of its own that looks like a screenplay
+([STORY_LANGUAGE.md](STORY_LANGUAGE.md)). No line, decision or flight of it is in the code.
+
+```
+Data/Story/*.txt ─► ScreenplayReader ─► Screenplay ─► Storyteller ─► Campaign ─► StoryPage ─► PageView (Unity) · story.js (preview)
+                                         steps         facts,         │    ▲
+                                                       conditions     ▼    │
+                                                                    Mission ─► FlightSession, Battle, MissionCast
+```
+
+- **`Screenplay`** is a flat list of steps. `if`, `choice` and `goto` are jumps in it, so a place in the story is one number, and a save is the name of a
+  scene and the facts.
+- **`Storyteller`** follows the steps, decides conditions, writes facts down and hands over everything else. It knows nothing about pages or flights.
+- **`Campaign`** turns steps into pages and remembers how far the player has come. It never waits for a front end: whoever shows it asks for the page
+  (`StoryPage`, a plain object with finished texts in the language of the player) whenever its number has changed, and says when the player wants to go on.
+- **`Mission`** flies one flight of it: several courses of steps side by side, the flight itself and every `on` block that has begun. `MissionOrders` carries
+  out orders, `MissionWatch` knows what a flight can wait for. It starts from the middle when somebody fails, with the cast and the facts of the last checkpoint.
+- **`MissionCast`** are actors like the enemy fighters: a place, an order and limits. They bank into their turns, keep a formation with the player, take off, land,
+  fall and burn, and both front ends draw them from the same list as the things of the fight. Of an opponent that stops fighting nobody sees that it changes sides.
+- **`Narration`** is the clock of a page: which voice is to be heard, how many letters are written, what the mouth does, and when it is time to go on. A front end
+  only plays what is named there. With the sound off a page takes the time that one needs to read it.
+- **Voices** are one MP3 for each chapter and language, with an index: which line lies where, and a letter for the mouth in every 50 ms. A line is found by a number
+  that is made of who says it and what, so a line that is rewritten falls silent instead of saying the wrong thing, and a test names it.
+- **Faces** are one sheet for each person: five moods, and for each of them the mouths and the eyes that are laid over it. Nothing is animated beforehand; who
+  speaks, blinks or looks away is decided while it happens.
+- **Films** are short, silent and drawn beforehand. They run to a point from which they go round for as long as somebody talks. What is heard in them stands in
+  their index and is played by the game, so it can be turned down. A film that is missing or cannot be played leaves the landscape behind the page.
+- **What the landscape shows** is the real world at the hour and in the weather of the scene, seen by a camera that the screenplay places.
+
+Reading the whole screenplay takes a few hundredths of a second. `ScreenplayTests` goes from the first page to the last with random answers, sees every line that is
+written, and flies every flight.
+
 ### Axes and units
 
 | Space | Axes | Used by |
@@ -191,7 +229,7 @@ nothing depends on Unity's script execution order.
 | 5 | Quality and resolution | `PictureQuality` |
 | 6 | What is in the picture; uploads of new ground and trees | `WorldRenderer.Prepare` |
 | 7 | Volume, pitch and filters | `SoundscapePlayer` |
-| 8 | Menus | `GameMenus` |
+| 8 | Menus and the pages of the story | `GameMenus`, `StoryScreens` |
 | 9 | Drawing, when URP renders the camera | `WorldRendererFeature` |
 
 `FlightSession` is the seam. It owns the simulation and everything that reacts to it, and reports moments worth a sound or a
@@ -350,6 +388,9 @@ keys, controller ─────────┘        ▲
 - **Transparency** is a setting. Warnings, what the player holds and what should be pressed now stay solid.
 - **Cockpit displays** use the same canvas on the surfaces of the model.
 - **Menus** use UI Toolkit: one UXML document, one style sheet, one class (`GameMenus`) that shows the current screen of `GameFlow`.
+- **The story** lies over the same picture: `PageView` arranges a page, `PortraitView` a face, `FilmPlayer` a film, `FlightWords` the radio and the questions in
+  flight, `StoryBookPanel` the book. Whatever has to be read keeps clear of the notch; shades, colours and people reach the edge of the screen. Nothing on a
+  page moves by itself but a mouth, an eye and a film.
 - **Units are points**, about 1/163 inch on every iPhone, which keeps thumb targets the same physical size on all of them.
   Safe-area insets come from the system and reach controls, display and menus through one `ScreenLayout`.
 
@@ -360,13 +401,17 @@ the permission text of iOS and the preview read the same table. The language fol
 can change at any time, also in flight. `LocalisationTests` fail when a translation, a placeholder or a letter of the
 instrument typeface is missing. A third language is one more field in `TextEntry` and one more column in the file.
 
+The story has its own files. There the Spanish line stands right below the English one, so that nobody can change one and forget the other; the reader does not
+accept a line without its translation. Voices exist in both languages, and switching the language switches the voice at the next page.
+
 ## 11. Data, content and saves
 
 | Kind | Format | Reason |
 | --- | --- | --- |
 | Flight model, rig, numbers of the fight, texts | JSON, read through a `TextAsset` | Tests, tools and preview read the same file without Unity |
+| The story | Plain text with a language of its own | It is written and read like a screenplay, and a change can be seen line by line in the history |
 | Aircraft, game content | `ScriptableObject` | References to meshes, textures, sounds, shaders; editable in the Inspector |
-| Settings, pilot's record | JSON in the app's storage | Readable, tolerant of new and missing fields |
+| Settings, pilot's record, campaign | JSON in the app's storage | Readable, tolerant of new and missing fields |
 
 - **`AircraftDefinition`** joins flight model, rig, meshes and textures of one aircraft. **`GameContent`** lists every asset the game
   uses; the scene refers to it and to nothing else.
@@ -378,6 +423,10 @@ instrument typeface is missing. A third language is one more field in `TextEntry
 - **Saves:** `SaveStore` writes the new version next to the old one, flushes it to storage, then swaps them and keeps the old one as
   a backup. A checksum detects damage. If the file and its backup are both unreadable the player is told, and the game
   starts with fresh settings.
+
+- **The campaign** is saved as the name of the scene, the facts, and what they were at the beginning of every chapter, so that each of them can be played again
+  from there. Facts are only kept from the last scene on: whoever closes the game in the middle of a flight begins that flight again, undecided. Endings that
+  have been seen stay, whatever is played again.
 
 Nothing requires a connection. The game opens none, and Unity's own statistics are switched off.
 
@@ -396,7 +445,8 @@ for ground and trees; meshes and buffers are reused; large uploads are spread ov
 **Counted per frame** at High, with the real renderer and content (see the report for how): 150 to 200 draw calls and 380,000 to
 580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. That was before the fight,
 which adds up to 16 draw calls and 18,000 triangles to each view, the picture and the mirror image. **Calculated
-memory** for textures on the phone: about 87 MB. Speed on a phone has not been measured.
+memory** for textures on the phone: about 87 MB, and 49 MB more for the twenty-six sheets of faces, which are all loaded at the start. Loading only those of the
+next scene is the first thing to do if memory gets short. Voices and films are read from storage while they play. Speed on a phone has not been measured.
 
 ## 13. How the planned modules connect
 
@@ -408,24 +458,24 @@ Today `FlightSession` holds exactly one simulated aircraft; the enemy fighters a
 | **Pilots** (squadron, and named opponents of the campaign) | Skill, habits, personality per pilot | What sensors and eyes report, orders | `PilotInput`, the same structure a player produces | Tournaments between pilots, headless |
 | **Combat** (against targets and waves of fighters: done, see section 4) | `weapons.json` | Buttons, places | Events, hits by component | Battles without a flight around them, and flights with simulated fingers |
 | **Damage** (airframe: done, see section 4) | Component list per aircraft | Hits, overstress, fire | Changes to aerodynamics, engine, controls | Landing with each failure possible |
-| **Missions** | Mission asset: stages, triggers, goals, spawn lists | Theatre events | Goals, radio lines, result | Scripted pilots that fly every branch |
-| **Narrative** | Dialogue and facts, keyed text | Mission results, decisions | Lines to play, facts such as `respect.sokolov` | A search that proves every branch can be reached |
-| **Campaign** | Act and mission graph | Facts, results | Available missions, world changes | Same search, over the whole graph |
+| **Missions**, **Narrative**, **Campaign** (done for the story, see section 4) | `Data/Story` | Decisions, what happens in a flight | Pages, goals, radio, facts such as `respect.sokolov` | A walk with random answers that has to see every line, and a synthetic pilot that flies every flight |
 | **Career** | Ranks, prices, awards | Logbook, results | Unlocks, supply points | Simulated careers |
 | **Theatre state** | Regions, forces | Operations, time | Patrols, traffic, prices | Thirty unattended days |
 
 Rules they will follow: AI pilots get no powers a player does not have; data classes are plain C# inside `ScriptableObject`s, so
-they can also be loaded from JSON in headless tests; story facts are named values in the save and not flags in code.
+they can also be loaded from JSON in headless tests. What the open world has to know about the story it asks the facts of the campaign, by name.
 
 ## 14. Tests and tools
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 1,343 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 1,530 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
+| Voices of the story | `python3 tools/audio/voices.py speak` and `pack` | See the head of the file |
+| Faces, films and map of the story | `tools/art/story/portraits.py`, `films.py`, `tools/art/story_map.py` | See `tools/art/README.md` |
 | The preview played with touches on three sizes of phone | `node preview/check.js` | Playwright with its Chromium |
 
 The headless tests fly the aircraft from take-off to landing through simulated fingers and tilt in all four schemes, let careless thumbs
@@ -435,7 +485,8 @@ angle and look whether the aircraft stays there, damage every zone and hold agai
 a bomb onto targets and against the fence and change their mind, dodge what comes back and take what they do not dodge, let fighters and
 four kinds of player meet in 480 whole fights, look for words, marks and messages under every button of six screens, compare the flight
 model with a published check case, verify that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a
-save half-way.
+save half-way. They read the whole screenplay in both languages, walk through it from the first page to all four endings, carry out every order of every flight,
+fly each of the twenty-one from its first line to its last, and look whether every line has its voice, every speaker a face and every scene its film.
 
 ## 15. Decisions
 
@@ -455,13 +506,19 @@ save half-way.
 | An easy flight display, the full one as a choice | One display for everybody | A pilot's display takes practice. Speed, height, direction and one word at the right time do not |
 | Vector display | Textures and UI images | Sharp on every screen, one draw call, same code in both front ends |
 | A part is hidden by shrinking its bones | Separate models of broken aircraft | Every combination of missing parts works, pieces fit where they broke, and nothing more has to be drawn by an artist |
+| The story as text in a small language of its own | Assets of an editor for dialogues; a general script language | It reads like what it is, both languages stand together, mistakes are found by a test with file and line, and it runs in Unity, in the preview and headless alike. A script language would allow more, and nobody could prove that every branch ends |
+| People beside the player are actors | The player's flight model with an autopilot | The same reasons as for the enemy fighters: they have to be where the scene needs them, every time |
+| Films that are drawn beforehand | Scenes played by the engine with animated bodies | Close views of faces, hands and small things in one drawn style, without a pass for characters and their animations. The price is storage, and a helmet in them does not know which colour the player chose |
+| Synthetic voices | Only text; or actors from the start | Everything can be heard now and changed until the last day. They are found by person and line, so actors can take over one by one |
 | JSON for flight data | Only `ScriptableObject`s | Can be tested and generated without the Editor |
 | Set-up by code on first open | Scene and assets committed from the start | The first milestone was written without an Editor. From then on the generated files are normal, committed assets |
 | 40 bones, two per vertex | Unity's skinning | Rigid parts need no more, and one draw call covers the whole aircraft |
 
 ## 16. Known limits
 
-- One region and one aircraft to fly. Besides the enemy fighters nobody else is in the air.
+- One region and one aircraft to fly. Outside the story nobody is in the air besides the enemy fighters.
+- The people of the story keep clear of the ground and go where they are sent, but they do not fly the player's flight model and do not notice each other.
+- The story is told in the region that exists: there is no city, no carrier and no interior to walk through. Rooms are seen in films and pictures.
 - Fighters keep clear of the ground, of each other and of the player, but not of masts and buildings. One that was shot down is gone where it hits the
   ground and leaves only smoke.
 - Broken pieces do not touch each other or anything but ground and sea.

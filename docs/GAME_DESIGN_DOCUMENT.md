@@ -1,12 +1,12 @@
 # Game design document
 
-Operation Black Horizon is a single-player military flight game for iPhone. It has two connected halves: a fifteen
-mission story and an open region that keeps changing between missions.
+Operation Black Horizon is a single-player military flight game for iPhone. It has two connected halves: a story of
+sixteen chapters and an open region that keeps changing between them.
 
-This document describes the finished game. What exists today is in [MILESTONE_1_REPORT.md](MILESTONE_1_REPORT.md);
-the order of work is in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+This document describes the finished game. What exists today, what has been measured and the order of work are in
+[DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
-Related: [NARRATIVE_BIBLE.md](NARRATIVE_BIBLE.md) · [AIRCRAFT_SPECIFICATIONS.md](AIRCRAFT_SPECIFICATIONS.md) ·
+Related: [NARRATIVE_BIBLE.md](NARRATIVE_BIBLE.md) · [STORY_LANGUAGE.md](STORY_LANGUAGE.md) · [AIRCRAFT_SPECIFICATIONS.md](AIRCRAFT_SPECIFICATIONS.md) ·
 [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) · [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md)
 
 ## 1. Vision
@@ -65,7 +65,7 @@ The identity that is ours: information is the enemy's weapon. Displays can lie, 
                  │  hangar · briefing · intel · squadron · training │
                  └───────┬───────────────────────────────┬──────────┘
                          │                               │
-              CAMPAIGN (15 missions)            OPEN WORLD (Asteria)
+              CAMPAIGN (17 chapters)            OPEN WORLD (Asteria)
               story, decisions, acts            patrols, rescue, transport,
                          │                      exploration, events, races
                          └───────► THEATRE STATE ◄───────┘
@@ -73,9 +73,9 @@ The identity that is ours: information is the enemy's weapon. Displays can lie, 
                              relationships · evidence · weather
 ```
 
-The two halves share one save, one pilot, one aircraft inventory and one theatre state. A campaign mission is entered by
-going to the briefing room, by accepting a radio call in flight or by flying to its starting point. Main missions wait for
-the player; time-limited open-world events do not.
+The two halves share one save, one pilot, one aircraft inventory and one theatre state. The story waits for the player;
+time-limited open-world events do not. It goes on from the main menu with one tap, in the scene where it was left. Later a
+chapter is also entered by going to the briefing room, by accepting a radio call in flight or by flying to its starting point.
 
 ## 4. Flight
 
@@ -309,7 +309,8 @@ The joystick is always stronger than all of that, and the landing help still bri
 what is damaged and what that does. A hit finds the side it comes from: somebody on the left hits the left wing, somebody behind the engine and the tail.
 What has been hit is likely to be hit again, so that one zone suffers and not a bit of everything.
 
-Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences.
+Identification is part of combat. Rules of engagement are stated in the briefing and enforced by consequences: somebody says in the story who may
+shoot at what, and the buttons for the weapons are locked, free, or not there at all.
 
 ### How hard it is
 
@@ -345,9 +346,18 @@ all the way to one side is enough on each of them, even for somebody who needs a
 
 ### Squadron
 
-Each wingman has a name, callsign, personality, skill, aircraft, statistics, a relationship with the player and a memory
-of shared events. Orders are given with a four-way radial menu: cover me, engage my target, hold formation, go home.
-They comply, comment or refuse depending on trust and situation. Injured pilots miss missions. Lost pilots stay lost.
+The people beside the player are the people of the story. Each has a name, a callsign, a way of speaking, something they are good at and something they
+are afraid of, and a history that the player finds out little by little.
+
+- **They fly along.** In formation, as leaders, as somebody who has to be protected, or in a fight of their own against the same opponents. They go
+  where the screenplay sends them and never need an order: nobody has to learn a menu of commands.
+- **They remember.** Trust is a number that nobody sees. What one reads are words, from "Does not trust you" to "Would follow you anywhere", and a line in *Who is who* for what
+  happened. A wingman who was listened to does something in chapter 5 that somebody who was not will not do. A pilot one has flown with in the dark
+  can be talked down in the dark.
+- **They can be lost.** Some leave, some die, some come back. It stays like that, in the dialogue, at the kitchen table and on the last page.
+
+**Planned for the open world:** the same people as wingmen outside the story, with a four-way radial menu: cover me, engage my target, hold formation, go
+home. They comply, comment or refuse depending on trust and situation.
 
 ## 8. The open world
 
@@ -357,13 +367,13 @@ simply by flying to an airfield and landing there.
 | Region | Unlock | Offers |
 | --- | --- | --- |
 | Calder Coast | Start | Home base, training, low-level routes |
-| Lantern Isles | M01 | Short strips, lighthouse restoration, seaplane stories |
-| Meridia Bay | M02 | City, international airport, civil traffic, carrier port |
-| Eldwood | M05 or a landing at Lake Aune | Relief flights, forest strips, fire-fighting |
-| Varr Massif | M06 or mountain qualification | Snow, wave, short fields |
-| Sarrow Basin | M07 or long-range qualification | Abandoned airfields, canyon routes |
-| Zhelan Peninsula | M09 | VARKOS bases; reception depends on `respect.sokolov` |
-| Vesper Zone | M13 | Storm, platform |
+| Lantern Isles | Chapter 1 | Short strips, lighthouse restoration, seaplane stories |
+| Meridia Bay | Chapter 4 | City, international airport, civil traffic, carrier port |
+| Eldwood | Chapter 5 or a landing at Lake Aune | Relief flights, forest strips, fire-fighting |
+| Varr Massif | Chapter 6 or mountain qualification | Snow, wave, short fields |
+| Sarrow Basin | Chapter 8 or long-range qualification | Abandoned airfields, canyon routes |
+| Zhelan Peninsula | Chapter 11 | VARKOS bases; reception depends on `respect.sokolov` |
+| Vesper Zone | Chapter 15 | Storm, platform |
 
 ### Home base: Calder Point
 
@@ -391,18 +401,31 @@ challenge, aircraft ferry, test flight, fire-fighting, display flying, explorati
 
 ## 9. Campaign
 
-Five acts, fifteen missions, four endings. The full specification of each mission is in the narrative bible.
+A prologue, sixteen chapters in five acts and an epilogue, three flights in between that can be refused, and four endings. What happens in them and what stands behind
+it is in the narrative bible; how a chapter is written down is in the document about the language of the story.
 
-| Act | Missions | Focus |
+| Act | Chapters | Focus |
 | --- | --- | --- |
-| I. First contact | Checkride · Dead air · The median line | Learning to fly; two false recordings |
-| II. Broken shield | Blackout · Drover · Highgate | Losing the network; civilians; the mountain |
-| III. Ghost protocol | Ghost protocol · Datum · Both tapes | Finding SPECTRE; Kessler; Sokolov |
-| IV. Black horizon | Rough water · The long night · Chain of custody | Carrier; city; betrayal |
-| V. Final vector | Unlikely formation · Vesper · Final vector | Alliance or isolation; the last flight |
+| I. First contact | Everybody Saw the Missile · The Lamplighters · Nobody Was There · A Line Painted on the Water | Learning to fly; two tapes that contradict each other |
+| II. Broken shield | Happy Birthday, Everybody · Ninety People and One Thermos · *Slate in the Dark* · Soup at the End of the Runway · Nobody Was Left Behind | A night without power; civilians; what happened in 2026 |
+| III. Ghost protocol | The Airfield That Isn't · *The Third Mercer* · Six · Two Tapes and a Notebook | Finding out who draws the fighters; Kessler; Sokolov |
+| IV. Black horizon | Half of Them Aren't Real · *Spare Parts for the Widow* · The Long Night · Arrest Me After Lunch | Two things to protect and one squadron; Cross says what he knows |
+| V. Final vector | An Unlikely Formation · Nobody Comes Home · Lights On · Six Plus One | Both sides at one table; one man who was left behind; one key |
 
-Every mission provides an opening scene, briefing, objectives, optional objectives, characters, environment, its own events,
-success and failure conditions, a debriefing and lasting consequences. Failing is often a branch and not a restart.
+It is written like a talkative crime film and built so that nobody gets lost in it:
+
+| | |
+| --- | --- |
+| **A chapter** | One sentence about what has happened so far, a title, one to three scenes, a briefing with a map, a flight, and what came of it. Ten to twenty minutes |
+| **A scene** | People talk in front of a drawn place or while a short film shows what it is about. Every line is spoken and can be read. A tap goes on; *Auto* goes on by itself; a whole scene can be skipped |
+| **A decision** | Two or three answers, and under each of them what hangs on it, before one decides. Some have a clock. What is locked says what it would have taken. What was changed is said at once, in one line |
+| **A flight** | One goal at a time in plain words, a hint, an arrow. Identify, search by ear, escort, lead somebody in the dark, glide, hide, take pictures, drop parcels, land between cars. In thirteen of the twenty-one somebody is against one, and only in some of these it is a fight |
+| **Failing** | One sentence says why, and it goes on from the last checkpoint. After the second time the player may go on without this flight. Much of what goes wrong is not a failure but another way through the story |
+| **The book** | The story so far · Chapters, to play again from any of them · Who is who · What we know · Endings. Open at any time |
+| **The save** | At every scene and after every flight, by itself |
+
+Every chapter has an opening scene, briefing, objectives, characters, environment, its own events, success and failure conditions, a last page and
+lasting consequences.
 
 ## 10. Career
 
@@ -451,18 +474,25 @@ frames, no fake terminals. Every screen is reachable in two taps from the base m
 | Screen | Contents |
 | --- | --- |
 | Main menu | Campaign, Open world, Aircraft hangar, Squadron, Training, Statistics, Settings, over a live view of the base |
-| Campaign | Map, act progress, current mission, squadron status, story record |
+| Story | One page at a time: who speaks, what is said, what there is to decide. A map before every flight. The book with the chapters, the people, the proofs and the endings |
 | Hangar | Aircraft in a real space, specifications, livery, maintenance, upgrades, loadout |
-| In flight | Flight display, four to eight touch controls, subtitles |
-| Debriefing | Flight path, grade, consequences, who said what |
+| In flight | Flight display, four to eight touch controls, subtitles, the face of whoever is on the radio |
+| Debriefing | What we know now, what was decided, and what it has changed |
 
-**Cinematics** are rendered in the engine with the player's own aircraft and pilot, last under ninety seconds and can be
-skipped. **Sound:** engines respond to load, speed, distance and position; the cockpit filters the outside; the radio is a
-character. **Music** is original, sparse, led by strings, low brass and a detuned piano, and responds to tension.
+**The look of the story.** A printed comic that moves: few colours, heavy black lines, dots in the shadows. All faces, places and films are drawn by the same
+tool from the same bodies, clothes and light, so that they belong together.
+
+- **Portraits.** Twenty-six people. They speak with their lips, blink, look away, and have five moods.
+- **Films.** Sixty-eight scenes of four to ten seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
+  that puts a match behind an ear. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
+- **Landscapes.** Where a scene is outside, the camera stands in the real world of the game, at that hour and in that weather.
+
+**Sound:** engines respond to load, speed, distance and position; the cockpit filters the outside; the radio is a character. **Music** is original and sparse: four
+pieces, calm, dark, sad and hopeful, and silence where it matters.
 
 **Language.** English and Spanish from the first milestone on, with the same care. The game follows the language of the phone, and the
-player can switch at any time, also in flight. Every word comes from one table. Voices are recorded in both languages, with
-subtitles in either.
+player can switch at any time, also in flight. Every word comes from one table or from the screenplay, where the two languages stand one below the other.
+Everybody in the story speaks both, with subtitles in either.
 
 ## 13. Devices
 
@@ -498,6 +528,7 @@ These are goals for play tests. None of them has been measured yet.
 ## 16. Open questions
 
 1. Walking around the base in first person is expensive. Test a fixed-camera version in Milestone 3 before committing.
-2. Full voice acting or partial voice with text? Depends on budget; the script works for both.
+2. Every line of the story is spoken by a synthetic voice. Whether actors take their place depends on budget and on what players say; the files are
+   found by what is said and by whom, so single people can be replaced.
 3. Helicopter controls on touch need their own prototype before the Shepherd is promised in marketing.
 4. Is 220 × 160 km right for a phone? Validate travel time and storage in Milestone 3.

@@ -1,17 +1,18 @@
 # Browser preview
 
-A page that runs the flight prototype without Unity, on a phone or a computer. It exists so the game can be flown and judged before (and beside) the iPhone build.
+A page that runs the game without Unity, the story and free flight, on a phone or a computer. It exists so the game can be flown and judged before (and beside) the iPhone build.
 
 It is not the Unity build. What the two share, and what they don't:
 
 | Part | Source | Shared with the iPhone game |
 |---|---|---|
-| Flight model, controls, cameras, flight display, weapons, targets and enemy fighters, world, effects, session, saves | `Assets/BlackHorizon/Scripts/` compiled to WebAssembly | yes, the same C# files |
+| Flight model, controls, cameras, flight display, weapons, targets and enemy fighters, world, effects, session, saves; the campaign, its flights, and the clock of every page | `Assets/BlackHorizon/Scripts/` compiled to WebAssembly | yes, the same C# files |
+| The screenplay | `Assets/BlackHorizon/Data/Story/*.txt` | yes |
 | Shading: light, sky, clouds, terrain, sea, aircraft, colour grading | `Assets/BlackHorizon/Shaders/Library/*.hlsl` | yes, the same files |
 | Words in English and Spanish | `Assets/BlackHorizon/Data/Text/texts.json` | yes |
-| Models, textures, sounds | `Assets/BlackHorizon/Art/`, `Assets/BlackHorizon/Audio/`, repacked by `pack_models.py` and `build.py` | yes, in other file formats |
+| Models, textures, sounds, faces, voices, films | `Assets/BlackHorizon/Art/`, `Assets/BlackHorizon/Audio/`, repacked by `pack_models.py` and `build.py` | yes, some of them in other file formats |
 | Drawing order, buffers, reflections, shadows, bloom | `web/renderer.js` (WebGL2) | no, the iPhone game uses Unity's URP |
-| Menus | `web/index.html`, `web/main.js`, `web/style.css` | no, the iPhone game uses UI Toolkit |
+| Menus and the pages of the story | `web/index.html`, `web/main.js`, `web/story.js`, `web/style.css` | no, the iPhone game uses UI Toolkit |
 
 ## Build and run
 
@@ -22,17 +23,19 @@ python3 preview/build.py                       # everything, into preview/dist
 python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 ```
 
-`build.py web`, `build.py art` and `build.py runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
+`build.py web`, `art`, `voices`, `films` and `runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
 
 `node preview/check.js` then plays it on three sizes of phone in a browser without a window, with real touches on the buttons the game draws: pause,
 the joystick pointed up to the right and let go, cannon with one thumb while the other steers, a bomb by a tap, one aimed through the view of the ground
 and one cancelled, its mark pushed against the fence, flares, a missile when its button turns green, a fighter, the whole guided flight from the menu to
-the card of the landing, the settings of steering, display and level, and the sound on something that calls itself an iPhone. It takes about half a
-minute and needs Playwright with its Chromium.
+the card of the landing, the settings of steering, display and level, the sound on something that calls itself an iPhone, and the story: its
+book, its first flight, faces, voices and films, room for every answer and for everything that is said in flight, a flight that is lost and begins again,
+and going on another day. It takes about a minute and needs Playwright with its Chromium.
 
 ## Files
 
 - `host/Bridge.cs`: the only C# made for the page. Passes numbers in and out of `FlightSession`; holds no rules of the game.
+- `web/story.js`: the pages of the story and its book. `web/portrait.js`: a face that speaks and blinks. `web/films.js`: the films behind the words.
 - `web/main.js`: screens, saving, frame loop. `web/game.js`: calls into the core. `web/fingers.js`: fingers and mouse. `web/input.js`: keyboard, gamepad, tilt. `web/sound.js`: sound. `web/texts.js`: the words.
 - `web/shaders.js`: a short prelude of macros that lets GLSL ES 3.00 compile the shared HLSL library, and one entry point per material.
 - `web/renderer.js`, `web/gl.js`, `web/assets.js`: the renderer and its loaders.
@@ -46,5 +49,7 @@ Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and
 ## Limits
 
 - Measured only with software rendering in Chromium. Speed on real phones and graphics cards is not measured yet; the picture quality adapts itself to the frame rate.
-- The sounds are synthesised placeholders and were checked by their spectra, not by ear.
+- The sounds and the music are synthesised placeholders and the voices are synthetic. They were checked by their spectra, and the voices by a program that
+  writes down what it hears, not by ear.
+- Everything together is more than 100 MB, half of it voices. Voices, faces and films are fetched one by one when the story needs them, so the game begins long before.
 - An iPhone that is switched to silent mutes the sound of web pages, except in headphones. `web/sound.js` asks to be treated like music, which is not muted. That has not been heard on a real iPhone yet.

@@ -3,9 +3,12 @@
 [Español](README.es.md)
 
 A military flight game for iPhone, made with Unity 6.3: a story campaign and an open world around the fictional Asteria Sea in
-the year 2034. The whole game is designed in [`docs`](docs). What can be played today is **milestone 1, the flight
-prototype**: one fighter, one airbase and 65 by 65 kilometres of coast and islands, from take-off to a graded landing, with targets and enemy
-fighters on the way, in English or Spanish.
+the year 2034. The whole game is designed in [`docs`](docs). Two things can be played today, in English or Spanish:
+
+- **The story**, from the first page to one of four endings: a prologue, sixteen chapters and an epilogue with twenty-one flights, told with voices, faces,
+  short films and decisions that people remember.
+- **Free flight** with one fighter over 65 by 65 kilometres of coast and islands, from take-off to a graded landing, with targets and enemy fighters on
+  the way.
 
 ![Take-off with afterburner towards the setting sun](docs/pictures/takeoff.jpg)
 
@@ -18,12 +21,14 @@ fighters on the way, in English or Spanish.
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees and feels, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages. Checked by 1,343 automated tests and in the browser preview |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees and feels, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages |
+| | The whole story: its screenplay, twenty-one flights with people beside you to follow, escort and protect, decisions with consequences, four endings, every line spoken in both languages, twenty-six people with faces that talk, blink and change, sixty-eight short films, music, and a book that remembers it all |
+| **Checked by** | 1,530 automated tests, and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
-| **Placeholders** | All sounds and the music, the pilot, the trees, the app icon |
-| **Later milestones** | Other aircraft to fly, wingmen, the campaign, the walkable base, the living open world |
+| **Placeholders** | All sounds and the music; the voices, which a computer speaks; the pilot, the trees, the app icon |
+| **Later milestones** | Other aircraft to fly, wingmen outside the story, the walkable base, the living open world |
 
-Details are in the [milestone report](docs/MILESTONE_1_REPORT.md).
+Details are in the [roadmap](docs/DEVELOPMENT_ROADMAP.md) and in the [milestone report](docs/MILESTONE_1_REPORT.md).
 
 ## What you need
 
@@ -60,8 +65,14 @@ On a build server: `Unity -batchmode -quit -projectPath . -buildTarget iOS -exec
 
 ## How to play
 
-**First flight** explains itself step by step, the weapons as well. **Free flight** lets you choose the start, the time of day and the weather. Switch the
-language at the top of the main menu or in **Settings**.
+**Story** begins with the prologue and later goes on where you left off. **First flight** explains flying step by step, the weapons as well. **Free flight**
+lets you choose the start, the time of day and the weather. Switch the language at the top of the main menu or in **Settings**.
+
+**The story** asks for nothing but taps and, now and then, an answer. Tap once to have the rest of a line, and once more to turn the page. **Auto** lets
+the pages turn by themselves, and under **Menu** one can skip a scene that one knows. In flight one goal at a time stands at the top, and an arrow shows
+the way. Whoever fails begins again at the last safe place, and after the second time may go on without that flight. People remember what you decide and
+how you fly: some things are only said to somebody they trust. **Story** in the main menu opens a book with what has happened, who is who, what has been
+proved and the endings you have seen. Every chapter in it can be played again from its beginning.
 
 | Steering | How |
 | --- | --- |
@@ -135,25 +146,27 @@ it. The steering can be changed in flight from the pause screen.
 | Performance of the aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` |
 | Look for missing or misplaced assets | **Black Horizon > Check Project** |
 | Browser preview, and a script that plays it with touches | [`preview/README.md`](preview/README.md) |
-| Rebuild models and textures | [`tools/art/README.md`](tools/art/README.md) |
+| Rebuild models and textures, the faces and the films of the story | [`tools/art/README.md`](tools/art/README.md) |
+| Have a changed line of the story spoken again | The head of [`tools/audio/voices.py`](tools/audio/voices.py) |
 
 ## Where things are
 
 | Folder | Content |
 | --- | --- |
-| `Assets/BlackHorizon/Scripts` | The game without Unity: flight, controls, displays, fight, world, session, saves |
-| `Assets/BlackHorizon/Game` | The Unity side: rendering, input, sound, menus, set-up and build |
+| `Assets/BlackHorizon/Scripts` | The game without Unity: flight, controls, displays, fight, story, world, session, saves |
+| `Assets/BlackHorizon/Game` | The Unity side: rendering, input, sound, menus, pages of the story, set-up and build |
 | `Assets/BlackHorizon/Shaders` | Shaders. `Library` is shared with the preview |
-| `Assets/BlackHorizon/Data` | Flight data, rig, numbers of the fight, texts in both languages |
-| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences |
+| `Assets/BlackHorizon/Data` | Flight data, rig, numbers of the fight, texts in both languages; `Story` is the screenplay |
+| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, faces, films, sounds and voices, with their licences |
 | `Assets/BlackHorizon/Tests` | Tests |
 | `preview` | The browser preview |
-| `tools` | Generators for data, art and sounds; test programmes |
+| `tools` | Generators for data, art, sounds and voices; test programmes |
 
 ## Documents
 
 - [Game design](docs/GAME_DESIGN_DOCUMENT.md)
-- [Narrative bible](docs/NARRATIVE_BIBLE.md)
+- [Narrative bible](docs/NARRATIVE_BIBLE.md): who is who and what happens, with all endings
+- [Language of the screenplay](docs/STORY_LANGUAGE.md): how to write scenes, decisions and flights
 - [Aircraft specifications](docs/AIRCRAFT_SPECIFICATIONS.md)
 - [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
@@ -174,7 +187,7 @@ it. The steering can be changed in flight from the pause screen.
 ## Licences
 
 - **Third-party files** are listed in [`Art/LICENSES.md`](Assets/BlackHorizon/Art/LICENSES.md): fonts under the SIL Open Font License, ground textures from Poly
-  Haven scans under CC0.
+  Haven scans under CC0. The voices and what the people of the story were modelled from are described there, too.
 - **The code and all other assets** were made for this project. No licence has been chosen for them yet, so others may look at them here but
   not use them.
 - The flight data starts from a public-domain NASA report. The aircraft is fictional, and this is a game, not an engineering or

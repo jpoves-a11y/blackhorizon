@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using BlackHorizon.Controls;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Gameplay;
@@ -125,6 +126,17 @@ namespace BlackHorizon.Tests
             Assert.That(tooLong, Is.Empty);
         }
 
+        /// <summary>Whoever wants to write another chapter has nothing else to go by.</summary>
+        [Test]
+        public void The_guide_explains_every_word_that_the_story_uses()
+        {
+            string guide = File.ReadAllText(Path.Combine(TestData.Root, "docs/STORY_LANGUAGE.md"));
+            IEnumerable<string> lines = Directory.GetFiles(Path.Combine(TestData.Root, "Assets/BlackHorizon/Data/Story"), "*.txt").SelectMany(File.ReadAllLines);
+            IEnumerable<string> words = lines.Select(l => Regex.Match(l.Trim(), "^[a-z_]+").Value).Concat(Mission.Conditions)
+                .Where(w => w.Length > 0 && Play.Who(w) == null).Distinct();
+            Assert.That(words.Where(w => !Regex.IsMatch(guide, "(^|`)" + w + "(?![a-z])", RegexOptions.Multiline)), Is.Empty);
+        }
+
         [Test]
         public void Every_name_on_the_display_can_be_drawn()
         {
@@ -150,7 +162,7 @@ namespace BlackHorizon.Tests
             Assert.That(session.Story.Rehearse(new Storyteller(Play, new Facts()), Play.Steps[Play.Labels[flight]]), Is.Empty);
         }
 
-        /// <summary>The way that most players will see it. The other ways through a flight are flown by hand with tools/story/fly.sh.</summary>
+        /// <summary>The way that most players will see it: nobody has decided anything special before.</summary>
         [TestCaseSource(nameof(Flights))]
         public void Every_flight_can_be_flown_to_its_end(string flight)
         {

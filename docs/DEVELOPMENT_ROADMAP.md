@@ -14,6 +14,9 @@ fighters, damage one sees, a view for the bomb, and sound from a phone on silent
 an aircraft that flies on the way it was pointed, damage one feels, and a fence for the bomb. What was built and what is still open stands under
 [Milestone 2](#steps-2-and-3-of-the-third-report-weapons-and-opponents).
 
+Done ahead of its turn, because the player asked for it: **the story**, from its first page to its four endings, told with voices, faces and films. What it has and
+what it does not have yet stands under [Milestone 4](#the-story).
+
 ## Rules for every milestone
 
 1. Automated tests pass (`dotnet test tools/dotnet/Tests`, then the same tests in Unity).
@@ -217,15 +220,57 @@ whether the fence is wide enough, only the player can say. Each of them is one n
 
 | Part | Exit criterion |
 | --- | --- |
-| Mission tools | A designer can build a mission from assets without writing code |
-| Act I | Three missions complete with voice or subtitles, branches and debriefings |
-| Story state | Every branch of every shipped mission reachable in an automated run |
-| Squadron | Relationships, memory, injuries, permanent loss |
-| Acts II to V | Delivered act by act; each act is playable before the next begins |
-| Cinematics | Nine sequences |
+| Mission tools | A designer can build a mission without writing code: done, as a [screenplay in plain text](STORY_LANGUAGE.md) |
+| Act I | Three missions complete with voice or subtitles, branches and debriefings: done |
+| Story state | Every branch of every shipped mission reachable in an automated run: done |
+| Squadron | Relationships, memory and loss: done in the story. Injuries that last, and wingmen who fly the real model: open |
+| Acts II to V | Each act is playable before the next begins: done |
+| Cinematics | Nine sequences: done differently, as sixty-eight short films |
+| On a phone | Somebody has played it from the first page to the last: open |
 
-**Main risk:** scope. Fifteen missions with branches are the largest part of the game. Mitigation: Act I ships internally as
-a complete small game; later acts reuse its tools and may lose optional objectives but not consequences.
+**Main risk:** scope. Fifteen missions with branches are the largest part of the game. Mitigation: everything is written in one small language that tests
+can read, walk through and fly, and the films and the voices come out of scripts, so that a changed line costs minutes.
+
+### The story
+
+Asked for on 31 December in two messages: a story that goes deep and is still easy to follow, with dialogue in the manner of Tarantino and people who have depth; and
+then, that it is narrated, with faces, characters, animations and films. Both are done, in Unity and in the preview.
+
+| What the player gets | Where it is |
+| --- | --- |
+| **A whole story in five acts:** a prologue, sixteen chapters, an epilogue and three flights in between that can be refused. Two fleets, one line painted on the water, and a missile that everybody saw and nobody fired. People talk about soup, medals and a broken washing machine, and mean something else. It is easy to follow: every chapter begins with what has happened so far and ends with what came of it, one thing is found out at a time, and the book remembers all of it | `Data/Story`, [NARRATIVE_BIBLE.md](NARRATIVE_BIBLE.md) |
+| **Decisions that come back.** Thirty-six of them, thirteen against the clock, some in the middle of a flight. People remember them, trust or respect the player more or less, and only say some things to somebody they trust. Who is alive, who helps and which of the four endings comes depends on them, and on how one flew. An answer that is not open says why | `Scripts/Story`, `Gameplay/Campaign.cs` |
+| **Twenty-one flights, no two alike:** meet somebody at the line, listen for an echo, escort ninety people, follow a stranger, glide home without an engine, hide in a fjord, take pictures, race for fun, fly a whole town's men home in the dark by the light of matches. One goal at a time in plain words, a hint, an arrow and a bar. Whoever loses begins again at the last safe place, and after the second time may go on without that flight | `Data/Story`, `Gameplay/Mission.cs`, `MissionOrders.cs`, `MissionWatch.cs` |
+| **Somebody beside you.** Mercer, Voss, Sokolov and the others fly in formation, lead the way, are chased and hit, take off and land. Ferries, rafts, drones and a platform are there as well. In the air their names stand beside them, and the radio says who speaks | `Gameplay/MissionCast.cs`, `tools/art/story_kit.py` |
+| **Everything is spoken,** in English and in Spanish: 1,911 lines in each language, by a narrator and everybody else, each with a voice of their own. The words are written while they are heard, and the lips move with them. **Auto** lets the pages turn by themselves. With the sound off a page stays as long as it takes to read | `Gameplay/Narration.cs`, `tools/audio/voices.py`, `Audio/Voices` |
+| **Twenty-six people with a face,** drawn for this game in the manner of a graphic novel. They talk, blink, look at each other and change between five moods. The player chooses where they come from, a helmet and a callsign | `tools/art/story`, `Game/Telling/PortraitView.cs`, `preview/web/portrait.js` |
+| **Sixty-eight short films** in the same hand: a thumb over a button, two plates for one place, matches along a runway. Some are places in which people talk, others tell something themselves. Between them one sees the real landscape of the game at that hour and in that weather | `tools/art/story/scenes.py`, `Game/Telling/FilmPlayer.cs`, `preview/web/films.js` |
+| **Four pieces of music, seventeen places that sound like themselves,** and the small sounds: a match, a stamp, a spoon | `tools/audio/build_songs.py`, `build_scenes.py` |
+| **A book** in the main menu: the story so far, who is who and what they think of you, what has been proved, the endings one has seen, and every chapter to be played again from its beginning | `Game/Telling/StoryBookPanel.cs`, `preview/web/story.js` |
+| It is saved at every scene and after every flight, apart from the pilot's record | `Scripts/Story/CampaignSave.cs` |
+
+What was checked:
+
+| Check | Result |
+| --- | --- |
+| Sixty walks through the whole story with answers thrown by dice | All came to an end, all four endings were among them, and together they saw every line that is written for a page |
+| Every order of every flight carried out, and each flight flown from its first line to its last by a simulated player | 21 of 21 |
+| Every line in both languages | Has its voice, 105 minutes in English and 110 in Spanish, and a mouth that moves for as long as it is heard. Each was written down by a program that listens, and said again when a word was missing |
+| Faces | Whoever speaks or is introduced has one. All sheets were looked at in large, for seams around mouths and eyes as well |
+| Films | Every scene was looked at in several moments before it was recorded, and the recordings were looked at afterwards |
+| Real touches in a browser on three sizes of phone | `preview/check.js`, 75 checks. New among them: a scene with its voice and its face, a menu in the middle of a word, room for every answer, nothing over a button in any of the twenty-one flights, a lost flight, going on another day |
+| Unity | The code compiles for the Editor, Mac and iPhone, and the shaders for Metal. The pages were drawn outside of Unity by a small imitation of its interface, to see whether anything runs over an edge |
+
+Different from the first plan: the story was to come act by act after wingmen, other aircraft and an airbase one can walk around. It does without them. It takes place in the one
+region that exists, so there is no carrier and no city; rooms are seen in films. The people in the air are actors like the enemy fighters. The first plan had nine large
+sequences played by the engine, and instead there are many small ones, drawn beforehand.
+
+Still open:
+
+- Nobody has played it on a phone, and nobody has heard the voices and the music by ear. Whether it is moving, funny and easy to follow, only a player can say.
+- The voices are synthetic. They are clear and differ from each other, but they do not act. Actors would take their place line by line.
+- It has not been opened in the Unity Editor, like everything else.
+- The open world does not know about the story yet, nor the story about the open world (milestone 5).
 
 ## Milestone 5: open world
 
@@ -264,7 +309,8 @@ M1 flight ──► M2 combat ──► M4 campaign ──► M6 release
 
 The code can be built steadily by a very small team. The art, voice and mission content at the quality described in the
 design document cannot: that work is comparable to a commercial production and needs artists, writers, actors and a
-composer, or bought assets with suitable licences. Milestones 1 and 2 are designed to be worth showing without them.
+composer, or bought assets with suitable licences. Milestones 1 and 2 are designed to be worth showing without them. The story of milestone 4 can now be
+played without them as well, with synthetic voices and scenes drawn by scripts; the size above is that of the quality in the design document.
 
 ## Risks across the project
 
@@ -299,3 +345,5 @@ composer, or bought assets with suitable licences. Milestones 1 and 2 are design
 | 2026-12-29 | **Step 3 is done:** enemy fighters in waves, on three levels, in Unity and in the preview, and a guided flight that teaches the weapons. Simpler than first planned: the fighters are actors with moods and do not fly the player's flight model. Pictures of it showed two faults, both corrected: the first fighter attacked from behind before one had ever seen it, and at 500 metres it was a dot |
 | 2026-12-30 | Report with five wishes, all done: a brake that stops the aircraft in the air, an engine that decides how fast, and a fall without speed; fighters that get behind the player on Normal and Hard; damage one sees, with smoke, fire and pieces that fall off; a view of the ground while the button of the bomb is held; sound from an iPhone that is switched to silent. In detail under [Milestone 2](#the-five-wishes-of-30-december) |
 | 2026-12-31 | Report with three wishes, all done: the aircraft flies on the way it was pointed when the joystick is let go; damage changes how it flies, depending on the zone and from moderate damage on; bombs fall only inside a fence that goes along with the aircraft, and the view comes down with the bomb. In detail under [Milestone 2](#the-three-wishes-of-31-december) |
+| 2026-12-31 | Wish: the story, deep, easy to follow, with good people in it. A small language for screenplays, a campaign that follows it, a director for its flights, and the whole story written in it in both languages: prologue, sixteen chapters, epilogue, three flights in between, four endings. In detail under [Milestone 4](#the-story) |
+| 2026-12-31 | Wish: it should be narrated, with faces, people, animations and films. Every line is spoken in both languages with lips that move, twenty-six people have faces, and sixty-eight scenes became films. Before recording, the player asked to look whether all scenes are well made. That found a lot: people who stood in the furniture, straps that sank into the cloth, hard edges on necks and jackets, a letter signed upside down, pictures that showed something before it was told. All of it was corrected first |

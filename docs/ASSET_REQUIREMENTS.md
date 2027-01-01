@@ -22,7 +22,7 @@ replacement into the project.
 | CC BY-SA, GPL | No | Could extend to our own work |
 | Non-commercial, no-derivatives, "editorial use only", unknown | No | |
 
-## 2. What exists after milestone 1
+## 2. What exists
 
 Quality: **final** can ship if it also looks right on a phone, **prototype** is complete and correct but not at the quality of the design document,
 **placeholder** only marks the place.
@@ -42,6 +42,12 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Engine, wind, tyre and cabin loops | `tools/audio`, synthesised | **Placeholder** | Recordings, see section 5 |
 | Clicks, gear, touchdown, warnings, crash, weapons and explosions | `tools/audio`, synthesised | **Placeholder** | Recordings and designed sounds |
 | Menu theme | `tools/audio`, synthesised sketch | **Placeholder** | A composed and recorded theme |
+| Friends, drones, boats and the platform of the story | `tools/art/story_kit.py`, by script | Prototype | An artist's models with the same names and sizes |
+| Faces of twenty-six people, each with five moods, seven mouths and three pairs of eyes | `tools/art/story`, drawn by script from a body of our own; the basic mesh is MakeHuman's, CC0 | Prototype | An illustrator's hand in the same format, person by person |
+| Sixty-eight short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
+| Voices of everybody, in English and Spanish: 1,911 lines each | `tools/audio/voices.py`, synthetic (Supertonic 3, OpenRAIL-M licence) | **Placeholder** | Actors. A line is found by its person and its words, so they can take over one by one |
+| Four pieces of music, seventeen places, and the small sounds of the story | `tools/audio/build_songs.py`, `build_scenes.py`, synthesised | **Placeholder** | Composed and recorded music, recorded places |
+| Map of the region | `tools/art/story_map.py`, from the region itself | Final by construction | |
 | App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
 | Typefaces Barlow, B612 Mono | SIL Open Font License | Final | |
 | Flight display, cockpit displays, touch controls | Drawn by code | Final | |
@@ -50,13 +56,13 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 
 | Asset | Needed in |
 | --- | --- |
-| Radio static and voice effects, pilot voices | M2 for wingmen, M4 for the story |
+| An effect chain for the radio, so that voices need not be processed beforehand | M5 |
 | AF-9 Levanter; the VK-27 Korshun as an aircraft to fly, which so far is only an opponent; pylons and what hangs under the wings | M2 |
 | Airport and environment ambience, rain, thunder, snow, sea | M3 |
 | Civil aircraft and ships; interiors of Calder Point; ground crew | M3 |
-| Characters: Voss, Mercer, Cross, Sokolov, Kessler, player | M3 portraits, M4 models |
+| The people of the story as figures who can walk about: their portraits exist | M3 |
 | Remaining aircraft and regions | M4, M5 |
-| Adaptive score | M4 |
+| A score that follows what happens; so far a scene or a flight chooses one of the four pieces | M4 |
 | App Store screenshots and trailer | M6 |
 
 ## 3. Bringing a file into the project
@@ -159,10 +165,25 @@ Solid shapes without cut-out textures, which are slow on phone chips. Vertex col
 When a new model has a different size on purpose, update `Game/Editor/ModelBounds.json`, or the project check will report it.
 `preview/pack_models.py` writes that file for models made by `tools/art`.
 
+### Faces and films of the story
+
+| File | Content | On the phone |
+| --- | --- | --- |
+| `Art/Story/Faces/<who>.png` with alpha | Five moods, each a whole picture of 576 × 720 with the mouth closed; below them seven mouths and three pairs of eyes for each mood. `Faces.json` says where everything lies, and where on the face it belongs | ASTC 6×6, about 1.9 MB for each person |
+| `Art/Story/Faces/Small.png` | Everybody once more, 160 × 200, for lists | ASTC 6×6 |
+| `Art/Story/Films/<name>.mp4` without sound | 1280 × 576, twelve pictures a second, H.264. From `loop` on, a second that stands in `Films.json`, a film goes round and round, so its last picture has to lead to that one. Most are four to ten seconds long | Played by the phone's own decoder |
+
+On a narrow phone the edges of a film are cut off on the left and right, on a tablet there are bars above and below. Whatever matters belongs into the middle. Where
+people stand in front of a film (`stage`), nobody is in it, and the lower third stays dark enough for white letters.
+
 ### Sounds
 
 WAV files in `Assets/BlackHorizon/Audio`, music as Ogg Vorbis. The rules load short sounds uncompressed, so loops close without a gap, and
 stream the music.
+
+Voices are one MP3 for each chapter and language with an index beside it; `Audio/Voices/README.md` describes both. Recordings of an actor go the same way: cut into
+lines, each takes the place of the synthetic one in the cache of `tools/audio/voices.py` (an `.npz` for each line, 24 kHz, mono). `voices.py pack` packs them and works
+out the lips.
 
 ### A second aircraft
 
@@ -183,7 +204,8 @@ stream the music.
 
 Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 5 MB of sounds. The first two were
 counted with the real renderer before the fight was added, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
-maps of the region, so those are the first place to save if a phone needs it.
+maps of the region, so those are the first place to save if a phone needs it. The story adds 49 MB for the faces of everybody, which are calculated from the files as well; voices,
+music and films are read from storage while they play.
 
 | New asset | Triangles, nearest level | Textures |
 | --- | --- | --- |
@@ -233,21 +255,22 @@ For the fight: `Cannon` (a single shot, played twelve times a second) · `Missil
 | Group | Content |
 | --- | --- |
 | **Radio** | Static beds, key clicks, squelch tails; an effect chain for voices rather than processed recordings |
-| **Voices** | Voss, Mercer, Cross, Sokolov, Kessler, Vale, tower, controllers, wingmen. English and Spanish are separate recordings with the same line keys. Synthetic voices only with the written consent of the actor they are based on |
+| **Actors** | For everybody who speaks: 1,911 lines in each language, 105 minutes in English and 111 in Spanish as they are spoken now. `tools/audio/cast.json` lists who there is, and the [narrative bible](NARRATIVE_BIBLE.md) what each of them is like. A voice that is imitated by a machine only with the written consent of the actor it is based on; the present ones imitate nobody |
 | **Airport** | Ground power units, tugs, distant engines, announcements, rain on a hangar roof |
 | **Weather** | Rain on canopy and concrete, thunder near and far, wind in cables, snow |
 | **Coast** | Surf, gulls, buoys, a lighthouse horn |
-| **Music** | Main theme, base, briefing, patrol, tension, combat, loss, four endings; in stems of strings, low brass, pulse and piano that can be mixed by the game |
+| **Music** | More than the theme and the four sketches of the story: briefing, patrol, tension, combat, loss, four endings; in stems of strings, low brass, pulse and piano that can be mixed by the game |
 
 ## 6. What to replace first
 
 In the order in which players would notice:
 
 1. Engine and wind loops. Sound is half of the feeling of power, and these are clearly synthetic.
-2. The cockpit, which fills the screen in one of the two main views.
-3. The Kestrel's exterior textures, then its model.
-4. Trees and buildings near the runway.
-5. Theme music and app icon, before anything is shown in public.
+2. The voices of the narrator, Voss and Mercer, who say more than half of everything. Synthetic voices read well, but they do not act.
+3. The cockpit, which fills the screen in one of the two main views.
+4. The Kestrel's exterior textures, then its model.
+5. Trees and buildings near the runway.
+6. Theme music and app icon, before anything is shown in public.
 
 ## 7. Software the project depends on
 
@@ -258,3 +281,6 @@ In the order in which players would notice:
 | NUnit, Microsoft.NET.Test.Sdk, NUnit3TestAdapter | Headless tests, not shipped | MIT |
 | Blender 5.2 as a Python module | Art scripts, not shipped | GPL; does not extend to the files it writes |
 | NumPy, SciPy, Pillow, ffmpeg | Art and sound scripts, not shipped | BSD, BSD, MIT-CMU, LGPL or GPL |
+| MPFB 2, only its data | Basic mesh and shapes for the people of the story, not shipped | The data CC0; its code, which is not used, GPL |
+| Supertonic 3 | Speaks the lines of the story, not shipped; only what it said is | Model OpenRAIL-M, program MIT |
+| faster-whisper | Listens whether every word can be understood, not shipped | MIT |
