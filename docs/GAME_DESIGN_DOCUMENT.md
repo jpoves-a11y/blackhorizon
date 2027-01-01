@@ -483,9 +483,11 @@ frames, no fake terminals. Every screen is reachable in two taps from the base m
 tool from the same bodies, clothes and light, so that they belong together.
 
 - **Portraits.** Twenty-six people. They speak with their lips, blink, look away, and have five moods.
-- **Films.** Sixty-eight scenes of four to ten seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
+- **Films.** Eighty-six scenes of four to fourteen seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
   that puts a match behind an ear. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
 - **Landscapes.** Where a scene is outside, the camera stands in the real world of the game, at that hour and in that weather.
+- **In flight** the camera leaves the cockpit when something matters that one cannot see from there: a ship that goes dark, somebody who turns round, lamps
+  that are lit one after the other. It is away for a few seconds, between black bars, and nobody is attacked while one is looking.
 
 **Sound:** engines respond to load, speed, distance and position; the cockpit filters the outside; the radio is a character. **Music** is original and sparse: four
 pieces, calm, dark, sad and hopeful, and silence where it matters.

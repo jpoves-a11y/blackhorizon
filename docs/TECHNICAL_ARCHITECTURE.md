@@ -191,6 +191,8 @@ Data/Story/*.txt ─► ScreenplayReader ─► Screenplay ─► Storyteller �
   out orders, `MissionWatch` knows what a flight can wait for. It starts from the middle when somebody fails, with the cast and the facts of the last checkpoint.
 - **`MissionCast`** are actors like the enemy fighters: a place, an order and limits. They bank into their turns, keep a formation with the player, take off, land,
   fall and burn, and both front ends draw them from the same list as the things of the fight. Of an opponent that stops fighting nobody sees that it changes sides.
+- **`MissionLook`** takes the camera away from the aircraft for a few lines: to a view that the screenplay names, along with somebody who flies, or as a photograph.
+  The aircraft flies on by itself meanwhile, nobody harms it and clocks stand still. Ground and trees at the other place get ready before it is needed.
 - **`Narration`** is the clock of a page: which voice is to be heard, how many letters are written, what the mouth does, and when it is time to go on. A front end
   only plays what is named there. With the sound off a page takes the time that one needs to read it.
 - **Voices** are one MP3 for each chapter and language, with an index: which line lies where, and a letter for the mouth in every 50 ms. A line is found by a number
@@ -198,7 +200,8 @@ Data/Story/*.txt ─► ScreenplayReader ─► Screenplay ─► Storyteller �
 - **Faces** are one sheet for each person: five moods, and for each of them the mouths and the eyes that are laid over it. Nothing is animated beforehand; who
   speaks, blinks or looks away is decided while it happens.
 - **Films** are short, silent and drawn beforehand. They run to a point from which they go round for as long as somebody talks. What is heard in them stands in
-  their index and is played by the game, so it can be turned down. A film that is missing or cannot be played leaves the landscape behind the page.
+  their index and is played by the game, so it can be turned down. A close look has no sound of a place of its own: what was to be heard before goes on. A film
+  that is missing or cannot be played leaves the landscape behind the page.
 - **What the landscape shows** is the real world at the hour and in the weather of the scene, seen by a camera that the screenplay places.
 
 Reading the whole screenplay takes a few hundredths of a second. `ScreenplayTests` goes from the first page to the last with random answers, sees every line that is

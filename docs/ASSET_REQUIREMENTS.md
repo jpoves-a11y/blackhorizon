@@ -44,8 +44,8 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Menu theme | `tools/audio`, synthesised sketch | **Placeholder** | A composed and recorded theme |
 | Friends, drones, boats, the platform and the hidden airfield of the story | `tools/art/story_kit.py`, by script | Prototype | An artist's models with the same names and sizes |
 | Faces of twenty-six people, each with five moods, seven mouths and three pairs of eyes | `tools/art/story`, drawn by script from a body of our own; the basic mesh is MakeHuman's, CC0 | Prototype | An illustrator's hand in the same format, person by person |
-| Sixty-eight short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
-| Voices of everybody, in English and Spanish: 1,912 lines each | `tools/audio/voices.py`, synthetic (Supertonic 3, OpenRAIL-M licence) | **Placeholder** | Actors. A line is found by its person and its words, so they can take over one by one |
+| Eighty-six short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
+| Voices of everybody, in English and Spanish: 1,914 lines each | `tools/audio/voices.py`, synthetic (Supertonic 3, OpenRAIL-M licence) | **Placeholder** | Actors. A line is found by its person and its words, so they can take over one by one |
 | Four pieces of music, seventeen places, and the small sounds of the story | `tools/audio/build_songs.py`, `build_scenes.py`, synthesised | **Placeholder** | Composed and recorded music, recorded places |
 | Map of the region | `tools/art/story_map.py`, from the region itself | Final by construction | |
 | App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
@@ -255,7 +255,7 @@ For the fight: `Cannon` (a single shot, played twelve times a second) · `Missil
 | Group | Content |
 | --- | --- |
 | **Radio** | Static beds, key clicks, squelch tails; an effect chain for voices rather than processed recordings |
-| **Actors** | For everybody who speaks: 1,912 lines in each language, 105 minutes in English and 111 in Spanish as they are spoken now. `tools/audio/cast.json` lists who there is, and the [narrative bible](NARRATIVE_BIBLE.md) what each of them is like. A voice that is imitated by a machine only with the written consent of the actor it is based on; the present ones imitate nobody |
+| **Actors** | For everybody who speaks: 1,914 lines in each language, 105 minutes in English and 111 in Spanish as they are spoken now. `tools/audio/cast.json` lists who there is, and the [narrative bible](NARRATIVE_BIBLE.md) what each of them is like. A voice that is imitated by a machine only with the written consent of the actor it is based on; the present ones imitate nobody |
 | **Airport** | Ground power units, tugs, distant engines, announcements, rain on a hangar roof |
 | **Weather** | Rain on canopy and concrete, thunder near and far, wind in cables, snow |
 | **Coast** | Surf, gulls, buoys, a lighthouse horn |

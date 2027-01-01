@@ -445,7 +445,7 @@ def footage(s):
     clouds = [(rng.uniform(-100, 1400), rng.uniform(60, 290), rng.uniform(60, 200), rng.uniform(8, 22)) for _ in range(16)]
     dust = [(rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(1, 4.5), rng.integers(0, 84)) for _ in range(90)]
     scratches = [(rng.uniform(.06, .94), rng.uniform(.4, 1.5), rng.integers(0, 84), rng.integers(6, 30)) for _ in range(9)]
-    noise = rng.normal(0, 1, (12, h, w)).astype(np.float32)
+    noise = np.repeat(np.repeat(rng.normal(0, 1, (12, h // 2 + 1, w // 2 + 1)), 2, 1), 2, 2)[:, :h, :w].astype(np.float32)          # coarse grain: fine grain is all that a video of this size would be busy with
 
     def at(t):
         n = int(round(t * 12)) % 84
@@ -497,7 +497,7 @@ def footage(s):
                 q = (a * w + 3 * np.sin(n * .4 + a * 9)) * 2
                 d.line([(q, 0), (q + 6, h * 2)], fill=235, width=max(int(r * k), 1))
         v = np.asarray(img, np.float32).reshape(h, 2, w, 2).mean(axis=(1, 3)) / 255
-        v = (v - .5) * 1.22 + .5 + noise[n % 12] * .035
+        v = (v - .5) * 1.22 + .5 + noise[n // 2 % 12] * .020
         v = v + (.45 if n == 0 else .18 if n == 1 else .0) + .018 * np.sin(n * 2.9)
         # The window of the projector: round corners, darker towards the edge, and the wall round it.
         qx, qy = np.abs(x - 640) - 470, np.abs(y - 274) - 232
