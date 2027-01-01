@@ -46,7 +46,7 @@ export class Films {
 
   /** The film that is to be seen, even if it is still on its way. */
   get name() { return this.#film?.name ?? ''; }
-  /** What the place sounds like, or null where there is no film. */
+  /** What the place sounds like, or null where there is no film. Empty: what was to be heard before goes on. */
   get air() { return this.#film ? this.#film.air : null; }
   /** Nothing of the live view can be seen any more. */
   get full() { return this.#seen > FADE; }

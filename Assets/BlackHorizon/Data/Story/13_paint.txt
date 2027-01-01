@@ -336,10 +336,12 @@ _: He takes the recorder. Ruth waits until the grey coat has gone round the corn
 ruth, warm: He always takes the recorder. He never asks about the camera.
 = Siempre se lleva la grabadora. Por la cámara no pregunta nunca.
 if mercer.fired
+picture footage
 _: The film shows one single missile. It is ours.
 = En la película se ve un solo misil. Es el nuestro.
 _: Nobody thought of filming the window.
 = A nadie se le ocurrió filmar la ventana.
+picture off
 voss, sad: So that was the only one. Of the whole evening.
 = O sea que ese fue el único. De toda la tarde.
 look kitchen 23.2 clear

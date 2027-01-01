@@ -147,6 +147,25 @@ def picture(image, wide, high, at, turn=None):
     return shift((p.reshape(-1, 3), grid(p)), at, turn), image.reshape(-1, 3)
 
 
+def flyer(build, at=(0, 0, 0), turn=0.0, kind="plain", smooth=True, name="flyer", without=None):
+    """
+    An aircraft of the game itself, from the script that makes its model (`story_kit.drover`, for example). `turn` in degrees: with 0 its nose
+    points to the right, with 90 away from us. `at` is the middle of its body. It has no wheels: in the game nobody is that close.
+    `without`: which of its points (x forward, y right, z up) belong to something that is left away.
+    """
+    import sys
+    from pathlib import Path
+    sys.path.append(str(Path(__file__).resolve().parents[1]))
+    import airbase_kit
+    a = build().arrays()
+    c = np.zeros((len(a.points), 3))
+    c[a.faces.reshape(-1)] = np.clip(airbase_kit.colors(a)[..., :3], 0, 1).reshape(-1, 3) ** (1 / 2.2)
+    faces = a.faces if without is None else a.faces[~without(*a.points.T)[a.faces].all(axis=1)]
+    q = np.radians(turn)
+    way = np.array([(np.cos(q), np.sin(q), 0), (np.sin(q), -np.cos(q), 0), (0, 0, 1)])          # forward, to the right, up
+    return put(name, (a.points @ way + np.asarray(at, float), faces), c, kind, smooth)
+
+
 # --- Things ------------------------------------------------------------------------------------------------------------
 
 def table(at=(0, 0), wide=1.0, long=2.5, high=.75, color="#9c6b42"):

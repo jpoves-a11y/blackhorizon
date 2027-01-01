@@ -2,26 +2,29 @@
 What is to be heard in the films. The sounds themselves are made by tools/audio/build_scenes.py and lie in
 Assets/BlackHorizon/Audio/Story; `films.py pack` writes this table into Films.json, and both front ends play it.
 
-AIR     the place: a loop for as long as the film is to be seen
+AIR     the place: a loop for as long as the film is to be seen. Where it has no name, whatever was to be heard before goes on
 SOUNDS  (second, name) or (second, name, loudness). A moment that lies in the part that goes round is heard in every round
 """
 
 AIR = {
     "AirKitchen": "kitchen kitchenday kitchendawn corner cornerday cornerdawn matchbox plate jam mercer cake thermos flask salting kessler glasses black fighters doorway "
-                  "letter oneplate twoplates saltbread forks asleep stew ladle eleven sock darned nails halves chair",
+                  "letter oneplate twoplates saltbread forks asleep stew ladle eleven sock darned nails halves chair freezer",
     "AirCellar": "laundry laundrydawn candle photos standing lock",
     "AirWasher": "washing drum blankets",
     "AirHut": "hut",
     "AirStove": "hutnight",
-    "AirTower": "tower towerday radar radarours",
+    "AirTower": "tower towerday radar radarours lightsback",
     "AirRain": "towerstorm sign broom",
-    "AirCabin": "thumb hands",
+    "AirCabin": "thumb hands twenty",
     "AirPrinter": "printer",
-    "AirWind": "empty brush scarecrow crow tin key mercy meadow meadownight meadowdark meadowlit",
+    "AirWind": "empty brush scarecrow crow tin key mercy meadow meadownight meadowdark meadowlit arrival arrived car bag note aside seventh",
+    "AirMotor": "midnight",
+    "AirProjector": "footage",
     "AirSea": "left crumbs four match quay",
     "AirConcert": "radio",
     "AirChatter": "phone",
     "AirFire": "burning",
+    "": "watch",
 }
 
 SOUNDS = {
@@ -54,6 +57,16 @@ SOUNDS = {
     "mercy": [(.7, "Awake")],
     "lock": [(1.1, "KeyClick"), (2.04, "LockTurn")],
     "chair": [(1.0, "ChairOut")],
+    "arrival": [(3.75, "Goats", .8)],
+    "car": [(1.85, "CarStops")],
+    "bag": [(1.02, "BagDown")],
+    "note": [(6.45, "Paper")],
+    "freezer": [(1.1, "FishMoves")],
+    "watch": [(0, "Tries")],
+    "twenty": [(0, "Tries"), (2.95, "Ticks")],
+    "lightsback": [(.25, "Switch", .8), (1.6, "Switch", .4), (2.95, "Switch", .25)],
+    "seventh": [(1.2, "RollsIn"), (8.3, "Drop", .5), (10.3, "Drop", .5)],
+    "aside": [(.5, "Sweep"), (2.5, "Sweep"), (4.0, "RollsIn"), (11.1, "Drop", .5), (13.1, "Drop", .5)],
 }
 
 

@@ -261,6 +261,7 @@ kessler, sad: I came down in the snow, with a parachute and an excellent view. T
 kessler, sad: Four thousand one hundred and twelve people. I was the test, you see. I'm the one who said: switch it on.
 = Cuatro mil ciento doce personas. La prueba era yo, ¿entiendes? Yo dije: encendedla.
 set know.six = 1
+picture midnight
 _: On one side of the apron stands a car with its engine running. On the other side stands a white transport.
 = A un lado de la pista hay un coche con el motor en marcha. Al otro, un transporte blanco.
 cross: There is a room without windows at headquarters. It is the safest room on this coast. I'll take her.

@@ -82,10 +82,12 @@ ruth: It'll have scratches by Friday.
 look wing 16.8 clear
 voss: You're early.
 = Llegas pronto.
+picture watch
 _: The commander looks at her watch. It is old, and the glass is cracked.
 = La comandante mira su reloj. Es viejo y tiene el cristal roto.
 voss: Nineteen past six.
 = Las seis y diecinueve.
+picture off
 _: It is ten to five. You look at Ruth. Ruth shakes her head, very slightly.
 = Son las cinco menos diez. Miras a Ruth. Ruth dice que no con la cabeza, muy poquito.
 choice

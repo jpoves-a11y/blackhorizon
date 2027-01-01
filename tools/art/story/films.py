@@ -422,7 +422,9 @@ def pack(folder, names):
 
 if __name__ == "__main__":
     sys.modules.setdefault("films", sys.modules["__main__"])
-    import outside  # noqa: F401  the films themselves
+    import apron  # noqa: F401  the films themselves
+    import inserts  # noqa: F401
+    import outside  # noqa: F401
     import scenes  # noqa: F401
     where, what, rest = Path(sys.argv[1]), sys.argv[2], sys.argv[3:]
     if what == "look":

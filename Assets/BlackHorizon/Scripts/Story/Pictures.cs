@@ -12,7 +12,7 @@ namespace BlackHorizon.Story
         public double loop;
         /// <summary>A place with nobody in it: whoever speaks stands in front of it. Without this it is shown alone.</summary>
         public bool stage;
-        /// <summary>What the place sounds like: a loop for as long as the film is to be seen.</summary>
+        /// <summary>What the place sounds like: a loop for as long as the film is to be seen. Empty: whatever was to be heard before goes on.</summary>
         public string air = "";
         /// <summary>What is heard at one moment, in the order of the film. In the part that goes round it is heard in every round.</summary>
         public FilmSound[] sounds = Array.Empty<FilmSound>();

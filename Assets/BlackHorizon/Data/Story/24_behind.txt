@@ -216,8 +216,10 @@ voss, sad: There was no boat. On the third day Adrian came in person. He said th
 = No hubo barco. Al tercer día vino Adrian en persona. Dijo que lo habían encontrado. Muerto. Que había sido rápido.
 voss, sad: I took that sentence. I've been using it ever since.
 = Me quedé con esa frase. La uso desde entonces.
+picture watch
 _: The soup is cold. She looks at her watch.
 = La sopa está fría. Ella mira su reloj.
+picture hut
 voss, sad: It stopped when I turned round. A watchmaker would mend it in five minutes.
 = Se paró cuando di la vuelta. Un relojero lo arreglaría en cinco minutos.
 voss, sad: I've never asked one.

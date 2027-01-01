@@ -241,6 +241,7 @@ look apron 17.4 clear
 music calm
 where: On the apron
 = Junto a los aviones
+picture arrival
 _: Ninety people climb out of a white aircraft. Then two goats. One of them eats Mercer's gloves.
 = De un avión blanco bajan noventa personas. Luego, dos cabras. Una se come los guantes de Mercer.
 brandt, warm: Nobody stays with the slow one. It's a rule of the trade.
@@ -251,7 +252,7 @@ _: He unscrews the thermos and shows it to you.
 _: It is empty.
 = Está vacío.
 music sad
-picture off
+picture arrived
 brandt, sad: My wife filled it. On the eleventh day of that winter. "For the way home," she said.
 = Lo llenó mi mujer. El día once de aquel invierno. «Para la vuelta», me dijo.
 brandt, sad: I drank it over the sea. When I came home she was sitting in her armchair.

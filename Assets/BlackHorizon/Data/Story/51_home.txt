@@ -103,8 +103,10 @@ _: Where other pilots have a map, Voss has clipped eleven sheets of paper to her
 = Donde otros pilotos llevan el mapa, Voss lleva once hojas sujetas a la pierna.
 voss, hard: If he's there, I'll talk to him. Not you. Not Adrian. Me.
 = Si está allí, hablo yo con él. Tú no. Adrian tampoco. Yo.
+picture watch
 _: She looks at her watch. Nineteen minutes past six.
 = Mira el reloj. Las seis y diecinueve.
+picture off
 voss: I'm early.
 = Llego pronto.
 
@@ -536,6 +538,9 @@ end
 
 scene strip
 look meadow 20.6 clear
+if watch.runs
+watch twenty
+end
 picture meadownight
 music calm
 where: The old strip beside Mercy

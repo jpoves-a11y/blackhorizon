@@ -233,10 +233,12 @@ look nose 13.3 clear
 music sad
 where: In your aircraft
 = En tu avión
+picture note
 _: On your seat lies a matchbox. Under it is a piece of paper: YES. NO. HUNGRY. On the back he has written something in pencil.
 = En tu asiento hay una caja de cerillas. Debajo, un papel: SÍ. NO. HAMBRE. Por detrás ha escrito algo a lápiz.
 _: "It was me. I only wanted it to stop. I'm not the third one. D."
 = «Fui yo. Solo quería que se acabara. No soy el tercero. D.»
+picture off
 _: His aircraft is gone.
 = Su avión ya no está.
 set mercer.gone = 1
@@ -342,6 +344,7 @@ look apron 21.2 clear
 music calm
 where: On the apron, nine in the evening
 = Junto a los aviones, nueve de la noche
+picture car
 _: A car stops. Cross gets out. He is not wearing his coat.
 = Se para un coche. Baja Cross. No lleva el abrigo.
 cross: They let me talk for four hours. They were all extremely friendly.
@@ -351,8 +354,10 @@ cross, sad: They have known it for years. They were rather hoping that nobody wo
 cross, warm: I was offered coffee and a pension. I drank the coffee.
 = Me han ofrecido un café y una pensión. Me he tomado el café.
 if trust.cross >= 0
+picture bag
 _: He puts a bag on the crate. Everything is in it. Even the spoon that he had taken by mistake.
 = Deja una bolsa encima de la caja. Está todo. Hasta la cuchara que se había llevado sin querer.
+picture off
 else
 cross, sad: They kept the paper. I watched it go into a machine that hums. I should have held on to it more tightly.
 = Se han quedado los papeles. He visto cómo los metían en una máquina que zumba. Tendría que haberlos agarrado más fuerte.
@@ -365,8 +370,10 @@ _: Nobody had made a copy. The one who always did is not here any more.
 else
 slate, warm: Number thirteen.
 = Número trece.
+picture freezer
 _: She opens the freezer. Under the fish lies a second set of everything.
 = Abre el congelador. Debajo del pez hay otra copia de todo.
+picture off
 end
 end
 cross, sad: Is there a chair free?

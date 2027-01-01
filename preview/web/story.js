@@ -130,7 +130,7 @@ export class Story {
     this.#age += dt;
     this.films.update(dt);
     if (state[at] !== this.#kind || state[at + 1] !== this.#revision || !this.#page) this.#turn(JSON.parse(this.bridge.StoryPageJson()));
-    this.sound.setAir(this.films.air ?? this.#page.air);
+    if (this.films.air !== '') this.sound.setAir(this.films.air ?? this.#page.air);
     if (!this.on) return;
     const [, , share, dark, gauge, value, frozen, , letters, lips, voice, heard] = state.subarray(at, at + 12), hurry = document.querySelectorAll('#telling .hurry i');
     if (this.#typed) this.#write(letters);

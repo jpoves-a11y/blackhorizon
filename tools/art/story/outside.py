@@ -1,4 +1,4 @@
-"""Two places outdoors, drawn flat like a print: the quay with the fisherman's boat, and the meadow beside Mercy by night.
+"""Places outdoors, drawn flat like a print: the quay with the fisherman's boat, the meadow beside Mercy by night, and the field when the lights come back.
 
 Everything is given in the units of a picture that is 1280 wide and 576 high. People stand in front of it on the right, and the words below.
 """
@@ -413,3 +413,137 @@ film(4, name="meadow", stage=True)(meadow(torch=True, town=True))
 film(4, name="meadownight", stage=True)(meadow(town=True))
 film(4, name="meadowdark", stage=True)(meadow())
 film(4, name="meadowlit", stage=True)(meadow(lit=True))
+
+
+# --- The lights come back ------------------------------------------------------------------------------------------------------------------
+
+@film(13, loop=7, stage=True)
+def lightsback(s):
+    """From the tower, before sunrise: the runway, the town, the ships from north to south. Then everybody comes in."""
+    import ink
+    x, y = field(s)
+    w, h = s.size
+    k = w / WIDE
+    sea, land = 246.0, 330.0
+    dots = ink.screen((h, w), 8 * k)
+    g = np.clip(y / sea, 0, 1)[..., None]
+    steps = (("#0c1633", 0.0), ("#26407c", .52), ("#7d7aa6", .82), ("#f0a87c", 1.0))
+    base = np.zeros((h, w, 3), np.float32)
+    for (a, u), (b, v) in zip(steps, steps[1:]):
+        m = np.clip((g - u) / (v - u), 0, 1)
+        base = np.where(g >= u, tone(a) * (1 - m) + tone(b) * m, base)
+    warm = ink.step(g[..., 0] + dots * .20, .90, .05)[..., None]
+    base = base * (1 - .10 * warm) + tone("#ffc08c") * .10 * warm
+    deep = np.clip((y - sea) / (land - sea), 0, 1)[..., None]
+    water = tone("#8f7f9a") * (1 - deep ** .5) + tone("#1c2f54") * deep ** .5
+    base = np.where((y > sea)[..., None], water, base)
+    coast = land - 26 * np.exp(-((x - 120) / 230) ** 2) + 8 * np.sin(x / 190) + 3 * np.sin(x / 61)
+    fade = np.clip((y - coast) / 240, 0, 1)[..., None]
+    base = np.where((y > coast)[..., None], tone("#18263a") * (1 - fade) + tone("#0c131f") * fade, base)
+
+    rng = np.random.default_rng(31)
+    stars = [(rng.uniform(0, WIDE), rng.uniform(0, 1) ** 1.4 * 150, rng.uniform(.2, .9) ** 2, rng.uniform(0, 1), rng.integers(1, 4)) for _ in range(70)]
+    waves = [(rng.uniform(-30, 1310), rng.uniform(0, 1), rng.uniform(0, 1), rng.integers(1, 3)) for _ in range(90)]
+    speck = grain(s, 9)
+    # The runway goes away from us, to the sea; a place on it is given by its side (-1..1) and how far it is (0 near, 1 at its end).
+    far, near = np.array((560.0, 336.0)), np.array((470.0, 640.0))
+
+    def strip(side, v):
+        z = 1 / (1 + 6.2 * v)                                                            # what is far is small
+        u = (z - 1 / 7.2) / (1 - 1 / 7.2)
+        q = far + (near - far) * u
+        return np.array((q[0] + side * (11 + 260 * u), q[1])), .16 + .84 * u
+
+    lamps = [(*strip(side, v), .30 + 1.1 * v) for v in np.linspace(0, 1, 15) ** 1.15 for side in (-1, 1)]
+    lamps += [(*strip(side, 1.0), 1.42) for side in (-.6, -.2, .2, .6)]
+    # The town stands on the coast at the left: houses, windows, a church.
+    houses, windows = [], []
+    bx = 8.0
+    while bx < 300:
+        wide, high = rng.uniform(15, 31), rng.uniform(12, 29)
+        foot = float(np.interp(bx + wide / 2, x[0], coast[0])) + rng.uniform(4, 17)
+        houses.append((bx, foot, wide, high, rng.uniform(0, 1)))
+        for a in np.arange(4, wide - 3, 7.5):
+            for b in np.arange(7, high - 1, 8.5):
+                if rng.uniform() < .62:
+                    windows.append(((bx + a + 1, foot - b), 1.75 + .65 * (bx + wide * .5) / 300 * 1.45 + rng.uniform(-.25, .3)))
+        bx += wide * rng.uniform(.72, 1.02)
+    houses.sort(key=lambda q: q[1])
+    ships = [(330 + 78 * n + rng.uniform(-10, 10), sea + 5 + 9 * abs(np.sin(n * 2.3)), 3.0 + .30 * n) for n in range(12)]
+    sheds = [(905, 408, 250, 74), (1120, 430, 230, 92)]
+
+    def light(out, at, r, color, much):
+        """A small light with a halo; only the part of the picture round it is touched."""
+        cx, cy, q = at[0] * k, at[1] * k, r * k * 4.5
+        x0, x1, y0, y1 = int(max(cx - q, 0)), int(min(cx + q + 1, w)), int(max(cy - q, 0)), int(min(cy + q + 1, h))
+        if x1 <= x0 or y1 <= y0 or much <= 0:
+            return
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        d = np.hypot(xx - cx, yy - cy) / (r * k)
+        v = (np.clip(1.5 - d, 0, 1) + .42 * np.exp(-(d / 2.1) ** 2)) * much
+        out[y0:y1, x0:x1] += (1 - np.clip(out[y0:y1, x0:x1], 0, 1)) * np.clip(v, 0, 1)[..., None] * np.array(color)
+
+    def coming(u):
+        """Where somebody is who comes in: 0 far out over the sea, 1 on the ground at the far end, 1.5 almost in front of us."""
+        if u < 1:
+            a, b = np.array((812.0, 92.0)), strip(0, 1.0)[0] - (0, 3)
+            v = u ** 1.5
+            return a + (b - a) * np.array((v, u ** .8 * .45 + v * .55)), 1.7 + 1.9 * u
+        q, size = strip(0, 1.0 - (u - 1) * 1.35)
+        return q - (0, 5 * size), 3.2 + 4.5 * size
+
+    def at(t):
+        p = Paper(base, s.size)
+        for a, b, much, when, often in stars:
+            v = much * (.7 + .3 * np.sin(2 * np.pi * (t / 6 * often + when)))
+            p.round((a, b), .8 + much, np.array((.86, .91, 1.0)) * (.45 + .55 * v))
+        for a, b, when, often in waves:
+            q = sea + 6 + (land - 30 - sea) * b
+            long = 7 + 26 * b
+            off = 6 * np.sin(2 * np.pi * (t / 6 * often + when))
+            p.line([(a - long + off, q), (a + long + off, q)], tone("#5f6b93") * (1 - .5 * b) + tone("#20365f") * .5 * b, 1.2 + 1.2 * b)
+        # Islands far out, and the ships that were there all night.
+        p.shape(np.concatenate((smooth([(1010, sea + 2), (1080, 232), (1160, 225), (1230, 229), (1300, 221)]), [(1300, sea + 2)])), "#4a5076")
+        for a, b, _ in ships:
+            p.shape([(a - 13, b - 3), (a + 15, b - 3), (a + 11, b + 2), (a - 10, b + 2)], "#26304f")
+            p.shape([(a - 5, b - 3), (a - 5, b - 9), (a + 4, b - 9), (a + 4, b - 3)], "#26304f")
+        edge = np.arange(-4, 1290, 8.0)
+        p.line([(a, float(np.interp(a, x[0], coast[0]))) for a in edge], "#0a1120", 2.5)
+        for hx, foot, wide, high, v in houses:
+            wall = tone("#22304a") * (.8 + .5 * v)
+            p.shape([(hx, foot), (hx, foot - high), (hx + wide, foot - high), (hx + wide, foot)], wall, "#0b1220", 1.6)
+            p.shape([(hx - 2, foot - high), (hx + wide / 2, foot - high - 6 - 5 * v), (hx + wide + 2, foot - high)], tone("#31425f") * (.8 + .4 * v), "#0b1220", 1.6)
+        p.shape([(196, 318), (196, 268), (203, 248), (210, 268), (210, 318)], "#22304a", "#0b1220", 1.8)
+        # The field: the runway, the hangars, and somebody's old lorry.
+        side = lambda q, v: tuple(strip(q, v)[0])
+        p.shape([side(-1.15, 0), side(-1.15, 1), side(1.15, 1), side(1.15, 0)], "#27344a")
+        for v in np.linspace(0, .93, 11):
+            p.shape([side(-.045, v), side(-.045, v + .035), side(.045, v + .035), side(.045, v)], "#6d7d99")
+        for hx, foot, wide, high in sheds:
+            p.shape([(hx, foot), (hx, foot - high), (hx + wide * .5, foot - high - 20), (hx + wide, foot - high), (hx + wide, foot)], "#17223a", "#090e1a", 2.6)
+            for a in range(1, 6):
+                p.line([(hx + wide * a / 6, foot), (hx + wide * a / 6, foot - high + 14)], "#0d1526", 2)
+        out = p.done()
+        for spot, size, when in lamps:
+            on = ease(t, when * .78 + .1, when * .78 + .28)
+            light(out, spot, 1.5 + 4.4 * size, (1.0, .93, .72), on)
+        for n, (spot, when) in enumerate(windows):
+            on = ease(t, when, when + .10) * (1 if n % 9 else .6 + .4 * np.sin(2 * np.pi * (t / 6 * 2 + n)))
+            light(out, spot, 2.2, (1.0, .78, .42), on)
+        light(out, (203, 262), 1.9, (1.0, .78, .42), ease(t, 2.6, 2.7))
+        for n, (a, b, when) in enumerate(ships):
+            on = ease(t, when, when + .18)
+            light(out, (a, b - 11), 2.9, (1.0, .90, .66), on)
+            for m in range(3):                                                           # and what the water makes of it
+                light(out, (a + 2 * np.sin(2 * np.pi * (t / 6 * 2 + m * .3 + n * .17)), b + 7 + 7 * m), 1.7, (1.0, .84, .58), on * (.42 - .11 * m))
+        first = ease(t, 5.4, 6.6)
+        for n in range(6):
+            u = (n + (t - 7) / 6) * .30
+            if 0 < u < 1.55:
+                spot, r = coming(u)
+                seen = first * ease(u, 0, .12) * (1 - ease(u, 1.40, 1.54))
+                light(out, spot, r, (1.0, .97, .86), seen)
+                if u < 1:
+                    light(out, spot + (r * 1.5, -r * .4), r * .36, (1.0, .25, .18), seen * .9)
+        return np.clip(out + speck, 0, 1)
+    return at

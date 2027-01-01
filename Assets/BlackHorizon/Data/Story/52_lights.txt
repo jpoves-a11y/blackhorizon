@@ -278,6 +278,7 @@ _: In the kitchen the fridge begins to hum. This time it doesn't abstain.
 scene count
 look field 5.7 clear
 music hope
+picture lightsback
 _: Then the runway. The town. The ships on the line, from north to south, as if somebody were pulling the blanket off again.
 = Luego, la pista. El pueblo. Los barcos de la raya, de norte a sur, como si alguien les quitara la manta.
 noor, wide: I can see them! They're all coming in!
@@ -326,9 +327,11 @@ end
 if reed.back
 look seven 5.9 clear
 if mercer.gone
+picture seventh
 _: Stand seven has been swept. The second broom is leaning beside it. The black aircraft rolls on to it, very slowly, as if it might wake somebody.
 = La plaza siete está barrida. Al lado está apoyada la segunda escoba. El avión negro entra muy despacio, como para no despertar a nadie.
 else
+picture aside
 _: On stand seven stands Ruth with her broom. She sweeps it once more, although there is nothing there. Then she steps aside.
 = En la plaza siete está Ruth con la escoba. La barre otra vez, aunque no hay nada que barrer. Luego se aparta.
 ruth, hard: It's dripping oil. On my stand.

@@ -111,7 +111,11 @@ namespace BlackHorizon.Game.Telling
             // Whoever is introduced makes the picture stand still.
             _films.Held = _flow.Telling && (!_flow.Reading || kind == PageKind.Meet);
             _films.Update(dt);
-            _sound.Air = _films.Air ?? _page.air;
+            if (_films.Air != "")
+            {
+                _sound.Air = _films.Air ?? _page.air;
+            }
+
             _covered = GameFlow.Covers(kind) ? _covered + 1 : 0;
             if (kind == PageKind.None)
             {

@@ -204,7 +204,7 @@ end
         {
             foreach (Film film in TestData.Read<FilmIndex>(File.ReadAllText(Path.Combine(TestData.Root, Films, "Films.json"))).films)
             {
-                Assert.That(File.Exists(Path.Combine(TestData.Root, Sounds, film.air + ".ogg")), $"{film.name}: {film.air}");
+                Assert.That(film.air == "" || File.Exists(Path.Combine(TestData.Root, Sounds, film.air + ".ogg")), $"{film.name}: {film.air}");
                 Assert.That(film.sounds.Select(s => s.at), Is.Ordered, film.name);
                 foreach (FilmSound sound in film.sounds)
                 {

@@ -350,6 +350,96 @@ def chair_out(s=1.45):
     return put(a, clack(130, .2), s - .04, 2.4)
 
 
+def tick(loud=1.0, tries=False):
+    """One step of a small old clockwork; or a clockwork that would like to take one."""
+    a = blank(.16)
+    put(a, ring([(3260, .5, .0035), (5140, .8, .0030), (7420, .4, .0022)], .05), 0, loud)
+    if not tries:
+        put(a, ring([(2890, .6, .0040), (4630, .7, .0034), (6710, .3, .0024)], .05), .030, loud * .8)
+    return a
+
+
+def tries():
+    """Three times it would like to, and does not."""
+    a = blank(3.3)
+    for k in range(3):
+        put(a, tick(.9, True), k)
+        put(a, tick(.4, True), k + .06)
+    return a
+
+
+def ticks(s=7.0):
+    """It goes."""
+    a = blank(s)
+    for k in range(int(s)):
+        put(a, tick(1.0 if k % 2 else .85), k)
+    put(a, clack(1500, .05), 3, .5)                                                            # the long hand takes a whole minute at once
+    return a
+
+
+def bleat(high=1.0, s=.85):
+    """A goat, and it is of a different opinion."""
+    t = time(s)
+    shake = np.sin(TAU * np.cumsum(8.5 + 1.5 * t / s) / RATE)
+    f = high * (355 + 60 * np.sin(np.pi * np.clip(t / s, 0, 1) ** .7) - 70 * t / s) * (1 + .045 * shake)
+    phase = TAU * np.cumsum(f * (1 + .012 * noise(s, (1.0, band(20, 120))))) / RATE
+    voice = sum(np.sin(k * phase) / k ** .55 for k in range(1, 16))
+    voice = filtered(voice, lambda q: .10 + np.exp(-((q - 760 * high) / 210) ** 2) + .9 * np.exp(-((q - 1720 * high) / 330) ** 2) + .35 * np.exp(-((q - 2900) / 600) ** 2))
+    return (voice / voice.std() + .16 * noise(s, (1.0, band(900, 5200)))) * (.62 + .38 * shake) * np.minimum(1, t / .035) * np.clip((s - t) / .22, 0, 1)
+
+
+def goats():
+    a = blank(2.6)
+    put(a, bleat(1.0, .80), 0, 1.0)
+    put(a, bleat(1.24, .55), .98, .62)
+    return put(a, bleat(1.03, .62), 1.72, .8)
+
+
+def car_stops(s=4.5):
+    """Tyres on concrete, a motor that is switched off, and a good while later a door."""
+    a, t = blank(s), time(2.0)
+    put(a, noise(2.0, (1.0, band(70, 420, 9, 9)), (.25, band(900, 3600, 9, 9))) * np.clip((1.6 - t) / 1.4, 0, 1) ** 1.3 * np.minimum(1, t / .3), 0, .40)
+    t = time(2.9)
+    runs = motor(3.0)[: t.size]
+    put(a, runs / runs.std() * np.minimum(1, t / .5) * np.clip((2.62 - t) / .16, 0, 1), 0, .22)
+    put(a, clack(74, .3), 3.72, 1.5)
+    return put(a, noise(.12, (1.0, band(160, 1500, 9, 9))) * decay(.12, .022, .001), 3.72, .55)
+
+
+def rolls_in(s=8.2):
+    """A black aircraft, very slowly: tyres on old concrete, and an engine that runs down and sighs."""
+    t = time(s)
+    slower = np.clip((5.5 - t) / 5.5, 0, 1)
+    rolling = noise(s, (1.0, band(60, 330, 9, 9)), (.20, band(700, 2600, 9, 9))) * slower ** .7
+    down = .5 ** (np.maximum(t - 5.6, 0) / .95)                                                # switched off, the pitch and the loudness fall together
+    f = (880 + 90 * slower) * down
+    sings = sum(g * np.sin(TAU * k * np.cumsum(f) / RATE + .4 * sway(s, 4)) for k, g in ((1, .5), (2, .34), (3, .14), (5.01, .07)))
+    breath = noise(s, (1.0, band(180, 1500, 9, 9)))
+    a = (.55 * rolling + (.55 * sings + .45 * breath) * down ** 1.3) * np.minimum(1, t / .9) * np.clip((s - t) / .8, 0, 1)
+    return put(a, clack(62, .4), 5.42, .9)
+
+
+def bag_down():
+    """Leather, paper, and a spoon that has heard it all."""
+    a = blank(.9)
+    put(a, clack(88, .3), 0, 1.6)
+    put(a, noise(.25, (1.0, band(130, 900, 9, 12))) * decay(.25, .035, .002), 0, .8)
+    put(a, paper(.45), .03, .22)
+    return put(a, ring([(2980, .6, .05), (4460, .4, .04), (6320, .2, .03)], .5), .07, .22)
+
+
+def fish_moves(s=2.9):
+    """It comes off the ice, and it goes down again a little further on."""
+    a = blank(s)
+    for at in np.sort(kit.rng.uniform(0, .55, 26)):
+        put(a, noise(.03, (1.0, band(any_(1800, 3200), any_(5000, 9000)))) * decay(.03, .0022, .0003), at, any_(.15, .6))
+    t = time(1.3)
+    put(a, noise(1.3, (1.0, band(300, 1600, 9, 9))) * hump(t, .6, .32), .35, .10)
+    slap = noise(.4, (1.0, band(140, 1500, 9, 9))) * decay(.4, .022, .001) + np.sin(TAU * np.cumsum(70 + 110 * np.exp(-time(.4) * 35)) / RATE) * decay(.4, .035, .001)
+    put(a, slap, 2.15, 1.0)
+    return put(a, slap, 2.26, .32)
+
+
 # --- Places: loops, quiet enough to talk over ----------------------------------------------------------------------------------
 
 def hum(s, *partials):
@@ -457,6 +547,25 @@ def wind_outside(s=8.0):
     return a
 
 
+def motor(s=6.0):
+    """A car that waits with its engine on, in a big empty place at night."""
+    t, rate = time(s), 26.0                                                                    # strokes a second, and a whole number of them in the loop
+    stroke = (t * rate) % 1
+    a = sum(g * np.sin(TAU * rate * k * t + .25 * sway(s, 4) + k) for k, g in ((1, .8), (2, 1.0), (3, .45), (4, .5), (6, .25), (8, .12)))
+    a *= .72 + .28 * np.cos(TAU * stroke)
+    a += .55 * noise(s, (1.0, band(160, 1100, 9, 9))) * (.5 + .5 * np.cos(TAU * stroke)) ** 2 + .22 * noise(s, (1.0, band(1200, 4200, 9, 9)))
+    return filtered(np.tile(a, 2), band(48, 1500, 12, 9))[a.size:] + .30 * noise(s, (1.0, band(110, 700, 9, 9))) * (1 + .4 * sway(s, .7))
+
+
+def projector(s=6.0):
+    """Sixteen pictures a second, and a fan."""
+    a = .55 * noise(s, (1.0, band(240, 1500, 9, 12))) + .35 * tone(s, 100) + .2 * tone(s, 200)
+    for k in range(int(s * 16)):
+        put(a, clack(820 if k % 2 else 760, .05), k / 16, any_(.9, 1.15) * 1.25, wrap=True)
+        put(a, ring([(2450, .3, .004), (3900, .2, .003)], .03), k / 16 + .012, .8, wrap=True)
+    return a
+
+
 def printer(s=6.0):
     """Two needles, line by line."""
     a, t = .25 * noise(s, (1.0, band(200, 1200))), time(s)
@@ -514,10 +623,12 @@ SHOTS = {
     "Sweep": (sweep, .22), "Brush": (brush, .16), "Salting": (salting, .22), "Pen": (pen, .16), "Paper": (paper, .24), "Wings": (wings, .34), "Caw": (caw, .30), "Frightened": (frightened, .38), "Fork": (fork, .24),
     "Snore": (snore, .20), "Drop": (drop, .26), "LadleFlies": (ladle_flies, .30), "Splat": (splat, .46), "LadleLands": (ladle_lands, .48), "Knock": (knock, .26), "NailOut": (nail_out, .40),
     "KeyDrop": (key_drop, .30), "KeyClick": (key_click, .30), "Wipe": (wipe, .20), "Strike": (strike, .30), "MatchLit": (match_lit, .44), "Awake": (awake, .46), "LockTurn": (lock_turn, .46), "ChairOut": (chair_out, .40),
+    "Tries": (tries, .13), "Ticks": (ticks, .22), "Goats": (goats, .30), "CarStops": (car_stops, .40), "RollsIn": (rolls_in, .22), "BagDown": (bag_down, .42), "FishMoves": (fish_moves, .36),
 }
 PLACES = {
     "AirCabin": (lambda: kit.cabin(6.0), .022), "AirCellar": (cellar, .020), "AirKitchen": (kitchen, .020), "AirRain": (rain, .050), "AirHut": (hut, .042), "AirStove": (stove, .026), "AirFire": (fire, .050), "AirSea": (sea, .055), "AirWasher": (washer, .050), "AirTower": (tower, .020),
     "AirField": (field, .026), "AirWind": (wind_outside, .036), "AirPrinter": (printer, .045), "AirChatter": (chatter, .045), "AirConcert": (concert, .075),
+    "AirMotor": (motor, .036), "AirProjector": (projector, .030),
 }
 
 

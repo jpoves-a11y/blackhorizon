@@ -51,8 +51,10 @@ cross: Miss Haddad. There is nobody there.
 = Señorita Haddad. Allí no hay nadie.
 noor, warm: Then nobody has very good batteries.
 = Pues nadie tiene muy buenas pilas.
+picture watch
 _: Voss looks at her watch. It is still nineteen past six.
 = Voss mira su reloj. Siguen siendo las seis y diecinueve.
+picture laundry
 voss: {you.call} needs practice at flying in circles. Over the sea, for example.
 = A {you.call} le hace falta practicar los círculos. Sobre el mar, por ejemplo.
 cross: I am obliged not to have heard that.
