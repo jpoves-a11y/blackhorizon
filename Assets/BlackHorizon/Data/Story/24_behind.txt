@@ -194,8 +194,8 @@ end
 
 watch left
 scene report
-look tower 23.4 storm
-picture towerstorm
+look tower 23.4 breezy
+picture tower
 _: The report has a single page. The last sentence is already there. It only needs a signature.
 = El informe tiene una sola página. La última frase ya está escrita. Solo falta una firma.
 _: "All aircraft returned. Nobody was left behind."
@@ -205,7 +205,7 @@ _: You sign.
 = Firmas.
 
 scene hut
-look hut 19 storm
+look hut 18 storm
 music sad
 where: The alert hut, 20 March 2034
 = La caseta de guardia, 20 de marzo de 2034

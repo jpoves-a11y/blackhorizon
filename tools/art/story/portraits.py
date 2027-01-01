@@ -59,7 +59,7 @@ class Studio:
 
     def face(self, mood, lips="x", eyes=None):
         f = dict(MOODS[mood])
-        for k, v in REST.get(self.who, {}).items():
+        for k, v in REST.get(self.who.split("_")[0], {}).items():
             f[k] = f.get(k, 0) * .8 + v * (1.0 if mood in ("calm", "warm") else .35)
         if lips != "x":
             f.update(lips=lips, how=.95)

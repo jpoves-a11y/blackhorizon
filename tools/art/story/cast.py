@@ -93,8 +93,8 @@ LOOKS = {
         brows=dict(thick=.9, arch=.7),
         hair=dict(kind="part0.030", color="#1f1d20", length=.066, cut=sides(1.0, .30, .35), count=16000, lift=.32, volume=(.001, .010), weight=.25, clump=.45, clumps=300, grey=.10, wild=.03,
                   streak=("#b9bdc2", temple(.070, .02)), line=dict(forehead=1.716, temple=1.690, recede=.007)),
-        wears=[("suit", dict(color="#dfe3e4", seed=19, wrinkle=.0015, bump=.15)), ("jacket", dict(color="#23272d", opening=((1.12, .0), (1.32, .040), (1.45, .055)), seed=6, bump=.25, low=.10)), ("collar", dict(kind="shirt", color="#e9ecec", gap=20)),
-               ("tie", dict(color="#3b5866")), ("lapel", dict(color="#2b3037", width=.062)), ("glasses", dict(color="#1b1f24", lens=0))]),
+        wears=[("suit", dict(color="#aebac2", seed=19, wrinkle=.0022, bump=.25)), ("jacket", dict(color="#6d757b", opening=((1.12, .0), (1.32, .040), (1.45, .055)), seed=6, bump=.55, low=.10, offset=.012)), ("collar", dict(kind="shirt", color="#bcc7ce", gap=20)),
+               ("tie", dict(color="#3b5866")), ("lapel", dict(color="#7b838a", width=.072)), ("glasses", dict(color="#1b1f24", lens=0))]),
 
     # General of VARKOS, 71.
     "sokolov": dict(
@@ -283,6 +283,13 @@ def pilot(side, suit, helmet, stripe=None, visor="#141a22", mark=None, seed=5):
                        ("helmet", dict(color=helmet, stripe=stripe, visor=visor, mark=mark)), ("patch", dict(x=.108, z=1.335, color=SIDE[side], inner="#1d2830"))])
 
 
+# The same people at other moments of the story: Cross once he has left his grey coat behind, the general as a guest who came under a hood, and Mercer after
+# three days at the lighthouse.
+LOOKS["cross_shirt"] = {**LOOKS["cross"], "wears": [w for w in LOOKS["cross"]["wears"] if w[0] not in ("jacket", "lapel")]}
+LOOKS["sokolov_guest"] = {**LOOKS["sokolov"], "wears": [
+    ("suit", dict(color="#b9bab2", seed=23, wrinkle=.002, bump=.25)), ("jacket", dict(color="#54463a", opening=((1.14, .0), (1.33, .038), (1.45, .054)), seed=16, bump=.55, low=.10, offset=.012)),
+    ("collar", dict(kind="shirt", color="#c6c7bf", gap=18)), ("tie", dict(color="#8c6a2c")), ("lapel", dict(color="#604f42", width=.066))]}
+LOOKS["mercer_beard"] = {**LOOKS["mercer"], "stubble": .8, "sockets": .5, "tired": .5, "beard": dict(color="#4a3020", long=.0045, count=4200, moustache=.8, chin=.8, radius=.00022)}
 LOOKS.update({
     "you_white": pilot("aeris", "#5f7683", "#eceeee", "#6fb7cc"), "you_blue": pilot("aeris", "#5f7683", "#2f6fae", "#e9ecee"), "you_red": pilot("aeris", "#5f7683", "#c23a2c", "#f1eee6"),
     "you_green": pilot("aeris", "#5f7683", "#3f7a4e", "#e9e6cf"), "you_yellow": pilot("aeris", "#5f7683", "#e9b52c", "#23282e"),

@@ -7,6 +7,7 @@ when: That morning, and afterwards
 = Aquella mañana, y después
 
 scene morning
+set mercer.beard = 0
 look field 7.2 clear
 music calm
 if end.dark
@@ -19,7 +20,7 @@ after brenner, warm: Came home at twenty past seven. The plate was in the oven. 
 after brandt, warm [not brandt.gone]: Has washed the thermos. Now there is coffee in it. It isn't very good. Nobody has told him.
 = Ha fregado el termo. Ahora lleva café. No está muy bueno. Nadie se lo ha dicho.
 after boy, warm [brandt.gone]: Flies the white transport on Brandt's route. He holds the door until the last one is out. The cap almost fits.
-= Hace la ruta de Brandt con el transporte blanco. Sujeta la puerta hasta que sale el último. La gorra ya casi le vale.
+= Hace la ruta de Brandt con el transporte blanco. Sujeta la puerta hasta que sale el último. El gorro ya casi le vale.
 after pike, warm [pike.alive]: Has left the hospital, with the recipe for the soup.
 = Ha salido del hospital, con la receta de la sopa.
 after pike, sad [pike.lost]: His mother has had a letter. It doesn't say that it was quick. It says that somebody talked to him the whole time.

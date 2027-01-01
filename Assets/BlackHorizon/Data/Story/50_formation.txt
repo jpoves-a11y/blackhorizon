@@ -17,6 +17,7 @@ look kitchen 12 clear
 music calm
 where: The kitchen, noon
 = La cocina, a mediodía
+set sokolov.guest = 1
 picture kitchenday
 _: In the doorway stands a fisherman. Behind him stand two people in oilskins that are much too big for them.
 = En la puerta hay un pescador. Detrás de él, dos personas con unos impermeables que les están enormes.

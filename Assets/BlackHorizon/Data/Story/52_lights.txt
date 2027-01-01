@@ -253,6 +253,7 @@ look laundry 5.5 clear
 music off
 where: The laundry
 = El lavadero
+set cross.coatless = 1
 picture candle
 _: You run. Nobody has ever run in this building, not even when it was on fire.
 = Corres. En este edificio no ha corrido nunca nadie, ni siquiera cuando se quemó.

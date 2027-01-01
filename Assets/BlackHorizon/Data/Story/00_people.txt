@@ -115,6 +115,8 @@ end
 person mercer
 side aeris
 trust trust.mercer
+face mercer_beard [mercer.beard]
+face mercer
 name: Daniel Mercer
 ==
 call: Match
@@ -197,6 +199,8 @@ end
 person cross
 side aeris
 trust trust.cross
+face cross_shirt [cross.coatless]
+face cross
 name: Adrian Cross
 ==
 role: Intelligence
@@ -218,6 +222,8 @@ end
 person sokolov
 side varkos
 trust respect.sokolov
+face sokolov_guest [sokolov.guest]
+face sokolov
 name: Viktor Sokolov
 ==
 call: Bookkeeper
@@ -480,7 +486,7 @@ end
 person boy
 side civitas
 name: The boy with the cap
-= El chico de la gorra
+= El chico del gorro
 end
 
 proof lantern

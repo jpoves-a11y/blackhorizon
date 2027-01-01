@@ -15,6 +15,7 @@ look apron 16.8 clear
 music calm
 where: Beside the aircraft
 = Junto a los aviones
+set sokolov.guest = 0
 _: Ruth is giving out sandwiches, as if it were a school trip.
 = Ruth reparte bocadillos, como si fuerais de excursión.
 ruth, hard: One each. Before, not during.
@@ -562,6 +563,7 @@ _: On the steps of the lighthouse sits somebody with a beard of three days. He h
 = En los escalones del faro hay alguien con barba de tres días. Levanta un papel: HAMBRE.
 _: For a while nobody says anything. Then Ruth gives him half of her sandwich.
 = Durante un rato no dice nada nadie. Luego Ruth le da la mitad de su bocadillo.
+set mercer.beard = 1
 mercer, sad: I only wanted to look after the lamp. It's broken.
 = Solo quería cuidar de la luz. Está rota.
 ruth, warm: I know.
@@ -578,9 +580,9 @@ if brandt.gone
 brenner, wide: Where's Tomas?
 = ¿Dónde está Tomas?
 _: The boy with the cap takes off the cap.
-= El chico de la gorra se quita la gorra.
+= El chico del gorro se quita el gorro.
 _: Brenner looks at it for a long time. Then he gets out his wallet, counts out forty crowns, and puts them into the cap.
-= Brenner la mira mucho rato. Luego saca la cartera, cuenta cuarenta coronas y las deja en la gorra.
+= Brenner lo mira mucho rato. Luego saca la cartera, cuenta cuarenta coronas y las deja en el gorro.
 else
 brandt, warm: You owe me forty crowns.
 = Me debes cuarenta coronas.

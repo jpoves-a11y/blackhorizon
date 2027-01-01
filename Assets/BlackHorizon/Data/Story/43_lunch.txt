@@ -84,8 +84,8 @@ cross, sad [proof.log]: By the way, I have baked the cake. With four eggs. It do
 = Por cierto, hice la tarta. Con cuatro huevos. No se inclina. Me la comí yo solo.
 voss, hard: Who is it for, Adrian?
 = ¿Para quién es, Adrian?
-_: He takes the paper out of his coat and puts on his glasses.
-= Saca el papel del abrigo y se pone las gafas.
+_: He takes the paper out of his coat and straightens his glasses.
+= Saca el papel del abrigo y se coloca bien las gafas.
 cross: {you.call}. Theft of secret recordings. Improper use of a camera. Flying over a bird sanctuary.
 = {you.call}. Robo de grabaciones secretas. Uso indebido de una cámara. Sobrevolar una reserva de aves.
 cross [pike.alive]: A telephone call to an enemy ship.
@@ -344,6 +344,7 @@ look apron 21.2 clear
 music calm
 where: On the apron, nine in the evening
 = Junto a los aviones, nueve de la noche
+set cross.coatless = 1
 picture car
 _: A car stops. Cross gets out. He is not wearing his coat.
 = Se para un coche. Baja Cross. No lleva el abrigo.

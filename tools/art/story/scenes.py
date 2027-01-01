@@ -1723,7 +1723,7 @@ film(8, loop=4, name="forks")(set_out(True))
 def asleep(s):
     """Slate sleeps between the salt and the bread. Two fingers are still counting."""
     p = s.who("slate")
-    sets.kitchen("night", photos=photos(), chairs=(0, 1, 3, 4), lamp=False, far=1.19)
+    sets.kitchen("dawn", photos=photos(), chairs=(0, 1, 3, 4), lamp=False, far=1.19)
     o = np.array((0, 1.60, 0))                                                      # she sits at the far end of the table
     sets.salt(o + (-.30, -.72, .752))
     loaf(tuple(o + (.385, -.69, .752)), 30)
@@ -2718,7 +2718,7 @@ def lock(s):
 @film(5)
 def standing(s):
     """On the washing machine lies a matchbox. Four people are standing round it, and none of them has a weapon."""
-    who = {n: s.who(n) for n in ("sokolov", "cross", "voss", "noor")}
+    who = {n: s.who("cross_shirt" if n == "cross" else n) for n in ("sokolov", "cross", "voss", "noor")}        # at this hour he has no coat on any more
     sets.laundry("dawn", line=False)
     sets.put("ceiling", sets.box((4.6, 6.1, .05), (0, -1.15, 2.675)), "#a8b0a6", "wall", False)
     sets.put("far wall", sets.box((4.6, .1, 2.65), (0, -4.25, 1.325)), "#b7c4bd", "wall", False)

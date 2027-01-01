@@ -268,7 +268,7 @@ def papers(at, turn, wide=.20, high=.27, color="#eee9d8", lines=12, seed=1, name
 def bag(s):
     """A bag is put on the crate. Everything is in it, and a spoon that does not belong to him."""
     dark = lambda points: np.clip((1.02 - points[:, 2]) / .004, 0, 1)                       # a shirt, and trousers below it
-    p = s.who("cross", wears=[("suit", dict(color="#d9dcd8", seed=19, wrinkle=.0015, bump=.15, paint=[(dark, "#2b3037")])), ("collar", dict(kind="shirt", color="#e9ecec", gap=20)), ("tie", dict(color="#3b5866")),
+    p = s.who("cross", wears=[("suit", dict(color="#aebac2", seed=19, wrinkle=.0022, bump=.25, paint=[(dark, "#2b3037")])), ("collar", dict(kind="shirt", color="#bcc7ce", gap=20)), ("tie", dict(color="#3b5866")),
                               ("glasses", dict(color="#1b1f24", lens=0))])
     c = np.array((0, 0, .95))                                                                # two crates, one on the other
     aside = np.array((-.13, .05, 0))                                                         # where the bag stands
@@ -277,7 +277,7 @@ def bag(s):
     sets.put("crate", sets.join(*(sets.box((.94, .02, .085), c + (0, -.29, -.075 - .10 * k)) for k in range(9)), sets.box((.05, .03, .92), c + (-.44, -.305, -.48)), sets.box((.05, .03, .92), c + (.44, -.305, -.48))), "#86633c", "wood", False)
     sets.put("ground", sets.box((60, 60, .02), (0, 20, -.01)), "#5f676c", "plain", False)
     sets.put("hall", sets.join(sets.box((16, 4, 4.6), (-9, 26, 2.3)), sets.box((9, 4, 3.4), (9, 27, 1.7))), "#39434c", "plain", False)
-    image = np.repeat(np.linspace(0, 1, 40)[:, None, None] ** .8 * (rgb("#c9805c") - rgb("#2a3157")) + rgb("#2a3157"), 8, axis=1)
+    image = np.repeat(np.linspace(0, 1, 40)[:, None, None] ** .8 * (rgb("#33416a") - rgb("#0a1124")) + rgb("#0a1124"), 8, axis=1)
     sky, sky_colors = sets.picture(image, 90, 16, (0, 34, 7.2))
     sets.put("sky", sky, sky_colors, "window")
     with sets.Group() as g:
@@ -305,7 +305,7 @@ def bag(s):
     s.light("key", c + (1.25, -1.5, 1.05), c + (.10, .45, .40), 46, shadow=False)            # and he is not to stand in its shadow
     s.light("fill", c + (0, -1.4, .6), c, 16, shadow=False)
     s.light("fill", (0, 2, 12), (0, 22, 0), 5200, shadow=False)
-    s.look = type(s.look)(line=1.7 * s.small, exposure=1.35, key_color=(1.0, .86, .62), accent=(1.0, .62, .42), accent_power=.55, shadow=(.13, .13, .21), fill=(.42, .48, .72), fill_power=.5)
+    s.look = type(s.look)(line=1.7 * s.small, exposure=1.35, key_color=(1.0, .86, .62), accent=(.46, .62, .94), accent_power=.55, shadow=(.11, .13, .22), fill=(.36, .45, .72), fill_power=.5)
     s.dark = .34
 
     def at(t):
@@ -486,7 +486,7 @@ def footage(s):
         for a, b in ((270, 96), (1010, 96), (270, 452), (1010, 452)):
             sx, sy = np.sign(640 - a), np.sign(274 - b)
             d.line([(a * k, (b + sy * 30) * k), (a * k, b * k), ((a + sx * 30) * k, b * k)], fill=238, width=int(3 * k))
-        digits(d, (300 * k, 410 * k), f"19:04:{int(11 + t):02d}", 24 * k, 238)
+        digits(d, (300 * k, 410 * k), f"17:47:{int(11 + t):02d}", 24 * k, 238)
         img = img.filter(ImageFilter.GaussianBlur(1.1 * k))
         d = ImageDraw.Draw(img)
         for a, b, r, when in dust:

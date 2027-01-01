@@ -272,7 +272,7 @@ cross, sad: I know. That is why I am asking.
 = Lo sé. Por eso lo pregunto.
 if brandt.gone
 _: At the white aircraft stands a boy of twenty-two. His cap is too big for him. It was Brandt's.
-= Junto al avión blanco hay un chico de veintidós años. La gorra le queda grande. Era de Brandt.
+= Junto al avión blanco hay un chico de veintidós años. El gorro le queda grande. Era de Brandt.
 else
 brandt, warm: I've got a seat free. Between two goats.
 = Me queda un asiento libre. Entre dos cabras.

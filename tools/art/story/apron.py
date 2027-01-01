@@ -385,12 +385,15 @@ def beam(a, b, wide, much, color=(1.0, .90, .66)):
 
 
 def night(white=True):
-    """Shortly before midnight: a car with its engine running on one side, a white aircraft with a light in its door on the other."""
+    """
+    Shortly before midnight: a car with its engine running on one side, a white aircraft with a light in its door on the other. Or nine in the
+    evening: a car comes, its lights go out, and somebody gets out.
+    """
     def make(s):
         ground("#7c8288")
         sets.put("hall", sets.join(sets.box((34, 16, 9.5), (-46, 82, 4.75)), sets.box((30, 16, 8), (-8, 92, 4.0))), "#6a7682", "plain", False)
         sets.put("gates", sets.join(*(sets.box((6.6, .2, 7), (-58 + 8 * k, 73.8, 3.5)) for k in range(4))), "#4d5862", "plain", False)
-        heaven(*(("#070c1c", "#2b3b64") if white else ("#131c3c", "#c9805c")), bend=1.1 if white else 1.25, clouds=None if white else "#7a5a72", seed=6)
+        heaven(*(("#070c1c", "#2b3b64") if white else ("#080d1f", "#36446f")), bend=1.1, clouds=None if white else "#3a4670", seed=6)
         q = (-4.6, 11.4, 0)
         g = saloon()
         s.camera((-1.0, -2.2, 2.55), (-.7, 20, .15), 24)
@@ -405,6 +408,8 @@ def night(white=True):
             s.light("rim", (-40, 64, 12), (0, 16, 1), 26000, shadow=False)
             s.light("rim", (20, 44, 12), (6, 22, 3), 30000, shadow=False)
         else:
+            lit = [(x, z) for z in (2.6, 5.4) for x in (-19, -15.6, -12.2, -4.6, -1.2, 2.2) if (x, z) not in ((-15.6, 5.4), (-1.2, 2.6))]           # somebody is still up
+            sets.put("lit", sets.join(*(sets.box((1.5, .1, 1.1), (x, 83.9, z)) for x, z in lit)), "#e8c583", "window", False)
             s.light("rim", (-30, 60, 14), (0, 16, 1), 30000, shadow=False)
             s.light("rim", (26, 60, 9), (0, 12, 1), 26000, shadow=False)
             g.place(q)
@@ -412,13 +417,13 @@ def night(white=True):
         s.light("rim", (q[0] - 2, q[1] + 7.5, 5.5), (q[0], q[1], .9), 2600, shadow=False)      # the edges of a dark car
         s.light("rim", (q[0] + 7, q[1] + 5.5, 3.0), (q[0], q[1], .9), 1100, shadow=False)
         s.light("fill", (0, -12, 14), (0, 20, 0), 15000, shadow=False)
-        s.look = type(s.look)(line=1.6 * s.small, exposure=1.0, key_color=(1.0, .84, .58), accent=(.42, .58, .92) if white else (1.0, .62, .42), accent_power=.5, shadow=(.10, .12, .21), fill=(.30, .40, .68), fill_power=.62)
+        s.look = type(s.look)(line=1.6 * s.small, exposure=1.0, key_color=(1.0, .84, .58), accent=(.42, .58, .92), accent_power=.5, shadow=(.10, .12, .21), fill=(.30, .40, .68), fill_power=.62)
         s.dark = .42
         who = ("#3a4a5c", "#23262e", "#22262e", "cap", "none", 1.04)
         cross = ("#d9dcd8", "#39414a", "#2a2220", "short", "shirt", 1.06)
 
         def at(t):
-            s.after = [stars(s, t, 150 if white else 46, low=.4 if white else .17)]
+            s.after = [stars(s, t, 150 if white else 110, low=.4 if white else .18)]
             p, see = Over(s.size), lambda v: s.spot([v])[0]
             shake = .006 * np.sin(2 * np.pi * t * 6)                                      # its engine is running
             if white:
