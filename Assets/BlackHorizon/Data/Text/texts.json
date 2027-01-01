@@ -49,7 +49,7 @@
   { "key": "settings.volume", "en": "Volume", "es": "Volumen" },
   { "key": "settings.engineVolume", "en": "Engine and wind", "es": "Motor y viento" },
   { "key": "settings.effectsVolume", "en": "Signals and effects", "es": "Señales y efectos" },
-  { "key": "settings.voiceVolume", "en": "Voices", "es": "Voces" },
+  { "key": "settings.musicVolume", "en": "Music", "es": "Música" },
   { "key": "settings.picture", "en": "Picture", "es": "Imagen" },
   { "key": "settings.low", "en": "Low", "es": "Baja" },
   { "key": "settings.medium", "en": "Medium", "es": "Media" },

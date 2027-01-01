@@ -119,10 +119,8 @@ function save() {
 /** 0 follows the browser, 1 is English, 2 Spanish, as in LanguageChoice of the core. */
 function setLanguage(choice) {
   settings.language = choice;
-  const before = language;
   speak(bridge.SetLanguage(choice, navigator.language ?? ''));
   repaint();
-  if (story && language !== before) story.listen(name => files.text(name));
 }
 
 function repaint() {
@@ -359,9 +357,9 @@ function apply() {
   bridge.ApplyControls(c.scheme, c.invertPitch, c.leftHanded, c.stickRadius, c.stickSensitivity, c.keepTurning, c.landingHelp, c.groundGuard, c.haptics);
   bridge.ApplyDisplay(settings.display.detail, settings.display.transparency);
   bridge.ApplyDifficulty(settings.difficulty);
-  bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.voiceVolume, settings.storyGoesOn,
+  bridge.ApplyOptions(settings.quality, settings.frameRate, settings.masterVolume, settings.engineVolume, settings.effectsVolume, settings.musicVolume, settings.autoPages,
     settings.firstFlightDone);
-  sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume, voice: settings.voiceVolume });
+  sound.setVolumes({ master: settings.masterVolume, engine: settings.engineVolume, effects: settings.effectsVolume, music: settings.musicVolume });
   save();
 }
 
@@ -425,7 +423,7 @@ function wire() {
   slider('master', settings, 'masterVolume');
   slider('engine', settings, 'engineVolume');
   slider('effects', settings, 'effectsVolume');
-  slider('voices', settings, 'voiceVolume');
+  slider('music', settings, 'musicVolume');
   for (const [id, key] of [['invert', 'invertPitch'], ['left', 'leftHanded'], ['turning', 'keepTurning'], ['landing', 'landingHelp'], ['guard', 'groundGuard']]) {
     $(id).checked = settings.controls[key];
     $(id).onchange = e => { settings.controls[key] = e.target.checked; apply(); };
@@ -581,9 +579,8 @@ async function boot(kept = {}) {
     if (wrong) console.error(wrong);
     story = new Story({
       game, sound, faces: new Faces(await faces), films: await films, show: tell, keep: save,
-      goesOn: () => settings.storyGoesOn, setGoesOn: on => { settings.storyGoesOn = on; apply(); },
+      goesOn: () => settings.autoPages, setGoesOn: on => { settings.autoPages = on; apply(); },
     });
-    story.listen(name => files.text(name));
     story.place(unit, size.h);
     wire();
     repaint();

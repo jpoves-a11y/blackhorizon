@@ -120,7 +120,7 @@ namespace BlackHorizon.Game.Editor
             }
         }
 
-        // The screenplay finds films, faces and voices by their names.
+        // The screenplay finds films and faces by their names.
         private static void FindGapsInStory(StorySet story, List<string> problems)
         {
             if (story.films == null || story.faces == null || story.screenplay.Contains(null))
@@ -132,10 +132,6 @@ namespace BlackHorizon.Game.Editor
             problems.AddRange(mistakes);
             Compare("film", JsonUtility.FromJson<FilmIndex>(story.films.text).films.Select(f => f.name), story.clips);
             Compare("portrait", JsonUtility.FromJson<FaceIndex>(story.faces.text).faces.Select(f => f.id), story.portraits);
-            foreach (VoiceSet voices in story.voices.Where(v => v.index != null))
-            {
-                Compare($"sound of voices in {voices.language}", JsonUtility.FromJson<VoiceIndex>(voices.index.text).lines.Select(l => l.pack).Distinct(), voices.chapters);
-            }
 
             void Compare(string kind, IEnumerable<string> wanted, IEnumerable<Object> there)
                 => problems.AddRange(wanted.Except(there.Where(o => o != null).Select(o => o.name)).Select(name => $"There is no {kind} called {name}."));

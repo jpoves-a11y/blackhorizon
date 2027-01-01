@@ -36,7 +36,6 @@ namespace BlackHorizon.Game.Editor
         private const string KestrelArt = "Art/Aircraft/Kestrel/";
         private const string Surroundings = "Art/Environment/";
         private const string StoryArt = "Art/Story/";
-        private const string Voices = "Audio/Voices/";
 
         [InitializeOnLoadMethod]
         private static void OnEditorLoaded()
@@ -178,13 +177,6 @@ namespace BlackHorizon.Game.Editor
             Fill(ref story.films, StoryArt + "Films/Films.json");
             story.clips = LoadAll<VideoClip>(StoryArt + "Films", ".mp4");
             story.sounds = LoadAll<AudioClip>("Audio/Story", ".wav").Concat(LoadAll<AudioClip>("Audio/Story", ".ogg")).ToArray();
-            // One folder for each language, with its name.
-            story.voices = Directory.GetDirectories(Root + Voices).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal).Select(language => new VoiceSet
-            {
-                language = language,
-                index = Load<TextAsset>($"{Voices}{language}/Voices.json"),
-                chapters = LoadAll<AudioClip>(Voices + language, ".mp3"),
-            }).ToArray();
         }
 
         private static void Fill<T>(ref T field, string path) where T : Object

@@ -33,7 +33,7 @@ simulation of the same aircraft: there a stall is a stall, and a late flare is a
 | Study simulators | A consistent flight model, real consequences | No procedures beyond what a touchscreen does well |
 | Arcade air combat games | Handling, drama, readable goals, strong music | Limited weapons; whoever wants more switches the help off |
 | Online vehicle combat games | Depth of aircraft handling | Single-player, no grind, nothing for sale |
-| Independent flight dramas | Voices on the radio that you care about | A region you can leave the story to explore |
+| Independent flight dramas | People on the radio that you care about | A region you can leave the story to explore |
 
 The identity that is ours: information is the enemy's weapon. Displays can lie, and looking out of the window is a skill.
 
@@ -422,8 +422,8 @@ It is written like a talkative crime film and built so that nobody gets lost in 
 
 | | |
 | --- | --- |
-| **A chapter** | One sentence about what has happened so far, a title, one to three scenes, a briefing with a map, a flight, and what came of it. About ten minutes, the last ones twenty. All flights together take a simulated player one hour, who never gets lost; all voices, 105 minutes |
-| **A scene** | People talk in front of a drawn place or while a short film shows what it is about. Every line is spoken and can be read. A tap goes on; *Auto* goes on by itself; a whole scene can be skipped |
+| **A chapter** | One sentence about what has happened so far, a title, one to three scenes, a briefing with a map, a flight, and what came of it. About ten minutes, the last ones twenty. All flights together take a simulated player one hour, who never gets lost |
+| **A scene** | People talk in front of a drawn place or while a short film shows what it is about. Nobody is heard: one reads, with music and the sounds of the place. A tap goes on; *Auto* goes on by itself; a whole scene can be skipped |
 | **A decision** | Two or three answers, and under each of them what hangs on it, before one decides. Some have a clock. What is locked says what it would have taken. What was changed is said at once, in one line |
 | **A flight** | One goal at a time in plain words, a hint, an arrow. Identify, search by ear, escort, lead somebody in the dark, glide, hide, take pictures, drop parcels, land between cars. In thirteen of the twenty-one somebody is against one, and only in some of these it is a fight |
 | **Failing** | One sentence says why, and it goes on from the last checkpoint. After the second time the player may go on without this flight. Much of what goes wrong is not a failure but another way through the story |
@@ -488,7 +488,7 @@ frames, no fake terminals. Every screen is reachable in two taps from the base m
 **The look of the story.** A printed comic that moves: few colours, heavy black lines, dots in the shadows. All faces, places and films are drawn by the same
 tool from the same bodies, clothes and light, so that they belong together.
 
-- **Portraits.** Twenty-one people. They speak with their lips, blink, look away, and have five moods. What they wear belongs to the story: Cross leaves
+- **Portraits.** Twenty-one people. Their lips follow what they say, they blink, look away, and have five moods. What they wear belongs to the story: Cross leaves
   his grey coat behind when he changes sides, the general comes to dinner in a brown jacket, and after three days alone at a lighthouse Mercer has a beard.
 - **Films.** Eighty-nine scenes of four to fourteen seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
   that puts a match behind an ear. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
@@ -537,7 +537,5 @@ These are goals for play tests. None of them has been measured yet.
 ## 16. Open questions
 
 1. Walking around the base in first person is expensive. Test a fixed-camera version in Milestone 3 before committing.
-2. Every line of the story is spoken by a synthetic voice. Whether actors take their place depends on budget and on what players say; the files are
-   found by what is said and by whom, so single people can be replaced.
-3. Helicopter controls on touch need their own prototype before the Shepherd is promised in marketing.
-4. Is 220 × 160 km right for a phone? Validate travel time and storage in Milestone 3.
+2. Helicopter controls on touch need their own prototype before the Shepherd is promised in marketing.
+3. Is 220 × 160 km right for a phone? Validate travel time and storage in Milestone 3.

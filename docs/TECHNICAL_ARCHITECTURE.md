@@ -58,7 +58,7 @@ The same files are compiled three times: by Unity, by the .NET test project and 
 | `Assets/BlackHorizon/Game` | The Unity side, and `Game/Editor` with set-up, import rules, checks and the iPhone build |
 | `Assets/BlackHorizon/Shaders` | `Library` is shared with the preview; the rest is Unity only |
 | `Assets/BlackHorizon/Data` | Flight model, rig, numbers of the fight and texts as JSON, and the screenplay of the story as plain text |
-| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences. `Art/Story` has the faces, the films and the map, `Audio/Voices` every spoken line |
+| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, sounds, with their licences. `Art/Story` has the faces, the films and the map of the story |
 | `Assets/BlackHorizon/Settings` | URP assets |
 | `Assets/BlackHorizon/Tests` | `EditMode` runs with and without Unity; `Unity` needs the Editor |
 | `Assets/BlackHorizon/Content`, `Scenes` | Written by the Editor when the project is first opened |
@@ -87,7 +87,7 @@ The names in the first column are those of the project brief.
 | **EnemyAI** | `Combat/FighterSet.cs`, `WaveClock.cs`, `BattleFoes.cs` | Enemy fighters on three levels, as actors with moods |
 | **SquadronAI** | `Gameplay/MissionCast.cs`; planned for the open world: `Scripts/Pilots` | Everybody who flies, swims or drives beside the player in the story, as actors with orders. Pilots who fly the real model: later |
 | **CampaignSystem** | `Gameplay/Campaign.cs`, `Scripts/Story/CampaignSave.cs` | The whole story from the prologue to four endings, with its book |
-| **NarrativeSystem** | `Scripts/Story`, `Gameplay/Narration.cs`; `Game/Telling` | Screenplay, facts, conditions, decisions; voices, lips, portraits and films |
+| **NarrativeSystem** | `Scripts/Story`, `Gameplay/Narration.cs`; `Game/Telling` | Screenplay, facts, conditions, decisions; pages, portraits and films |
 | **EconomySystem** | planned: `Scripts/Career` | M5 |
 
 Section 13 says how the planned modules connect.
@@ -193,10 +193,8 @@ Data/Story/*.txt ─► ScreenplayReader ─► Screenplay ─► Storyteller �
   fall and burn, and both front ends draw them from the same list as the things of the fight. Of an opponent that stops fighting nobody sees that it changes sides.
 - **`MissionLook`** takes the camera away from the aircraft for a few lines: to a view that the screenplay names, along with somebody who flies, or as a photograph.
   The aircraft flies on by itself meanwhile, nobody harms it and clocks stand still. Ground and trees at the other place get ready before it is needed.
-- **`Narration`** is the clock of a page: which voice is to be heard, how many letters are written, what the mouth does, and when it is time to go on. A front end
-  only plays what is named there. With the sound off a page takes the time that one needs to read it.
-- **Voices** are one MP3 for each chapter and language, with an index: which line lies where, and a letter for the mouth in every 50 ms. A line is found by a number
-  that is made of who says it and what, so a line that is rewritten falls silent instead of saying the wrong thing, and a test names it.
+- **`Narration`** is the clock of a page: how many letters are written, what the mouth does, which follows the letters of the line, and, for whoever lets the
+  story go on by itself, when there was time to read it. Nobody is heard; the story is read, with music and the sound of the place.
 - **Faces** are one sheet for each person: five moods, and for each of them the mouths and the eyes that are laid over it. Nothing is animated beforehand; who
   speaks, blinks or looks away is decided while it happens.
 - **Films** are short, silent and drawn beforehand. They run to a point from which they go round for as long as somebody talks. What is heard in them stands in
@@ -409,7 +407,7 @@ can change at any time, also in flight. `LocalisationTests` fail when a translat
 instrument typeface is missing. A third language is one more field in `TextEntry` and one more column in the file.
 
 The story has its own files. There the Spanish line stands right below the English one, so that nobody can change one and forget the other; the reader does not
-accept a line without its translation. Voices exist in both languages, and switching the language switches the voice at the next page.
+accept a line without its translation.
 
 ## 11. Data, content and saves
 
@@ -453,7 +451,7 @@ for ground and trees; meshes and buffers are reused; large uploads are spread ov
 580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. That was before the fight,
 which adds up to 16 draw calls and 18,000 triangles to each view, the picture and the mirror image. **Calculated
 memory** for textures on the phone: about 87 MB, and 55 MB more for the twenty-nine sheets of faces, which are all loaded at the start. Loading only those of the
-next scene is the first thing to do if memory gets short. Voices and films are read from storage while they play. Speed on a phone has not been measured.
+next scene is the first thing to do if memory gets short. Films and music are read from storage while they play. Speed on a phone has not been measured.
 
 ## 13. How the planned modules connect
 
@@ -481,7 +479,6 @@ they can also be loaded from JSON in headless tests. What the open world has to 
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |
 | Browser preview | `python3 preview/build.py` | See `preview/README.md` |
-| Voices of the story | `python3 tools/audio/voices.py speak` and `pack` | See the head of the file |
 | Faces, films and map of the story | `tools/art/story/portraits.py`, `films.py`, `tools/art/story_map.py` | See `tools/art/README.md` |
 | The preview played with touches on three sizes of phone | `node preview/check.js` | Playwright with its Chromium |
 
@@ -493,7 +490,7 @@ a bomb onto targets and against the fence and change their mind, dodge what come
 four kinds of player meet in 480 whole fights, look for words, marks and messages under every button of six screens, compare the flight
 model with a published check case, verify that the model's wheels, control surfaces and displays agree with the simulation, and interrupt a
 save half-way. They read the whole screenplay in both languages, walk through it from the first page to all four endings, carry out every order of every flight,
-fly each of the twenty-one from its first line to its last, and look whether every line has its voice, every speaker a face and every scene its film.
+fly each of the twenty-one from its first line to its last, and look whether every speaker has a face and every scene its film.
 
 ## 15. Decisions
 
@@ -516,7 +513,7 @@ fly each of the twenty-one from its first line to its last, and look whether eve
 | The story as text in a small language of its own | Assets of an editor for dialogues; a general script language | It reads like what it is, both languages stand together, mistakes are found by a test with file and line, and it runs in Unity, in the preview and headless alike. A script language would allow more, and nobody could prove that every branch ends |
 | People beside the player are actors | The player's flight model with an autopilot | The same reasons as for the enemy fighters: they have to be where the scene needs them, every time |
 | Films that are drawn beforehand | Scenes played by the engine with animated bodies | Close views of faces, hands and small things in one drawn style, without a pass for characters and their animations. The price is storage, and a helmet in them does not know which colour the player chose |
-| Synthetic voices | Only text; or actors from the start | Everything can be heard now and changed until the last day. They are found by person and line, so actors can take over one by one |
+| The story is read, not heard | Synthetic voices, which it had for a while; actors | The player did not want them. Everybody reads at their own pace, a changed line costs nothing, and the preview is half as large |
 | JSON for flight data | Only `ScriptableObject`s | Can be tested and generated without the Editor |
 | Set-up by code on first open | Scene and assets committed from the start | The first milestone was written without an Editor. From then on the generated files are normal, committed assets |
 | 40 bones, two per vertex | Unity's skinning | Rigid parts need no more, and one draw call covers the whole aircraft |

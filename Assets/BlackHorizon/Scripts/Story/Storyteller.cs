@@ -28,8 +28,6 @@ namespace BlackHorizon.Story
     {
         public const int MostTrust = 100;
         private const string NoFace = "none";
-        private const string Call = "you.call";
-        private const string CallMark = "{" + Call + "}";
 
         private readonly StringBuilder _text = new StringBuilder();
 
@@ -171,7 +169,7 @@ namespace BlackHorizon.Story
             return _text.Append(text, from, text.Length - from).ToString();
         }
 
-        /// <summary>The name of the picture of somebody as things are now, or nothing for a voice without a face.</summary>
+        /// <summary>The name of the picture of somebody as things are now, or nothing for somebody without a face.</summary>
         public string Portrait(Person person)
         {
             if (person == null)
@@ -181,17 +179,6 @@ namespace BlackHorizon.Story
 
             Portrait shown = person.Portraits.Find(p => p.When == null || p.When.Holds(Facts));
             return shown == null ? person.Id : shown.Name == NoFace ? "" : shown.Name;
-        }
-
-        /// <summary>
-        /// The name of the voice of a line, or nothing for a line that cannot have been spoken beforehand because something is filled in.
-        /// The callsign is the exception: such a line was spoken once for each of them.
-        /// </summary>
-        public string Voice(string who, Phrase phrase)
-        {
-            string text = phrase?.En ?? "";
-            string rest = text.Replace(CallMark, "");
-            return text.Length == 0 || rest.IndexOf('{') >= 0 ? "" : Voices.Id(who ?? Voices.Narrator, text, rest.Length < text.Length ? Facts[Call] : -1);
         }
 
         private string Word(string name, string language)

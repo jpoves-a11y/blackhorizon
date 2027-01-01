@@ -10,7 +10,7 @@ namespace BlackHorizon.Game.Editor
 {
     /// <summary>
     /// Import settings of the art and sound folders, written as code: a new or replaced file gets the right settings by itself. Aircraft
-    /// textures are recognised by the end of their names, faces and voices by their folders, all others by their whole name. Files that match
+    /// textures are recognised by the end of their names, faces by their folder, all others by their whole name. Files that match
     /// nothing keep Unity's settings.
     /// </summary>
     internal sealed class ImportRules : AssetPostprocessor
@@ -18,7 +18,6 @@ namespace BlackHorizon.Game.Editor
         private const string Art = "Assets/BlackHorizon/Art/";
         private const string Faces = Art + "Story/Faces/";
         private const string Sounds = "Assets/BlackHorizon/Audio/";
-        private const string Voices = Sounds + "Voices/";
         // The ground strips are this wide. Every iPhone that the game supports can load twice as much.
         private const int LargestTexture = 8192;
 
@@ -254,21 +253,6 @@ namespace BlackHorizon.Game.Editor
 
             var importer = (AudioImporter)assetImporter;
             importer.forceToMono = false;
-            if (assetPath.StartsWith(Voices))
-            {
-                // Up to eleven minutes of speech for each chapter. They stay packed, are read when the chapter begins, and start at any second.
-                importer.loadInBackground = true;
-                importer.defaultSampleSettings = new AudioImporterSampleSettings
-                {
-                    loadType = AudioClipLoadType.CompressedInMemory,
-                    compressionFormat = AudioCompressionFormat.Vorbis,
-                    quality = 0.6f,
-                    sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate,
-                    preloadAudioData = false,
-                };
-                return;
-            }
-
             bool music = assetPath.EndsWith(".ogg");
             importer.loadInBackground = music;
             importer.defaultSampleSettings = new AudioImporterSampleSettings

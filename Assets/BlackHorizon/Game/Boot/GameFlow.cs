@@ -56,7 +56,7 @@ namespace BlackHorizon.Game.Boot
             _texts = texts;
             _session.Difficulty = Settings.difficulty;
             _story.Saved += Save;
-            _story.Narration.GoesOn = Settings.storyGoesOn;
+            _story.Narration.GoesOn = Settings.autoPages;
         }
 
         /// <summary>The screen changed, or its content did.</summary>
@@ -292,7 +292,7 @@ namespace BlackHorizon.Game.Boot
 
         public void LetStoryGoOn(bool byItself)
         {
-            Settings.storyGoesOn = _story.Narration.GoesOn = byItself;
+            Settings.autoPages = _story.Narration.GoesOn = byItself;
             Save();
         }
 

@@ -1,7 +1,7 @@
 // The story on the screen: pages over the live picture, what is said and wanted in flight, and the book in which one can look things up. What
 // happens is decided by Campaign in the C# core. This only shows its pages and says when the player wants to go on.
 
-import { t, language } from './texts.js';
+import { t } from './texts.js';
 import { AT } from './game.js';
 import { Portrait, Stage } from './portrait.js';
 import { Films } from './films.js';
@@ -40,7 +40,6 @@ export class Story {
   #chosen = null;
   #held = false;
   #waits = false;
-  #voice = 0;
   #single = null;
 
   /**
@@ -75,19 +74,7 @@ export class Story {
     this.update(0);
   }
 
-  /** Fetches what has been spoken in the language of the player. Until then, and without it, one only reads. */
-  async listen(open) {
-    const folder = `voices/${language}`;
-    this.folder = folder;
-    this.sound.setVoices(null);
-    this.bridge.LoadVoices('');
-    const index = await open(`${folder}/Voices.json`).catch(() => '');
-    if (this.folder !== folder || !index) return;               // Somebody has changed the language meanwhile, or there are none.
-    this.sound.setVoices(JSON.parse(index), folder);
-    this.bridge.LoadVoices(index);
-  }
-
-  /** While a menu lies over the page, nobody goes on speaking. */
+  /** While a menu lies over the page, nothing goes on. */
   hold(held) {
     this.#held = held;
     this.#wait();
@@ -96,10 +83,6 @@ export class Story {
   #wait() {
     this.bridge.HoldStory(this.#held, this.#waits);
     this.films.hold(this.#held || this.#kind === MEET);         // Whoever is introduced makes the picture stand still.
-    if (this.#held) {
-      this.sound.voice('');
-      this.#voice = 0;
-    }
   }
 
   /** Back from the menu to where one was. */
@@ -132,14 +115,12 @@ export class Story {
     if (state[at] !== this.#kind || state[at + 1] !== this.#revision || !this.#page) this.#turn(JSON.parse(this.bridge.StoryPageJson()));
     if (this.films.air !== '') this.sound.setAir(this.films.air ?? this.#page.air);
     if (!this.on) return;
-    const [, , share, dark, gauge, value, frozen, , letters, lips, voice, heard] = state.subarray(at, at + 12), hurry = document.querySelectorAll('#telling .hurry i');
+    const [, , share, dark, gauge, value, frozen, , letters, lips] = state.subarray(at, at + 10), hurry = document.querySelectorAll('#telling .hurry i');
     if (this.#typed) this.#write(letters);
-    if (this.#waits !== this.sound.expect(this.#page.voices)) {
+    if (this.#waits !== this.films.coming) {
       this.#waits = !this.#waits;
       this.#wait();
     }
-    // The core says who is to be heard, and from which moment on. After a menu that is in the middle of a line.
-    if (voice !== this.#voice && !this.#held && this.sound.voice(voice ? this.bridge.StorySays() : '', heard)) this.#voice = voice;
     const letter = String.fromCharCode(lips || 120);
     this.stage.update(dt, letter);
     this.#single?.update(dt, letter, this.#single.speaks);
@@ -159,18 +140,16 @@ export class Story {
     this.#revision = state[AT.story + 1];
     this.#page = p;
     this.sound.setSong(p.music);
-    this.#waits = this.sound.expect(p.voices);
+    this.films.show(p.picture);
+    this.films.expect(p.ahead);
+    this.#waits = this.films.coming;
     this.#wait();
     for (const name of p.sounds) this.sound.page(name);
     $('news').textContent = p.news || $('news').textContent;
     $('news').classList.toggle('show', !!p.news);
     this.stage.show(p.stage);
-    this.films.show(p.picture);
-    this.films.expect(p.ahead);
     if (!this.on) {
       this.#typed = this.#single = null;
-      this.sound.voice('');
-      this.#voice = 0;
       box.dataset.key = '';
       box.replaceChildren();
       this.show('ended');

@@ -14,7 +14,7 @@ replacement into the project.
 
 | Licence | Allowed | Note |
 | --- | --- | --- |
-| Made for this project, rights assigned in writing | Yes | Preferred for aircraft, characters, voices, music |
+| Made for this project, rights assigned in writing | Yes | Preferred for aircraft, characters, music |
 | CC0, public domain | Yes | Keep the source link |
 | SIL Open Font License | Yes, for fonts | Ship the licence text |
 | Asset store or library, royalty-free, commercial use in apps | Yes | See rule 4 |
@@ -45,7 +45,6 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Friends, drones, boats, the platform and the hidden airfield of the story | `tools/art/story_kit.py`, by script | Prototype | An artist's models with the same names and sizes |
 | Faces of twenty-one people on twenty-nine sheets, some with other clothes, each with five moods, seven mouths and three pairs of eyes | `tools/art/story`, drawn by script from a body of our own; the basic mesh is MakeHuman's, CC0 | Prototype | An illustrator's hand in the same format, person by person |
 | Eighty-nine short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
-| Voices of everybody, in English and Spanish: 1,914 lines each | `tools/audio/voices.py`, synthetic (Supertonic 3, OpenRAIL-M licence) | **Placeholder** | Actors. A line is found by its person and its words, so they can take over one by one |
 | Four pieces of music, sixteen places, and the small sounds of the story | `tools/audio/build_songs.py`, `build_scenes.py`, synthesised | **Placeholder** | Composed and recorded music, recorded places |
 | Map of the region | `tools/art/story_map.py`, from the region itself | Final by construction | |
 | App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
@@ -56,7 +55,6 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 
 | Asset | Needed in |
 | --- | --- |
-| An effect chain for the radio, so that voices need not be processed beforehand | M5 |
 | AF-9 Levanter; the VK-27 Korshun as an aircraft to fly, which so far is only an opponent; pylons and what hangs under the wings | M2 |
 | Airport and environment ambience, rain, thunder, snow, sea | M3 |
 | Civil aircraft and ships; interiors of Calder Point; ground crew | M3 |
@@ -181,10 +179,6 @@ people stand in front of a film (`stage`), nobody is in it, and the lower third 
 WAV files in `Assets/BlackHorizon/Audio`, music as Ogg Vorbis. The rules load short sounds uncompressed, so loops close without a gap, and
 stream the music.
 
-Voices are one MP3 for each chapter and language with an index beside it; `Audio/Voices/README.md` describes both. Recordings of an actor go the same way: cut into
-lines, each takes the place of the synthetic one in the cache of `tools/audio/voices.py` (an `.npz` for each line, 24 kHz, mono). `voices.py pack` packs them and works
-out the lips.
-
 ### A second aircraft
 
 1. Write its data builder next to `tools/data/build_kestrel_config.py` and add its test cards.
@@ -204,7 +198,7 @@ out the lips.
 
 Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 5 MB of sounds. The first two were
 counted with the real renderer before the fight was added, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
-maps of the region, so those are the first place to save if a phone needs it. The story adds 49 MB for the faces of everybody, which are calculated from the files as well; voices,
+maps of the region, so those are the first place to save if a phone needs it. The story adds 49 MB for the faces of everybody, which are calculated from the files as well;
 music and films are read from storage while they play.
 
 | New asset | Triangles, nearest level | Textures |
@@ -254,7 +248,7 @@ For the fight: `Cannon` (a single shot, played twelve times a second) · `Missil
 
 | Group | Content |
 | --- | --- |
-| **Radio** | Static beds, key clicks, squelch tails; an effect chain for voices rather than processed recordings |
+| **Radio** | Static beds, key clicks, squelch tails |
 | **Actors** | For everybody who speaks: 1,914 lines in each language, 105 minutes in English and 111 in Spanish as they are spoken now. `tools/audio/cast.json` lists who there is, and the [narrative bible](NARRATIVE_BIBLE.md) what each of them is like. A voice that is imitated by a machine only with the written consent of the actor it is based on; the present ones imitate nobody |
 | **Airport** | Ground power units, tugs, distant engines, announcements, rain on a hangar roof |
 | **Weather** | Rain on canopy and concrete, thunder near and far, wind in cables, snow |
@@ -266,11 +260,10 @@ For the fight: `Cannon` (a single shot, played twelve times a second) · `Missil
 In the order in which players would notice:
 
 1. Engine and wind loops. Sound is half of the feeling of power, and these are clearly synthetic.
-2. The voices of the narrator, Voss and Mercer, who say more than half of everything. Synthetic voices read well, but they do not act.
-3. The cockpit, which fills the screen in one of the two main views.
-4. The Kestrel's exterior textures, then its model.
-5. Trees and buildings near the runway.
-6. Theme music and app icon, before anything is shown in public.
+2. The cockpit, which fills the screen in one of the two main views.
+3. The Kestrel's exterior textures, then its model.
+4. Trees and buildings near the runway.
+5. Theme music and app icon, before anything is shown in public.
 
 ## 7. Software the project depends on
 

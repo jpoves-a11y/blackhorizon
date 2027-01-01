@@ -26,7 +26,7 @@ que el juego.*
 | | La historia entera: su guion, veintiún vuelos con gente a tu lado a la que seguir, escoltar y proteger, decisiones con consecuencias, cuatro finales, todas las frases habladas en los dos idiomas, veintiuna personas con caras que hablan, parpadean y cambian de gesto, ochenta y nueve vídeos cortos, música y un libro que lo recuerda todo |
 | **Comprobado con** | 1.530 pruebas automáticas, y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
-| **Provisional** | Todos los sonidos y la música; las voces, que las pone un ordenador; el piloto, los árboles, el icono de la app |
+| **Provisional** | Todos los sonidos y la música; el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón fuera de la historia, la base explorable, el mundo abierto vivo |
 
 Los detalles están en la [hoja de ruta](docs/DEVELOPMENT_ROADMAP.md) y en el [informe del hito](docs/MILESTONE_1_REPORT.md). Los documentos de `docs` están en inglés.
@@ -150,7 +150,6 @@ La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 | Buscar recursos que faltan o están mal colocados | **Black Horizon > Check Project** |
 | Vista previa para el navegador, y un programa que la juega con toques | [`preview/README.md`](preview/README.md) |
 | Volver a generar modelos y texturas, las caras y los vídeos de la historia | [`tools/art/README.md`](tools/art/README.md) |
-| Volver a grabar la voz de una frase cambiada | El principio de [`tools/audio/voices.py`](tools/audio/voices.py) |
 
 ## Dónde está cada cosa
 
@@ -160,10 +159,10 @@ La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 | `Assets/BlackHorizon/Game` | La parte de Unity: dibujo, entrada, sonido, menús, páginas de la historia, configuración y compilación |
 | `Assets/BlackHorizon/Shaders` | Shaders. `Library` se comparte con la vista previa |
 | `Assets/BlackHorizon/Data` | Datos de vuelo, articulaciones del modelo, números del combate, textos en los dos idiomas; `Story` es el guion |
-| `Assets/BlackHorizon/Art`, `Audio` | Modelos, texturas, tipografías, caras, vídeos, sonidos y voces, con sus licencias |
+| `Assets/BlackHorizon/Art`, `Audio` | Modelos, texturas, tipografías, caras, vídeos y sonidos, con sus licencias |
 | `Assets/BlackHorizon/Tests` | Pruebas |
 | `preview` | La vista previa para el navegador |
-| `tools` | Generadores de datos, arte, sonidos y voces; programas de prueba |
+| `tools` | Generadores de datos, arte y sonidos; programas de prueba |
 
 ## Documentos
 
@@ -190,7 +189,7 @@ La forma de pilotar se puede cambiar en pleno vuelo desde la pausa.
 ## Licencias
 
 - **Los archivos de terceros** están en [`Art/LICENSES.md`](Assets/BlackHorizon/Art/LICENSES.md): tipografías con la SIL Open Font License y texturas del
-  terreno a partir de escaneos de Poly Haven, con CC0. Ahí está también de dónde salen las voces y las personas de la historia.
+  terreno a partir de escaneos de Poly Haven, con CC0. Ahí está también de dónde salen las personas de la historia.
 - **El código y los demás recursos** se hicieron para este proyecto. Todavía no se ha elegido una licencia, así que otras personas pueden
   verlos aquí, pero no usarlos.
 - Los datos de vuelo parten de un informe de la NASA de dominio público. El avión es ficticio, y esto es un juego, no una herramienta de

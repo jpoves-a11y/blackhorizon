@@ -94,10 +94,10 @@
                 </ui:VisualElement>
                 <ui:Slider name="effects" low-value="0" high-value="1" class="slide" />
                 <ui:VisualElement class="caption">
-                    <ui:Label text="@settings.voiceVolume" class="legend" />
-                    <ui:Label name="voices-value" class="value" />
+                    <ui:Label text="@settings.musicVolume" class="legend" />
+                    <ui:Label name="music-value" class="value" />
                 </ui:VisualElement>
-                <ui:Slider name="voices" low-value="0" high-value="1" class="slide" />
+                <ui:Slider name="music" low-value="0" high-value="1" class="slide" />
                 <ui:Label text="@settings.picture" class="legend" />
                 <ui:VisualElement name="qualities" class="choices" />
                 <ui:Label text="@settings.frameRate" class="legend" />

@@ -75,6 +75,8 @@ namespace BlackHorizon.Game.Telling
         public string Name => _film?.name ?? "";
         /// <summary>What the place sounds like, or null where there is no film. Empty: what was to be heard before goes on.</summary>
         public string Air => _film?.air;
+        /// <summary>Nothing can be seen of it yet, but it will come.</summary>
+        public bool OnItsWay => _film != null && _seen <= 0 && _age <= Patience;
         /// <summary>Nothing of the live view can be seen any more.</summary>
         public bool Full => _film != null && _seen > FadeSeconds + 0.05f;
         public FilmPlace Place => _film == null || (_seen <= 0 && _age > Patience) ? FilmPlace.None : _film.stage ? FilmPlace.Behind : FilmPlace.Alone;

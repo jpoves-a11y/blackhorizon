@@ -239,7 +239,6 @@ namespace BlackHorizon.Tests
         [TestCaseSource(nameof(Languages))]
         public void The_camera_soon_comes_back_to_the_aircraft(string language)
         {
-            var voices = new Voices(VoiceTests.Index(language));
             int looks = 0;
             bool flying = false;
             double seconds = -1;
@@ -261,7 +260,7 @@ namespace BlackHorizon.Tests
                 }
                 else if (seconds >= 0 && s.Kind == StepKind.Say)
                 {
-                    seconds += voices.Seconds(Voices.Id(s.Who ?? Voices.Narrator, s.Text.In(TextTable.English)));
+                    seconds += Mission.SecondsFor(s.Text.In(language));
                 }
                 else if (seconds >= 0 && s.Kind == StepKind.Do)
                 {

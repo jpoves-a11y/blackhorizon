@@ -43,10 +43,10 @@ namespace BlackHorizon.Gameplay
     public sealed partial class Mission
     {
         /// <summary>A line stays for so long at least and at most, and for so many seconds for each letter.</summary>
-        private const double ShortestLine = 2.2;
-        private const double LongestLine = 7.5;
+        private const double ShortestLine = 2.4;
+        private const double LongestLine = 8;
         private const double LineBase = 1.5;
-        private const double PerLetter = 0.056;
+        private const double PerLetter = 0.064;
         private const double BetweenLines = 0.35;
         /// <summary>Time runs this slowly while the player decides, and gets there and back this fast, 1/s.</summary>
         private const double SlowMotion = 0.14;
@@ -138,8 +138,8 @@ namespace BlackHorizon.Gameplay
         /// <summary>Who is on the radio, or nothing while nobody speaks or while only the narrator does.</summary>
         public Person Speaker => _speaking?.says.Who == null ? null : _teller.Play.Who(_speaking.says.Who);
         public string Line => Text(_speaking?.says);
-        /// <summary>What has been spoken. Without it every line stays for as long as it takes to read.</summary>
-        internal Voices Voices { get; set; }
+        /// <summary>How long a line stays on the screen: whoever flies has to look at the sky as well.</summary>
+        public static double SecondsFor(string line) => SimMath.Clamp(LineBase + PerLetter * line.Length, ShortestLine, LongestLine);
         /// <summary>Somebody new is there. Everything stands still until the player has read who that is.</summary>
         public Person Introduced => _meeting == null ? null : _teller.Play.Who(_meeting.meets.Who);
         public bool Frozen => _meeting != null || Sight == MissionSight.Photo;
@@ -724,7 +724,7 @@ namespace BlackHorizon.Gameplay
 
         // ---- Radio and decisions -----------------------------------------------------------------------------------------------------
 
-        // One voice at a time. Whoever began last comes first, and the main thread of the flight last.
+        // One after the other. Whoever began last comes first, and the main thread of the flight last.
         private void Speak(double dt)
         {
             if (_speaking != null)
@@ -759,8 +759,7 @@ namespace BlackHorizon.Gameplay
                 {
                     _speaking = c;
                     _said = 0;
-                    double voice = Voices?.Seconds(_teller.Voice(c.says.Who, c.says.Text)) ?? 0;
-                    _lineSeconds = voice > 0 ? voice : SimMath.Clamp(LineBase + PerLetter * Text(c.says).Length, ShortestLine, LongestLine);
+                    _lineSeconds = SecondsFor(Text(c.says));
                     _session.Raise(c.says.Who == null ? SessionCue.Click : SessionCue.Radio);
                     Revision++;
                     return;

@@ -33,7 +33,6 @@ namespace BlackHorizon.Preview
     [JsonSerializable(typeof(CampaignSave))]
     [JsonSerializable(typeof(StoryPage))]
     [JsonSerializable(typeof(StoryBook))]
-    [JsonSerializable(typeof(VoiceIndex))]
     internal partial class Json : JsonSerializerContext
     {
     }
@@ -165,7 +164,7 @@ namespace BlackHorizon.Preview
             Screenplay play = ScreenplayReader.Read(names, texts, out string[] problems);
             _campaign = new Campaign(_session, play, Read(save, Json.Default.CampaignSave) ?? new CampaignSave(), _words);
             _campaign.Saved += () => _storySaves++;
-            _campaign.Narration.GoesOn = _settings.storyGoesOn;
+            _campaign.Narration.GoesOn = _settings.autoPages;
             return string.Join("\n", problems);
         }
 
@@ -190,19 +189,7 @@ namespace BlackHorizon.Preview
             WriteStory();
         }
 
-        /// <summary>The name of the voice that is to be heard now.</summary>
-        [JSExport]
-        internal static string StorySays() => _campaign.Narration.Says;
-
-        /// <summary>What has been spoken in the language of the player, or nothing.</summary>
-        [JSExport]
-        internal static void LoadVoices(string index)
-        {
-            VoiceIndex voices = Read(index, Json.Default.VoiceIndex);
-            _campaign.Voices = voices == null ? null : new Voices(voices);
-        }
-
-        /// <summary>The player has opened a menu over the story, or the voices of this page are still on their way.</summary>
+        /// <summary>The player has opened a menu over the story, or the picture of this page is still on its way.</summary>
         [JSExport]
         internal static void HoldStory(bool held, bool waits)
         {
@@ -296,15 +283,15 @@ namespace BlackHorizon.Preview
         }
 
         [JSExport]
-        internal static void ApplyOptions(int quality, int frameRate, double master, double engine, double effects, double voices, bool goesOn, bool firstFlightDone)
+        internal static void ApplyOptions(int quality, int frameRate, double master, double engine, double effects, double music, bool goesOn, bool firstFlightDone)
         {
             _settings.quality = (QualityTier)quality;
             _settings.frameRate = frameRate;
             _settings.masterVolume = master;
             _settings.engineVolume = engine;
             _settings.effectsVolume = effects;
-            _settings.voiceVolume = voices;
-            _settings.storyGoesOn = goesOn;
+            _settings.musicVolume = music;
+            _settings.autoPages = goesOn;
             if (_campaign != null)
             {
                 _campaign.Narration.GoesOn = goesOn;
@@ -579,8 +566,6 @@ namespace BlackHorizon.Preview
                 Narration n = _campaign.Narration;
                 State[StoryAt + 8] = n.Letters;
                 State[StoryAt + 9] = n.Lips;
-                State[StoryAt + 10] = n.Number;
-                State[StoryAt + 11] = (float)n.Heard;
             }
         }
 

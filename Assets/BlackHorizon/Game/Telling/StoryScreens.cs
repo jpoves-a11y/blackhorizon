@@ -11,8 +11,8 @@ using UnityEngine.UIElements;
 namespace BlackHorizon.Game.Telling
 {
     /// <summary>
-    /// The story on the screen: films and people behind the pages, what is said and wanted in flight, voices and music. What happens is decided by
-    /// <see cref="Campaign"/>. This only shows its pages, lets them be heard, and says when the player wants to go on.
+    /// The story on the screen: films and people behind the pages, what is said and wanted in flight, and the music. What happens is decided by
+    /// <see cref="Campaign"/>. This only shows its pages and says when the player wants to go on.
     /// </summary>
     internal sealed class StoryScreens : IDisposable
     {
@@ -28,7 +28,6 @@ namespace BlackHorizon.Game.Telling
 
         private readonly GameFlow _flow;
         private readonly SoundscapePlayer _sound;
-        private readonly VoiceLibrary _voices;
         private readonly FilmPlayer _films;
         private readonly PortraitStage _people;
         private readonly PageView _pages;
@@ -41,7 +40,6 @@ namespace BlackHorizon.Game.Telling
         private readonly Label _news;
         private StoryPage _page = new StoryPage();
         private int _revision = -1;
-        private int _voice;
         private int _covered;
         private FilmPlace _place;
 
@@ -50,7 +48,6 @@ namespace BlackHorizon.Game.Telling
         {
             _flow = flow;
             _sound = sound;
-            _voices = new VoiceLibrary(content);
             _telling = document.Q("telling");
             _films = new FilmPlayer(content, holder, _telling.Q("films"), sound.Film);
             _telling.Q("sight").Add(_frame);
@@ -64,9 +61,8 @@ namespace BlackHorizon.Game.Telling
             _bar = _telling.Q("scene-bar");
             _auto = _bar.Q<Button>("story-auto");
             _auto.Insert(0, Facet.Arrow("auto-arrow"));
-            _auto.clicked += () => flow.LetStoryGoOn(!flow.Settings.storyGoesOn);
+            _auto.clicked += () => flow.LetStoryGoOn(!flow.Settings.autoPages);
             _bar.Q<Button>("story-menu").clicked += flow.Pause;
-            flow.LanguageChanged += OnLanguageChanged;
             flow.ScreenChanged += OnScreenChanged;
             OnScreenChanged();
         }
@@ -105,8 +101,7 @@ namespace BlackHorizon.Game.Telling
 
             var kind = (PageKind)_page.kind;
             Narration told = story.Narration;
-            told.Waits = _voices.Expect(_page.voices);
-            Speak(told);
+            told.Waits = _films.OnItsWay;
             char lips = told.Lips;
             // Whoever is introduced makes the picture stand still.
             _films.Held = _flow.Telling && (!_flow.Reading || kind == PageKind.Meet);
@@ -132,7 +127,7 @@ namespace BlackHorizon.Game.Telling
 
             _darkness.style.opacity = kind == PageKind.Flight ? (float)_flow.Session.Story.Dark : 0;
             Arrange(_films.Place);
-            _auto.EnableInClassList("on", _flow.Settings.storyGoesOn);
+            _auto.EnableInClassList("on", _flow.Settings.autoPages);
             if (kind == PageKind.Watch && _flow.Reading && _films.Over)
             {
                 story.Next();
@@ -140,12 +135,6 @@ namespace BlackHorizon.Game.Telling
         }
 
         public void Dispose() => _films.Dispose();
-
-        private void OnLanguageChanged(TextTable texts)
-        {
-            _voices.Use(texts.Language);
-            _flow.Story.Voices = _voices.Voices;
-        }
 
         private void OnScreenChanged()
         {
@@ -186,27 +175,6 @@ namespace BlackHorizon.Game.Telling
 
             _telling.EnableInClassList("with-people", kind == PageKind.Talk || kind == PageKind.Choice || kind == PageKind.Brief || kind == PageKind.Failed);
             _bar.EnableInClassList("on-paper", kind == PageKind.Title);
-        }
-
-        // The core says who is to be heard, and from which moment on. After a menu that is in the middle of a line.
-        private void Speak(Narration told)
-        {
-            int number = _flow.Reading ? told.Number : 0;
-            if (number == _voice)
-            {
-                return;
-            }
-
-            _sound.Hush();
-            if (number == 0)
-            {
-                _voice = 0;
-            }
-            else if (_voices.Find(told.Says, out AudioClip clip, out double from, out double seconds))
-            {
-                _voice = number;
-                _sound.Say(clip, from + told.Heard, seconds - told.Heard);
-            }
         }
 
         private void Arrange(FilmPlace place)

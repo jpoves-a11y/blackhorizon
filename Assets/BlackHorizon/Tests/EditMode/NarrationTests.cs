@@ -11,7 +11,7 @@ using NUnit.Framework;
 
 namespace BlackHorizon.Tests
 {
-    /// <summary>How a page is spoken, written and turned, who stands in a scene, and that everybody has the face and the voice that they need.</summary>
+    /// <summary>How a page is written and turned, what a mouth does meanwhile, who stands in a scene, and that everybody has the face that they need.</summary>
     public sealed class NarrationTests
     {
         private static readonly CalderCoast Terrain = new CalderCoast();
@@ -98,20 +98,16 @@ _: The end.
         private FlightSession _session;
         private Campaign _campaign;
 
-        private void Create(Voices voices = null, string language = "en", CampaignSave save = null)
+        private void Create(string language = "en", CampaignSave save = null, bool goesOn = false)
         {
             _session = new FlightSession(TestData.LoadAircraft("kestrel"), new ControlSettings { scheme = ControlScheme.Arcade }, new PilotLog(), Terrain,
                 TestData.LoadWeapons()) { Texts = TestData.Texts(language) };
             _session.SetLayout(ScreenLayout.Phone);
             Screenplay play = ScreenplayReader.Read(new[] { "small" }, new[] { Story }, out string[] problems);
             Assert.That(problems, Is.Empty);
-            _campaign = new Campaign(_session, play, save ?? new CampaignSave(), TestData.Texts(language)) { Voices = voices };
+            _campaign = new Campaign(_session, play, save ?? new CampaignSave(), TestData.Texts(language));
+            _campaign.Narration.GoesOn = goesOn;
         }
-
-        private static Voices Spoken(params (string who, string text, int frames, string lips)[] lines) => new Voices(new VoiceIndex
-        {
-            lines = lines.Select(l => new VoiceLine { id = Voices.Id(l.who, l.text), pack = "first", count = l.frames, lips = l.lips }).ToArray(),
-        });
 
         // Runs until the page changes, as a front end does, and says after how many seconds that was.
         private double Wait(double longest = 30)
@@ -135,110 +131,96 @@ _: The end.
             }
         }
 
-        // ---- Voices --------------------------------------------------------------------------------------------------------------------
+        // ---- The words ------------------------------------------------------------------------------------------------------------------
 
-        [Test]
-        public void A_line_has_the_same_name_as_in_the_tool_that_speaks_it()
+        private void TurnTo(string text)
         {
-            Assert.That(Voices.Id("voss", "No. And yours?"), Is.EqualTo("2db52f2f"));
-            Assert.That(Voices.Id("_", "Zwölf Lampen"), Is.EqualTo("36533457"));
-            Assert.That(Voices.Id("voss", "No. And yours?", 0), Is.Not.EqualTo(Voices.Id("voss", "No. And yours?")));
+            _campaign.Begin();
+            for (int i = 0; i < 40 && _campaign.Show().text != text; i++)
+            {
+                _campaign.Next();
+            }
+
+            Assert.That(_campaign.Show().text, Is.EqualTo(text));
         }
 
         [Test]
-        public void Only_a_callsign_may_be_filled_in_for_a_voice()
+        public void A_page_is_written_letter_by_letter_and_waits_for_the_player()
         {
             Create();
-            var teller = new Storyteller(_campaign.Play, _campaign.Facts);
-            _campaign.Facts["you.call"] = 1;
-            Assert.That(teller.Voice("cy", new Phrase("Hello.", "Hola.")), Is.EqualTo(Voices.Id("cy", "Hello.")));
-            Assert.That(teller.Voice(null, new Phrase("Hello.", "Hola.")), Is.EqualTo(Voices.Id(Voices.Narrator, "Hello.")));
-            Assert.That(teller.Voice("cy", new Phrase("Hello, {you.call}.", "Hola, {you.call}.")), Is.EqualTo(Voices.Id("cy", "Hello, {you.call}.", 1)));
-            Assert.That(teller.Voice("cy", new Phrase("{lamps} lamps.", "{lamps} faros.")), Is.Empty, "nobody has spoken every number");
-        }
-
-        [Test]
-        public void A_page_is_written_while_it_is_spoken_and_then_goes_on()
-        {
-            // Two seconds of 24 milliseconds each frame.
-            Create(Spoken(("ada", "Hello.", 84, "xxaaaaxxoooooooooooooooooooooo")));
-            _campaign.Begin();
-            _campaign.Show();
-            _campaign.Next();
-            StoryPage page = _campaign.Show();
+            TurnTo("Hello.");
             Narration n = _campaign.Narration;
-            Assert.That(page.voices, Is.EqualTo(new[] { Voices.Id("ada", "Hello.") }));
-            Run(0.1);
-            Assert.That(n.Says, Is.EqualTo(page.voices[0]));
-            Assert.That(n.Number, Is.GreaterThan(0));
-            Assert.That(n.Letters, Is.LessThan(2), "the text comes along with the voice");
-            Assert.That(n.Lips, Is.EqualTo('x'));
+            Assert.That(n.Letters, Is.Zero);
+            Run(0.05);
+            Assert.That(n.Letters, Is.InRange(1, 4));
             Run(0.2);
-            Assert.That(n.Lips, Is.EqualTo('a'));
-            Assert.That(n.Heard, Is.EqualTo(0.3).Within(0.05));
+            Assert.That(n.Letters, Is.EqualTo("Hello.".Length));
+            Assert.That(Wait(20), Is.GreaterThan(19), "one reads as fast as one likes");
+        }
+
+        [Test]
+        public void A_page_can_go_on_by_itself_after_the_time_it_takes_to_read_it()
+        {
+            Create(goesOn: true);
+            _campaign.Begin();
+            _campaign.Show();
+            Assert.That(Wait(), Is.InRange(2.5, 6), "the title");
+            Assert.That(Wait(), Is.InRange(1.8, 3), "hello");
+        }
+
+        [Test]
+        public void A_mouth_follows_the_letters_and_closes_with_the_line()
+        {
+            string Mouth(string text) => new string(Enumerable.Range(0, text.Length + 1).Select(i => Narration.LipsAt(text, i)).ToArray());
+            Assert.That(Mouth("Papá?"), Is.EqualTo("mamaxx"));
+            Assert.That(Mouth("No."), Is.EqualTo("eoxx"));
+            Assert.That(Mouth("Five"), Is.EqualTo("fifex"));
+            Assert.That(Mouth("strengths"), Is.EqualTo("eeeeeeeeex"));
+            Assert.That(Mouth("a dog"), Is.EqualTo("aaaoox"), "it does not close between two words");
+            Assert.That(Mouth(""), Is.EqualTo("x"));
+        }
+
+        [Test]
+        public void Whoever_speaks_moves_the_mouth_until_the_line_is_over()
+        {
+            Create();
+            TurnTo("Hello.");
+            var seen = new HashSet<char>();
+            for (int i = 0; i < 20; i++)
+            {
+                Run(Frame);
+                seen.Add(_campaign.Narration.Lips);
+            }
+
+            Assert.That(seen, Has.Member('e').And.Member('o'));
             Run(1);
-            Assert.That(n.Lips, Is.EqualTo('o'));
-            Run(0.55);
-            Assert.That(n.Letters, Is.EqualTo("Hello.".Length), "whoever reads is a little ahead");
-            Assert.That(Wait(), Is.EqualTo(0.67).Within(0.1), "a breath after the last word");
-            Assert.That(_campaign.Show().text, Is.EqualTo("Go away."));
-        }
-
-        [Test]
-        public void Without_a_voice_it_stays_for_as_long_as_it_takes_to_read()
-        {
-            Create();
-            _campaign.Begin();
-            _campaign.Show();
-            double title = Wait();
-            Assert.That(title, Is.InRange(2.5, 6));
-            double hello = Wait();
-            Assert.That(hello, Is.InRange(1.8, 3));
-            Assert.That(_campaign.Narration.Says, Is.Empty);
-        }
-
-        [Test]
-        public void A_page_can_wait_for_the_player()
-        {
-            Create();
-            _campaign.Narration.GoesOn = false;
-            _campaign.Begin();
-            _campaign.Show();
-            Assert.That(Wait(20), Is.GreaterThan(19));
+            Assert.That(_campaign.Narration.Lips, Is.EqualTo(Narration.Shut));
         }
 
         [Test]
         public void A_tap_writes_the_rest_and_the_next_one_goes_on()
         {
-            Create(Spoken(("ada", "Hello.", 84, "")));
-            _campaign.Begin();
-            _campaign.Show();
-            _campaign.Next();
-            _campaign.Show();
-            Run(0.1);
+            Create();
+            TurnTo("Hello.");
+            Run(0.04);
             _campaign.Tap();
             Assert.That(_campaign.Show().text, Is.EqualTo("Hello."));
             Assert.That(_campaign.Narration.Letters, Is.EqualTo(6));
             _campaign.Tap();
             Assert.That(_campaign.Show().text, Is.EqualTo("Hello."), "that was a double tap");
-            Run(0.3);
+            Run(0.4);
             _campaign.Tap();
             Assert.That(_campaign.Show().text, Is.EqualTo("Go away."));
         }
 
         [Test]
-        public void A_voice_that_is_on_its_way_is_waited_for_but_not_for_ever()
+        public void A_picture_that_is_on_its_way_is_waited_for_but_not_for_ever()
         {
-            Create(Spoken(("ada", "Hello.", 84, "")));
-            _campaign.Begin();
-            _campaign.Show();
-            _campaign.Next();
-            _campaign.Show();
+            Create();
+            TurnTo("Hello.");
             _campaign.Narration.Waits = true;
             Run(1);
             Assert.That(_campaign.Narration.Letters, Is.Zero);
-            Assert.That(_campaign.Narration.Number, Is.EqualTo(1), "it begins as soon as it is there");
-            Assert.That(_campaign.Narration.Heard, Is.Zero);
             Run(2.5);
             Assert.That(_campaign.Narration.Letters, Is.GreaterThan(0));
         }
@@ -246,7 +228,7 @@ _: The end.
         [Test]
         public void Nothing_that_has_to_be_decided_goes_on_by_itself()
         {
-            Create();
+            Create(goesOn: true);
             _campaign.Begin();
             for (int i = 0; i < 40 && _campaign.Page != PageKind.Choice; i++)
             {
@@ -269,17 +251,14 @@ _: The end.
         }
 
         [Test]
-        public void News_do_not_make_anybody_begin_again()
+        public void News_do_not_write_a_page_anew()
         {
-            Create(Spoken(("ada", "Hello.", 84, "")));
-            _campaign.Begin();
-            _campaign.Show();
-            _campaign.Next();
-            _campaign.Show();
+            Create();
+            TurnTo("Hello.");
             Run(1);
             _campaign.Texts = TestData.Texts("en");
             _campaign.Show();
-            Assert.That(_campaign.Narration.Heard, Is.EqualTo(1).Within(0.05));
+            Assert.That(_campaign.Narration.Letters, Is.EqualTo(6));
         }
 
         // ---- The stage -----------------------------------------------------------------------------------------------------------------

@@ -155,7 +155,7 @@ FACE = {  # What a face can do, as parts of the units there are. Sides are writt
     "neck": {"neck-platysma": 1},
 }
 
-LIPS = {  # The shapes of a mouth that speaks, by the letters of the index of the voices.
+LIPS = {  # The shapes of a mouth that speaks, by the letters that Narration.cs gives them.
     "x": {},
     "m": {"press": .55},
     "a": {"open": .62, "show": .25},

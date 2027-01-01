@@ -4,18 +4,6 @@ using UnityEngine.Video;
 
 namespace BlackHorizon.Game.Data
 {
-    /// <summary>Everything that has been spoken in one language. tools/audio makes it; the voices are synthetic.</summary>
-    [Serializable]
-    public sealed class VoiceSet
-    {
-        [Tooltip("en or es, as in the texts.")]
-        public string language = "";
-        [Tooltip("Where every line is, and what the mouth does meanwhile.")]
-        public TextAsset index;
-        [Tooltip("One sound for each chapter, with its name. Only the clip is here; what is on it is read when the chapter begins.")]
-        public AudioClip[] chapters = Array.Empty<AudioClip>();
-    }
-
     /// <summary>
     /// What only the story needs. Whatever is in a list here is found by its name: the screenplay and the lists of films and faces say which
     /// name they want.
@@ -43,6 +31,5 @@ namespace BlackHorizon.Game.Data
         [Header("Sound")]
         [Tooltip("Music, places and single moments.")]
         public AudioClip[] sounds = Array.Empty<AudioClip>();
-        public VoiceSet[] voices = Array.Empty<VoiceSet>();
     }
 }

@@ -1,134 +1,79 @@
 using System;
-using System.Collections.Generic;
-using BlackHorizon.FlightPhysics;
 using BlackHorizon.Story;
 
 namespace BlackHorizon.Gameplay
 {
     /// <summary>
-    /// Reads a page to the player: whose voice is to be heard, how much of the text is written, what the mouth does meanwhile, and when it is
-    /// time for the next page. A front end only plays the voice that is named here and shows the rest, so that a story takes its time
-    /// everywhere in the same way, with the sound on or off.
+    /// Tells a page to the player: how much of the text is written, what the mouth of whoever says it does meanwhile, and when it is time for the
+    /// next page. Nobody is heard, one reads. A front end only shows what is said here, so that a story takes its time everywhere in the same way.
     /// </summary>
     public sealed class Narration
     {
-        /// <summary>Letters written in a second while nobody speaks.</summary>
-        private const double Pace = 64;
-        /// <summary>All of the text is there after this share of the voice: whoever reads is a little ahead of whoever speaks.</summary>
-        private const double WrittenBy = 0.86;
-        private const double BetweenVoices = 0.35;
-        /// <summary>So much later than its frames begin one hears a line, because of how sound is packed.</summary>
-        private const double Late = 0.046;
-        /// <summary>What it takes to read a page that nobody speaks.</summary>
-        private const double LeastToRead = 1.4;
-        private const double ToReadALetter = 0.05;
+        /// <summary>Letters written in a second. That is faster than anybody reads, so the eye never has to wait.</summary>
+        private const double Pace = 58;
+        /// <summary>Letters said in a second. Nobody hears it, but the mouth moves as if.</summary>
+        private const double Speech = 17;
+        /// <summary>The mouth holds the last vowel over so many letters. In a longer knot of consonants it only opens a little.</summary>
+        private const int Held = 3;
+        /// <summary>What it takes to read a page, for whoever lets the story go on by itself.</summary>
+        private const double LeastToRead = 1.5;
+        private const double ToReadALetter = 0.058;
         /// <summary>Nobody has read a page before that: it was a tap for the one before.</summary>
         private const double TooEarly = 0.35;
-        /// <summary>A voice that has not arrived by then has to catch up.</summary>
+        /// <summary>A picture that has not arrived by then has to catch up.</summary>
         private const double LongestWait = 2.5;
         public const char Shut = 'x';
 
-        private readonly struct Voice
-        {
-            public readonly VoiceLine Line;
-            public readonly double From, To;
-            /// <summary>No two voices of a game have the same.</summary>
-            public readonly int Number;
-
-            public Voice(int number, VoiceLine line, double from, double seconds)
-            {
-                Number = number;
-                Line = line;
-                From = from;
-                To = from + seconds;
-            }
-        }
-
-        private readonly List<Voice> _voices = new List<Voice>();
-        private int _count;
-        private int _length;
+        private string _text = "";
         private double _age;
         private double _waited;
         private double _clock;
-        private double _spoken;
         private double _rest;
         private bool _written;
-        private int _beats = 1;
 
-        /// <summary>The story goes on by itself after a page. Otherwise every page waits for the player.</summary>
-        public bool GoesOn { get; set; } = true;
-        /// <summary>The front end is still fetching the voices of this page.</summary>
+        /// <summary>The story goes on by itself once there was time to read a page. Otherwise every page waits for the player.</summary>
+        public bool GoesOn { get; set; }
+        /// <summary>The front end is still fetching the picture of this page. Nothing is told about it before it can be seen.</summary>
         public bool Waits { get; set; }
 
         /// <summary>How many letters of the text are written.</summary>
-        public int Letters => _written || _length == 0 ? _length
-            : Math.Min(_length, (int)(_clock * (_spoken > 0 ? _length / (_spoken * WrittenBy) : Pace)));
-
-        // The voice that is heard at this moment, by its place in the list, or -1.
-        private int Now
-        {
-            get
-            {
-                for (int i = 0; i < _voices.Count; i++)
-                {
-                    if (_clock >= _voices[i].From && _clock < _voices[i].To)
-                    {
-                        return i;
-                    }
-                }
-
-                return -1;
-            }
-        }
-
-        /// <summary>The name of what is to be heard, or nothing.</summary>
-        public string Says => Now < 0 ? "" : _voices[Now].Line.id;
-        /// <summary>A number that changes with every voice that begins, or 0 while there is none.</summary>
-        public int Number => Now < 0 ? 0 : _voices[Now].Number;
-        /// <summary>How far into it one is, seconds.</summary>
-        public double Heard => Now < 0 ? 0 : _clock - _voices[Now].From;
+        public int Letters => _written ? _text.Length : Math.Min(_text.Length, (int)(_clock * Pace));
 
         /// <summary>The letter for the mouth of whoever speaks: x closed, m pressed together, and a, e, i, o, u and f as one says them.</summary>
-        public char Lips
-        {
-            get
-            {
-                int now = Now;
-                if (now >= 0)
-                {
-                    string lips = _voices[now].Line.lips;
-                    int at = (int)((_clock - _voices[now].From - Late) * _beats);
-                    return at >= 0 && at < lips.Length ? lips[at] : Shut;
-                }
+        public char Lips => LipsAt(_text, (int)(_clock * Speech));
 
-                // Nobody has spoken this line, so the mouth only follows the writing.
-                return _spoken > 0 || Letters >= _length ? Shut : "aemoei"[(int)(_clock * 9) % 6];
+        /// <summary>The mouth while this letter of a text is said.</summary>
+        public static char LipsAt(string text, int at)
+        {
+            for (int i = at; i >= 0 && at < text.Length && i > at - Held; i--)
+            {
+                switch (char.ToLowerInvariant(text[i]))
+                {
+                    case 'a': case 'á': return 'a';
+                    case 'e': case 'é': return 'e';
+                    case 'i': case 'í': case 'y': return 'i';
+                    case 'o': case 'ó': return 'o';
+                    case 'u': case 'ú': case 'ü': case 'w': return 'u';
+                    case 'm': case 'b': case 'p': return 'm';
+                    case 'f': case 'v': return 'f';
+                    case '.': case ',': case ':': case ';': case '!': case '?': case '…': case '—': return Shut;
+                }
             }
+
+            return at >= 0 && at < text.Length ? 'e' : Shut;
         }
 
         /// <param name="rest">The pause after which the next page comes, or less than 0 for a page that waits for the player.</param>
-        internal void Begin(StoryPage page, Voices voices, double rest)
+        internal void Begin(StoryPage page, double rest)
         {
-            _voices.Clear();
-            _length = page.text.Length;
-            _age = _waited = _clock = _spoken = 0;
+            _text = page.text;
+            _age = _waited = _clock = 0;
             _rest = rest;
             _written = false;
             Waits = false;
-            _beats = voices?.Beats ?? 1;
-            foreach (string id in page.voices)
+            if (rest >= 0)
             {
-                VoiceLine line = voices?.Find(id);
-                if (line != null)
-                {
-                    _voices.Add(new Voice(++_count, line, _spoken > 0 ? _spoken + BetweenVoices : 0, voices.Seconds(id)));
-                    _spoken = _voices[_voices.Count - 1].To;
-                }
-            }
-
-            if (_spoken <= 0 && rest >= 0)
-            {
-                int letters = _length;
+                int letters = _text.Length;
                 foreach (string line in page.lines)
                 {
                     letters += line.Length;
@@ -148,13 +93,13 @@ namespace BlackHorizon.Gameplay
             }
 
             _clock += dt;
-            return GoesOn && _rest >= 0 && _clock > _spoken + _rest;
+            return GoesOn && _rest >= 0 && _clock > _rest;
         }
 
         /// <summary>The player taps. Returns whether that means that they have read the page: otherwise it only writes the rest of it.</summary>
         internal bool Tap()
         {
-            if (Letters < _length)
+            if (Letters < _text.Length)
             {
                 _written = true;
                 return false;

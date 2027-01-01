@@ -5,7 +5,7 @@
 A military flight game for iPhone, made with Unity 6.3: a story campaign and an open world around the fictional Asteria Sea in
 the year 2034. The whole game is designed in [`docs`](docs). Two things can be played today, in English or Spanish:
 
-- **The story**, from the first page to one of four endings: a prologue, sixteen chapters and an epilogue with twenty-one flights, told with voices, faces,
+- **The story**, from the first page to one of four endings: a prologue, sixteen chapters and an epilogue with twenty-one flights, told with faces,
   short films and decisions that people remember.
 - **Free flight** with one fighter over 65 by 65 kilometres of coast and islands, from take-off to a graded landing, with targets and enemy fighters on
   the way.
@@ -22,10 +22,10 @@ the year 2034. The whole game is designed in [`docs`](docs). Two things can be p
 | | |
 | --- | --- |
 | **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees and feels, a simple flight display with a small map, and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages |
-| | The whole story: its screenplay, twenty-one flights with people beside you to follow, escort and protect, decisions with consequences, four endings, every line spoken in both languages, twenty-one people with faces that talk, blink and change, eighty-nine short films, music, and a book that remembers it all |
+| | The whole story: its screenplay, twenty-one flights with people beside you to follow, escort and protect, decisions with consequences, four endings, twenty-one people with faces that talk, blink and change, eighty-nine short films, music, and a book that remembers it all |
 | **Checked by** | 1,530 automated tests, and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
-| **Placeholders** | All sounds and the music; the voices, which a computer speaks; the pilot, the trees, the app icon |
+| **Placeholders** | All sounds and the music; the pilot, the trees, the app icon |
 | **Later milestones** | Other aircraft to fly, wingmen outside the story, the walkable base, the living open world |
 
 Details are in the [roadmap](docs/DEVELOPMENT_ROADMAP.md) and in the [milestone report](docs/MILESTONE_1_REPORT.md).
@@ -147,7 +147,6 @@ it. The steering can be changed in flight from the pause screen.
 | Look for missing or misplaced assets | **Black Horizon > Check Project** |
 | Browser preview, and a script that plays it with touches | [`preview/README.md`](preview/README.md) |
 | Rebuild models and textures, the faces and the films of the story | [`tools/art/README.md`](tools/art/README.md) |
-| Have a changed line of the story spoken again | The head of [`tools/audio/voices.py`](tools/audio/voices.py) |
 
 ## Where things are
 
@@ -157,10 +156,10 @@ it. The steering can be changed in flight from the pause screen.
 | `Assets/BlackHorizon/Game` | The Unity side: rendering, input, sound, menus, pages of the story, set-up and build |
 | `Assets/BlackHorizon/Shaders` | Shaders. `Library` is shared with the preview |
 | `Assets/BlackHorizon/Data` | Flight data, rig, numbers of the fight, texts in both languages; `Story` is the screenplay |
-| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, faces, films, sounds and voices, with their licences |
+| `Assets/BlackHorizon/Art`, `Audio` | Models, textures, fonts, faces, films and sounds, with their licences |
 | `Assets/BlackHorizon/Tests` | Tests |
 | `preview` | The browser preview |
-| `tools` | Generators for data, art, sounds and voices; test programmes |
+| `tools` | Generators for data, art and sounds; test programmes |
 
 ## Documents
 
@@ -187,7 +186,7 @@ it. The steering can be changed in flight from the pause screen.
 ## Licences
 
 - **Third-party files** are listed in [`Art/LICENSES.md`](Assets/BlackHorizon/Art/LICENSES.md): fonts under the SIL Open Font License, ground textures from Poly
-  Haven scans under CC0. The voices and what the people of the story were modelled from are described there, too.
+  Haven scans under CC0. What the people of the story were modelled from is described there, too.
 - **The code and all other assets** were made for this project. No licence has been chosen for them yet, so others may look at them here but
   not use them.
 - The flight data starts from a public-domain NASA report. The aircraft is fictional, and this is a game, not an engineering or

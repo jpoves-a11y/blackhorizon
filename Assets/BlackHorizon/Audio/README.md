@@ -11,6 +11,5 @@ recordings of an engine and must be replaced before release. `docs/ASSET_REQUIRE
 | `Cannon`, `MissileLaunch`, `BombRelease`, `Flares`, `LockOn`, `Targeted`, `MissileComing`, `Explosion`, `TargetDestroyed`, `Dodged`, `AircraftHit`, `FightersComing`, `FlyBy`, `SkyClear` | The fight: one-shots as well. The game repeats `Cannon` with every shot, and the two warning beeps faster or slower |
 | `Theme` | Menu music, 53 seconds, loops |
 | `Story/` | Music, places and sounds of the story, see its own README |
-| `Voices/` | What is spoken in the story: synthetic voices, see its own README |
 
 Rebuild with `python3 tools/audio/build_sounds.py` (needs numpy and ffmpeg), or name single files: `… build_sounds.py Roar Whine`.

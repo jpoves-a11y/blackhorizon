@@ -16,9 +16,6 @@ const PAGES = { title: 'PageTitle', card: 'PageCard', meet: 'PageMeet', proof: '
 const SONGS = { calm: 'SongCalm', dark: 'SongDark', sad: 'SongSad', hope: 'SongHope' };
 /** A loop of the story has this much more of itself at both ends, seconds, so that no decoder can leave a gap. As in build.py. */
 const LEAD = 0.25;
-const RUN_UP = 2;               // Frames of a voice that a decoder needs before the first one that is right.
-const PACKS = 2;                // Chapters whose voices stay in memory.
-const LOWER = { engine: 0.5, effects: 0.75, music: 0.5 };         // What is left of everything else while somebody speaks.
 const PULL_UP = 1, WATER = 2;   // Bits of Warning.PullUp and value of CrashCause.Water in the C# core.
 const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -36,7 +33,7 @@ function silence(rate) {
 
 export class Sound {
   constructor() {
-    this.volumes = { master: 0.8, engine: 1, effects: 1, voice: 1 };
+    this.volumes = { master: 0.8, engine: 1, effects: 1, music: 1 };
     this.data = {};
     this.buffers = {};
     this.packed = {};             // Music stays packed until it is wanted: all of it together would fill a phone.
@@ -45,9 +42,6 @@ export class Sound {
     this.nextWhoop = 0;
     this.song = '';
     this.air = '';
-    this.voices = null;           // Where every line of the story is, and the files of the last chapters.
-    this.packs = new Map();
-    this.said = null;
   }
 
   async load(files) {
@@ -94,7 +88,6 @@ export class Sound {
     this.engine = bus();
     this.effects = bus();
     this.music = bus();
-    this.speech = bus();
     await Promise.all(Object.entries(this.data).map(async ([name, bytes]) => {
       this.buffers[name] = await this.#unpack(bytes);
     }));
@@ -116,64 +109,11 @@ export class Sound {
   setVolumes(volumes) {
     this.volumes = { ...this.volumes, ...volumes };
     if (!this.layers) return;
-    this.#mix(0.05);
+    const { master, engine, effects, music } = this.volumes, now = this.context.currentTime;
+    this.engine.gain.setTargetAtTime(master * engine, now, 0.05);
+    this.effects.gain.setTargetAtTime(master * effects, now, 0.05);
+    this.music.gain.setTargetAtTime(master * 0.5 * music, now, 0.05);
     this.#speaker();
-  }
-
-  /** Everything else steps back while somebody speaks. */
-  #mix(seconds) {
-    const { master, engine, effects, voice } = this.volumes, now = this.context.currentTime, lower = this.said && voice > 0 ? LOWER : { engine: 1, effects: 1, music: 1 };
-    this.engine.gain.setTargetAtTime(master * engine * lower.engine, now, seconds);
-    this.effects.gain.setTargetAtTime(master * effects * lower.effects, now, seconds);
-    this.music.gain.setTargetAtTime(master * 0.5 * lower.music, now, seconds);
-    this.speech.gain.setTargetAtTime(master * voice, now, 0.02);
-  }
-
-  // ---- Voices ----------------------------------------------------------------------------------------------------------------------
-
-  /** What has been spoken in one language: an index of all lines, and the folder with one file for each chapter. Nothing takes it back. */
-  setVoices(index, folder) {
-    this.voice('');
-    this.packs.clear();
-    this.voices = index && { ...index, folder, lines: new Map(index.lines.map(l => [l.id, l])) };
-  }
-
-  /** Fetches the file in which these lines are. Returns whether it is still on its way. */
-  expect(ids) {
-    const line = ids.map(id => this.voices?.lines.get(id)).find(Boolean);
-    if (!line) return false;
-    let pack = this.packs.get(line.pack);
-    if (!pack) {
-      this.packs.set(line.pack, pack = { data: null, lost: false });
-      fetch(`${this.voices.folder}/${line.pack}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(data => { pack.data = data; }).catch(() => { pack.lost = true; });
-      if (this.packs.size > PACKS) this.packs.delete(this.packs.keys().next().value);
-    }
-    return !pack.data && !pack.lost;
-  }
-
-  /**
-   * Says a line from `at` seconds on, or is silent without one. All frames of these files are equally long and equally large, so the line is cut
-   * out of the file and only that is unpacked. Returns whether it could.
-   */
-  voice(id, at = 0) {
-    this.said?.source?.stop();
-    const line = this.voices?.lines.get(id), pack = line && this.packs.get(line.pack), before = this.said;
-    this.said = null;
-    if (!line || !pack?.data || !this.layers) {
-      if (before) this.#mix(0.25);
-      return !id;
-    }
-    const c = this.context, mine = this.said = { source: null }, { frame, rate, bytes } = this.voices, from = Math.max(0, line.at - RUN_UP);
-    this.#mix(0.08);
-    this.#unpack(pack.data.slice(from * bytes, (line.at + line.count + 1) * bytes)).then(buffer => {
-      if (!buffer || this.said !== mine) return;
-      mine.source = c.createBufferSource();
-      mine.source.buffer = buffer;
-      mine.source.connect(this.speech);
-      mine.source.start(0, (line.at - from) * frame / rate + at);
-    });
-    return true;
   }
 
   setMenu(inMenu) {

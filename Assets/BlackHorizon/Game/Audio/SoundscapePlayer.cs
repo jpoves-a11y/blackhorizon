@@ -12,18 +12,12 @@ namespace BlackHorizon.Game.Audio
     /// <summary>
     /// Plays what the flight asks for: loops whose volume, pitch and brightness follow the aircraft, one sound for each single moment,
     /// and music in the menus. The mix itself, with distance and Doppler shift, comes from <see cref="FlightSoundscape"/>. While the story is
-    /// told there are also voices, music and the sound of the place, and everything else steps back while somebody speaks.
+    /// told there are also other music and the sound of the place.
     /// </summary>
     internal sealed class SoundscapePlayer
     {
         private const float MusicVolume = 0.5f;
         private const float WhoopInterval = 1.25f;
-        /// <summary>What is left of everything else while somebody speaks, and the seconds it takes to step back and to return.</summary>
-        private const float EngineBehindVoice = 0.5f;
-        private const float EffectsBehindVoice = 0.75f;
-        private const float MusicBehindVoice = 0.5f;
-        private const float StepBack = 0.15f;
-        private const float Return = 0.5f;
         private const float PageLevel = 0.9f;
 
         private readonly SoundSet _sounds;
@@ -33,11 +27,9 @@ namespace BlackHorizon.Game.Audio
         private readonly AudioLowPassFilter[] _filters = new AudioLowPassFilter[FlightSoundscape.LayerCount];
         private readonly AudioSource _moments;
         private readonly AudioSource _music;
-        private readonly AudioSource _voice;
         private readonly LoopChannel _song;
         private readonly LoopChannel _air;
         private float _musicLevel;
-        private float _behind;
         private float _nextWhoop;
 
         /// <param name="parent">The object with the audio listener.</param>
@@ -63,7 +55,6 @@ namespace BlackHorizon.Game.Audio
             _moments = AddSource("Moments", parent, null);
             _music = AddSource("Music", parent, sounds.theme);
             _music.Play();
-            _voice = AddSource("Voice", parent, null);
             _song = new LoopChannel(AddSource("Song", parent, null), AddSource("Song", parent, null), 1, 1.8f);
             _air = new LoopChannel(AddSource("Place", parent, null), AddSource("Place", parent, null), 0.7f, 0.9f);
             parent.gameObject.AddComponent<MasterLimiter>();
@@ -79,10 +70,8 @@ namespace BlackHorizon.Game.Audio
         /// <param name="inScene">A page of the story lies over the picture, so nothing is heard of the aircraft.</param>
         public void Update(FlightSession session, bool inMenu, bool inScene, float dt)
         {
-            bool speaks = _voice.isPlaying && _settings.voiceVolume > 0;
-            _behind = Mathf.MoveTowards(_behind, speaks ? 1 : 0, dt / (speaks ? StepBack : Return));
-            float master = (float)_settings.masterVolume, effects = master * (float)_settings.effectsVolume * Mathf.Lerp(1, EffectsBehindVoice, _behind);
-            float engine = session.Paused || inScene ? 0 : master * (float)_settings.engineVolume * Mathf.Lerp(1, EngineBehindVoice, _behind);
+            float master = (float)_settings.masterVolume, effects = master * (float)_settings.effectsVolume, music = MusicVolume * master * (float)_settings.musicVolume;
+            float engine = session.Paused || inScene ? 0 : master * (float)_settings.engineVolume;
             LayerState[] layers = session.Sound.Layers;
             for (int i = 0; i < _loops.Length; i++)
             {
@@ -92,11 +81,10 @@ namespace BlackHorizon.Game.Audio
             }
 
             _moments.volume = effects;
-            _voice.volume = master * (float)_settings.voiceVolume;
-            _song.Update(dt, MusicVolume * master * Mathf.Lerp(1, MusicBehindVoice, _behind));
+            _song.Update(dt, music);
             _air.Update(dt, effects);
             _musicLevel = Mathf.MoveTowards(_musicLevel, inMenu ? 1 : 0, dt * (inMenu ? 0.6f : 1.2f));
-            _music.volume = _musicLevel * MusicVolume * master;
+            _music.volume = _musicLevel * music;
             if (_musicLevel > 0 != _music.isPlaying)
             {
                 if (_music.isPlaying)
@@ -115,19 +103,6 @@ namespace BlackHorizon.Game.Audio
                 Play(_sounds.pullUp, 0.9f);
             }
         }
-
-        /// <summary>Says a line that begins <paramref name="from"/> seconds into a sound and takes so many <paramref name="seconds"/>.</summary>
-        public void Say(AudioClip clip, double from, double seconds)
-        {
-            _voice.Stop();
-            _voice.clip = clip;
-            _voice.timeSamples = (int)(from * clip.frequency);
-            _voice.Play();
-            _voice.SetScheduledEndTime(AudioSettings.dspTime + seconds);
-        }
-
-        /// <summary>Nobody goes on speaking.</summary>
-        public void Hush() => _voice.Stop();
 
         /// <summary>The sound of a page of the story: title, card, meet, proof, remember or dark.</summary>
         public void Page(string name) => Play(OfStory("Page", name), PageLevel);

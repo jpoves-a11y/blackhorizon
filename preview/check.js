@@ -194,7 +194,6 @@ class Phone {
       const { names, texts } = JSON.parse(await get('data/story.json')), chapter = label.split('/')[0];
       if (story.on) story.leave();
       bridge.LoadStory(names, texts, JSON.stringify({ version: 1, begun: true, chapter, label, names: [], values: [], beginnings: [], endings: [] }));
-      bridge.LoadVoices(await get(`${story.folder}/Voices.json`));
       story.goOn();
     }, label);
     await this.until(() => window.preview.story.on, 'page of the story');
@@ -492,17 +491,16 @@ const CHECKS = {
     await phone.page.locator('#go-story').tap();
     await phone.page.locator('#bookbody .lead').tap();
     // First it says where one is. Then somebody speaks.
-    await phone.until(() => window.preview.screen === 'flight' && document.querySelector('#radio.show b'), 'voice on the radio', 15000);
+    await phone.until(() => window.preview.screen === 'flight' && document.querySelector('#radio.show b'), 'somebody on the radio', 15000);
     const there = await phone.page.evaluate(() => ['#wish b', '#radio b', '#radio p'].map(name => document.querySelector(name)?.textContent));
     expect(`goal, name and words: ${JSON.stringify(there)}`, there.every(Boolean));
     expect('nobody is to be seen', await phone.page.locator('#radio canvas').count() === 1);
   },
 
-  async 'whoever speaks has a face and a voice, and a tap ends the line before the next one turns the page'(phone) {
+  async 'whoever speaks has a face, and a tap ends the line before the next one turns the page'(phone) {
     await phone.tell('lamps/hands');
     await phone.turn('talk');
     expect('nobody stands there', await phone.page.locator('#people canvas').count() > 0);
-    await phone.until(() => window.preview.sound.said?.source, 'voice');
     const first = await phone.told();
     expect('everything was written at once', !first.written);
     await phone.page.locator('#page').tap();
@@ -531,7 +529,7 @@ const CHECKS = {
     const written = () => phone.page.evaluate(() => window.preview.game.state[window.preview.AT.story + 8]);
     const before = await phone.told(), letters = await written();
     await wait(700);
-    expect('somebody goes on speaking behind the menu', await written() === letters);
+    expect('the page goes on behind the menu', await written() === letters);
     await phone.press('Continuar');
     await phone.until(() => window.preview.screen === 'scene', 'way back');
     expect('it is another page', (await phone.told()).text === before.text);

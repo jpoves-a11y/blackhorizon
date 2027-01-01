@@ -47,7 +47,6 @@ namespace BlackHorizon.Gameplay
         private string _music = "";
         private string _picture = "";
         private string _air = "";
-        private Voices _voices;
         private object _read;
         private Phrase _news;
         private double _newsAge;
@@ -88,13 +87,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        /// <summary>What has been spoken in the language of the player, or nothing. On the radio a line then takes as long as its voice.</summary>
-        public Voices Voices
-        {
-            set => _mission.Voices = _voices = value;
-        }
-
-        /// <summary>Whoever reads the page to the player.</summary>
+        /// <summary>Writes the page for the player, and knows when it has been read.</summary>
         public Narration Narration { get; } = new Narration();
 
         private string Text(Phrase phrase) => phrase == null ? "" : _teller.Fill(phrase, _texts.Language);
@@ -534,7 +527,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // How long a page stays after its last word, or less than 0 if it waits for the player.
+        // How long a page stays once it has been read, or less than 0 if it waits for the player.
         private double Rest()
         {
             switch (Page)
@@ -551,7 +544,7 @@ namespace BlackHorizon.Gameplay
             }
         }
 
-        // What the page is about. As long as that stays the same, whoever reads it does not begin again.
+        // What the page is about. As long as that stays the same, it is not written anew.
         private object Subject()
         {
             switch (Page)
@@ -669,24 +662,20 @@ namespace BlackHorizon.Gameplay
             switch (Page)
             {
                 case PageKind.Title:
-                    var heard = new List<string> { _teller.Voice(null, _chapter.Title) };
-                    page.lines = Holding(_chapter.SoFar, heard);
-                    page.voices = heard.ToArray();
+                    page.lines = Holding(_chapter.SoFar);
                     break;
                 case PageKind.Card:
-                    Narrate(page, _step.Text);
+                    page.text = Text(_step.Text);
                     break;
                 case PageKind.Talk:
                     Say(page, _step);
                     page.stage = _stage.ToArray();
                     break;
                 case PageKind.Fate:
-                    // About somebody, but nobody says it themselves.
                     Say(page, _step);
-                    page.voices = new[] { _teller.Voice(null, _step.Text) };
                     break;
                 case PageKind.Choice:
-                    Narrate(page, _step.Text);
+                    page.text = Text(_step.Text);
                     page.stage = _stage.ToArray();
                     Offer(page, _step);
                     break;
@@ -696,7 +685,7 @@ namespace BlackHorizon.Gameplay
                 case PageKind.Learn:
                     Proof proof = Play.Proof(_step.Words[0]);
                     page.name = Text(proof.Name);
-                    Narrate(page, proof.Text);
+                    page.text = Text(proof.Text);
                     page.role = string.Format(_texts["story.proofs"], Facts.CountOf("proof."), Play.Proofs.Count);
                     break;
                 case PageKind.Brief:
@@ -714,16 +703,14 @@ namespace BlackHorizon.Gameplay
                     page.skip = MaySkip;
                     break;
                 case PageKind.Report:
-                    var told = new List<string>();
-                    page.lines = Remembered(Told, _chapter, told);
-                    page.voices = told.ToArray();
+                    page.lines = Remembered(Told, _chapter);
                     page.changed = Remembered(Was, _chapter);
                     page.last = true;
                     break;
                 case PageKind.End:
                     Ending ending = Play.Ending(_step.Words[0]);
                     page.name = Text(ending.Name);
-                    Narrate(page, ending.Text);
+                    page.text = Text(ending.Text);
                     page.role = string.Format(_texts["story.endings"], Save.endings.Length, Play.Endings.Count);
                     break;
             }
@@ -732,7 +719,7 @@ namespace BlackHorizon.Gameplay
             if (!Equals(subject, _read))
             {
                 _read = subject;
-                Narration.Begin(page, _voices, Rest());
+                Narration.Begin(page, Rest());
             }
 
             return page;
@@ -774,7 +761,7 @@ namespace BlackHorizon.Gameplay
 
             if (_mission.Choice != null)
             {
-                Narrate(page, _mission.Choice.Text);
+                page.text = Text(_mission.Choice.Text);
                 Offer(page, _mission.Choice);
             }
             else if (_mission.Says != null)
@@ -814,16 +801,9 @@ namespace BlackHorizon.Gameplay
         private void Say(StoryPage page, Step step)
         {
             page.text = Text(step.Text);
-            page.voices = new[] { _teller.Voice(step.Who, step.Text) };
             page.mood = Text(step.Mood);
             page.face = (int)step.Face;
             Name(page, step.Who == null ? null : Play.Who(step.Who));
-        }
-
-        private void Narrate(StoryPage page, Phrase text)
-        {
-            page.text = Text(text);
-            page.voices = new[] { _teller.Voice(null, text) };
         }
 
         private void Name(StoryPage page, Person who)
@@ -844,7 +824,7 @@ namespace BlackHorizon.Gameplay
         {
             Name(page, who);
             page.role = Text(who.Role);
-            Narrate(page, who.Says);
+            page.text = Text(who.Says);
         }
 
         private void Offer(StoryPage page, Step choice)
@@ -880,8 +860,7 @@ namespace BlackHorizon.Gameplay
             return string.Format(_texts["story.chapter"], chapter.Number <= numbers.Length ? numbers[chapter.Number - 1] : chapter.Number.ToString());
         }
 
-        /// <param name="voices">Takes the name of the voice of each.</param>
-        private string[] Holding(List<Remark> remarks, List<string> voices = null)
+        private string[] Holding(List<Remark> remarks)
         {
             var texts = new List<string>();
             foreach (Remark r in remarks)
@@ -889,7 +868,6 @@ namespace BlackHorizon.Gameplay
                 if (r.When == null || r.When.Holds(Facts))
                 {
                     texts.Add(Text(r.Text));
-                    voices?.Add(_teller.Voice(null, r.Text));
                 }
             }
 
@@ -897,7 +875,7 @@ namespace BlackHorizon.Gameplay
         }
 
         // Everything of a chapter that has been written down under this name.
-        private string[] Remembered(string what, Chapter chapter, List<string> voices = null)
+        private string[] Remembered(string what, Chapter chapter)
         {
             var texts = new List<string>();
             for (int i = chapter.Start; i < chapter.End; i++)
@@ -906,7 +884,6 @@ namespace BlackHorizon.Gameplay
                 if ((step.Kind == StepKind.Report || step.Kind == StepKind.Changed) && Facts.Is(what + step.Label))
                 {
                     texts.Add(Text(step.Text));
-                    voices?.Add(_teller.Voice(null, step.Text));
                 }
             }
 

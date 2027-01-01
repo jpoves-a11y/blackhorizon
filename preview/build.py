@@ -3,7 +3,6 @@
     python3 preview/build.py            everything
     python3 preview/build.py web        only the page, scripts and shaders
     python3 preview/build.py art        only textures, models and sounds
-    python3 preview/build.py voices     only what is spoken in the story
     python3 preview/build.py films      only the films of the story
     python3 preview/build.py runtime    only the C# core, compiled to WebAssembly
 
@@ -191,16 +190,6 @@ def story_sounds(folder):
     (folder / "rounds.json").write_text(json.dumps(rounds))
 
 
-def voices():
-    """What has been spoken for the story: one file for each chapter and language, and where every line is in it."""
-    folder = fresh("voices")
-    for language in sorted(f for f in (ART.parent / "Audio/Voices").iterdir() if f.is_dir()):
-        (folder / language.name).mkdir()
-        for f in sorted(language.iterdir()):
-            if f.suffix in (".mp3", ".json"):
-                shutil.copy(f, folder / language.name / f.name)
-
-
 def films():
     folder = fresh("films")
     for f in sorted((ART / "Story/Films").glob("*.mp4")):
@@ -215,7 +204,7 @@ def manifest():
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or ["web", "art", "voices", "films", "runtime"]
+    wanted = sys.argv[1:] or ["web", "art", "films", "runtime"]
     for step in wanted:
-        {"web": web, "art": art, "voices": voices, "films": films, "runtime": runtime}[step]()
+        {"web": web, "art": art, "films": films, "runtime": runtime}[step]()
     manifest()

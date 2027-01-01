@@ -249,7 +249,7 @@ namespace BlackHorizon.Game.UI
             AddSlider("master", 0.05f, () => (float)s.masterVolume, v => s.masterVolume = v, Share);
             AddSlider("engine", 0.05f, () => (float)s.engineVolume, v => s.engineVolume = v, Share);
             AddSlider("effects", 0.05f, () => (float)s.effectsVolume, v => s.effectsVolume = v, Share);
-            AddSlider("voices", 0.05f, () => (float)s.voiceVolume, v => s.voiceVolume = v, Share);
+            AddSlider("music", 0.05f, () => (float)s.musicVolume, v => s.musicVolume = v, Share);
             Add(new ChoiceRow<QualityTier>(_root.Q("qualities"), _texts, () => s.quality, q => Change(() => s.quality = q), false,
                 (QualityTier.Automatic, "@settings.automatic"), (QualityTier.Low, "@settings.low"), (QualityTier.Medium, "@settings.medium"),
                 (QualityTier.High, "@settings.high"), (QualityTier.Ultra, "@settings.ultra")));

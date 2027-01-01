@@ -36,11 +36,10 @@ slate, warm: Number twelve: bring a book.
 - Between the word and the colon there may be a face, how it is said, and a condition, in this order:
   `voss, sad (very quietly | en voz muy baja) [trust.voss > 20]: I know.`
   - **Faces** are `calm` (whoever is calm needs none), `warm`, `hard`, `sad` and `wide`, which is surprise, fright or delight. The portrait has one for
-    each, and the voice was spoken accordingly.
+    each.
   - **How it is said** is shown in small letters, for what cannot be seen on a face. It needs both languages, with `|` between them.
   - **A condition** in square brackets: without it the line is left out.
 - A name in braces is filled in: `{you.call}` is the word that the list `you.call` has for the value of this fact, `{lives}` is the number itself.
-  A line with a name in braces cannot be spoken beforehand, except for the callsign: such a line exists once for each callsign.
 
 ## 2. What the story remembers
 
@@ -252,9 +251,7 @@ Old Tom. `voss^3000,500,200` is 3,000 m ahead of her, 500 m to her right and 200
 
 1. `dotnet test tools/dotnet/Tests` reads everything, walks through the story with random answers in both languages, carries out every order of every
    flight and flies all of them from the first line to the last. Whatever does not fit is reported with file and line.
-2. A line that has been changed has lost its voice: `tools/audio/voices.py speak` and `pack` for this chapter, in both languages. `VoiceTests` names
-   every line that nobody has spoken.
-3. A new `picture` or `watch` needs a film: `tools/art/story/films.py`. Until there is one the page shows the landscape. `FilmTests` names it.
-4. `preview/build.py web voices films` brings all of it into the browser preview.
+2. A new `picture` or `watch` needs a film: `tools/art/story/films.py`. Until there is one the page shows the landscape. `FilmTests` names it.
+3. `preview/build.py web films` brings all of it into the browser preview.
 
 The campaign is saved at every `scene` and after every flight. What has been decided since the last of them is asked again.

@@ -10,7 +10,7 @@ It is not the Unity build. What the two share, and what they don't:
 | The screenplay | `Assets/BlackHorizon/Data/Story/*.txt` | yes |
 | Shading: light, sky, clouds, terrain, sea, aircraft, colour grading | `Assets/BlackHorizon/Shaders/Library/*.hlsl` | yes, the same files |
 | Words in English and Spanish | `Assets/BlackHorizon/Data/Text/texts.json` | yes |
-| Models, textures, sounds, faces, voices, films | `Assets/BlackHorizon/Art/`, `Assets/BlackHorizon/Audio/`, repacked by `pack_models.py` and `build.py` | yes, some of them in other file formats |
+| Models, textures, sounds, faces, films | `Assets/BlackHorizon/Art/`, `Assets/BlackHorizon/Audio/`, repacked by `pack_models.py` and `build.py` | yes, some of them in other file formats |
 | Drawing order, buffers, reflections, shadows, bloom | `web/renderer.js` (WebGL2) | no, the iPhone game uses Unity's URP |
 | Menus and the pages of the story | `web/index.html`, `web/main.js`, `web/story.js`, `web/style.css` | no, the iPhone game uses UI Toolkit |
 
@@ -23,13 +23,13 @@ python3 preview/build.py                       # everything, into preview/dist
 python3 -m http.server 8000 -d preview/dist    # then open http://localhost:8000
 ```
 
-`build.py web`, `art`, `voices`, `films` and `runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
+`build.py web`, `art`, `films` and `runtime` rebuild one part each. The page part takes no time; the runtime compiles C# ahead of time and takes a minute or more. A web server is needed because browsers do not load WebAssembly from a file path.
 
 `node preview/check.js` then plays it on three sizes of phone in a browser without a window, with real touches on the buttons the game draws: pause,
 the joystick pointed up to the right and let go, cannon with one thumb while the other steers, a bomb by a tap, one aimed through the view of the ground
 and one cancelled, its mark pushed against the fence, flares, a missile when its button turns green, a fighter, the whole guided flight from the menu to
 the card of the landing, the settings of steering, display and level, the sound on something that calls itself an iPhone, and the story: its
-book, its first flight, faces, voices and films, room for every answer and for everything that is said in flight, a flight that is lost and begins again,
+book, its first flight, faces and films, room for every answer and for everything that is said in flight, a flight that is lost and begins again,
 and going on another day. It takes about a minute and needs Playwright with its Chromium.
 
 ## Files
@@ -49,7 +49,6 @@ Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and
 ## Limits
 
 - Measured only with software rendering in Chromium. Speed on real phones and graphics cards is not measured yet; the picture quality adapts itself to the frame rate.
-- The sounds and the music are synthesised placeholders and the voices are synthetic. They were checked by their spectra, and the voices by a program that
-  writes down what it hears, not by ear.
-- Everything together is more than 100 MB, half of it voices. Voices, faces and films are fetched one by one when the story needs them, so the game begins long before.
+- The sounds and the music are synthesised placeholders. They were checked by their spectra, not by ear.
+- Everything together is about 70 MB. Faces, films and the music of the story are fetched one by one when it needs them, so the game begins long before.
 - An iPhone that is switched to silent mutes the sound of web pages, except in headphones. `web/sound.js` asks to be treated like music, which is not muted. That has not been heard on a real iPhone yet.
