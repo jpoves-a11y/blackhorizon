@@ -344,8 +344,9 @@ boom vesper+0,0,-40 5
 burn vesper+0,0,-40 2.4 600
 music sad
 wait 3
-sokolov, sad: The lower deck.
-= La cubierta de abajo.
+voss, hard: Kessler, answer me.
+= Kessler, conteste.
+wait 2
 look back
 set kessler.gone = 1
 changed: Kessler held the door until everybody was outside. She did not come out herself.
@@ -513,8 +514,8 @@ _: She gives him back his match.
 set mercer.found = 1
 end
 if brandt.gone
-haddad, wide: Where is Tomas?
-= ¿Dónde está Tomas?
+haddad, wide: Where is Brandt?
+= ¿Dónde está Brandt?
 _: Nils takes off his father's cap.
 = Nils se quita la gorra de su padre.
 _: Haddad gets out his wallet, counts out forty crowns, and puts them into the cap.

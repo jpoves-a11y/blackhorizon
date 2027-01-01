@@ -241,7 +241,7 @@ set worst.sokolov = 1
 sokolov, warm: I was about to suggest it.
 = Iba a proponerlo yo.
 > "Voss."
-==
+= «Voss.»
 ~ She won't say how it was. One has to look at her aircraft.
 = No dirá cómo le ha ido. Hay que mirarle el avión.
 set worst.voss = 1

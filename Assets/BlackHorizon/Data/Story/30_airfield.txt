@@ -187,8 +187,8 @@ ruth, warm: Now he can do it.
 music dark
 if voice.followed
 picture photos
-mercer, hard: I know that scratch. I made it, on the day of the goats.
-= Ese arañazo se lo hice yo. El día de las cabras.
+mercer, hard: I hit that one on the day of the goats. It was painted like Varkos then. And now like one of ours.
+= A ese le di yo el día de las cabras. Entonces iba pintado como los de Varkos. Y ahora, como los nuestros.
 picture brush
 voss, hard: They need nothing but paint. Then each side believes that it was the other one.
 = Les basta con un poco de pintura. Y cada bando cree que ha sido el otro.

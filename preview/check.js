@@ -123,7 +123,7 @@ class Phone {
    */
   fly({ kinds = [], above = 0, place = null, loose = false, button = -1, step = 99, near = 0, slow = -1 }) {
     return this.page.evaluate(([kinds, above, place, loose, bit, step, near, slow]) => {
-      const { game, AT } = window.preview, s = game.state, NUMBERS = 8;
+      const { game, AT } = window.preview, NUMBERS = 8;
       const nearest = (east, north) => {
         let first = 0, best = null, least = Infinity;
         [...game.fightCounts].forEach((count, kind) => {
@@ -136,6 +136,7 @@ class Phone {
         return best;
       };
       for (let frame = 0; frame < 9000; frame++) {
+        const s = game.state;
         const [east, up, north] = [0, 1, 2].map(i => s[AT.eye + i] + s[AT.body + i] + (i === 0 ? s[AT.originEast] : i === 2 ? s[AT.originNorth] : 0));
         const [fx, fy, fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), model = nearest(east, north);
         const goal = place ?? (model ? [model[0], model[1] + above, model[2]] : [east + 1000 * fx, up, north + 1000 * fz]);
@@ -159,13 +160,13 @@ class Phone {
   /** With the button of the bomb held: pushes its mark towards the nearest model of a kind until it sticks to a target. Faster than the clock. */
   aim(kind) {
     return this.page.evaluate(kind => {
-      const { game, AT } = window.preview, s = game.state, first = [...game.fightCounts].slice(0, kind).reduce((a, b) => a + b, 0);
+      const { game, AT } = window.preview, first = [...game.fightCounts].slice(0, kind).reduce((a, b) => a + b, 0);
       for (let frame = 0; frame < 1200; frame++) {
         const [east, , north, on] = game.bridge.Mark();
         if (on >= 0) return true;
         const all = Array.from({ length: game.fightCounts[kind] }, (_, i) => game.fightModels.subarray((first + i) * 8, (first + i) * 8 + 3));
         const [de, dn] = all.map(m => [m[0] - east, m[2] - north]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
-        const [fx, , fz] = s.subarray(AT.bodyForward, AT.bodyForward + 3), flat = Math.hypot(fx, fz), hard = 1 / Math.max(200, Math.hypot(de, dn));
+        const [fx, , fz] = game.state.subarray(AT.bodyForward, AT.bodyForward + 3), flat = Math.hypot(fx, fz), hard = 1 / Math.max(200, Math.hypot(de, dn));
         const ahead = (de * fx + dn * fz) / flat * hard, right = (de * fz - dn * fx) / flat * hard;
         game.bridge.Frame(1 / 60, 0, 0, 0, -ahead, right, 0, 0, false, false, false);
       }
@@ -501,7 +502,7 @@ const CHECKS = {
   },
 
   async 'whoever speaks has a face, and a tap ends the line before the next one turns the page'(phone) {
-    await phone.tell('lamps/hands');
+    await phone.tell('soup/map');
     await phone.turn('talk');
     expect('nobody stands there', await phone.page.locator('#people canvas').count() > 0);
     const first = await phone.told();

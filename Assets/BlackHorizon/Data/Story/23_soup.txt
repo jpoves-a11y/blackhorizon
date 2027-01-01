@@ -153,8 +153,8 @@ voss, hard: In public they blame each other. And this machine belongs to both of
 = En público se echan la culpa. Y esta máquina es de los dos.
 set know.plate = 1
 music sad
-voss, sad: You asked me who the other one was. His name was Jonah Reed. He was the best of us.
-= Me preguntaste quién era el otro. Se llamaba Jonah Reed. Era el mejor de todos.
+voss, sad: The other one who knew that trick was called Jonah Reed. He was the best of us.
+= El otro que conocía ese truco se llamaba Jonah Reed. Era el mejor de todos.
 voss, sad: And I left him in the sea.
 = Y yo lo dejé en el mar.
 choice
