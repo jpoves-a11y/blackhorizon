@@ -74,8 +74,8 @@ namespace BlackHorizon.Hud
 
         private static double Away(double bearing, double heading) => SimMath.WrapPi((bearing - heading) * SimMath.Deg2Rad) * SimMath.Rad2Deg;
 
-        // The way home, wherever one flies.
-        private static void House(VectorCanvas canvas, double x, double y, double s, uint color)
+        /// <summary>The sign of the base, on the compass and on the map.</summary>
+        internal static void House(VectorCanvas canvas, double x, double y, double s, uint color)
         {
             canvas.Color = color;
             canvas.FillRect(x - 3.4 * s, y - 4 * s, 6.8 * s, 5 * s);

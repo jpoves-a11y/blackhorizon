@@ -17,6 +17,9 @@ namespace BlackHorizon.Hud
         public bool matters;
         /// <summary>The way to it already has a sign with its name.</summary>
         public bool marked;
+        /// <summary>Where it points, clockwise from north, radians. A ship has no nose that matters.</summary>
+        public double heading;
+        public bool ship;
     }
 
     /// <summary>

@@ -44,22 +44,8 @@ namespace BlackHorizon.World
         /// <summary>Terrain height above sea level in metres. Negative under water.</summary>
         public double Height(double north, double east)
         {
-            double n = north * 0.001, e = east * 0.001;
-
-            // Bend the coordinates a little so that no hand-placed shape stays recognisable.
-            double bendE = 0.42 * Noise.Fractal(e * 0.42 + 7.1, n * 0.42 - 3.3, Seed + 1, 3);
-            double bendN = 0.42 * Noise.Fractal(e * 0.42 - 5.7, n * 0.42 + 9.2, Seed + 2, 3);
-            double nearField = FieldDistance(north, east);
-            double bend = SimMath.SmoothStep(300, 2500, nearField);
-            double we = e + bendE * bend, wn = n + bendN * bend;
-
-            double shore = MainlandShore(we, wn);
-            double fjord = FjordShore(we, wn);
-            double inland = Math.Min(shore, fjord);
-            // Coves and headlands, down to about 60 m.
-            inland += bend * (0.34 * Noise.Fractal(0.8 * e + 0.6 * n, 0.8 * n - 0.6 * e, Seed + 3, 3)
-                + 0.045 * Noise.Fractal(e * 4.3, n * 4.3, Seed + 4, 2));
-
+            double n = north * 0.001, e = east * 0.001, nearField = FieldDistance(north, east);
+            double inland = Inland(e, n, nearField, out double we, out double wn, out double shore, out double fjord);
             double land = double.MinValue;
             if (inland > 0)
             {
@@ -80,6 +66,41 @@ namespace BlackHorizon.World
             }
 
             return height;
+        }
+
+        /// <summary>
+        /// How far inland a place lies, metres, or below zero how far out at sea. Right only near a shore, but much cheaper than
+        /// <see cref="Height"/>: enough for a map.
+        /// </summary>
+        public double Shore(double north, double east)
+        {
+            double n = north * 0.001, e = east * 0.001, island = -10;
+            double inland = Inland(e, n, FieldDistance(north, east), out _, out _, out _, out _);
+            if (e < 0)
+            {
+                IslandHeight(e, n, out island);
+            }
+
+            return 1000 * Math.Max(inland, island);
+        }
+
+        // Kilometres from the shore of the mainland, and everything that leads there: the bent coordinates, and the two shores by themselves.
+        private static double Inland(double e, double n, double nearField, out double we, out double wn, out double shore, out double fjord)
+        {
+            // Bend the coordinates a little so that no hand-placed shape stays recognisable.
+            double bendE = 0.42 * Noise.Fractal(e * 0.42 + 7.1, n * 0.42 - 3.3, Seed + 1, 3);
+            double bendN = 0.42 * Noise.Fractal(e * 0.42 - 5.7, n * 0.42 + 9.2, Seed + 2, 3);
+            double bend = SimMath.SmoothStep(300, 2500, nearField);
+            we = e + bendE * bend;
+            wn = n + bendN * bend;
+
+            shore = MainlandShore(we, wn);
+            fjord = FjordShore(we, wn);
+            double inland = Math.Min(shore, fjord);
+            // Coves and headlands, down to about 60 m.
+            inland += bend * (0.34 * Noise.Fractal(0.8 * e + 0.6 * n, 0.8 * n - 0.6 * e, Seed + 3, 3)
+                + 0.045 * Noise.Fractal(e * 4.3, n * 4.3, Seed + 4, 2));
+            return inland;
         }
 
         /// <summary>Distance in metres outside the flat plate of the airfield, 0 on it.</summary>

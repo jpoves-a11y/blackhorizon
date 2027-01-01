@@ -387,6 +387,9 @@ keys, controller ─────────┘        ▲
 - **The flight display has two forms.** The easy one is the default: speed, height and direction in a row, in km/h and metres, and beyond that
   only what matters at the moment. The full one shows every instrument in knots and feet. `Figures` writes speeds and heights in the menus and
   on the cards in the same units as the display.
+- **The map draws the real coast.** `MiniMap` asks the terrain how far the shore is (`CalderCoast.Shore`, much cheaper than a height) at places 500 m
+  apart and cuts the land along the line where that is zero. Every place keeps its seat in a table while the map moves over it, so that a frame looks
+  up one row of new places at most.
 - **Nothing lies under a thumb.** `FreeSpace` knows what the buttons leave free on this screen, wherever the player moved them, and every reading and
   every mark asks it for a place.
 - **Transparency** is a setting. Warnings, what the player holds and what should be pressed now stay solid.

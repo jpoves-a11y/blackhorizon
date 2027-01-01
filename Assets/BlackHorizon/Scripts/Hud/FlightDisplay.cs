@@ -652,16 +652,16 @@ namespace BlackHorizon.Hud
             canvas.Color = _color;
         }
 
-        // The state of the aircraft in the corner of the screen, under what the fight writes there. Nothing while all is well.
+        // The state of the aircraft: what it has lost beside the map, and the fuel under what the fight writes there. Nothing while all is well.
         private void DrawCorner(VectorCanvas canvas, in HudFrame f)
         {
-            // Where the readings had to go below the buttons, they run through here as well.
-            double y = Math.Min(f.free.cornerY - 56, f.free.readings < f.free.cornerY - 10 ? f.free.readings - 48 : double.MaxValue);
             if (f.damage != null && f.damage.Any)
             {
-                DamagePicture.Draw(canvas, f.damage, f.free.cornerX + f.free.side * 22, y, _solid, f.time * 2 % 1.0 < 0.65);
-                y -= 50;
+                DamagePicture.Draw(canvas, f.damage, f.free.mapX + f.free.side * (f.free.mapRadius + 27), f.free.mapY - 0.4 * f.free.mapRadius, _solid,
+                    f.time * 2 % 1.0 < 0.65);
             }
+
+            double y = f.free.cornerY - 44;
 
             FlightTelemetry t = f.telemetry;
             if (!f.full && f.showFuel && t.fuelFraction < LittleFuel)

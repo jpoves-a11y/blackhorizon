@@ -162,7 +162,7 @@
   { "key": "guide.steer.arcade", "en": "Push the joystick to the side to turn", "es": "Lleva el joystick a un lado para virar" },
   { "key": "guide.steer.tilt", "en": "Tilt left and right to turn", "es": "Inclina a izquierda y derecha para virar" },
   { "key": "guide.steer.stick", "en": "Bank with the joystick, then pull", "es": "Ladea el avión con el joystick y luego tira" },
-  { "key": "guide.lighthouse", "en": "Fly past the lighthouse", "es": "Pasa junto al faro" },
+  { "key": "guide.lighthouse", "en": "Fly past the lighthouse: the blue diamond on the map", "es": "Pasa junto al faro: el rombo azul del mapa" },
   { "key": "guide.cannon", "en": "Aim the circle at the fighter ahead and hold CANNON", "es": "Lleva el círculo al caza de delante y mantén CAÑÓN" },
   { "key": "guide.missile", "en": "Keep the next one in the circle. When the ring is full, tap MISSILE", "es": "Mantén el siguiente en el círculo. Con el anillo lleno, toca MISIL" },
   { "key": "guide.flares", "en": "A missile is coming: tap FLARES", "es": "Viene un misil: toca BENGALAS" },

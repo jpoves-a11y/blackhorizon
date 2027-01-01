@@ -181,11 +181,17 @@ The flight display is drawn as thin lines that let the picture through. How much
 
 | Form | Shows |
 | --- | --- |
-| **Simple** (default) | Speed, direction and height above what lies below in a row at the top, in km/h and metres, with the way home. Beyond that one thing at a time, and only while it matters: the target, a warning, the word that says what to do now |
+| **Simple** (default) | Speed, direction and height above what lies below in a row at the top, in km/h and metres, with the way home. A small map in the corner. Beyond that one thing at a time, and only while it matters: the target, a warning, the word that says what to do now |
 | **Full** | A pilot's display in knots and feet: pitch ladder, flight path marker, scales for speed and altitude, heading, load factor, angle of attack, Mach, radar altitude, gear and brakes, warnings. In the cockpit it lies on the glass, far away and cut off at its edge |
 
 Rules for both: amber is a target, green says "now", red is danger. Readings and marks keep out from under the buttons, also where the player has
 moved them. Warnings and what should be pressed now are never transparent.
+
+**The map** is round and stands in the upper corner that has no buttons: on the left, and for left-handers on the right. It shows ten kilometres all
+around, and the aircraft in its middle always flies up, so that what is on the right of the map is on the right of the player. Green is land. Blue
+are friends, the goal and the base, a red arrow is a fighter that flies against the player, an amber square a target on the ground or at sea, a warm
+dot a lighthouse that burns and a ring one that does not. What matters and is farther away waits on the rim, in its direction. In the story the map
+believes whatever the other displays believe: aircraft that do not exist are on it as well.
 
 ## 7. Combat
 

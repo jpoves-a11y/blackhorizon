@@ -189,7 +189,7 @@ namespace BlackHorizon.Controls
             Place(_rudder, layout.CentreX, b + 50 * s, 180 * s, 44 * s);
             Place(Find(WidgetId.Pause), r - 24 * s, t - 30 * s, 46 * s, 46 * s);
             Place(Find(WidgetId.Camera), r - 82 * s, t - 30 * s, 46 * s, 46 * s);
-            Place(_recentre, l + 24 * s, t - 30 * s, 46 * s, 46 * s);
+            Place(_recentre, r - 140 * s, t - 30 * s, 46 * s, 46 * s);
 
             // The weapons lie around the largest of them, left of brake and gear and above what the advanced scheme has down there.
             double w = b + (_settings.scheme == ControlScheme.Advanced ? 66 * s : 0);

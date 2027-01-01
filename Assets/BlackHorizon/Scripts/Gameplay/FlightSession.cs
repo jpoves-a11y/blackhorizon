@@ -180,6 +180,8 @@ namespace BlackHorizon.Gameplay
         private readonly FlightDisplay _display = new FlightDisplay();
         private readonly CombatDisplay _combatDisplay = new CombatDisplay();
         private readonly CastDisplay _castDisplay = new CastDisplay();
+        private readonly MiniMap _map;
+        private readonly MapLight[] _lights = new MapLight[AirfieldLayout.Lighthouses.GetLength(0)];
         private readonly TouchControlsView _controlsView = new TouchControlsView();
         private readonly MfdPages _pages = new MfdPages();
         private readonly StandardAtmosphere _atmosphere = new StandardAtmosphere();
@@ -312,6 +314,7 @@ namespace BlackHorizon.Gameplay
         {
             Terrain = terrain ?? new CalderCoast();
             Ground = new WorldGround(Terrain);
+            _map = new MiniMap(Terrain.Shore);
             Log = log;
             Weather = Weather.For(WeatherKind.Clear);
             Aircraft = new AircraftSimulation(aircraft, Ground, new WindField(Weather.Wind, 20340611));
@@ -1297,16 +1300,18 @@ namespace BlackHorizon.Gameplay
             };
             if (!story || !Story.Blind)
             {
+                int cast = story ? Story.LookAround() : 0;
                 _display.Draw(canvas, frame);
-                if (story)
-                {
-                    _castDisplay.Draw(canvas, frame, Story.Signs, Story.LookAround());
-                }
-
+                _castDisplay.Draw(canvas, frame, Story.Signs, cast);
                 if (Combat != null)
                 {
                     _combatDisplay.Draw(canvas, frame, Combat.Frame(Fighting, Guide.Teaching || Controls.GearDown, Guide.Teaching));
                 }
+
+                _map.Draw(canvas, frame, new MapFrame
+                {
+                    battle = Combat != null && Fighting ? Combat.Battle : null, cast = Story.Signs, castCount = cast, lights = Lighthouses(),
+                });
             }
 
             var throttle = new ThrottleReading
@@ -1315,6 +1320,19 @@ namespace BlackHorizon.Gameplay
                 easy = easy,
             };
             _controlsView.Draw(canvas, Controls.Touch, throttle, story ? Story.Pointed : Guide.Control, _time, _hudOpacity, clarity, Aiming);
+        }
+
+        private MapLight[] Lighthouses()
+        {
+            for (int i = 0; i < _lights.Length; i++)
+            {
+                _lights[i] = new MapLight
+                {
+                    east = AirfieldLayout.Lighthouses[i, 0], north = AirfieldLayout.Lighthouses[i, 1], burns = LampGroups.Burns(LampGroup.Tom + i),
+                };
+            }
+
+            return _lights;
         }
 
         public enum CockpitScreen

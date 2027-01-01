@@ -393,7 +393,7 @@ namespace BlackHorizon.Gameplay
                     Signs[n++] = new CastSign
                     {
                         position = m.position + new Vec3d(0, 0, m.Heavy ? -6 : -2), name = named ? Text(m.who.Call ?? m.who.Name) : null, foe = m.ghost,
-                        health = m.guarded ? m.health : -1, matters = m.guarded, marked = marked == m.id,
+                        health = m.guarded ? m.health : -1, matters = m.guarded, marked = marked == m.id, heading = m.heading, ship = m.Swims,
                     };
                 }
             }
@@ -404,7 +404,10 @@ namespace BlackHorizon.Gameplay
                 Person who = f.Flies && f.name != null ? _teller.Play.Who(f.name) : null;
                 if (who != null)
                 {
-                    Signs[n++] = new CastSign { position = f.position, name = Text(who.Call ?? who.Name), foe = true, health = -1, marked = marked == f.name };
+                    Signs[n++] = new CastSign
+                    {
+                        position = f.position, name = Text(who.Call ?? who.Name), foe = true, health = -1, marked = marked == f.name, heading = f.heading,
+                    };
                 }
             }
 

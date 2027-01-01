@@ -289,6 +289,23 @@ namespace BlackHorizon.Hud
             _indices[IndexCount++] = start + 2;
         }
 
+        /// <summary>A convex shape, pairs of x and y.</summary>
+        public void Fill(ReadOnlySpan<double> corners)
+        {
+            int count = corners.Length / 2, start = Reserve(count, 3 * (count - 2));
+            for (int i = 0; i < count; i++)
+            {
+                Put(start + i, corners[2 * i], corners[2 * i + 1], 0, SolidFill);
+            }
+
+            for (int i = 2; i < count; i++)
+            {
+                _indices[IndexCount++] = start;
+                _indices[IndexCount++] = start + i - 1;
+                _indices[IndexCount++] = start + i;
+            }
+        }
+
         public void FillCircle(double cx, double cy, double radius)
         {
             const int Segments = 28;

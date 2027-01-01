@@ -21,7 +21,7 @@ the year 2034. The whole game is designed in [`docs`](docs). Two things can be p
 
 | | |
 | --- | --- |
-| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees and feels, a simple flight display and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages |
+| **Works** | Flight model, four ways to steer, take-off, landing, accidents in which the aircraft breaks where it is hit, cannon, missiles, bombs and flares against targets on the ground and at sea and against enemy fighters that come in waves, on three levels, damage one sees and feels, a simple flight display with a small map, and a full one, cockpit displays, three cameras and a view of the ground for the bomb, day and night, wind, wet runway, a guided first flight that teaches all of it, two languages |
 | | The whole story: its screenplay, twenty-one flights with people beside you to follow, escort and protect, decisions with consequences, four endings, every line spoken in both languages, twenty-one people with faces that talk, blink and change, eighty-nine short films, music, and a book that remembers it all |
 | **Checked by** | 1,530 automated tests, and in the browser preview |
 | **Written, not yet run** | The Unity project itself. Its code compiles against Unity 6.3 and its shaders compile for Metal, but it has not been opened in the Unity Editor or on an iPhone, because neither was available. The first opening may bring up something to fix |
