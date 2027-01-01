@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace BlackHorizon.Story
 {
     /// <summary>
-    /// What the story remembers: named whole numbers. A name that was never set counts as 0, so "slate.gone" is simply false until somebody
+    /// What the story remembers: named whole numbers. A name that was never set counts as 0, so "iris.gone" is simply false until somebody
     /// writes it down. Trust runs from -100 to 100, a plain fact is 0 or 1, and "lives" counts people.
     /// </summary>
     public sealed class Facts

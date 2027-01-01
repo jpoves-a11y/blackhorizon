@@ -143,11 +143,11 @@ def box(opens):
     return put(a, clack(520, .08), .19 if opens else .15, .35 if opens else .8)
 
 
-def plate(on_another=False):
+def plate():
     china = [(1172, .5, .030), (2215, .8, .042), (3404, .6, .034), (4731, .4, .022), (6120, .25, .012)]
     a = blank(.7)
-    put(a, ring([(f, g, h * (1.7 if on_another else 1)) for f, g, h in china], .6), 0, .8)
-    put(a, clack(170, .12), 0, .45 if on_another else 1.0)
+    put(a, ring(china, .6), 0, .8)
+    put(a, clack(170, .12), 0)
     put(a, ring([(f * 1.017, g, h) for f, g, h in china], .4), .062, .30)
     return put(a, ring([(f * .985, g, h) for f, g, h in china], .4), .105, .16)
 
@@ -157,18 +157,6 @@ def switch():
     put(a, clack(640, .06), 0, .9)
     put(a, clack(310, .08), .018, .8)
     return put(a, ring([(3120, .3, .020), (4870, .2, .014)], .2), .05, .35)
-
-
-def unscrew(s=2.3):
-    """Three turns of a dry thread, and then what an empty thermos has to say."""
-    a = blank(s)
-    for k in range(3):
-        t = time(.36)
-        squeak = sum(g * np.sin(TAU * np.cumsum(f * (1 + .10 * k + .16 * t)) / RATE + .8 * noise(.36, (1.0, band(30, 300)))) for f, g in ((870, .4), (1730, .3), (2610, .2)))
-        put(a, (squeak * .35 + noise(.36, (1.0, band(1500, 6500, 9, 9))) * .5) * np.sin(np.pi * t / .36) ** .8, .42 * k, .5)
-    t = time(.6)
-    put(a, np.sin(TAU * np.cumsum(210 + 190 * np.exp(-t * 30)) / RATE) * decay(.6, .055, .002) * 1.1, 1.38)
-    return put(a, noise(.6, (1.0, band(330, 460, 36, 36))) * decay(.6, .11, .01) * .45, 1.40)
 
 
 def sweep(s=1.0):
@@ -181,14 +169,6 @@ def brush(s=4.9):
     t = time(s)
     wet = noise(s, (1.0, band(500, 3400, 9, 9))) * (.25 + np.abs(np.cos(9 * t)) ** 1.6) + .35 * noise(s, (1.0, band(2600, 7000, 9, 9))) * np.abs(np.cos(9 * t)) ** 5
     return wet * np.minimum(1, np.minimum(t, s - t) / .08)
-
-
-def salting(s=2.5):
-    a = blank(s)
-    for k in range(7):
-        put(a, noise(.12, (1.0, band(3800, 9800, 12, 12))) * hump(time(.12), .05, .026), .02 + k / 3, any_(.7, 1.0))
-        put(a, ring([(2350, .3, .012), (3890, .2, .008)], .08), .05 + k / 3, .16)
-    return a
 
 
 def pen(s=2.35):
@@ -360,33 +340,6 @@ def chair_out(s=1.45):
     wood = filtered(grip - grip.mean(), lambda q: np.exp(-((q - 410) / 90) ** 2) + .7 * np.exp(-((q - 930) / 170) ** 2) + .35 * np.exp(-((q - 1850) / 350) ** 2))
     put(a, (wood / wood.std() * .8 + .25 * noise(s, (1.0, band(500, 2600)))) * np.minimum(1, t / .08) * np.clip((s - t) / .25, 0, 1), 0)
     return put(a, clack(130, .2), s - .04, 2.4)
-
-
-def tick(loud=1.0, tries=False):
-    """One step of a small old clockwork; or a clockwork that would like to take one."""
-    a = blank(.16)
-    put(a, ring([(3260, .5, .0035), (5140, .8, .0030), (7420, .4, .0022)], .05), 0, loud)
-    if not tries:
-        put(a, ring([(2890, .6, .0040), (4630, .7, .0034), (6710, .3, .0024)], .05), .030, loud * .8)
-    return a
-
-
-def tries():
-    """Three times it would like to, and does not."""
-    a = blank(3.3)
-    for k in range(3):
-        put(a, tick(.9, True), k)
-        put(a, tick(.4, True), k + .06)
-    return a
-
-
-def ticks(s=7.0):
-    """It goes."""
-    a = blank(s)
-    for k in range(int(s)):
-        put(a, tick(1.0 if k % 2 else .85), k)
-    put(a, clack(1500, .05), 3, .5)                                                            # the long hand takes a whole minute at once
-    return a
 
 
 def bleat(high=1.0, s=.85):
@@ -619,11 +572,11 @@ def concert(s=16.0):
 SHOTS = {
     "PageTitle": (page_title, .80), "PageCard": (page_card, .62), "PageMeet": (page_meet, .62), "PageProof": (page_proof, .40), "PageRemember": (page_remember, .34), "PageDark": (page_dark, .60),
     "Radio": (radio, .20), "Vanished": (vanished, .34), "Photo": (photo, .45), "Signal": (signal, .32),
-    "BoxOpen": (lambda: box(True), .26), "BoxClose": (lambda: box(False), .32), "PlateDown": (plate, .34), "PlateOnPlate": (lambda: plate(True), .40), "Switch": (switch, .42), "Unscrew": (unscrew, .30),
-    "Sweep": (sweep, .22), "Brush": (brush, .16), "Salting": (salting, .22), "Pen": (pen, .16), "Paper": (paper, .24), "Wings": (wings, .34), "Caw": (caw, .30), "Frightened": (frightened, .38), "Fork": (fork, .24),
+    "BoxOpen": (lambda: box(True), .26), "BoxClose": (lambda: box(False), .32), "PlateDown": (plate, .34), "Switch": (switch, .42),
+    "Sweep": (sweep, .22), "Brush": (brush, .16), "Pen": (pen, .16), "Paper": (paper, .24), "Wings": (wings, .34), "Frightened": (frightened, .38), "Fork": (fork, .24),
     "Snore": (snore, .20), "Drop": (drop, .26), "LadleFlies": (ladle_flies, .30), "Splat": (splat, .46), "LadleLands": (ladle_lands, .48), "Knock": (knock, .26), "NailOut": (nail_out, .40),
     "KeyDrop": (key_drop, .30), "KeyClick": (key_click, .30), "Wipe": (wipe, .20), "Strike": (strike, .30), "MatchLit": (match_lit, .44), "Awake": (awake, .46), "LockTurn": (lock_turn, .46), "ChairOut": (chair_out, .40),
-    "Tries": (tries, .13), "Ticks": (ticks, .22), "Prints": (prints, .20), "Goats": (goats, .30), "CarStops": (car_stops, .40), "RollsIn": (rolls_in, .22), "BagDown": (bag_down, .42), "FishMoves": (fish_moves, .36),
+    "Prints": (prints, .20), "Goats": (goats, .30), "CarStops": (car_stops, .40), "RollsIn": (rolls_in, .22), "BagDown": (bag_down, .42), "FishMoves": (fish_moves, .36),
 }
 PLACES = {
     "AirCabin": (lambda: kit.cabin(6.0), .022), "AirCellar": (cellar, .020), "AirKitchen": (kitchen, .020), "AirRain": (rain, .050), "AirHut": (hut, .042), "AirStove": (stove, .026), "AirFire": (fire, .050), "AirSea": (sea, .055), "AirWasher": (washer, .050), "AirTower": (tower, .020),

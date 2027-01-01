@@ -9,7 +9,7 @@ import numpy as np
 import sets
 from acting import Act
 from body import about, rotation
-from films import FILMS, RATE, blaze, ease, film, flames, glow, rain, shade, steam, swing
+from films import FILMS, blaze, ease, film, flames, glow, rain, shade, steam, swing
 from people import rgb
 from portraits import MOODS, REST
 
@@ -290,93 +290,6 @@ def plate(s):
     return at
 
 
-def tape(ours):
-    """A tape of the third of March: a fat slow point and two fast ones. On ours the two come from the far shore, on theirs from here."""
-    def make(s):
-        from PIL import Image, ImageDraw, ImageFilter
-        import ink
-        w, h = s.size
-        k = w / 1280 * 2
-        color = (244, 182, 60) if ours else (120, 216, 236)
-
-        def at(t):
-            img = Image.new("RGB", (w * 2, h * 2), (34, 46, 46))
-            d = ImageDraw.Draw(img)
-            c = np.array((w, h * .98))
-            r = h * .90
-            for q in (.25, .5, .75, 1.0):
-                d.ellipse((c[0] - r * q, c[1] - r * q, c[0] + r * q, c[1] + r * q), outline=(62, 82, 80), width=int(2 * k))
-            for a in np.radians(np.arange(0, 180, 30)):
-                d.line((c[0] - r * np.cos(a), c[1] - r * np.sin(a), c[0] + r * np.cos(a), c[1] + r * np.sin(a)), fill=(50, 68, 66), width=int(1.4 * k))
-            rng = np.random.default_rng(9)
-            for y0, sign in ((-.80, -1), (.82, 1)):                 # the two shores
-                x = np.linspace(-1.7, 1.7, 60)
-                y = y0 + np.cumsum(rng.normal(0, .016, 60)) + .05 * np.sin(x * 3)
-                d.line([tuple(c + np.array((a, b)) * r) for a, b in zip(x, y)], fill=(104, 128, 122), width=int(3 * k), joint="curve")
-            d.line([tuple(c + np.array((x, .02)) * r) for x in np.linspace(-1.7, 1.7, 2)], fill=(80, 100, 96), width=int(1.6 * k))
-            a = 2 * np.pi * t / 3.5
-            sweep = Image.new("L", img.size, 0)
-            e = ImageDraw.Draw(sweep)
-            for i in range(26):
-                e.pieslice((c[0] - r, c[1] - r, c[0] + r, c[1] + r), np.degrees(a) - i * 1.6 - 1.7, np.degrees(a) - i * 1.6, fill=int(74 * (1 - i / 26)))
-            img.paste((120, 170, 160), (0, 0), sweep)
-            d = ImageDraw.Draw(img)
-            end = 5.0
-            u = min(t, end) / end
-            slow = np.array((-.95 + .87 * u, .20 - .16 * u))
-            place = np.array((-.02, .02))                            # where the two are in the same second, on both tapes
-            start = np.array(((.62, -.92), (.74, -.86))) if ours else np.array(((.70, .92), (.82, .86)))
-            goal = np.array((place + (.10, -.050), place + (.17, .005)))
-            v = ease(u, .15, 1.0)
-            for i in range(2):
-                q = start[i] * (1 - v) + goal[i] * v if v > 0 else start[i]
-                for g in range(5, -1, -1):                          # where it was before lies under where it is
-                    b = c + (q - (goal[i] - start[i]) * .028 * g * (1 if t < end else 0)) * r
-                    z = (7.5 - g * .9) * k
-                    if v > .01:
-                        d.ellipse((b[0] - z, b[1] - z, b[0] + z, b[1] + z), fill=tuple(int(x * (1 - g * .15)) for x in color))
-            if t < end or (t < end + .9 and int((t - end) * 9) % 2):
-                b = c + slow * r
-                z = 15 * k * (1 if t < end else 1 + (t - end) * .5)
-                d.ellipse((b[0] - z * 1.25, b[1] - z, b[0] + z * 1.25, b[1] + z), fill=(238, 236, 222))
-            digits(d, (c[0] + r * .98, c[1] + r * .70), f"17:38:{int(5 + min(t, end)):02d}", 30 * k, (196, 206, 196))
-            glass = Image.new("L", img.size, 0)
-            ImageDraw.Draw(glass).rounded_rectangle((c[0] - r * 1.75, c[1] - r * .98, c[0] + r * 1.75, c[1] + r * .98), 90 * k, fill=255)
-            img = Image.composite(img, Image.new("RGB", img.size, (9, 13, 14)), glass)
-            soft = img.filter(ImageFilter.GaussianBlur(7 * k))
-            a = np.asarray(img, np.float32) / 255 + np.asarray(soft, np.float32) / 255 * .55
-            a = a.reshape(h, 2, w, 2, 3).mean(axis=(1, 3))
-            y = np.arange(h)[:, None, None]
-            a = a * (1 - .10 * (np.sin(y * np.pi / 1.5) > 0)) * (1 + .02 * np.sin(2 * np.pi * (y / h - t / 1.75)))
-            return a * (.90 + .20 * (ink.screen((h, w), 5.0)[..., None] > -.1))
-        return at
-    return make
-
-
-SEGMENTS = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
-
-
-def digits(d, at, text, size, color):
-    """Numbers made of seven bars, as old machines show them."""
-    x, y = at
-    w = size * .52
-    for ch in text:
-        if ch == ":":
-            for q in (.3, .7):
-                d.ellipse((x + w * .2, y + size * q - size * .06, x + w * .2 + size * .12, y + size * q + size * .06), fill=color)
-            x += w * .62
-            continue
-        p = {"a": ((0, 0), (1, 0)), "b": ((1, 0), (1, .5)), "c": ((1, .5), (1, 1)), "d": ((0, 1), (1, 1)), "e": ((0, .5), (0, 1)), "f": ((0, 0), (0, .5)), "g": ((0, .5), (1, .5))}
-        for q in SEGMENTS[ch]:
-            (a, b), (c, e) = p[q]
-            d.line((x + a * w, y + b * size, x + c * w, y + e * size), fill=color, width=max(int(size * .11), 1))
-        x += w * 1.42
-
-
-film(9.5, loop=6, name="radar")(tape(True))
-film(9.5, loop=6, name="radarours")(tape(False))
-
-
 def washday(hour, runs=False):
     """The briefing room is also the laundry. When the washing machine `runs`, the water goes round in it."""
     def make(s):
@@ -509,34 +422,6 @@ def slosh(t, period):
     return lay
 
 
-@film(4)
-def jam(s):
-    """The jar, laid out like a body. Slate points at Mercer, Mercer points at Slate."""
-    ruth, iris, mercer = (s.who(n) for n in ("ruth", "iris", "mercer"))
-    sets.kitchen("noon", photos=photos(), chairs=(), lamp=False, far=1.09)
-    y0 = -.46
-    sets.put("cloth", sets.box((.42, .20, .004), (0, y0, .754), rotation(z=2)), "#f1ede0", "cloth", False)
-    sets.jar((0, y0 + .01, .756), rotation(z=6), full=.0, lid=False)
-    sets.put("jam", sets.lathe([(0, .005), (.0355, .005), (.0370, .010), (.0370, .013), (.028, .011), (0, .009)], (0, y0 + .01, .756)), "#7a1f3a", "shiny")
-    smear = np.random.default_rng(4)
-    sets.put("smear", sets.join(*(sets.ball((.0385 * np.sin(a), y0 + .01 - .0385 * np.cos(a), .756 + z), (.0035, .0030, .009), 8, 12) for a, z in zip(smear.uniform(-1.2, 2.2, 7), smear.uniform(.014, .050, 7)))), "#7a1f3a", "shiny")
-    sets.put("lid", sets.lathe([(.0365, 0), (.0368, .014), (.034, .017), (0, .018)], (-.115, y0 - .01, .757)), "#c8402c", "shiny")
-    sets.spoon((.115, y0 - .060, .763), 180 - 2)
-    s.camera((.02, -2.10, 1.50), (.0, .40, 1.075), 27)
-    daylight(s, 4.4)
-    s.light("key", (-.5, -1.8, 2.0), (0, 0, 1.1), 110, shadow=False)
-    s.look.exposure = 1.25
-
-    def at(t):
-        b = lambda k: swing(t, 4, (.004, 1, k))
-        Act(ruth, mood("ruth", "hard", blink=blink(t, 1.2))).stand((0, 1.27), 0).lean(25 + 200 * b(0)).hand("L", (.27, .985, .860), (.12, -.22, -1), (-.8, .7, 0), "fist", elbow=(1, .6, .1)).hand("R", (-.27, .985, .860), (-.12, -.22, -1), (.8, .7, 0), "fist", elbow=(-1, .6, .1)) \
-            .look((.05, -1.0, .95), eyes=.3).do()
-        q = swing(t, 4, (.010, 2, .2))
-        Act(iris, mood("iris", "hard", blink=blink(t, 2.6))).stand((-1.00, .42), 78).lean(6).hand("R", (-.60, .17, 1.27 + q), (1, .10, .05), (0, .3, -1), "point", elbow=(-.2, -.9, -.6)).look((.95, .30, 1.62), eyes=.2).do()
-        Act(mercer, mood("mercer", "wide", blink=blink(t, .5, 3.3))).stand((1.02, .42), -78).lean(6).hand("L", (.62, .17, 1.31 - q), (-1, .10, .03), (0, .3, -1), "point", elbow=(.2, -.9, -.6)).look((-.95, .30, 1.58), eyes=.2).do()
-    return at
-
-
 @film(5)
 def mercer(s):
     """Late in the evening. Mercer looks at his thumb."""
@@ -655,98 +540,6 @@ def on_the_desk():
     return top
 
 
-@film(5)
-def thermos(s):
-    """A thermos, and behind it a man who guards it."""
-    p = s.who("brandt")
-    sets.kitchen("day", photos=photos(), chairs=(0, 1, 2, 3, 4, 5), lamp=False)
-    end = 1.17                                                                      # he sits at the far end of the table
-    sets.thermos((0, end - .55, .752), rotation(z=20))
-    rng = np.random.default_rng(2)
-    for k in range(5):
-        for i in range(1 + k % 3):
-            sets.put("coin", sets.lathe([(0, 0), (.0125, 0), (.0125, .002), (0, .002)], (.13 + .045 * k + rng.uniform(-.004, .004), end - .72 + .02 * (k % 2), .754 + i * .0022), None, 28), "#c9a24a" if k % 2 else "#b9bec0", "metal")
-    s.camera((-.16, end - 1.62, 1.13), (.03, end + .30, 1.10), 33)
-    daylight(s, 4.6)
-    s.light("key", (-.6, end - 1.6, 1.9), (0, end, 1.1), 26, shadow=False)
-    s.look.exposure = 1.1
-
-    def at(t):
-        b = swing(t, 5, (1.2, 1, 0))
-        a = Act(p, mood("brandt", "warm", blink=blink(t, 1.1, 3.6))).sit((0, end + .30), 0, seat=.50).lean(10 + b)
-        a.hand("L", (.175, end - .20, .803), (-.95, -.30, 0), (0, 0, -1), "rest", elbow=(.9, .5, -.2)).hand("R", (-.165, end - .24, .809), (.95, -.24, 0), (0, 0, -1), "rest", elbow=(-.9, .5, -.2))
-        a.look((-.3 + .25 * ease(np.sin(2 * np.pi * t / 5), -.3, .3), end - 1.7, 1.18), eyes=.5).do()
-    return at
-
-
-@film(4)
-def flask(s):
-    """The same place in the evening, and nobody behind it. He left it here so that it would not break."""
-    sets.kitchen("night", photos=photos(), chairs=(0, 1, 2, 3, 4, 5), lamp=False)
-    end = 1.17
-    sets.thermos((0, end - .55, .752), rotation(z=20))
-    sets.chair((.04, end + .46), 6, "#6f4c33")
-    c, m, rng = np.array((.235, end - .46, .7535)), rotation(z=-13), np.random.default_rng(12)
-    sets.put("list", sets.box((.21, .30, .0008), c, m), "#efe9d8", "plain", False)
-    ink_ = []
-    for k in range(15):                         # the names of ninety people, and one more below them
-        y, long = .128 - k * .0165 - (.012 if k == 14 else 0), rng.uniform(.10, .16) if k < 14 else .085
-        u = np.linspace(0, 1, int(long * 900))
-        ink_.append(sets.tube(np.stack((-.088 + u * long, y + .0021 * np.sin(u * long * 900) * rng.uniform(.7, 1.2) + rng.normal(0, .0006, len(u)), np.full(len(u), .0012)), axis=1) @ m.T + c, .0006, 5, len(u)))
-    sets.put("names", sets.join(*ink_), "#2b3a55", "plain", False)
-    s.camera((-.12, end - 1.62, 1.44), (.09, end + .02, .885), 36)
-    s.light("key", (0, end - .75, 1.86), (0, end - .75, 0), 95, 150, soft=.25)
-    lamp = s.lamps[-1]
-    s.light("key", (0, end - .9, 1.15), power=16, shadow=False)
-    s.light("rim", (1.0, 2.45, 2.3), (0, .6, .7), 60, spot=62, soft=.8)
-    s.light("fill", (-.6, -4.0, 2.2), (0, .5, 1), 26, shadow=False)
-    s.look.exposure = .95
-
-    def at(t):                                  # the lamp sways, as if somebody had just gone out
-        lamp.location.x = swing(t, 4, (.075, 1, 0))
-        lamp.location.y = end - .75 + swing(t, 4, (.02, 1, .2))
-        s.ink.CHANGED["yes"] = True         # only things tell by themselves that they have moved
-    return at
-
-
-@film(9, loop=5)
-def empty(s):
-    """He unscrews the thermos and shows it to you. This is what there is in it."""
-    p = s.who("brandt")
-    y = np.linspace(0, .25, 60)
-    a = np.linspace(0, 2 * np.pi, 97)[:-1]
-    q = np.stack((np.repeat(.028 * np.cos(a)[None], 60, 0), np.repeat(.028 * np.sin(a)[None], 60, 0), np.repeat(y[:, None], 96, 1)), axis=-1)
-    shade = (.35 + .65 * (np.sin(y * 420)[:, None, None] * .12 + .5 + .4 * np.cos(a * 3 + 1)[None, :, None]))
-    sets.put("tube", (q.reshape(-1, 3), sets.grid(q, True)), (rgb("#6f7c80") * shade).reshape(-1, 3), "metal")
-    with sets.Group() as cap:
-        sets.put("cap", sets.join(sets.disc(.036), sets.lathe([(.030, .001), (.033, .003), (.036, .001)])), "#6f7a7e", "metal")
-        sets.put("seal", sets.lathe([(.022, -.002), (.026, -.004), (.029, -.002)]), "#b5392c", "plain")
-        sets.put("mark", sets.box((.020, .003, .001), (0, 0, -.002)), "#3a4246", "plain", False)
-    s.camera((0, 0, .172), (0, .0, 1), 21)
-    sets.put("sky", sets.box((6, 6, .02), (0, 0, 4)), "#8fc3d6", "window", False)
-    s.light("key", (.40, -.52, .20), (0, 0, .6), 7, shadow=False)                   # he looks down: what lights his face comes from below
-    s.light("key", (.10, -.16, .40), (0, .02, .05), 1.6, spot=24)                   # into the flask, and not onto him
-    s.light("rim", (-.6, .5, .30), (0, 0, .6), 8, shadow=False)
-    s.light("fill", (0, 0, .26), (0, .05, .6), 1.2, shadow=False)
-    s.look = type(s.look)(line=1.7 * s.small, exposure=2.6, accent=(1.0, .72, .46), fill_power=.7)
-
-    def at(t):
-        turn, away = ease(t, .1, 1.5), ease(t, 1.4, 2.3)
-        cap.place((-.12 * away, .05 * away, .2505 + .010 * turn + .10 * away), rotation(z=-500 * turn, y=-40 * away))
-        dark = 1 - ease(t, 1.35, 2.0)
-        f = mood("brandt", "calm" if t < 3.4 else "sad", blink=blink(t, 3.2, 6.4))
-        # He bends over it, so that his face is straight above.
-        e = p.mid
-        whole = rotation(z=180) @ rotation(x=86)
-        aim = np.array((.0, -.005, .60 + .010 * np.sin(2 * np.pi * t / 4)))
-        gaze = (swing(t, 4, (3, 1, 0)), -2)
-        Act(p, f, gaze=gaze).do().pose(face=f, root=(whole, aim - whole @ e), gaze=gaze)
-        s.look.exposure = 2.6 * (1 - .93 * dark)
-        s.emit = {10: 1 - .97 * dark}
-        s.dark = .55
-    return at
-
-
 # --- Act two -----------------------------------------------------------------------------------------------------------
 
 @film(4)
@@ -832,78 +625,6 @@ def hut(hour):
 
 film(4, name="hut", stage=True)(hut("storm"))
 film(4, name="hutnight", stage=True)(hut("night"))
-
-
-@film(6, loop=4)
-def salting(s):
-    """She salts her soup a second time."""
-    from cast import LOOKS
-    p = s.who("voss", hair=None, wears=[w for w in LOOKS["voss"]["wears"] if w[0] not in ("patch", "line")])     # cut off by the picture, they would only be spots
-    sets.hut("storm")
-    sets.table((0, -.16), .9, .72, .72, "#8a6340")
-    c = np.array((0, -.10, .722))
-    sets.plate(c, soup="#b9803a")
-    sets.spoon(c + (.185, .02, .005), 176)
-    with sets.Group() as cellar:
-        sets.salt((0, 0, 0), poured=True)
-    s.camera(c + (-.30, -.74, .36), c + (.01, .02, .125), 46)
-    s.light("key", c + (-.55, -.25, .75), c, 11)
-    s.light("rim", c + (.6, .5, .35), c, 9)
-    s.light("fill", c + (0, -.8, .4), c, 4, shadow=False)
-    s.look = type(s.look)(line=1.8 * s.small, exposure=2.1, key_color=(1.0, .86, .62), accent=(1.0, .60, .26), accent_power=.7)
-    grains = np.random.default_rng(4).uniform(0, 1, (46, 4))
-    dish = s.spot([c + (0, 0, .035)])[0]
-
-    def at(t):
-        going = 1 - ease(t, 2.3, 2.6)
-        shake = going * np.sin(2 * np.pi * t * 3) + swing(t, 2, (.10, 1, 0))
-        d = unit3(np.array((.50 + .03 * shake, -.16, -.80)))                  # where the lid looks
-        n = np.array((.20, 1.0, .10))
-        n = unit3(n - d * (n @ d))
-        mouth = c + (.0, -.01, .135) + np.array((.004, 0, .012)) * shake
-        q = mouth - d * .0825
-        cellar.place(q, np.stack((n, np.cross(d, n), d), axis=1))
-        Act(p).stand((.03, .43), 0, floor=-.34).lean(12).take("R", q + d * .024, n, d, gap=.0425, much=.5, elbow=(-1, .5, .25)).do()
-        spot = s.spot([mouth])[0]
-
-        def fall(img):
-            for u, v, w, o in grains:
-                k = (t * 1.5 + u) % 1
-                if k * 1.0 / 1.5 > t or t - k / 1.5 > 2.35:         # only what has left the cellar while it was shaken
-                    continue
-                x, y = spot[0] + (v - .5) * 16 * s.small * (1 + k), spot[1] + (dish[1] + (w - .5) * 20 * s.small - spot[1]) * k * k
-                r = max(1.5 * s.small, 1)
-                img[int(y - r):int(y + r + 1), int(x - r):int(x + r + 1)] = (.97, .97, .93)
-            return img
-        s.after = [steam(t, 2, dish, 60 * s.small, 190 * s.small, much=.26), fall]
-    return at
-
-
-def watch(p, side="L"):
-    """Her watch: it stands at nineteen past six, and the glass is cracked."""
-    b = p.body
-    i, j = b.index[f"lowerarm02.{side}"], b.index[f"wrist.{side}"]
-    d = unit3(b.head[j] - b.head[i])
-    from acting import Hand
-    back = -Hand(p, side).palm
-    back = unit3(back - d * (back @ d))
-    m = np.stack((np.cross(d, back), d, back), axis=1)
-    at = b.head[j] - d * .030
-    hub = at + back * .0275
-    q = lambda shape: sets.shift(shape, hub, m)
-    parts = [("case", sets.join(sets.lathe([(.0165, -.004), (.0185, -.002), (.0185, .003), (.0160, .005)]), sets.ball((.0195, 0, 0), (.003, .0025, .0025), 8, 10)), "#c9ced2", 5), ("face", sets.disc(.0162, (0, 0, .0036)), "#efe9d8", 6)]
-    short, long = np.radians(90 - (6 + 19 / 60) * 30), np.radians(90 - 19 * 6)
-    for a, l, w in ((short, .0085, .0016), (long, .0135, .0011)):
-        parts.append(("hand", sets.shift(sets.box((l, w, .0006), (l / 2, 0, 0)), (0, 0, .0044), rotation(z=np.degrees(a))), "#22262a", 6))
-    parts.append(("marks", sets.join(*(sets.shift(sets.box((.0024, .0008, .0004), (.0138, 0, .0040)), (0, 0, 0), rotation(z=30 * k)) for k in range(12))), "#22262a", 6))
-    parts.append(("crack", sets.join(sets.box((.013, .0005, .0005), (.004, .004, .0052), rotation(z=38)), sets.box((.009, .0005, .0005), (.008, -.001, .0052), rotation(z=-24)), sets.box((.007, .0004, .0005), (.001, .009, .0052), rotation(z=80))), "#8fa3ab", 6))
-    for name, shape, color, index in parts:
-        pts, f = q(shape)
-        p.add(name, pts, f, rgb(color), (name + " mat", index, {}), bones=None, only=None, flat=index == 6)
-    a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
-    r = .0268
-    ring = np.stack([(at + np.outer(np.cos(a) * r * 1.02, back) + np.outer(np.sin(a) * r * 1.12, m[:, 0]) + d * y) for y in np.linspace(-.008, .008, 5)])
-    p.add("strap", ring.reshape(-1, 3), sets.grid(ring, True), rgb("#6b3f28"), ("strap mat", 4, {}))
 
 
 def unit3(v):
@@ -1198,6 +919,16 @@ def snapshot(kind, wide=126, high=88):
         else:
             d.polygon([tuple((e + np.array((a, -b)) * r * 1.3) * k) for a, b in STAR], fill=color)
     d.ellipse([tuple((c + (m @ np.array((22.5, 1))) * zoom + (-1.2 * zoom, -1.2 * zoom)) * k), tuple((c + (m @ np.array((22.5, 1))) * zoom + (1.2 * zoom, 1.2 * zoom)) * k)], fill=(40, 42, 44))
+    # Something large and white stands behind the two, half in the hangar.
+    far = np.array((-2, -41))
+    body = [(-2.2, -17), (0, -20), (2.2, -17), (2.4, 12), (1.2, 20), (-1.2, 20), (-2.4, 12)]
+    wings, tail = [(-23, -5), (23, -5), (23, -.5), (2, 1.5), (-2, 1.5), (-23, -.5)], [(-8, 16), (8, 16), (8, 19), (-8, 19)]
+    for off, color in (((1.6, 2.2), (70, 74, 74)), ((0, 0), (240, 240, 232))):
+        for part in (wings, tail, body):
+            d.polygon(q([(a + off[0], b + off[1]) for a, b in part], far), fill=color)
+    for a in (-13, -7, 7, 13):
+        d.polygon(q([(a - 1, -9), (a + 1, -9), (a + 1, -2), (a - 1, -2)], far), fill=(206, 208, 202))
+    d.polygon(q([(-2.4, 7), (2.4, 7), (2.4, 10), (-2.4, 10)], far), fill=(226, 176, 74))
     a = np.asarray(img.resize((wide, high), Image.LANCZOS), np.float32) / 255
     a = a * .86 + a.mean(axis=2, keepdims=True) * .14
     a = np.clip((a - .5) * 1.15 + .60 + rng.normal(0, .018, (high, wide, 1)), 0, 1)
@@ -1490,176 +1221,111 @@ def letter(s):
     return at
 
 
-def plates(both):
-    """The table is the sea, the glass is the airliner. There is one plate; and where it stands no other one fits."""
-    def make(s):
-        iris, mercer = s.who("iris", hair=None), s.who("mercer", hair=None)
-        s1, c1 = sets.boards(2.25, 1.9, 9, .05, "#9c6b42", (-.575, 0, .725))
-        sets.put("table", s1, c1, "wood", False)
-        sets.put("floor", *sets.tiles((-2, 2.5), (-2, 2.5), .36, ("#c9c3ad", "#5d7a78")), "wall", False)
-        sets.glass((-.26, .02, .752), high=.120, r=.038)
-        spot = np.array((.12, .06, .752))
-        with sets.Group() as one:
-            sets.plate((0, 0, 0), rim="#e9a92c", name="theirs")
-        with sets.Group() as two:
-            sets.plate((0, 0, 0), rim="#4aa6c4", name="ours")
-        s.camera((-.02, -.62, 1.66), (-.02, .115, .752), 36)
-        s.light("key", (-.7, .5, 1.95), (0, 0, .75), 38)
-        s.light("rim", (.9, .7, 1.2), (0, 0, .75), 16)
-        s.light("fill", (0, -1.0, 1.6), (0, 0, .75), 11, shadow=False)
-        s.look = type(s.look)(line=1.8 * s.small, exposure=1.45, key_color=(1.0, .92, .76), accent=(1.0, .80, .52), accent_power=.35)
-
-        def at(t):
-            t = t + 2.0 if both else t
-            # Her plate is put down, and her hand goes.
-            down = ease(t, .1, .9)
-            out, gone = ease(t, 1.0, 1.35), ease(t, 1.2, 1.9)
-            side = unit3(np.array((-.085, .080, 0)))
-            high = .0105 * ease(t, .4, .9) * (1 - ease(t, 1.02, 1.22))
-            a = spot + np.array((-.03, .02, .20)) * (1 - down) + (0, 0, high)
-            x, y = side[:2]                                               # turned round what lies across `side`, by as much as the rim is higher there
-            v = high / .118
-            one.place(a, np.array(((1, 0, -x * v), (0, 1, -y * v), (x * v, y * v, 1))))
-            she = lambda: Act(iris).stand((-.36, .72), -28, floor=-.28).lean(16 + swing(t, 2, (.35, 1, 0)))
-            q = she().dish("L", a + side * .10 * out + (0, 0, high), side, gap=.009 + .020 * round(8 * out) / 8, elbow=(.6, .6, -.3))
-            if gone > 0:                                                  # she takes it back and lays it on the table before her
-                q.mix(she().rest("L", .752, out=.12, ahead=.20), gone)
-                w, e = q.reach["L"]
-                q.reach["L"] = (w + (0, 0, .05 * np.sin(np.pi * gone)), e)
-            q.do()
-            # His plate looks for the same place, and there is one already.
-            if t < 2.0 or not both:
-                b = np.array((.62, .30, .98))
-            else:
-                k = np.array([(2.0, .62, .30, .98), (2.9, .34, .20, .86), (3.6, .30, -.08, .85), (4.3, .20, .02, .85), (4.9, .135, .055, .84), (5.3, .122, .060, .800), (5.6, .124, .060, .7815), (6.0, .123, .060, .800), (6.6, .16, .05, .835), (7.2, .128, .062, .800), (7.5, .124, .060, .7815), (8.0, .123, .060, .800)])
-                j = min(np.searchsorted(k[:, 0], t, "right") - 1, len(k) - 2)
-                v = ease(t, k[j, 0], k[j + 1, 0])
-                b = k[j, 1:] * (1 - v) + k[j + 1, 1:] * v
-            two.place(b, rotation(y=swing(t, 2, (1.5, 1, .1)) * (b[2] > .79), x=swing(t, 2, (1.2, 1, .4)) * (b[2] > .79)))
-            side = unit3(np.array((.100, .062, 0)))
-            Act(mercer).stand((.74, .48), -60, floor=-.30).lean(17).dish("L", b, side, elbow=(.6, -.2, -.5)).do()
-        return at
-    return make
-
-
-film(4, loop=2, name="oneplate")(plates(False))
-film(6, loop=4, name="twoplates")(plates(True))
-
-
 # --- Act four ----------------------------------------------------------------------------------------------------------
 
-def field(straw):
-    """A scarecrow and a crow. The first one is made of straw, and the crow stays. The second one is not."""
-    def make(s):
-        from PIL import Image, ImageDraw
-        import ink
-        w, h = s.size
-        z = 2
-        k = w / 1280 * z
-        rng = np.random.default_rng(12)
-        stalks = np.stack((rng.uniform(0, 1280, 260), rng.uniform(0, 1, 260), rng.uniform(.6, 1.3, 260)), axis=1)
-        feathers = np.stack((rng.uniform(-40, 60, 7), rng.uniform(0, 1, 7), rng.uniform(.7, 1.2, 7), rng.uniform(0, 6, 7)), axis=1)
-        y, x = np.mgrid[0:576:h * 1j, 0:1280:w * 1j].astype(np.float32)
-        g = np.clip(1 - y / 430, 0, 1)[..., None]
-        sky = rgb("#f3a765") * (1 - g) + rgb("#5b6d8f") * g
-        sun = np.hypot(x - 905, y - 352)
-        dots = ink.screen((h, w), 9 * k / z)
-        base = np.clip(sky, 0, 1) ** (1 / 2.2)
-        halo = ink.step(np.exp(-(sun / 260) ** 2) + dots * .22, .45, .06)[..., None]
-        base = base * (1 - halo * .55) + np.array((1.0, .82, .52)) * halo * .55
-        disk = np.clip(76 - sun, 0, 1)[..., None]
-        base = base * (1 - disk) + np.array((1.0, .95, .78)) * disk
-        ground = (y > 436 + 12 * np.sin(x / 190) + 5 * np.sin(x / 61))[..., None]
-        base = np.where(ground, np.array((.17, .115, .10)) + .05 * (1 - (y[..., None] - 430) / 146), base)
-        dark = (28, 20, 22)
+@film(9, loop=7)
+def crow(s):
+    """A scarecrow that is none, and a crow that finds out."""
+    from PIL import Image, ImageDraw
+    import ink
+    w, h = s.size
+    z = 2
+    k = w / 1280 * z
+    rng = np.random.default_rng(12)
+    stalks = np.stack((rng.uniform(0, 1280, 260), rng.uniform(0, 1, 260), rng.uniform(.6, 1.3, 260)), axis=1)
+    feathers = np.stack((rng.uniform(-40, 60, 7), rng.uniform(0, 1, 7), rng.uniform(.7, 1.2, 7), rng.uniform(0, 6, 7)), axis=1)
+    y, x = np.mgrid[0:576:h * 1j, 0:1280:w * 1j].astype(np.float32)
+    g = np.clip(1 - y / 430, 0, 1)[..., None]
+    sky = rgb("#f3a765") * (1 - g) + rgb("#5b6d8f") * g
+    sun = np.hypot(x - 905, y - 352)
+    dots = ink.screen((h, w), 9 * k / z)
+    base = np.clip(sky, 0, 1) ** (1 / 2.2)
+    halo = ink.step(np.exp(-(sun / 260) ** 2) + dots * .22, .45, .06)[..., None]
+    base = base * (1 - halo * .55) + np.array((1.0, .82, .52)) * halo * .55
+    disk = np.clip(76 - sun, 0, 1)[..., None]
+    base = base * (1 - disk) + np.array((1.0, .95, .78)) * disk
+    ground = (y > 436 + 12 * np.sin(x / 190) + 5 * np.sin(x / 61))[..., None]
+    base = np.where(ground, np.array((.17, .115, .10)) + .05 * (1 - (y[..., None] - 430) / 146), base)
+    dark = (28, 20, 22)
 
-        def at(t):
-            img = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)).resize((w * z, h * z), Image.BILINEAR)
-            d = ImageDraw.Draw(img)
-            P = lambda q: [tuple(np.asarray(v, float) * k) for v in q]
-            wind = lambda a: np.sin(2 * np.pi * t / 2 + a)
-            for sx, sy, big in stalks:
-                y0 = 440 + 130 * sy
-                d.line(P([(sx, y0), (sx + 4 * wind(sx / 200), y0 - 22 * big * (.6 + sy))]), fill=(86, 58, 40) if sy > .5 else (62, 43, 36), width=int(3 * k * (.5 + sy * .6)))
-            c = np.array((520.0, 300.0))
-            real = 0.0 if straw else ease(t, 4.35, 4.6) * (1 - ease(t, 6.3, 6.8))          # he turns his head
-            sway = 2.0 * wind(.3)
-            # Legs and coat
-            d.polygon(P([c + (-30, 120), c + (-26, 235), c + (-8, 235), c + (0, 140), c + (8, 235), c + (26, 235), c + (30, 120)]), fill=dark)
-            coat = [c + (-46, -46), c + (-250, -58), c + (-252, -18), c + (-60, 4)] + [c + (-62 + 6 * wind(a / 3) - a * 1.4, 20 + a * 21) for a in range(8)] + [c + (a * 17 - 50 + 5 * wind(a), 178 + 9 * (-1) ** a) for a in range(7)] + [c + (72 + 7 * wind(2 + a / 3) - a * 1.4, 170 - a * 21) for a in range(8)] + [c + (60, 4), c + (252, -18), c + (250, -58), c + (46, -46)]
-            d.polygon(P(coat), fill=dark)
-            for side in (-1, 1):                                             # the hands: gloves full of straw
-                q = c + (side * 262, -38)
-                for a in np.linspace(-.9, .9, 7):
-                    d.line(P([q, q + (side * 34 * np.cos(a), 30 * np.sin(a) + 4 + 2 * wind(a))]), fill=(70, 50, 38), width=int(4 * k))
-                d.ellipse(P([q - (14, 15), q + (14, 15)])[0] + P([q - (14, 15), q + (14, 15)])[1], fill=dark)
-            # Head and hat
-            hd = c + (sway * .4 + 9 * real, -92)
-            box = lambda m, r1, r2: P([m - (r1, r2)])[0] + P([m + (r1, r2)])[0]
-            d.ellipse(box(hd, 36, 42), fill=dark)
-            d.polygon(P([hd + (-86 + 4 * real, -20), hd + (-40, -36), hd + (-30, -92), hd + (22, -98), hd + (38, -36), hd + (88 + 6 * real, -24), hd + (40, -12), hd + (-40, -10)]), fill=dark)
-            for a in range(5):
-                d.line(P([hd + (-24 + a * 12, 36), hd + (-30 + a * 15 + 2 * wind(a), 62)]), fill=(86, 62, 44), width=int(4 * k))
-            if real > 0:
-                for e in (8, 27):
-                    q = hd + (e, -2)
-                    d.ellipse(box(q, 8, 8 * real), fill=(250, 240, 214))
-                    d.ellipse(box(q + (3.5, 0), 3.4, 3.4 * real), fill=dark)
-            # The crow
-            arm = c + (196, -58)
-            fly, caw = None, False
-            since = t - 2.2 if straw else t
-            if since < 3.0:
-                u = ease(since, .3, 3.0)
-                fly = np.array((1360, 70.0)) * (1 - u) + (arm + (0, -26)) * u + (0, -70 * np.sin(np.pi * u))
-                flap, scared = np.sin(2 * np.pi * t * 3.0), False
-            elif straw:                                                          # it likes it here
-                hop = 9 * abs(np.sin(np.pi * (t - 6.8) / .28)) if 6.8 < t < 7.36 else 0
-                fly, flap, scared, caw = arm + (0, -26 - hop), None, False, 8.4 < t < 8.7 or 8.9 < t < 9.2
-            elif t < 4.9:
-                hop = 0
-                if t > 4.6:
-                    hop = 7 * abs(np.sin((t - 4.6) * 30))
-                fly, flap, scared = arm + (0, -26 - hop), None, t > 4.6
-            elif t < 6.4:
-                u = (t - 4.9) / 1.5
-                fly, flap, scared = arm + (0, -26) + np.array((420 * u, -620 * u ** 1.3)), np.sin(2 * np.pi * t * 6), True
-            if fly is not None and fly[0] < 1330:
-                q = fly
-                face = -1                                                      # it looks towards the hat
-                d.polygon(P([q + (-34, -16), q + (-14, -22), q + (22, -4), q + (62, 16), q + (58, 24), q + (18, 18), q + (-12, 16), q + (-28, 4)]), fill=(16, 15, 20))
-                d.ellipse(box(q + (-32, -20), 15, 13), fill=(16, 15, 20))
-                d.polygon(P([q + (-44, -25), q + (-72, -15 + (6 if scared else -5 if caw else 0)), q + (-42, -13)]), fill=(34, 30, 32))
-                if scared or caw:
-                    d.polygon(P([q + (-44, -17), q + (-66, -4), q + (-40, -10)]), fill=(34, 30, 32))
-                r = 6.5 if scared else 3
-                d.ellipse(box(q + (-35, -23), r, r), fill=(250, 240, 214))
-                d.ellipse(box(q + (-36, -23), 2, 2), fill=(16, 15, 20))
-                if flap is None:
-                    d.line(P([q + (-4, 14), q + (-4, 28)]), fill=(16, 15, 20), width=int(4 * k))
-                    d.line(P([q + (8, 14), q + (8, 28)]), fill=(16, 15, 20), width=int(4 * k))
-                else:
-                    for off in (0, 12):
-                        d.polygon(P([q + (-14 + off, -12), q + (6 + off, -20 - 84 * flap), q + (44 + off, -30 - 104 * flap), q + (60 + off, -8 - 58 * flap), q + (30 + off, 2)]), fill=(16, 15, 20) if off == 0 else (30, 28, 34))
-            for a, b, big, turn in () if straw else feathers:
-                u = t - 4.95 - b * .25
-                if t < 4.0:
-                    u = t + 9 - 7 + (9 - 4.95) * 0 - 99
-                if 0 < u:
-                    q = arm + (a + 26 * np.sin(u * 2.6 + turn), -40 + 120 * u ** .8 * b + 62 * u)
-                    m = rotation(z=60 * np.sin(u * 2.6 + turn + .8))[:2, :2]
-                    if q[1] < 452:
-                        d.polygon(P([q + m @ np.array(v) * big for v in ((-13, 0), (-4, -4.5), (13, -1), (15, 1), (-4, 4))]), fill=(16, 15, 20))
-            out = np.asarray(img.resize((w, h), Image.LANCZOS), np.float32) / 255
-            out = out + (rng_grain[:h, :w, None] - .5) * .03
-            return out
-        rng_grain = np.random.default_rng(1).uniform(0, 1, (h, w)).astype(np.float32)
-        return at
-    return make
-
-
-film(10, loop=6, name="scarecrow")(field(straw=True))
-film(9, loop=7, name="crow")(field(straw=False))
+    def at(t):
+        img = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)).resize((w * z, h * z), Image.BILINEAR)
+        d = ImageDraw.Draw(img)
+        P = lambda q: [tuple(np.asarray(v, float) * k) for v in q]
+        wind = lambda a: np.sin(2 * np.pi * t / 2 + a)
+        for sx, sy, big in stalks:
+            y0 = 440 + 130 * sy
+            d.line(P([(sx, y0), (sx + 4 * wind(sx / 200), y0 - 22 * big * (.6 + sy))]), fill=(86, 58, 40) if sy > .5 else (62, 43, 36), width=int(3 * k * (.5 + sy * .6)))
+        c = np.array((520.0, 300.0))
+        real = ease(t, 4.35, 4.6) * (1 - ease(t, 6.3, 6.8))          # he turns his head
+        sway = 2.0 * wind(.3)
+        # Legs and coat
+        d.polygon(P([c + (-30, 120), c + (-26, 235), c + (-8, 235), c + (0, 140), c + (8, 235), c + (26, 235), c + (30, 120)]), fill=dark)
+        coat = [c + (-46, -46), c + (-250, -58), c + (-252, -18), c + (-60, 4)] + [c + (-62 + 6 * wind(a / 3) - a * 1.4, 20 + a * 21) for a in range(8)] + [c + (a * 17 - 50 + 5 * wind(a), 178 + 9 * (-1) ** a) for a in range(7)] + [c + (72 + 7 * wind(2 + a / 3) - a * 1.4, 170 - a * 21) for a in range(8)] + [c + (60, 4), c + (252, -18), c + (250, -58), c + (46, -46)]
+        d.polygon(P(coat), fill=dark)
+        for side in (-1, 1):                                             # the hands: gloves full of straw
+            q = c + (side * 262, -38)
+            for a in np.linspace(-.9, .9, 7):
+                d.line(P([q, q + (side * 34 * np.cos(a), 30 * np.sin(a) + 4 + 2 * wind(a))]), fill=(70, 50, 38), width=int(4 * k))
+            d.ellipse(P([q - (14, 15), q + (14, 15)])[0] + P([q - (14, 15), q + (14, 15)])[1], fill=dark)
+        # Head and hat
+        hd = c + (sway * .4 + 9 * real, -92)
+        box = lambda m, r1, r2: P([m - (r1, r2)])[0] + P([m + (r1, r2)])[0]
+        d.ellipse(box(hd, 36, 42), fill=dark)
+        d.polygon(P([hd + (-86 + 4 * real, -20), hd + (-40, -36), hd + (-30, -92), hd + (22, -98), hd + (38, -36), hd + (88 + 6 * real, -24), hd + (40, -12), hd + (-40, -10)]), fill=dark)
+        for a in range(5):
+            d.line(P([hd + (-24 + a * 12, 36), hd + (-30 + a * 15 + 2 * wind(a), 62)]), fill=(86, 62, 44), width=int(4 * k))
+        if real > 0:
+            for e in (8, 27):
+                q = hd + (e, -2)
+                d.ellipse(box(q, 8, 8 * real), fill=(250, 240, 214))
+                d.ellipse(box(q + (3.5, 0), 3.4, 3.4 * real), fill=dark)
+        # The crow
+        arm = c + (196, -58)
+        fly = None
+        if t < 3.0:
+            u = ease(t, .3, 3.0)
+            fly = np.array((1360, 70.0)) * (1 - u) + (arm + (0, -26)) * u + (0, -70 * np.sin(np.pi * u))
+            flap, scared = np.sin(2 * np.pi * t * 3.0), False
+        elif t < 4.9:
+            hop = 0
+            if t > 4.6:
+                hop = 7 * abs(np.sin((t - 4.6) * 30))
+            fly, flap, scared = arm + (0, -26 - hop), None, t > 4.6
+        elif t < 6.4:
+            u = (t - 4.9) / 1.5
+            fly, flap, scared = arm + (0, -26) + np.array((420 * u, -620 * u ** 1.3)), np.sin(2 * np.pi * t * 6), True
+        if fly is not None and fly[0] < 1330:
+            q = fly
+            face = -1                                                      # it looks towards the hat
+            d.polygon(P([q + (-34, -16), q + (-14, -22), q + (22, -4), q + (62, 16), q + (58, 24), q + (18, 18), q + (-12, 16), q + (-28, 4)]), fill=(16, 15, 20))
+            d.ellipse(box(q + (-32, -20), 15, 13), fill=(16, 15, 20))
+            d.polygon(P([q + (-44, -25), q + (-72, -15 + (6 if scared else 0)), q + (-42, -13)]), fill=(34, 30, 32))
+            if scared:
+                d.polygon(P([q + (-44, -17), q + (-66, -4), q + (-40, -10)]), fill=(34, 30, 32))
+            r = 6.5 if scared else 3
+            d.ellipse(box(q + (-35, -23), r, r), fill=(250, 240, 214))
+            d.ellipse(box(q + (-36, -23), 2, 2), fill=(16, 15, 20))
+            if flap is None:
+                d.line(P([q + (-4, 14), q + (-4, 28)]), fill=(16, 15, 20), width=int(4 * k))
+                d.line(P([q + (8, 14), q + (8, 28)]), fill=(16, 15, 20), width=int(4 * k))
+            else:
+                for off in (0, 12):
+                    d.polygon(P([q + (-14 + off, -12), q + (6 + off, -20 - 84 * flap), q + (44 + off, -30 - 104 * flap), q + (60 + off, -8 - 58 * flap), q + (30 + off, 2)]), fill=(16, 15, 20) if off == 0 else (30, 28, 34))
+        for a, b, big, turn in feathers:
+            u = t - 4.95 - b * .25
+            if t < 4.0:
+                u = t + 9 - 7 + (9 - 4.95) * 0 - 99
+            if 0 < u:
+                q = arm + (a + 26 * np.sin(u * 2.6 + turn), -40 + 120 * u ** .8 * b + 62 * u)
+                m = rotation(z=60 * np.sin(u * 2.6 + turn + .8))[:2, :2]
+                if q[1] < 452:
+                    d.polygon(P([q + m @ np.array(v) * big for v in ((-13, 0), (-4, -4.5), (13, -1), (15, 1), (-4, 4))]), fill=(16, 15, 20))
+        out = np.asarray(img.resize((w, h), Image.LANCZOS), np.float32) / 255
+        out = out + (rng_grain[:h, :w, None] - .5) * .03
+        return out
+    rng_grain = np.random.default_rng(1).uniform(0, 1, (h, w)).astype(np.float32)
+    return at
 
 
 @film(4)
@@ -1708,53 +1374,47 @@ def loaf(at, turn=0.0, name="bread"):
     sets.put(name + " cuts", sets.shift(sets.join(*(sets.tube([(x - .015, -.045, .108), (x, 0, .1195), (x + .015, .045, .108)], .0045, 8) for x in (-.07, 0, .07))), at, m), "#e3bd83", "plain")
 
 
-def set_out(taken):
-    """The salt, the bread, and between them four forks. When they are `taken`, the table is empty."""
-    def make(s):
-        left, right = s.who("voss", hair=None), s.who("iris", hair=None)
-        s1, c1 = sets.boards(3.6, 1.9, 9, .05, "#9c6b42", (0, 0, .725))
-        sets.put("table", s1, c1, "wood", False)
-        sets.salt((-.47, .03, .752))
-        loaf((.45, .04, .752), 24)
-        things = []
-        for k, (x, y) in enumerate(((-.165, .05), (-.055, .062), (.055, .05), (.165, .062))):
-            with sets.Group() as g:
-                sets.fork((0, 0, 0), 180, name=f"fork {k}")
-            things.append((g, np.array((x, y + .09, .757))))
-        s.camera((.0, -.55, 1.72), (.0, .10, .752), 34)
-        s.light("key", (-.5, .55, 1.95), (0, 0, .75), 40)
-        s.light("rim", (.9, .7, 1.2), (0, 0, .75), 14)
-        s.light("fill", (0, -1.0, 1.6), (0, 0, .75), 11, shadow=False)
-        s.look = type(s.look)(line=1.8 * s.small, exposure=1.5, key_color=(1.0, .92, .76), accent=(1.0, .80, .52), accent_power=.35)
-        # Who takes which fork, and when. Whoever stands beyond the table has the right hand on our left.
-        takes = [(0, left, "R", 1.0), (1, left, "L", 2.1), (3, right, "L", 1.55), (2, right, "R", 2.75)]
+@film(8, loop=4)
+def forks(s):
+    """The salt, the bread, and between them four forks, until they are taken."""
+    left, right = s.who("voss", hair=None), s.who("iris", hair=None)
+    s1, c1 = sets.boards(3.6, 1.9, 9, .05, "#9c6b42", (0, 0, .725))
+    sets.put("table", s1, c1, "wood", False)
+    sets.salt((-.47, .03, .752))
+    loaf((.45, .04, .752), 24)
+    things = []
+    for k, (x, y) in enumerate(((-.165, .05), (-.055, .062), (.055, .05), (.165, .062))):
+        with sets.Group() as g:
+            sets.fork((0, 0, 0), 180, name=f"fork {k}")
+        things.append((g, np.array((x, y + .09, .757))))
+    s.camera((.0, -.55, 1.72), (.0, .10, .752), 34)
+    s.light("key", (-.5, .55, 1.95), (0, 0, .75), 40)
+    s.light("rim", (.9, .7, 1.2), (0, 0, .75), 14)
+    s.light("fill", (0, -1.0, 1.6), (0, 0, .75), 11, shadow=False)
+    s.look = type(s.look)(line=1.8 * s.small, exposure=1.5, key_color=(1.0, .92, .76), accent=(1.0, .80, .52), accent_power=.35)
+    # Who takes which fork, and when. Whoever stands beyond the table has the right hand on our left.
+    takes = [(0, left, "R", 1.0), (1, left, "L", 2.1), (3, right, "L", 1.55), (2, right, "R", 2.75)]
 
-        def at(t):
-            b = 22 + swing(t, 4, (.45, 1, 0), (.2, 2, .3))
-            a = {id(left): Act(left).stand((-.27, .63), 10, floor=-.30).lean(b), id(right): Act(right).stand((.29, .63), -10, floor=-.30).lean(b)}
-            t = t if taken else 0.0
-            for k, who, side, when in takes:
-                g, home = things[k]
-                come, go = ease(t, when - .75, when), ease(t, when + .12, when + 1.0)
-                away = np.array((-.10 if k in (0, 2) else .10, .60, .20))
-                place = home + away * go + (0, 0, .05 * np.sin(np.pi * min(go * 1.5, 1)))
-                g.place(place, rotation(x=-14 * go))
-                grip = place + (0, -.105, .010)
-                hand = grip + (away + (0, 0, .10)) * (1 - come) + (0, 0, .004)
-                a[id(who)].between(side, hand, (.06 if side == "R" else -.06, -.95, -.34), (0, -.3, -1), "pinch", elbow=(.35 if side == "L" else -.35, .9, .1), much=.75, gap=.009 + .040 * round(10 * (1 - come)) / 10)
-            for q in a.values():
-                q.do()
-        return at
-    return make
-
-
-film(4, name="saltbread")(set_out(False))
-film(8, loop=4, name="forks")(set_out(True))
+    def at(t):
+        b = 22 + swing(t, 4, (.45, 1, 0), (.2, 2, .3))
+        a = {id(left): Act(left).stand((-.27, .63), 10, floor=-.30).lean(b), id(right): Act(right).stand((.29, .63), -10, floor=-.30).lean(b)}
+        for k, who, side, when in takes:
+            g, home = things[k]
+            come, go = ease(t, when - .75, when), ease(t, when + .12, when + 1.0)
+            away = np.array((-.10 if k in (0, 2) else .10, .60, .20))
+            place = home + away * go + (0, 0, .05 * np.sin(np.pi * min(go * 1.5, 1)))
+            g.place(place, rotation(x=-14 * go))
+            grip = place + (0, -.105, .010)
+            hand = grip + (away + (0, 0, .10)) * (1 - come) + (0, 0, .004)
+            a[id(who)].between(side, hand, (.06 if side == "R" else -.06, -.95, -.34), (0, -.3, -1), "pinch", elbow=(.35 if side == "L" else -.35, .9, .1), much=.75, gap=.009 + .040 * round(10 * (1 - come)) / 10)
+        for q in a.values():
+            q.do()
+    return at
 
 
 @film(5)
 def asleep(s):
-    """Slate sleeps between the salt and the bread. Two fingers are still counting."""
+    """Iris sleeps between the salt and the bread. Two fingers are still counting."""
     p = s.who("iris")
     sets.kitchen("dawn", photos=photos(), chairs=(0, 1, 3, 4), lamp=False, far=1.19)
     o = np.array((0, 1.60, 0))                                                      # she sits at the far end of the table
@@ -1784,45 +1444,6 @@ def asleep(s):
             a.turns[f"finger{f}-1.L"] = about(a._hand("L").knuckle, -16 * tap(k) + 6) @ a.turns.get(f"finger{f}-1.L", np.eye(3))
         a.turns["neck02"], a.turns["head"] = rotation(x=6, y=-26, z=-22), rotation(x=4, y=-44, z=-30)
         a.do()
-    return at
-
-
-@film(6.4, loop=4.4)
-def stew(s):
-    """It begins with a chair on the floor and stew on the ceiling."""
-    sets.kitchen("noon", photos=photos(), chairs=(0, 1, 3, 4, 5), lamp=False)
-    sets.chair((-.78, -1.05), 118, "#8a4b2c", tilt=rotation(z=118) @ rotation(x=-90), floor=.215, name="fallen", slats=4)
-    rng = np.random.default_rng(7)
-    c = np.array((.22, .20, 0))
-    spots = [sets.ball(c + (0, 0, 2.742), (.44, .36, .010), 14, 48)] + [sets.ball(c + (rng.normal(0, .46), rng.normal(0, .38), 2.744), np.array((1, rng.uniform(.6, 1), .16)) * rng.uniform(.018, .075), 8, 20) for _ in range(26)]
-    sets.put("stew", sets.join(*spots), "#b4501f", "shiny")
-    bits = [sets.ball(c + (rng.normal(0, .15), rng.normal(0, .12), 2.728), np.array((.024, .018, .016)) * rng.uniform(.7, 1.3), 8, 12) for _ in range(9)]
-    sets.put("carrots", sets.join(*bits), "#f0a63c", "plain")
-    here = c[:2] + (-.08, -.08)                                         # where it lets go
-    hang = [(here, .085), (c[:2] + (.17, .07), .060), (c[:2] + (-.24, .10), .050), (c[:2] + (.08, -.24), .070), (c[:2] + (.30, -.10), .040)]
-    sets.put("hanging", sets.join(*(sets.ball((x, y, 2.728 - l * .5), (.017, .017, l), 12, 14) for (x, y), l in hang)), "#b4501f", "shiny")
-    sets.put("puddle", sets.join(sets.ball((*here, .753), (.085, .060, .004), 8, 40), sets.ball((here[0] + .11, here[1] + .08, .753), (.022, .016, .003), 8, 20), sets.ball((here[0] - .10, here[1] - .08, .753), (.016, .013, .003), 8, 20)), "#b4501f", "shiny")
-    for k, (x, y) in enumerate(((-.28, .85), (-.28, -.55), (.28, .85))):
-        sets.plate((x, y, .752), soup="#c7702f", name=f"plate {k}")
-    with sets.Group() as drop:
-        sets.put("drop", sets.join(sets.ball((0, 0, 0), (.020, .020, .032), 12, 14)), "#b4501f", "shiny")
-    with sets.Group() as crown:
-        sets.put("crown", sets.join(*(sets.ball((.030 * np.cos(a), .030 * np.sin(a), 0), (.010, .010, .016), 8, 10) for a in np.linspace(0, 6.28, 8)[:-1])), "#b4501f", "shiny")
-    daylight(s, 4.8, fill=90)
-    s.light("key", (.1, -.6, 1.2), power=34, shadow=False)
-    s.light("key", (-.9, -2.6, 1.7), power=46, shadow=False)
-    s.look.exposure = 1.25
-
-    def at(t):
-        up = ease(t, .9, 3.6)
-        s.camera((-.10, -3.55 + .45 * up, 1.35 - .10 * up), np.array((-.42, -1.05, .42)) * (1 - up) + np.array((.16, .10, 1.95)) * up, 27 - 6 * up)
-        u = ((t + .4) % 2) / 2
-        fall = max(u - .45, 0) * 2                                         # seconds since it let go
-        z = 2.66 - .035 * ease(u, 0, .45) - 4.9 * fall ** 2
-        drop.place((*here, max(z, .70))).hide(z < .76)
-        since = fall - .62
-        on = 0 < since < .34
-        crown.place((*here, .762 + (.55 * since - 1.9 * since ** 2 if on else 0)), size=1 + 3.0 * max(since, 0)).hide(not on)
     return at
 
 
@@ -1969,198 +1590,6 @@ def eleven(s):
             a.hand(side, c + (k * (wide + .032), .150, .062), (-k * .14, -.97, -.20), (-k, -.05, -.25), "flat", elbow=(k * .8, .5, .1), much=.6)
         a.do()
     return at
-
-
-def sock(at, turn=None, toe=0.0, hole=True, darn=False, flat=False, color="#8b8f92", name="sock"):
-    """The General's left sock: heel at the origin, toes to -y. `toe` lifts the front, `darn` closes the hole in blue."""
-    if flat:
-        path = np.array([(.03, .30, .014), (.02, .21, .015), (.005, .12, .017), (0, .03, .018), (0, -.05, .018), (0, -.12, .018), (0, -.18, .017), (0, -.215, .016), (0, -.236, .014)])
-        wide, thick = [.050, .047, .046, .051, .045, .047, .047, .035, .0005], [.012, .013, .014, .016, .017, .017, .016, .012, .0004]
-    else:
-        path = np.array([(0, .035, .30), (0, .030, .20), (0, .022, .115), (0, .000, .060), (0, -.05, .046), (0, -.11, .038), (0, -.165, .032), (0, -.205, .030), (0, -.228, .028)])
-        wide, thick = [.050, .043, .039, .036, .038, .045, .046, .036, .0005], [.055, .048, .043, .044, .040, .034, .029, .023, .0004]
-    n, m = 110, 90
-    t, k = np.linspace(0, len(path) - 1, n), np.arange(len(path))
-    c = np.stack([np.interp(t, k, path[:, j]) for j in range(3)], axis=1)
-    for _ in range(14):
-        c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
-    lift = np.clip((-.10 - c[:, 1]) / .13, 0, 1)
-    c[:, 2] += toe * lift ** 1.4
-    w, h = np.interp(t, k, wide), np.interp(t, k, thick)
-    d = np.gradient(c, axis=0)
-    d /= np.linalg.norm(d, axis=1, keepdims=True)
-    side = np.array((1.0, 0, 0))
-    up = np.cross(side, d)
-    a = np.linspace(0, 2 * np.pi, m, endpoint=False)
-    p = c[:, None] + side * (np.cos(a)[None] * w[:, None])[..., None] + up[:, None] * (np.sin(a)[None] * h[:, None])[..., None]
-    v = np.linspace(0, 1, n)[:, None]
-    paint = np.repeat(np.repeat(rgb(color)[None, None], n, 0), m, 1)
-    ribs = (np.sin(a * 22)[None] > .1) & (v < .20)
-    paint = np.where(ribs[..., None], rgb("#6f7376"), paint)
-    knit = (np.sin(a * 45)[None] * np.sin(v * 330)) > .55
-    paint = np.where((knit & (v >= .20))[..., None], rgb("#7d8184"), paint)
-    top = p[..., 2] - c[:, None, 2]
-    spot = np.array((.020, -.196))
-    r = np.hypot(p[..., 0] - spot[0], (p[..., 1] - spot[1]) * .9) + .0022 * np.sin(a * 13)[None]
-    skin = (r < .0185) & (top > 0) & (p[..., 1] < -.12)
-    rim = (r < .0220) & (top > 0) & (p[..., 1] < -.12)
-    if darn:
-        weave = (np.sin(p[..., 0] * 1900) > 0) ^ (np.sin(p[..., 1] * 1900) > 0)
-        blue = (r < .0265) & (top > 0) & (p[..., 1] < -.12)
-        paint = np.where(blue[..., None], np.where(weave[..., None], rgb("#2f7fae"), rgb("#4fa3cf")), paint)
-    elif hole:
-        paint = np.where(rim[..., None], rgb("#4c5053"), paint)
-        paint = np.where(skin[..., None], rgb("#dfae91"), paint)
-        nail = np.hypot(p[..., 0] - spot[0], (p[..., 1] + .206) * 1.3) < .0075
-        paint = np.where((nail & skin)[..., None], rgb("#f3d3c2"), paint)
-    shape = (p.reshape(-1, 3), sets.grid(p, True))
-    return sets.put(name, sets.shift(shape, at, turn), paint.reshape(-1, 3), "cloth"), lambda **more: sets.shift(shape, at, turn)
-
-
-def shoe(at, turn=0.0, name="shoe"):
-    """An old, well polished shoe."""
-    m = rotation(z=turn)
-    path = [(0, .103, .052), (0, .097, .055), (0, .07, .060), (0, .02, .055), (0, -.05, .045), (0, -.12, .036), (0, -.18, .032), (0, -.210, .029), (0, -.221, .026)]
-    wide, thick = [.0004, .018, .036, .038, .040, .049, .046, .026, .0004], [.0004, .040, .052, .050, .044, .034, .028, .018, .0004]
-    t, n = np.linspace(0, 8, 60), range(9)
-    c, w, h = np.stack([np.interp(t, n, np.array(path)[:, j]) for j in range(3)], axis=1), np.interp(t, n, wide), np.interp(t, n, thick)
-    for _ in range(8):
-        c[1:-1], w[1:-1], h[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4, (w[:-2] + 2 * w[1:-1] + w[2:]) / 4, (h[:-2] + 2 * h[1:-1] + h[2:]) / 4
-    a = np.linspace(0, 2 * np.pi, 60, endpoint=False)
-    p = np.stack((np.cos(a)[None] * w[:, None], np.repeat(c[:, 1:2], 60, 1), c[:, 2:] + np.sin(a)[None] * h[:, None]), axis=-1)
-    p[..., 2] = np.maximum(p[..., 2], .012)
-    sets.put(name, sets.shift((p.reshape(-1, 3), sets.grid(p, True)), at, m), "#1c1d21", "shiny")
-    sets.put(name + " sole", sets.shift(sets.join(sets.soft((.098, .32, .016), (0, -.055, .008), power=.7), sets.box((.066, .07, .026), (0, .075, .013))), at, m), "#4a3626", "plain")
-    sets.put(name + " in", sets.shift(sets.soft((.052, .088, .02), (0, .050, .108), power=.8), at, m), "#0b0b0d", "plain")
-    sets.put(name + " laces", sets.shift(sets.join(*(sets.tube([(-.022, -.03 - k * .018, .092 - k * .006), (0, -.032 - k * .018, .097 - k * .006), (.022, -.03 - k * .018, .092 - k * .006)], .0022, 6) for k in range(4))), at, m), "#3a3d42", "plain")
-
-
-@film(4, name="sock")
-def left_sock(s):
-    """In the General's left sock there is a hole. Nobody looks. Everybody has seen it."""
-    import ink
-    q, colors = sets.boards(3.4, 3.0, 16, .03, "#7a5a3f", (0, .2, -.015), rotation(z=90))
-    sets.put("floor", q, colors, "wood", False)
-    o, at_rest = sock((.055, -.02, 0), rotation(z=-7))
-    sock((-.125, .02, 0), rotation(z=6), name="other", hole=False)
-    sets.put("wall", sets.box((4, .1, 2), (0, 1.5, 1)), "#5d6f70", "wall", False)
-    shoe((-.335, -.02, 0), 14)
-    shoe((-.455, .03, 0), 8, name="shoe b")
-    trousers = lambda x, y: sets.lathe([(.072, .20), (.076, .24), (.078, .34), (.085, .60)], (x, y, 0), None, 40)
-    sets.put("trousers", sets.join(trousers(.055, .015), trousers(-.125, .055)), "#39445a", "cloth")
-    sets.put("stripes", sets.join(*(sets.box((.004, .018, .40), (x, y, .42)) for x, y in ((.137, .02), (-.206, .06)))), "#f4b63c", "plain", False)
-    sets.put("crate", sets.box((.50, .36, .42), (-.03, .42, .21)), "#8a6a45", "wood", False)
-    s.camera((.02, -.90, .26), (-.09, .02, .125), 41)
-    s.light("key", (-.8, -.9, 1.3), (-.05, 0, .1), 40)
-    s.light("key", (.1, -1.2, .8), power=7, shadow=False)
-    s.light("rim", (.9, .5, .7), (0, 0, .1), 12)
-    s.light("fill", (.2, -1.2, .7), (0, 0, .1), 14, shadow=False)
-    s.look = type(s.look)(line=1.8 * s.small, exposure=1.5, key_color=(1.0, .92, .78), accent=(.70, .82, .95), accent_power=.5)
-
-    def at(t):
-        up = .020 * max(0, np.sin(2 * np.pi * t / 4)) ** 2 + .010 * max(0, np.sin(2 * np.pi * (t / 1.0))) * (1 if t > 2.4 and t < 3.4 else 0)
-        p = at_rest()[0].copy()
-        front = np.clip((-.12 - p[:, 1]) / .12, 0, 1)
-        p[:, 2] += up * front ** 1.4
-        ink.move(o, p)
-    return at
-
-
-@film(5)
-def darned(s):
-    """The sock is grey. The darn is blue."""
-    c = np.array((0, -.50, .752))
-    sets.kitchen("night", photos=None, chairs=(0, 1, 3, 4), lamp=False)
-    flat_sock(c + (-.030, -.060, .001), rotation(z=17))
-    sets.plate(c + (-.36, .20, 0), soup="#c7702f")
-    sets.spoon(c + (-.225, .045, .005), 165)
-    q = sets.lathe([(0, 0), (.017, 0), (.017, .004), (.011, .006), (.011, .036), (.017, .038), (.017, .042), (0, .042)], c + (.235, .155, 0), None, 30)
-    sets.put("reel", q, "#d8b98a", "wood")
-    a = np.linspace(0, 2 * np.pi * 14, 700)
-    sets.put("wool", sets.tube(np.stack((.0128 * np.cos(a), .0128 * np.sin(a), np.linspace(.008, .034, 700)), axis=1) + c + (.235, .155, 0), .0014, 6, 700), "#4fa3cf", "plain")
-    way = np.array([(.222, .150, .012), (.205, .115, .002), (.160, .098, .0015), (.180, .060, .0015), (.225, .058, .0015), (.240, .020, .0015), (.215, -.015, .0015), (.232, -.052, .0015), (.262, -.070, .003)])
-    line = np.stack([np.interp(np.linspace(0, len(way) - 1, 160), range(len(way)), way[:, j]) for j in range(3)], axis=1)
-    for _ in range(60):
-        line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4
-    sets.put("thread", sets.tube(line + c, .0011, 7, 160), "#4fa3cf", "plain")
-    sets.put("needle", sets.tube([line[-1] + c, line[-1] + c + (.020, -.010, .0005), line[-1] + c + (.052, -.026, -.001)], (.0012, .0011, .0003), 8, 12), "#d5dade", "metal")
-    s.camera(c + (.02, -.52, .46), c + (-.01, .045, .015), 38)
-    s.light("key", c + (-.6, .3, .95), c, 17)
-    s.light("rim", c + (.7, .4, .4), c, 9)
-    s.light("fill", c + (0, -.8, .6), c, 5, shadow=False)
-    s.look = type(s.look)(line=1.8 * s.small, exposure=1.7, key_color=(1.0, .90, .72), accent=(.60, .76, .95), accent_power=.5)
-    dish = s.spot([c + (-.36, .20, .04)])[0]
-
-    def at(t):
-        s.look.exposure = 1.7 * (1 + swing(t, 5, (.015, 3, .1), (.010, 7, .4)))
-        s.after = [steam(t, 5, dish, 50 * s.small, 170 * s.small, much=.34)]
-    return at
-
-
-def flat_sock(at, turn=None, color="#8b8f92", name="sock", darn=True, over=None):
-    """
-    The same sock without a foot in it, lying on its side: heel at the origin, toes to +x, the leg to +y; the hole is darned in blue.
-    `over` is an edge (y, z) that it hangs over when it has been turned upright.
-    """
-    path = np.array([(-.012, .235), (-.010, .17), (-.004, .10), (.002, .050), (.022, .012), (.062, -.006), (.115, -.010), (.165, -.012), (.205, -.012)], float)
-    n, m = 150, 72
-    t, k = np.linspace(0, len(path) - 1, n), np.arange(len(path))
-    c = np.stack([np.interp(t, k, path[:, j]) for j in range(2)], axis=1)
-    for _ in range(60):
-        c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4
-    d = np.gradient(c, axis=0)
-    d /= np.linalg.norm(d, axis=1, keepdims=True)
-    side = np.stack((d[:, 1], -d[:, 0]), axis=1)                       # to the right of the way: the inner side of the heel
-    long = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))))
-    v = long / long[-1]
-    inner = np.interp(v, [0, .2, .42, .56, .72, 1], [.044, .040, .036, .036, .040, .038])
-    outer = np.interp(v, [0, .2, .40, .50, .60, .75, 1], [.044, .041, .042, .056, .046, .040, .038])     # the heel stands out
-    tip = np.sqrt(np.clip(1 - np.clip((v - .86) / .14, 0, 1) ** 2, 0, 1))
-    for w in (inner, outer):
-        for _ in range(12):
-            w[1:-1] = (w[:-2] + 2 * w[1:-1] + w[2:]) / 4
-        w *= tip
-    rng = np.random.default_rng(4)
-    high = np.interp(v, [0, .1, .5, 1], [.0105, .0095, .0125, .0115]) * (.25 + .75 * tip)
-    a = np.linspace(0, 2 * np.pi, m, endpoint=False)
-    f = lambda q, e: np.sign(q) * np.abs(q) ** e
-    across = f(np.cos(a), .8)[None] * np.where(np.cos(a)[None] > 0, inner[:, None], outer[:, None])
-    up = f(np.sin(a), .7)[None] * high[:, None]
-    ankle = np.exp(-((v[:, None] - .40) / .07) ** 2)
-    up = up * (1 + .16 * ankle * np.sin(v[:, None] * 150 + across * 60)) + .0016 * np.sin(v[:, None] * 21 + 1.3) * (np.sin(a)[None] > 0)
-    p = np.concatenate((c[:, None] + side[:, None] * across[..., None], (up + high.max() + .001)[..., None]), axis=2)
-    paint = np.repeat(np.repeat(rgb(color)[None, None], n, 0), m, 1)
-    ribs = (np.sin(across * 1150) > .2) & (v[:, None] < .17)
-    paint = np.where(ribs[..., None], rgb("#6b6f72"), paint)
-    knit = (np.sin(across * 1500) * np.sin(v[:, None] * 420)) > .5
-    paint = np.where((knit & (v[:, None] >= .17))[..., None], rgb("#7f8386"), paint)
-    dark = np.hypot(p[..., 0] - .004, p[..., 1] + .004) < .046
-    toe = v[:, None] > .87
-    paint = np.where((dark | toe)[..., None], paint * .80, paint)
-    q, f = sets.shift((p.reshape(-1, 3), sets.grid(p, True)), at, turn)
-    if over:
-        high, off = np.clip(q[:, 2] - over[1], 0, None), over[0] - q[:, 1]
-        q = np.where((high > 0)[:, None], np.stack((q[:, 0], over[0] + high, over[1] + off), axis=1), q)
-    sets.put(name, (q, f), paint.reshape(-1, 3), "cloth")
-    if not darn:
-        return
-    # The darn: threads one way, and others that go over and under them.
-    middle, r, gap = np.array((.158, -.008)), .0225, .0040
-    top = lambda x, y: float(p[np.argmin(np.hypot(p[..., 0] - x, p[..., 1] - y).min(axis=1)), :, 2].max())
-    one, two = [], []
-    for way, out in ((0, one), (1, two)):
-        for j in range(-5, 6):
-            off = j * gap
-            half = np.sqrt(max(r ** 2 - off ** 2, 0)) * rng.uniform(.88, 1.12)
-            if half < .004:
-                continue
-            u = np.linspace(-half, half, 40)
-            over = np.cos(np.pi * u / gap) * (1 if (j + way) % 2 else -1)
-            x, y = (u, np.full(40, off + rng.normal(0, .0003))) if way == 0 else (np.full(40, off + rng.normal(0, .0003)), u)
-            end = np.clip((half - np.abs(u)) / .004, 0, 1)
-            out.append(sets.tube(np.stack((middle[0] + x, middle[1] + y, top(*middle) + .0006 * end + .0011 * over * end - .002 * (1 - end)), axis=1), .00155, 7, 40))
-    sets.put(name + " darn", sets.shift(sets.join(*one), at, turn), "#2f86b8", "plain")
-    sets.put(name + " weave", sets.shift(sets.join(*two), at, turn), "#7cc6e6", "plain")
 
 
 def telephone(at, receiver=True, color="#2b2f33", name="telephone"):
@@ -2326,47 +1755,6 @@ def nails(s):
         hand = head + np.array((-.05, -.20, -.27)) * (1 - come)
         thumb, along = turn @ np.array((-.92, 0, -.38)), turn @ np.array((-.13, -.94, .32))
         Act(p).stand((-.73, .14), 180 - 16, floor=.14 + swing(t, 3, (.0016, 1, .12))).lean(4).take("R", hand, tuple(thumb), tuple(along), gap=.020 + .020 * round(8 * (1 - come)) / 8, much=.8, elbow=(-.2, -.5, -.9)).do()
-    return at
-
-
-@film(4)
-def tin(s):
-    """There is always one left over."""
-    p = s.who("ruth", hair=None)
-    c = np.array((0, -.42, 1.10))
-    m = rotation(x=16)
-    with sets.Group() as g:
-        x, y, z, w = .20, .145, .062, .0022
-        sets.put("tin", sets.join(sets.box((x, y, w), (0, 0, 0)), sets.box((w, y, z), (x / 2, 0, z / 2)), sets.box((w, y, z), (-x / 2, 0, z / 2)), sets.box((x, w, z), (0, y / 2, z / 2)), sets.box((x, w, z), (0, -y / 2, z / 2)),
-                                  sets.box((x + .010, .006, .004), (0, y / 2, z)), sets.box((x + .010, .006, .004), (0, -y / 2, z)), sets.box((.006, y, .004), (x / 2, 0, z)), sets.box((.006, y, .004), (-x / 2, 0, z))), "#a9b4b8", "metal", False)
-        sets.put("paper", sets.box((x - .010, y - .010, .0014), (0, 0, .003)), "#efe6cf", "plain", False)
-        q = lambda shape: sets.shift(shape, (.022, .004, .0), rotation(z=9))
-        sets.put("bread", q(sets.join(sets.soft((.105, .095, .013), (0, 0, .012), power=.35), sets.shift(sets.soft((.105, .095, .013), power=.35), (.003, -.002, .036), rotation(y=-3)))), "#e6cb98", "cloth")
-        sets.put("crusts", q(sets.join(*(sets.tube([(-.050, y0, z0), (.050, y0, z0)], .0052, 8) for y0 in (-.047, .047) for z0 in (.012, .036)))), "#b07a3f", "plain")
-        sets.put("cheese", q(sets.box((.108, .098, .005), (0, .001, .0215))), "#f2b93b", "plain", False)
-        rng = np.random.default_rng(4)
-        sets.put("leaf", q(sets.join(*(sets.ball((-.05 + .012 * k, -.050 + rng.uniform(-.004, .003), .0265), (.010, .008, .0024), 6, 12) for k in range(9)))), "#7da35a", "plain")
-        for _ in range(12):
-            r = np.array((.0026, .0021, .0014)) * rng.uniform(.5, 1.2)
-            sets.put("crumb", sets.ball((rng.uniform(-.09, -.045), rng.uniform(-.062, .062), .0037 + r[2] * .5), r, 6, 8), "#d9b87f", "plain")
-    s.camera(c + (.0, -.40, .40), c + (0, .012, .018), 45)
-    s.sun("key", (.55, .30, -.80), 3.4)                                                  # beside the aircraft, in the afternoon
-    s.light("rim", c + (.7, .4, .3), c, 14)
-    s.light("fill", c + (0, -.6, .5), c, 9, shadow=False)
-    slab, joints = sets.box((5, 5, .02), (0, -.6, .02)), [sets.box((5, .012, .002), (0, y, .031)) for y in (-1.3, .1, 1.5)] + [sets.box((.012, 5, .002), (x, -.6, .031)) for x in (-.95, .75)]
-    sets.put("ground", sets.shift(slab, (0, 0, 0), rotation(z=16)), "#a9aca2", "plain", False)
-    sets.put("joints", sets.shift(sets.join(*joints), (0, 0, 0), rotation(z=16)), "#777c76", "plain", False)
-    sets.put("painted line", sets.box((.18, 5, .02), (.34, -.6, .024), rotation(z=16)), "#e3c65a", "plain", False)
-    s.look = type(s.look)(line=1.8 * s.small, exposure=1.45, key_color=(1.0, .95, .84), accent=(1.0, .82, .56), accent_power=.5, fill_power=.7)
-
-    def at(t):
-        here = c + (0, 0, swing(t, 4, (.0025, 1, 0)))
-        g.place(here, m)
-        a = Act(p).stand((0, .02), 0, floor=.0)
-        for side, k in (("L", 1), ("R", -1)):              # the fingers lie under the bottom, the thumbs outside along the wall
-            far = a._hand(side).close("tray", 1.0, .060)[2]
-            a.take(side, here + m @ np.array((k * .114, .010, -.0080 + far / 2)), tuple(m @ np.array((-k * .17, 0, .985))), tuple(m @ np.array((-k * .62, -.78, 0))), gap=.060, how="tray", much=1.0, elbow=(k * .7, .5, -.6))
-        a.do()
     return at
 
 
@@ -2561,9 +1949,9 @@ def four_lamps(s):
 
 
 @film(6.5, loop=4.5)
-def match(s, who="mercer"):
+def match(s):
     """Two hundred and eleven steps. One match. No wind, please."""
-    p = s.who(who)
+    p = s.who("mercer")
     m = sets.Matchbox()
     with sets.Group() as g:
         sets.lay((0, 0, 0), bent=.0016)
@@ -2623,12 +2011,6 @@ def match(s, who="mercer"):
             s.after.append(sparks(q, spark, s.small))
         s.dark = .45
     return at
-
-
-@film(6.5, loop=4.5, name="matchbeard")
-def match_beard(s):
-    """The same when he has been waiting at the lighthouse for three days."""
-    return match(s, "mercer_beard")
 
 
 def sparks(at, much, size, count=16, seed=3):
@@ -2706,26 +2088,6 @@ def mercy(s):
             v = np.clip(total, 0, 1.2) * on * .40 * ease(r, 30 * s.small, 150 * s.small)
             return img + (1 - np.clip(img, 0, 1)) * v[..., None] * np.array((1.0, .86, .55))
         s.after = [beams, glow(here, 260 * s.small, (1.0, .82, .46), .85 * on * flicker)]
-    return at
-
-
-@film(7, loop=3)
-def laundrysock(s):
-    """Behind the washing machine hangs what everybody takes for the fuse box, and over it the General's sock."""
-    sets.laundry("noon", line=False)
-    edge = np.array((.385, 1.815, 1.064))
-    with sets.Group() as g:
-        flat_sock((0, -.012, -.129), rotation(x=90) @ rotation(z=-7), "#a4a8ab", darn=False, over=(0, 0))
-    s.sun("key", (.75, -1.25, -1.05), 3.0)
-    s.light("key", (-.45, .40, 2.0), (.42, 1.8, .95), 46, soft=.25)
-    s.light("key", (.1, .2, 1.5), power=14, shadow=False)
-    s.light("fill", (0, -1, 2.0), (.4, 1.8, 1), 26, shadow=False)
-    s.look = type(s.look)(line=1.8 * s.small, exposure=1.35, key_color=(1.0, .96, .86))
-
-    def at(t):
-        near = ease(t, .3, 3.9)
-        s.camera((.02 + .12 * near, .05 + .55 * near, 1.46 - .12 * near), (.40 + .03 * near, 1.80, .94 + .045 * near), 40 + 12 * near)
-        g.place(edge, rotation(x=swing(t, 3, (1.3, 1, 0), (.5, 2, .3))))                # there is a draught
     return at
 
 
@@ -2898,6 +2260,3 @@ def chair(s):
         s.after = [steam(t, 2, q[0], 40 * s.small, 150 * s.small, much=.35, seed=4)]
     return at
 
-
-def people_of(p):
-    return [l.object for l in p.layers]

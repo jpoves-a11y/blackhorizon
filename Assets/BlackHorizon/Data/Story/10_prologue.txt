@@ -20,8 +20,8 @@ picture radarpair
 _: These two are fighters.
 = Estos dos son cazas.
 watch radargone
-_: The country next door says that they shot it down. This recording is its proof.
-= El país vecino dice que lo han derribado ellos. Esta grabación es su prueba.
+_: The country next door says that these two shot it down. This recording is its proof.
+= El país vecino dice que lo han derribado esos dos. Esta grabación es su prueba.
 picture radarleft
 _: The fighter on the left is you.
 = El caza de la izquierda eres tú.

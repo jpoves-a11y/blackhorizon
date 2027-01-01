@@ -77,9 +77,10 @@ for dinner, for example. What one sees with one's own eyes it cannot forge, and 
 | Winter of 2031 | A test on the other shore, fifteen seconds of darkness, takes nineteen days. **4,112 people** die of cold. Each country blames the other, and the two governments, who know better, say nothing. **Kessler** flew the test and said: switch it on. **Sokolov** lost his mother |
 | 2034 | Reave does not believe in governments any more. He wants them to hand over the sky to him: no pilots, no lines, no mistakes. For that they have to be frightened as never before. On 9 April at six in the morning both of them are to sign |
 | 3 March 2034 | The machine tells the 117 in Noor's voice to follow a light. The light is Jonah's black fighter. Both governments get a recording on which the other side shoots it down. The radar aircraft **Lantern**, which goes out to look for it, is fetched the same way. Nobody is killed. "I don't shoot at anybody. You do that yourselves" |
+| 23 March 2034 | We find the 117 at a hidden airfield in the fjord. By the next morning it has been taken to Vesper, where its people are |
 
-**Where the people are.** Fourteen from the 117 and four from Lantern are on **Vesper**, an old gas platform on the line. The 117 itself was hidden at an airfield
-in the fjord. Haddad drew a plate, a knife and a fork into the dust of its window. Noor understands it: keep my dinner for me.
+**Where the people are.** Fourteen from the 117 and four from Lantern are on **Vesper**, an old gas platform on the line. In the window of the 117
+Haddad drew a plate, a knife and a fork into the dust before he got out. Noor understands it: keep my dinner for me.
 
 **What proves it.** On our recording two of their fighters come from above, on theirs two of ours come from below. If one is turned upside down, they are the
 same drawing. "He couldn't even be bothered to draw it twice."
@@ -114,7 +115,7 @@ In the story they are called "our country", "Varkos", "Reave's company" and "the
 | **Iris Falk** | The best shot of the squadron. Twenty-four on 14 March. Afraid of landing in the dark | In numbers. "Don't tell me that it will be fine. Tell me how many metres" | Lands in the dark, with your voice or without it |
 | **Adrian Cross** | Secret service. Well brought up. Has three things that he is not telling you | Courteously. Every refusal is a polite sentence | Says them. Either stays at the table, or gets the key |
 | **Samir Haddad** | Captain of the 117, Noor's father. Always ten minutes late | Like somebody who is looking forward to his dinner | Comes home |
-| **Tomas Brandt** | Flies a white transport. Noor's uncle. Haddad owes him forty crowns | Dry. "He isn't allowed to die before he has paid" | Gets his forty crowns, or has held the door until everybody was out |
+| **Tomas Brandt** | Flies a white transport, and has a boy, Nils. Haddad owes him forty crowns | Dry. "He isn't allowed to die before he has paid" | Gets his forty crowns, or has held the door until everybody was out |
 | **Viktor Sokolov** | General of the other side. Still flies. Reads one of the 4,112 names every morning; one of them is his mother's | Like somebody who looks up every word. Never raises his voice | Believes you, and holds back a fleet |
 | **Vesna Reznik** | His best pilot. Shoots as fast as Mercer, and talks as much as he does | Straight out | Never settles with Mercer whose fish it was |
 | **Mara Kessler** | Test pilot of Reave's company. Has jumped out of six aircraft | "The good news… The bad news…" | Goes back in to fetch the people |
@@ -159,7 +160,7 @@ Every chapter is a few scenes, a flight and what comes of it. Every flight does 
 | 4 | **Twenty-Four Candles** / *Veinticuatro velas*. 14 March, 26 days | Iris's birthday. The light goes out on the whole coast. Drones in the dark. Somebody has used Cross's password, and Cross was holding a plate | The houses or the fuel. How Iris is brought down. What Cross gets | The lighthouses were put out with the same password, the minute the 117 disappeared |
 | 5 | **Ninety People and Two Goats** / *Noventa personas y dos cabras*. 17 March, 23 days | Three white transports, Brandt, fighters that do not say a word. Then a black one, which brakes in the middle of the sky | The slow one or the other two | "Only two of us knew that trick." "And the other one?" "Has been dead for seven years" |
 | | side: **In the Dark** / *A oscuras* | Iris learns to land at night behind you | | She can |
-| 6 | **Without an Engine** / *Sin motor*. 20 March, 20 days | The false signals come from our own mountains. A mast stops your engine in the storm. Voss brings you in. The plate on the mast: property of both governments | Whether you believe what she says about Jonah | The true story begins |
+| 6 | **Without an Engine** / *Sin motor*. 20 March, 20 days | The false signals come from our own mountains. A mast stops your engine in the storm. Voss brings you in. The plate on the mast: property of both governments | Ask her how it was with Jonah, or leave her in peace | She tells it. The true story begins |
 | 7 | **The One Who Stayed Behind** / *El que se quedó*. 19 November 2026 | You are Voss | None. That is the point | "Who told you that he was dead?" "Cross" |
 
 ### Act III: Who is the black fighter?
@@ -169,24 +170,24 @@ Every chapter is a few scenes, a flight and what comes of it. Every flight does 
 | 8 | **Two Tins of Paint** / *Dos botes de pintura*. 23 March, 17 days | Low through the fjord without a word. A stranger says that the map is lying. Two fighters, one painted as ours, one as theirs. Behind them the 117, empty | The map or the stranger | The plate in the dust: he is alive |
 | | side: **Ninety-One Seconds** / *Noventa y un segundos* | Mercer and his brother's record | The record, or look out of the window | |
 | 9 | **Hello, Elena** / *Hola, Elena*. 25 March, 15 days | Kessler leaves her job, in one of its aircraft. The black fighter comes after her, and knows Voss by name. Kessler explains the machine, and what is to happen on 9 April | Who takes Kessler with them | Jonah Reed is alive |
-| 10 | **A Letter in a Fish** / *Una carta en un pez*. 28 March, 12 days | Sokolov at sunset. Two recordings that are one drawing. Cross's first thing | Show him our recording or not | He believes you. But on the ninth his fleet will be on the line |
+| 10 | **A Letter in a Fish** / *Una carta en un pez*. 28 March, 12 days | Sokolov at sunset. Two recordings that are one drawing. Cross's first thing | The first sentence to the enemy. Show him our recording or not | He believes you. But on the ninth his fleet will be on the line, and it only turns round if he sees the fourteen alive |
 
 ### Act IV: Whom can you trust?
 
 | | Chapter | What happens | Decision | How it ends |
 | --- | --- | --- | --- | --- |
-| 11 | **Twelve Enemies** / *Doce enemigos*. 31 March, 9 days | Half of them are not there. The other side sees twelve of us, too. One aircraft does not answer: forty-four musicians with a broken radio | Shoot or go and look | The machine has heard every word that we ever said on the radio |
+| 11 | **Twelve Enemies** / *Doce enemigos*. 31 March, 9 days | Half of them are not there. The other side sees twelve of us, too. One aircraft does not answer: forty-four musicians with a broken radio | Shoot or go and look | The machine knows everything that was ever said on the radio, and nothing else |
 | | side: **Light Bulbs** / *Bombillas*. 1 April, 8 days | New lamps for three lighthouses, with batteries. Nobody can switch them off from far away | | There was none left for Mercy |
 | 12 | **The Longest Night** / *La noche más larga*. 2 April, 7 days | Four hundred people on two ferries, and the last telephone line between the governments. Iris is hit. A false Noor tells her a false height | The ferries or the line, or both | Iris, or her empty chair |
-| 13 | **Arrest Me After Lunch** / *Detenme después de comer*. 5 April, 4 days | Cross has come to hand you over. He knows where the proofs are, because Mercer told him. Two uniforms in the washing machine. The second thing and the third | What you say to Mercer. Trust Cross with the proofs, or flee | They are all alive, on Vesper. And Voss has been lied to for seven years |
+| 13 | **Arrest Me After Lunch** / *Detenme después de comer*. 5 April, 4 days | Cross has come to hand you over. He knows where the proofs are, because Mercer told him. Two uniforms in the washing machine. The second thing and the third | What you say to Mercer. Trust Cross with the proofs, or flee with them. Both ways Jonah comes after you | They are all alive, on Vesper. And Voss has been lied to for seven years |
 
 ### Act V: Bringing them home
 
 | | Chapter | What happens | Decision | How it ends |
 | --- | --- | --- | --- | --- |
-| 14 | **Enemies at the Table** / *Enemigos a la mesa*. 7 April, 2 days | Sokolov and Vesna in our kitchen. Reave telephones. Three masts at the same minute, in mixed pairs | One question to Reave. Who takes the worst mast | No more false fighters. Now he can only switch everything off |
-| 15 | **The Platform** / *La plataforma*. 8 April, 1 day | Kessler goes in. Jonah is waiting. Voss has eleven sheets of paper. Two Noors | Shoot or let her talk. How one finds out which Noor is real | All the lights go out |
-| 16 | **Lights On** / *Enciende la luz*. 9 April, 0 days | Mercer's match. Four lighthouses, the first flight backwards. Father and daughter. The washing machine. Then the 117 flies between the two fleets, with all its lights on | What becomes of the machine | One of four endings |
+| 14 | **Enemies at the Table** / *Enemigos a la mesa*. 7 April, 2 days | Sokolov and Vesna in our kitchen. Reave telephones. Three masts at the same minute, in mixed pairs | One question to Reave, while Jonah is listening. Who takes the worst mast | No more false fighters. Now he can only switch everything off, unless somebody turns his key. The lock is behind our washing machine |
+| 15 | **The Platform** / *La plataforma*. 8 April, 1 day | Mercer goes to Mercy with his last match. Kessler goes in to the platform and fetches the people, and the key. Jonah is waiting. Voss has eleven sheets of paper. Two Noors. The 117 comes as far as the strip beside Mercy, on one engine | Shoot, or let her read to him. How one finds out which Noor is real | At ten to five all the lights of the coast go out |
+| 16 | **Lights On** / *Enciende la luz*. 9 April, 0 days | Mercer's match. Four lighthouses, the first flight backwards. Father and daughter. The key behind the washing machine: now everybody can be seen. In a second flight the 117 passes between the two fleets, with all its lights on and you beside it, and eighty ships look out of the window | What becomes of the machine | One of four endings |
 | 17 | **Dinner** / *La cena* | What became of everybody | | Nothing ever happens here |
 
 ## 8. The lighthouses

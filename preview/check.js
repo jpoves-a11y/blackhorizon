@@ -193,7 +193,7 @@ class Phone {
       const { game: { bridge }, story } = window.preview, get = async name => (await fetch(name)).text();
       const { names, texts } = JSON.parse(await get('data/story.json')), chapter = label.split('/')[0];
       if (story.on) story.leave();
-      bridge.LoadStory(names, texts, JSON.stringify({ version: 1, begun: true, chapter, label, names: [], values: [], beginnings: [], endings: [] }));
+      bridge.LoadStory(names, texts, JSON.stringify({ version: 2, begun: true, chapter, label, names: [], values: [], beginnings: [], endings: [] }));
       story.goOn();
     }, label);
     await this.until(() => window.preview.story.on, 'page of the story');
@@ -490,6 +490,9 @@ const CHECKS = {
     await phone.page.evaluate(() => window.preview.menu());
     await phone.page.locator('#go-story').tap();
     await phone.page.locator('#bookbody .lead').tap();
+    // It begins with the radar recording, which is a film without people.
+    await phone.until(() => window.preview.story.films.name === 'radarwhite', 'radar recording');
+    await phone.turn('none');
     // First it says where one is. Then somebody speaks.
     await phone.until(() => window.preview.screen === 'flight' && document.querySelector('#radio.show b'), 'somebody on the radio', 15000);
     const there = await phone.page.evaluate(() => ['#wish b', '#radio b', '#radio p'].map(name => document.querySelector(name)?.textContent));
@@ -512,7 +515,7 @@ const CHECKS = {
   },
 
   async 'a film moves behind the people'(phone) {
-    await phone.tell('lamps/name');
+    await phone.tell('lamps/recording');
     await phone.until(() => window.preview.story.films.name, 'film');
     await phone.until(() => window.preview.story.films.full, 'picture that moves', 10000);
     const at = () => phone.page.evaluate(() => Math.max(...[...document.querySelectorAll('#picture video')].map(v => v.currentTime)));

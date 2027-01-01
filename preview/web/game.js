@@ -34,9 +34,14 @@ export async function startGame({ aircraft, rig, texts, weapons, settings, log, 
   const [state, chunk, chunkIndices, lists, puffs, trails, trailCounts, events, , , bulk, pieces, fightLamps, fightModels, fightCounts] = bridge.Addresses();
   // WebAssembly memory can move when it grows, so views are made when they are needed.
   const view = (address, length, heap) => heap.subarray(address / heap.BYTES_PER_ELEMENT, address / heap.BYTES_PER_ELEMENT + length);
+  const now = new Float32Array(1024);
   return {
     bridge,
-    get state() { return view(state, 1024, runtime.localHeapViewF32()); },
+    /** A copy: it is looked at all through a frame, and any call in between may move the memory of the core. */
+    get state() {
+      now.set(view(state, 1024, runtime.localHeapViewF32()));
+      return now;
+    },
     get chunk() { return view(chunk, 1221 * 3, runtime.localHeapViewF32()); },
     chunkIndices: count => view(chunkIndices, count, runtime.localHeapViewI32()),
     get lists() { return view(lists, 4096, runtime.localHeapViewI32()); },

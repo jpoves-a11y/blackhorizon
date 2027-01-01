@@ -31,6 +31,8 @@ namespace BlackHorizon.Gameplay
         private Vec3d _offset;
         /// <summary>Whom it looks at past the shoulder of the first one, or nothing when it looks at the first one.</summary>
         private string _past;
+        /// <summary>Over the shoulder: metres behind, to the right of and above them, so that they stand low on the left whether the other one is high or not.</summary>
+        private static readonly Vec3d Shoulder = new Vec3d(-22, 6.5, 1.6);
         private static readonly Predicate<Step> Ending = Ends;
 
         public MissionSight Sight => _looking == null ? MissionSight.Flight : _photo ? MissionSight.Photo : MissionSight.Film;
@@ -51,7 +53,7 @@ namespace BlackHorizon.Gameplay
             _past = past ? words[3] : null;
             if (_along != null)
             {
-                _offset = past ? new Vec3d(-22, 6.5, 3.6) : Offset(words, 2);
+                _offset = past ? Shoulder : Offset(words, 2);
                 if (!Carry(out Vec3d from, out Vec3d to))
                 {
                     throw new FormatException($"{at}: there is nobody called \"{_along}\"{(past ? " or \"" + _past + "\"" : "")} to fly along with");

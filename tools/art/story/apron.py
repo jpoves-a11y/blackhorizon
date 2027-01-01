@@ -8,7 +8,7 @@ import numpy as np
 import sets
 from acting import Act
 from body import rotation
-from films import ease, film, glow, swing
+from films import ease, film, glow
 from outside import Paper, smooth, tone
 from people import rgb
 
@@ -482,98 +482,136 @@ def broomstick(hair="#cbb489", head="#c4452d"):
     return g
 
 
-def stand_seven(with_ruth):
+@film(14, loop=10)
+def aside(s):
     """Dawn. A black aircraft comes home to a stand that has been swept for seven years."""
-    def make(s):
-        import story_kit
-        from acting import unit
-        from scenes import blink, mood
-        sets.put("ground", sets.box((160, 160, .02), (0, 50, -.01)), "#7d8486", "plain", False)
-        line = [sets.box((.20, 15, .004), (x, 7.6, .003)) for x in (-6.2, 6.2)] + [sets.box((12.6, .20, .004), (0, .2, .003))]
-        line += [sets.box((1.5, .30, .004), (-.05, 3.25, .004)), sets.shift(sets.box((.30, 2.5, .004)), (.22, 2.05, .004), rotation(z=-18))]
-        sets.put("paint", sets.join(*line), "#e3c65a", "plain", False)
-        sets.put("hangar", sets.join(sets.box((30, 8, 6.4), (17, 47, 3.2)), sets.box((14, 7, 4.2), (-27, 46, 2.1))), "#4f5d68", "plain", False)
-        sets.put("gate", sets.join(*(sets.box((3.6, .1, 5.0), (x, 42.9, 2.5)) for x in (7, 11, 15, 19, 23))), "#3b4852", "plain", False)
-        heaven("#41649a", "#ffc48c", bend=1.25, clouds="#f09a7c", seed=9, many=12, middle="#c99bb0")
-        # What stands beside it: a box with tools, and the second broom.
-        box = np.array((-4.6, 3.3, 0))
-        sets.put("locker", sets.join(sets.box((.95, .55, 1.02), box + (0, 0, .51)), sets.box((1.0, .60, .05), box + (0, 0, 1.045))), "#a8442f", "shiny", False)
-        sets.put("drawers", sets.join(*(sets.box((.84, .02, .012), box + (0, -.285, z)) for z in (.25, .50, .75))), "#5d2419", "plain", False)
-        second = broomstick("#d8c79c", "#2f6b66")
-        second.place(box + (.90, -.52, 0), rotation(y=-17, x=-9))
-        # The aircraft: nose to us, on its wheels.
-        low, turn = 1.62, -90
-        ahead = np.array((.15, 9.6, low))                                              # where it stops; its nose is 8.8 m nearer
-        with sets.Group() as g:
-            sets.flyer(story_kit.wraith, (0, 0, 0), turn, "shiny", False, "wraith")
-            way = np.array([(0, -1, 0), (-1, 0, 0), (0, 0, 1)], float)
-            own = lambda p: np.asarray(p, float) @ way
-            wheels(own, turn, [(5.2, 0, .26, -.2), (-1.6, 1.5, .33, -.1), (-1.6, -1.5, .33, -.1)], low)
-            sets.put("lamp", sets.ball(own((5.35, 0, -.75)), (.10, .07, .10), 12, 18), "#fff3d0", "lamp")
-        s.camera((.4, -6.6, 1.35), (.1, 6, .74), 27)
-        s.sun("key", (.78, .42, -.30), 3.6)
-        with sets.Group() as oil:
-            sets.put("oil", sets.shift(sets.disc(.42), (.10, 8.4, .004), np.diag((1.0, 1.25, 1.0))), "#1c1d22", "plain", False)
-        s.light("rim", (-16, 30, 8), (0, 8, 2), 5200, shadow=False)
-        s.light("rim", (15, 26, 6), (0, 8, 2), 3600, shadow=False)
-        s.light("fill", (0, -12, 9), (0, 8, 0), 3600, shadow=False)
-        s.look = type(s.look)(line=1.6 * s.small, exposure=1.0, key_color=(1.0, .80, .60), accent=(1.0, .66, .44), accent_power=.6, shadow=(.19, .21, .33), fill=(.42, .50, .74), fill_power=.6)
-        p = s.who("ruth") if with_ruth else None
-        stick = broomstick() if with_ruth else None
-        cut = 4.0 if with_ruth else 1.2
-        stops = cut + 5.4
+    import story_kit
+    from acting import unit
+    from scenes import blink, mood
+    sets.put("ground", sets.box((160, 160, .02), (0, 50, -.01)), "#7d8486", "plain", False)
+    line = [sets.box((.20, 15, .004), (x, 7.6, .003)) for x in (-6.2, 6.2)] + [sets.box((12.6, .20, .004), (0, .2, .003))]
+    line += [sets.box((1.5, .30, .004), (-.05, 3.25, .004)), sets.shift(sets.box((.30, 2.5, .004)), (.22, 2.05, .004), rotation(z=-18))]
+    sets.put("paint", sets.join(*line), "#e3c65a", "plain", False)
+    sets.put("hangar", sets.join(sets.box((30, 8, 6.4), (17, 47, 3.2)), sets.box((14, 7, 4.2), (-27, 46, 2.1))), "#4f5d68", "plain", False)
+    sets.put("gate", sets.join(*(sets.box((3.6, .1, 5.0), (x, 42.9, 2.5)) for x in (7, 11, 15, 19, 23))), "#3b4852", "plain", False)
+    heaven("#41649a", "#ffc48c", bend=1.25, clouds="#f09a7c", seed=9, many=12, middle="#c99bb0")
+    # What stands beside it: a box with tools, and the second broom.
+    box = np.array((-4.6, 3.3, 0))
+    sets.put("locker", sets.join(sets.box((.95, .55, 1.02), box + (0, 0, .51)), sets.box((1.0, .60, .05), box + (0, 0, 1.045))), "#a8442f", "shiny", False)
+    sets.put("drawers", sets.join(*(sets.box((.84, .02, .012), box + (0, -.285, z)) for z in (.25, .50, .75))), "#5d2419", "plain", False)
+    second = broomstick("#d8c79c", "#2f6b66")
+    second.place(box + (.90, -.52, 0), rotation(y=-17, x=-9))
+    # The aircraft: nose to us, on its wheels.
+    low, turn = 1.62, -90
+    ahead = np.array((.15, 9.6, low))                                              # where it stops; its nose is 8.8 m nearer
+    with sets.Group() as g:
+        sets.flyer(story_kit.wraith, (0, 0, 0), turn, "shiny", False, "wraith")
+        way = np.array([(0, -1, 0), (-1, 0, 0), (0, 0, 1)], float)
+        own = lambda p: np.asarray(p, float) @ way
+        wheels(own, turn, [(5.2, 0, .26, -.2), (-1.6, 1.5, .33, -.1), (-1.6, -1.5, .33, -.1)], low)
+        sets.put("lamp", sets.ball(own((5.35, 0, -.75)), (.10, .07, .10), 12, 18), "#fff3d0", "lamp")
+    s.camera((.4, -6.6, 1.35), (.1, 6, .74), 27)
+    s.sun("key", (.78, .42, -.30), 3.6)
+    with sets.Group() as oil:
+        sets.put("oil", sets.shift(sets.disc(.42), (.10, 8.4, .004), np.diag((1.0, 1.25, 1.0))), "#1c1d22", "plain", False)
+    s.light("rim", (-16, 30, 8), (0, 8, 2), 5200, shadow=False)
+    s.light("rim", (15, 26, 6), (0, 8, 2), 3600, shadow=False)
+    s.light("fill", (0, -12, 9), (0, 8, 0), 3600, shadow=False)
+    s.look = type(s.look)(line=1.6 * s.small, exposure=1.0, key_color=(1.0, .80, .60), accent=(1.0, .66, .44), accent_power=.6, shadow=(.19, .21, .33), fill=(.42, .50, .74), fill_power=.6)
+    p = s.who("ruth")
+    stick = broomstick()
+    cut = 4.0
+    stops = cut + 5.4
 
-        def at(t):
-            v = np.clip((t - cut) / (stops - cut), 0, 1)
-            come = 1 - (1 - v) ** 1.9                                                    # it gets slower and slower
-            far = 21 * (1 - come)
-            nod = 0 if t < stops - .1 else .9 * np.exp(-(t - stops) * 5.5) * np.sin((t - stops) * 9)          # over before the part that goes round
-            here = t >= cut or not with_ruth
-            g.hide(with_ruth and not here)
-            g.place(ahead + (0, far if here else 60, 0), rotation(x=nod))
-            lamp = s.spot([ahead + (0, far, 0) + np.array(own((5.5, 0, -.75)))])[0]
-            on = 1 - ease(t, stops + .35, stops + .55)
-            s.emit = {9: .25 + .75 * on}
-            s.after = [glow(lamp, max(lamp[2], 20) * 1.1, (1.0, .92, .70), .8 * on)] if here and on else []
-            oil.hide(t < stops + .55)
-            fall = (t - stops) % 2 - 1.2
-            if t > stops + .55 and 0 < fall < .5:                                         # one drop every two seconds
-                p_ = Over(s.size)
-                a, b = (s.spot([(.10, 8.4, 1.26 - 4.9 * f ** 2)])[0] for f in (max(fall - .05, 0), fall))
-                p_.line([a[:2], b[:2] + (0, 1)], "#101014", max(.035 * a[2], 2 * s.small))
-                s.after.append(p_.on)
-            if not with_ruth:
-                return
-            if t < cut:
-                a = 2 * np.pi * t / 2
-                reach, lift = .24 * np.sin(a), .05 * max(np.cos(a), 0)
-                low_, high = np.array((-.58 - reach, .70, lift)), np.array((-.02 - reach * .10, 1.13, 1.18))
-                up = unit(high - low_)
-                side = unit(np.cross((0, 1.0, 0), up))
-                off = np.array((.35, .35, 0))
-                stick.place(low_ + off, np.stack((side, np.cross(up, side), up), axis=1))
-                q = Act(p, mood("ruth", "hard", press=.3)).stand((.10 + off[0], 1.40 + off[1]), -28 + 4 * np.sin(a)).lean(20, turn=5 + 5 * np.sin(a))
-                q.turns["upperleg01.L"], q.turns["upperleg01.R"] = rotation(y=7, x=-9), rotation(y=-7, x=5)
-                q.turns["lowerleg01.L"], q.turns["lowerleg01.R"] = rotation(x=9), rotation(x=5)
-                q.grip("L", high + off, up, (-.80, -.45, -.10), .013, elbow=(.8, .2, -.4)).grip("R", high + off - up * .24, up, (-.47, -.88, 0), .013, elbow=(.2, 1, -.4))
-                q.look((-.8, .2, .2), eyes=.3).do()
-                return
-            # Aside. The broom stands beside her like a guard's.
-            feet = np.array((-2.35, .9, 0))
-            nose = ahead + (0, far - 7.5, .1)
-            hold = feet + (.36, -.18, 0)
-            stick.place(hold, rotation(z=20))
-            b = .004 * np.sin(2 * np.pi * (t - cut) / 4)
-            q = Act(p, mood("ruth", "hard" if t < stops + .4 else "sad", blink=blink(t, 5.6, 8.3, 11.2, 12.9))).stand(feet[:2], 72, floor=b).lean(2)
-            q.grip("L", hold + (0, 0, 1.16), (0, 0, 1.0), (.75, -.10, .0), .013, elbow=(.6, .5, -.7)).hang("R")
-            q.look(nose, eyes=.35).do()
-        return at
-    return make
+    def at(t):
+        v = np.clip((t - cut) / (stops - cut), 0, 1)
+        come = 1 - (1 - v) ** 1.9                                                    # it gets slower and slower
+        far = 21 * (1 - come)
+        nod = 0 if t < stops - .1 else .9 * np.exp(-(t - stops) * 5.5) * np.sin((t - stops) * 9)          # over before the part that goes round
+        here = t >= cut
+        g.hide(not here)
+        g.place(ahead + (0, far if here else 60, 0), rotation(x=nod))
+        lamp = s.spot([ahead + (0, far, 0) + np.array(own((5.5, 0, -.75)))])[0]
+        on = 1 - ease(t, stops + .35, stops + .55)
+        s.emit = {9: .25 + .75 * on}
+        s.after = [glow(lamp, max(lamp[2], 20) * 1.1, (1.0, .92, .70), .8 * on)] if here and on else []
+        oil.hide(t < stops + .55)
+        fall = (t - stops) % 2 - 1.2
+        if t > stops + .55 and 0 < fall < .5:                                         # one drop every two seconds
+            p_ = Over(s.size)
+            a, b = (s.spot([(.10, 8.4, 1.26 - 4.9 * f ** 2)])[0] for f in (max(fall - .05, 0), fall))
+            p_.line([a[:2], b[:2] + (0, 1)], "#101014", max(.035 * a[2], 2 * s.small))
+            s.after.append(p_.on)
+        if t < cut:
+            a = 2 * np.pi * t / 2
+            reach, lift = .24 * np.sin(a), .05 * max(np.cos(a), 0)
+            low_, high = np.array((-.58 - reach, .70, lift)), np.array((-.02 - reach * .10, 1.13, 1.18))
+            up = unit(high - low_)
+            side = unit(np.cross((0, 1.0, 0), up))
+            off = np.array((.35, .35, 0))
+            stick.place(low_ + off, np.stack((side, np.cross(up, side), up), axis=1))
+            q = Act(p, mood("ruth", "hard", press=.3)).stand((.10 + off[0], 1.40 + off[1]), -28 + 4 * np.sin(a)).lean(20, turn=5 + 5 * np.sin(a))
+            q.turns["upperleg01.L"], q.turns["upperleg01.R"] = rotation(y=7, x=-9), rotation(y=-7, x=5)
+            q.turns["lowerleg01.L"], q.turns["lowerleg01.R"] = rotation(x=9), rotation(x=5)
+            q.grip("L", high + off, up, (-.80, -.45, -.10), .013, elbow=(.8, .2, -.4)).grip("R", high + off - up * .24, up, (-.47, -.88, 0), .013, elbow=(.2, 1, -.4))
+            q.look((-.8, .2, .2), eyes=.3).do()
+            return
+        # Aside. The broom stands beside her like a guard's.
+        feet = np.array((-2.35, .9, 0))
+        nose = ahead + (0, far - 7.5, .1)
+        hold = feet + (.36, -.18, 0)
+        stick.place(hold, rotation(z=20))
+        b = .004 * np.sin(2 * np.pi * (t - cut) / 4)
+        q = Act(p, mood("ruth", "hard" if t < stops + .4 else "sad", blink=blink(t, 5.6, 8.3, 11.2, 12.9))).stand(feet[:2], 72, floor=b).lean(2)
+        q.grip("L", hold + (0, 0, 1.16), (0, 0, 1.0), (.75, -.10, .0), .013, elbow=(.6, .5, -.7)).hang("R")
+        q.look(nose, eyes=.35).do()
+    return at
 
 
-film(14, loop=10, name="aside")(stand_seven(True))
-film(11, loop=9, name="seventh")(stand_seven(False))
 film(4, name="midnight", stage=True)(night())
 film(12, loop=8, name="car", stage=True)(night(False))
 film(13, loop=9, name="arrival", stage=True)(arrived(True))
 film(4, name="arrived", stage=True)(arrived(False))
+
+
+# --- Behind the steel door -------------------------------------------------------------------------------------------------------------------
+
+def photograph(s, seed=5):
+    """What the camera under the aircraft makes of a picture: less colour, and a grain that stays where it is."""
+    w, h = s.size
+    rng = np.random.default_rng(seed)
+    grain = np.repeat(np.repeat(rng.normal(0, 1, (h // 2 + 1, w // 2 + 1)), 2, 0), 2, 1)[:h, :w, None].astype(np.float32)
+
+    def develop(img):
+        grey = img.mean(axis=2, keepdims=True)
+        return np.clip((img * .55 + grey * np.array((1.04, 1.0, .90)) * .45 - .5) * 1.10 + .52 + grain * .022, 0, 1)
+    return develop
+
+
+@film(6.5, loop=4.5)
+def behind(s):
+    """A steel door that is almost shut, and what stands behind it: white, with all its windows dark."""
+    ground("#6d716d", "#8a8456")
+    world = transport((.0, 15), 0, door=False)
+    gap = 3.9
+    for side in (-1, 1):
+        sets.put("leaf", sets.box((30, .5, 11), (side * (gap + 15), 0, 5.5)), "#7b858a", "plain", False)
+        sets.put("ribs", sets.join(*(sets.box((.16, .12, 11), (side * (gap + .25 + k * 1.5), -.30, 5.5)) for k in range(14)), *(sets.box((30, .12, .18), (side * (gap + 15), -.30, z)) for z in (.5, 3.6, 7.0, 10.4))), "#626c70", "plain", False)
+        sets.put("warning", sets.join(*(sets.shift(sets.box((.42, .02, .13)), (side * (gap + .36), -.30, z), rotation(y=35 * side)) for z in np.arange(.4, 6.5, .46))), "#d9a62c", "plain", False)
+    sets.put("lintel", sets.box((70, 1.2, 6), (0, .6, 13.6)), "#525b5f", "plain", False)
+    sets.put("back", sets.box((70, .3, 20), (0, 34, 10)), "#39424a", "plain", False)
+    sets.put("beams", sets.join(*(sets.box((.5, .5, 20), (x, 33.6, 10)) for x in np.arange(-30, 31, 6))), "#2e363d", "plain", False)
+    s.sun("key", (.34, 1.0, -.42), 4.6)
+    s.light("key", (0, 6, 9), (0, 15, 3), 900, shadow=False)
+    s.light("fill", (0, -16, 6), (0, 10, 3), 2600, shadow=False)
+    s.look = type(s.look)(line=1.5 * s.small, exposure=1.35, key_color=(1.0, .93, .80), accent=(.62, .74, .95), accent_power=.5, fill_power=.62, shadow=(.10, .12, .19))
+    window = world((.35, 1.8, .42))
+    develop = photograph(s)
+
+    def at(t):
+        u = ease(t, .5, 4.3)
+        eye = np.array((.9, -17.5, 2.6)) * (1 - u) + np.array((window[0] + .2, 2.0, window[2] + .10)) * u
+        to = np.array((.0, 15, 3.4)) * (1 - u) + (window - (0, 0, .30)) * u
+        s.camera(eye, to, 30 + 14 * u)
+        s.after = [develop]
+    return at

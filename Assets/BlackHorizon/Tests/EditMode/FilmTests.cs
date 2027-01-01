@@ -228,7 +228,8 @@ end
             {
                 Assert.That(File.Exists(Path.Combine(folder, film.name + ".mp4")), film.name);
                 Assert.That(film.loop, Is.InRange(0, film.seconds - 1), film.name);
-                Assert.That(film.loop * films.rate, Is.EqualTo(Math.Round(film.loop * films.rate)).Within(1e-6), $"{film.name} goes back between two pictures");
+                // The list has seconds with four places.
+                Assert.That(film.loop * films.rate, Is.EqualTo(Math.Round(film.loop * films.rate)).Within(0.001), $"{film.name} goes back between two pictures");
             }
         }
     }

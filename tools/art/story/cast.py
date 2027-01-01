@@ -289,7 +289,6 @@ LOOKS["cross_shirt"] = {**LOOKS["cross"], "wears": [w for w in LOOKS["cross"]["w
 LOOKS["sokolov_guest"] = {**LOOKS["sokolov"], "wears": [
     ("suit", dict(color="#b9bab2", seed=23, wrinkle=.002, bump=.25)), ("jacket", dict(color="#54463a", opening=((1.14, .0), (1.33, .038), (1.45, .054)), seed=16, bump=.55, low=.10, offset=.012)),
     ("collar", dict(kind="shirt", color="#c6c7bf", gap=18)), ("tie", dict(color="#8c6a2c")), ("lapel", dict(color="#604f42", width=.066))]}
-LOOKS["mercer_beard"] = {**LOOKS["mercer"], "stubble": .8, "sockets": .5, "tired": .5, "beard": dict(color="#4a3020", long=.0045, count=4200, moustache=.8, chin=.8, radius=.00022)}
 LOOKS.update({
     "you_white": pilot("aeris", "#5f7683", "#eceeee", "#6fb7cc"), "you_blue": pilot("aeris", "#5f7683", "#2f6fae", "#e9ecee"), "you_red": pilot("aeris", "#5f7683", "#c23a2c", "#f1eee6"),
     "you_green": pilot("aeris", "#5f7683", "#3f7a4e", "#e9e6cf"), "you_yellow": pilot("aeris", "#5f7683", "#e9b52c", "#23282e"),

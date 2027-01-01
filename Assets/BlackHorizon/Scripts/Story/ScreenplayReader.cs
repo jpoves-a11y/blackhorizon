@@ -136,7 +136,7 @@ namespace BlackHorizon.Story
                     case "side" when plain.Length == 2: person.Side = plain[1]; return true;
                     case "trust" when plain.Length == 2: person.Trust = plain[1]; return true;
                     case "face" when plain.Length > 1:
-                        // "face reed_mask [not reed.back]"
+                        // "face jonah_mask [not jonah.back]"
                         int open = line.text.IndexOf('[');
                         person.Portraits.Add(new Portrait
                         {

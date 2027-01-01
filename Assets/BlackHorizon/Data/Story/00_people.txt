@@ -102,7 +102,6 @@ end
 person mercer
 side aeris
 trust trust.mercer
-face mercer_beard [mercer.beard]
 face mercer
 name: Daniel Mercer
 ==

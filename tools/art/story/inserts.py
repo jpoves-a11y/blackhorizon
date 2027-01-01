@@ -1,171 +1,14 @@
-"""Close looks at things that somebody talks about: a watch that stands still, a note on a seat, a bag, a freezer, and a film that says nothing."""
+"""Close looks at things that somebody talks about: a note on a seat, a bag, a freezer, a film that says something, and a plate in the dust of a window."""
 
 import numpy as np
 
 import ink
 import sets
-from acting import Act, unit
+from acting import Act
 from body import rotation
-from films import ease, film, glow, swing
+from films import ease, film
 from people import grid, rgb
 from scenes import blink, fish, mood, snapshot
-
-
-# --- The watch -----------------------------------------------------------------------------------------------------------------------------
-
-class Watch:
-    """Her watch: nineteen past six, and the glass is cracked. `place` puts it on a wrist, `show` sets its hands."""
-
-    def __init__(self, strap):
-        """`strap`: the points of a ring round the middle of the wrist, as (across, along, up)."""
-        r = .0195
-        with sets.Group() as self.body:
-            sets.put("strap", (strap.reshape(-1, 3), grid(strap, True)), "#7a4427", "cloth")
-            sets.put("lugs", sets.join(*(sets.box((.004, .0045, .0045), (a * .0165, b * .0105, .0012)) for a in (-1, 1) for b in (-1, 1))), "#aab2b6", "metal", False)
-            sets.put("case", sets.lathe([(.0165, -.0045), (r, -.002), (r, .0030), (.0182, .0050), (.0170, .0052), (.0166, .0040)]), "#c9ced2", "metal")
-            sets.put("crown", sets.shift(sets.lathe([(.0018, 0), (.0026, .0008), (.0026, .0030), (.0018, .0036)], (0, 0, 0), None, 16), (0, r - .0002, .0004), rotation(x=-90)), "#aab2b6", "metal")
-            sets.put("face", sets.disc(.0168, (0, 0, .0036)), "#efe7d2", "plain", False)
-            marks = [sets.shift(sets.box((.0042 if k % 3 == 0 else .0026, .0016 if k % 3 == 0 else .0009, .0003), (.0138 if k % 3 == 0 else .0145, 0, .0039)), (0, 0, 0), rotation(z=30 * k)) for k in range(12)]
-            marks += [sets.shift(sets.box((.0009, .00035, .0002), (.0157, 0, .0039)), (0, 0, 0), rotation(z=6 * k)) for k in range(60) if k % 5]
-            sets.put("marks", sets.join(*marks), "#2a2d31", "plain", False)
-            sets.put("name", sets.join(sets.box((.0006, .0062, .0002), (-.0062, 0, .0039)), sets.box((.0005, .0036, .0002), (-.0076, 0, .0039))), "#7d7a70", "plain", False)
-            sets.put("pin", sets.lathe([(0, .0062), (.0012, .0060), (.0013, .0040)], (0, 0, 0), None, 16), "#8a2f22", "plain")
-            # The glass has met a cockpit once: rays from one place, and a piece of a ring round it.
-            hit, rays = np.array((.0062, .0066)), []
-            for a, long in ((15, .0078), (62, .0060), (118, .0070), (165, .0115), (208, .0165), (252, .0120), (300, .0102), (338, .0068)):
-                w = np.radians(a)
-                way = np.array([(0, 0), (.45, .05), (.75, -.04), (1, .03)]) * long
-                p = hit + np.stack((way[:, 0] * np.cos(w) - way[:, 1] * np.sin(w), way[:, 0] * np.sin(w) + way[:, 1] * np.cos(w)), axis=1)
-                p = p[np.hypot(*p.T) < .0166]
-                if len(p) > 1:
-                    rays.append(sets.tube(np.c_[p, np.full(len(p), .0067)], np.linspace(.00022, .00009, len(p)), 5, len(p)))
-            a = np.radians(np.linspace(150, 300, 14))
-            rays.append(sets.tube(np.stack((hit[0] + .0044 * np.cos(a), hit[1] + .0044 * np.sin(a), np.full(14, .0067)), axis=1), .00013, 5, 14))
-            sets.put("crack", sets.join(*rays), "#6f868f", "plain", False)
-            shine = np.radians(np.linspace(100, 150, 20))
-            band = np.array([[(q * np.cos(a), q * np.sin(a), .0066) for a in shine] for q in (.0136, .0152)])
-            sets.put("shine", (band.reshape(-1, 3), grid(band)), "#ffffff", "window", False)
-        self.hands = []
-        for long, wide, back, high, color in ((.0088, .0021, .0022, .0044, "#1f2327"), (.0138, .0015, .0026, .0049, "#1f2327"), (.0146, .0006, .0042, .0055, "#c4351f")):
-            with sets.Group() as g:
-                sets.put("hand", sets.box((long + back, wide, .0004), ((long - back) / 2, 0, high)), color, "plain", False)
-            self.hands.append(g)
-
-    def place(self, at, m):
-        self.at, self.m = np.asarray(at, float), m
-        self.body.place(self.at, m)
-
-    def show(self, minute, second):
-        """Twelve lies across the arm, on the side that is away from her."""
-        for g, turns in zip(self.hands, ((6 + minute / 60) / 12, minute / 60, second / 60)):
-            g.place(self.at, self.m @ rotation(z=180 - 360 * turns))
-
-
-def wrist(goes):
-    """She looks at it. Every second the thin hand tries to get on, and every second it falls back. Once it does not."""
-    def make(s):
-        clothes = [("suit", dict(color="#4f5f6b" if goes else "#36424c", seed=3)), ("collar", dict(kind="stand", color="#55666f", gap=30, high=.30))]
-        p = s.who("voss", hair=None, brows=False, wears=clothes)
-        b = p.body
-        sets.put("below", sets.box((6, 6, .02), (0, -1, -.01 if not goes else .62)), "#6f7572" if not goes else "#20262b", "plain", False)
-        if goes:                                                                         # the bottom of a cockpit: a few dials and switches
-            sets.put("panel", sets.box((.60, .52, .02), (.02, -.66, .84)), "#2b3338", "metal", False)
-            dials = [(-.085, -.575, .034), (-.170, -.640, .034), (-.065, -.680, .026), (.190, -.520, .030), (.235, -.600, .030)]
-            sets.put("rims", sets.join(*(sets.lathe([(r, 0), (r, .008), (r * .88, .008), (r * .88, .002)], (x, y, .851), None, 32) for x, y, r in dials)), "#5d676c", "metal")
-            sets.put("dials", sets.join(*(sets.disc(r * .9, (x, y, .854)) for x, y, r in dials)), "#12171a", "plain", False)
-            sets.put("needles", sets.join(*(sets.shift(sets.box((r * .8, .0022, .0004), (r * .3, 0, 0)), (x, y, .8555), rotation(z=40 + 67 * k)) for k, (x, y, r) in enumerate(dials)),
-                                          *(sets.shift(sets.box((.004, .0012, .0004), (r * .74, 0, 0)), (x, y, .8555), rotation(z=30 * j)) for x, y, r in dials for j in range(10))), "#f0e2b4", "plain", False)
-            sets.put("switches", sets.join(*(sets.bar((x, -.50 - .03 * k, .85), (x + .004, -.50 - .03 * k + .010, .873), .0036, 10) for x in (-.235, .135) for k in range(6))), "#c9ced2", "metal")
-        else:
-            sets.put("joint", sets.join(sets.box((.02, 6, .002), (-.42, -1, .001)), sets.box((6, .02, .002), (0, -.86, .001))), "#565c5a", "plain", False)
-        eye = np.array((-.01, -.235, 1.62))
-        hold = np.array((.030, -.445, 1.245))                                             # where her wrist is
-        i, j = b.index["lowerarm02.L"], b.index["wrist.L"]
-        out = unit(hold - eye)
-
-        def arm(sway=0.0):
-            Act(p).stand((0, 0), 0).hand("L", hold + np.array((0, 0, sway)), (-1.0, .04, .05), out, "rest", elbow=(.65, -.75, -.10)).do()
-            d = unit(p.place[j] - p.place[i])
-            back = -(p.turn[j] @ (b_palm))
-            back = unit(back - d * (back @ d))
-            return p.place[j] - d * .024, np.stack((unit(np.cross(d, back)), d, back), axis=1)
-
-        from acting import Hand
-        b_palm = Hand(p, "L").palm
-        at0, m0 = arm()
-        # The strap lies on the cuff, whatever shape that has here.
-        worn = np.concatenate([(b.skin(l.rest, p.turn, p.place, l.bone, l.share) - at0) @ m0 for l in p.layers if l.name in ("cuff", "suit")])
-        worn = worn[np.hypot(worn[:, 0], worn[:, 2]) < .075]
-        a = np.linspace(0, 2 * np.pi, 56, endpoint=False)
-
-        def hull(y, deep=.011, more=.0006):
-            """A line round everything that is worn at this place of the arm."""
-            q = worn[np.abs(worn[:, 1] - y) < deep]
-            r = np.array([(q[:, 0] * np.cos(w) + q[:, 2] * np.sin(w)).max() for w in a]) + more
-            ring = []
-            for k in range(len(a)):                                                     # the corner between two neighbours
-                n = (k + 1) % len(a)
-                ring.append(np.linalg.solve(np.array([(np.cos(a[k]), np.sin(a[k])), (np.cos(a[n]), np.sin(a[n]))]), np.array((r[k], r[n]))))
-            ring = np.array(ring)
-            for _ in range(3):
-                ring = (np.roll(ring, 1, 0) + 2 * ring + np.roll(ring, -1, 0)) / 4
-            return ring
-
-        # Seen from this near, sleeve and cuff are one: a piece of cloth without a gap, with a few folds.
-        rows = []
-        for n, y in enumerate(np.linspace(-.222, .0235, 58)):
-            fold = .0011 * np.sin(y * 210 + 1.9 * np.sin(a)) * np.clip((-.02 - y) / .03, 0, 1)
-            q = hull(y, .009, .0012 + .0030 * np.clip((-.03 - y) / .05, 0, 1))
-            rows.append(np.stack((q[:, 0], np.full(len(a), y), q[:, 1]), axis=1) * np.stack((1 + fold / .03, np.ones(len(a)), 1 + fold / .03), axis=1))
-        rows = np.array(rows)
-        for _ in range(4):
-            rows[1:-1] = (rows[:-2] + 2 * rows[1:-1] + rows[2:]) / 4
-        edge = rows[-1] * (.90, 1, .90) - (0, .003, 0)
-        rows = np.concatenate((rows, edge[None]))
-        ring = hull(0) * 1.03
-        top = ring[14, 1] + .0030
-        with sets.Group() as sleeve:
-            sets.put("sleeve", (rows.reshape(-1, 3), grid(rows, True)), "#4f5f6b" if goes else "#36424c", "cloth")
-            sets.put("hem", sets.tube(rows[-6] * (1.012, 1, 1.012), .0007, 5, 60), "#2b353d", "plain")
-        strap = np.stack([np.stack((ring[:, 0] * (1 + e), np.full(len(ring), y), ring[:, 1] * (1 + e)), axis=1) for y, e in ((-.0088, .0), (-.0086, .045), (-.0040, .062), (.0040, .062), (.0086, .045), (.0088, .0))])
-        strap[..., 2] -= top
-        w = Watch(strap)
-        mid = at0 + m0 @ np.array((0, 0, top))
-        s.camera(eye, mid, 66, roll=32, shift=(.055, -.055))
-        if goes:
-            s.light("key", mid + (-.55, -.62, .62), mid, 19)
-            s.light("key", eye + (-.25, .0, .2), power=1.1, shadow=False)
-            s.light("rim", mid + (.5, -.8, .25), mid, 9)
-        else:
-            s.light("key", mid + (-.55, -.50, .85), mid, 17)
-            s.light("rim", mid + (.6, -.55, .25), mid, 7)
-        s.light("fill", eye + (0, .05, .1), mid, 2.4, shadow=False)
-        s.look = type(s.look)(line=1.8 * s.small, exposure=1.9 if goes else 1.7, key_color=(1.0, .80, .56) if goes else (1.0, .93, .80), accent=(1.0, .58, .34) if goes else (.66, .80, .95), accent_power=.55,
-                              shadow=(.17, .13, .24) if goes else (.17, .19, .25))
-
-        def at(t):
-            at1, m = arm(swing(t, 5, (.0012, 1, 0)) if not goes else .0012 * np.sin(t * 1.3))
-            w.place(at1 + m @ np.array((0, 0, top)), m)
-            sleeve.place(at1, m)
-            part = t % 1
-            tries = .85 * np.exp(-((part - .07) / .05) ** 2) - .22 * np.exp(-((part - .20) / .05) ** 2)          # it gets on, and falls back
-            second, minute = 56 + tries, 19
-            if goes and t >= 2.95:
-                n = int(t - 2.95 + 1e-6)
-                part = (t - 2.95) - n
-                second = 57 + n - np.exp(-part * 30) + .18 * np.exp(-((part - .12) / .05) ** 2)
-                minute = 19 + (1 - np.exp(-max(t - 5.95, 0) * 14) * np.cos(max(t - 5.95, 0) * 30)) * (t >= 5.95)
-            w.show(minute, second)
-            s.dark = .30 if not goes else .36
-            if goes:
-                off = ease(t, 8.7, 9.6)
-                s.after = [lambda img: img * (1 - off)]
-        return at
-    return make
-
-
-film(5, name="watch")(wrist(False))
-film(10.5, loop=10, name="twenty")(wrist(True))
 
 
 # --- The note ------------------------------------------------------------------------------------------------------------------------------
@@ -432,12 +275,15 @@ def mist(t, period, at, size, much, seed=2, color=(.93, .97, 1.0)):
 
 # --- The film in the camera ----------------------------------------------------------------------------------------------------------------
 
-@film(7)
-def footage(s):
-    """What the camera in the nose has seen: sky, sea, and one thin trail that leaves. Then the strip begins again."""
+def footage(fired):
+    """What the camera in the nose has seen: sky and sea, and one thin trail that leaves if somebody `fired`. Then the strip begins again."""
+    return lambda s: strip(s, fired)
+
+
+def strip(s, fired):
     from PIL import Image, ImageDraw, ImageFilter
     from outside import field
-    from scenes import digits
+    from radar import digits
     w, h = s.size
     x, y = field(s)
     k = w / 1280 * 2
@@ -467,7 +313,7 @@ def footage(s):
         # One trail: from under the nose away into the haze. What made it becomes a dot.
         u = np.clip((t - 1.0) / 3.4, 0, 1)
         path = lambda q: np.array((700 + 96 * (1 - (1 - q) ** 2.0) - 10 * q ** 3, 590 - 300 * (1 - (1 - q) ** 2.6) + 10 * np.sin(q * 5)))
-        if u > 0:
+        if u > 0 and fired:
             smoke = Image.new("L", img.size, 0)
             e = ImageDraw.Draw(smoke)
             for j, q in enumerate(np.linspace(0, u, 260)):
@@ -508,4 +354,87 @@ def footage(s):
         tint = np.array((1.02, .96, .82))
         a = (np.clip(v, 0, 1) * fall * inside)[..., None] * tint + (light[..., None] + .030 * (1 - inside[..., None])) * np.array((1.0, .92, .78))
         return np.clip(a * (.95 + .10 * (ink.screen((h, w), 5.0)[..., None] > -.1)), 0, 1)
+    return at
+
+
+film(7, name="footage")(footage(True))
+film(7, name="emptysky")(footage(False))
+
+
+# --- The window ----------------------------------------------------------------------------------------------------------------------------
+
+@film(5.5, loop=2.5)
+def dish(s):
+    """The last enlargement of the photograph: in the dust of a window somebody has drawn a ring and two lines with a finger."""
+    from PIL import Image, ImageDraw, ImageFilter
+    from scipy.ndimage import gaussian_filter
+    from apron import photograph
+    wide, high, n = .56, .50, 1500                                   # the window in metres, and points of the picture for one metre
+    w, h = int(wide * n), int(high * n)
+    rng = np.random.default_rng(4)
+    wiped = Image.new("L", (w * 2, h * 2), 0)
+    d = ImageDraw.Draw(wiped)
+    cx, cy, r, thick = w * 1.0, h * .84, .088 * n * 2, int(.0150 * n * 2)
+
+    def stroke(points, much=255):
+        for (a, b), (c, e) in zip(points, points[1:]):
+            d.line((a, b, c, e), fill=much, width=thick)
+        for a, b in points:
+            d.ellipse((a - thick / 2, b - thick / 2, a + thick / 2, b + thick / 2), fill=much)
+
+    a = np.linspace(-1.9, 2 * np.pi - 1.66, 90)                       # not quite where it began: a finger on the other side of a window
+    stroke([(cx + np.cos(q) * r * (1 + .035 * np.sin(q * 2 + .6) + .010 * k / 90), cy + np.sin(q) * r * (1 + .03 * np.cos(q * 3))) for k, q in enumerate(a)])
+    for side, lean in ((-1, .018), (1, -.012)):
+        x = cx + side * r * 1.62
+        stroke([(x + lean * n * 2 * v + 5 * np.sin(v * 7 + side), cy + (v - .5) * r * 2.25) for v in np.linspace(0, 1, 40)])
+    clear = np.asarray(wiped.filter(ImageFilter.GaussianBlur(3)).resize((w, h), Image.LANCZOS), np.float32) / 255
+    heap = np.clip(gaussian_filter(clear, 5.5) * 1.5 - clear * 2.2, 0, 1)            # what the finger has pushed aside
+    y, x = np.mgrid[:h, :w].astype(np.float32)
+    dust = .80 + .15 * gaussian_filter(rng.normal(0, 1, (h, w)), 26) * 26 + .10 * (y / h) + gaussian_filter(rng.normal(0, 1, (h, w)), 1.6) * .22
+    for _ in range(16):                                              # rain has run down here once
+        q, top, long = rng.uniform(0, w), rng.uniform(-.1, .5) * h, rng.uniform(.2, .6) * h
+        dust -= .15 * np.exp(-((x - q - 4 * np.sin(y / 37 + q)) / rng.uniform(3, 7)) ** 2) * (y > top) * (y < top + long)
+    dust = np.clip(dust, 0, 1) * (1 - clear * .94) + heap * .38
+    inside = np.array((.085, .105, .135)) * (1.35 - .6 * (y / h))[..., None]
+    seat = np.clip((y / h - .80 + .10 * np.cos((x / w - .5) * 5)) * 12, 0, 1)[..., None]               # the back of a seat, in the dark
+    inside = inside * (1 - seat * .45)
+    image = inside * (1 - dust[..., None] * .80) + np.array((.98, .91, .76)) * dust[..., None] * .80
+    shape, colors = sets.picture(np.clip(image, 0, 1) ** (1 / 1.35), wide, high, (0, .012, 1.2))
+    sets.put("glass", shape, colors, "plain")
+
+    def border(a, b, corner, many=14):
+        """A rectangle with round corners, as points all round."""
+        out = []
+        for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            for q in np.linspace(0, np.pi / 2, many):
+                q = q + k * np.pi / 2
+                out.append((sx * (a / 2 - corner) + np.cos(q) * corner, sz * (b / 2 - corner) + np.sin(q) * corner))
+        return np.array(out)
+
+    def band(rings):
+        """A surface from ring to ring: each is (wide, high, corner, y)."""
+        rows = [np.column_stack((b[:, 0], np.full(len(b), q), b[:, 1] + 1.2)) for a_, h_, c_, q in rings for b in [border(a_, h_, c_)]]
+        m = len(rows[0])
+        faces = [(i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k) for i in range(len(rows) - 1) for k in range(m)]
+        return np.concatenate(rows), np.array(faces)
+
+    sets.put("rubber", band([(wide - .10, high - .10, .115, .006), (wide - .085, high - .085, .12, -.010), (wide - .055, high - .055, .13, -.010), (wide - .045, high - .045, .135, .0)]), "#1b1e22", "shiny")
+    sets.put("rim", band([(wide - .046, high - .046, .135, .0), (wide - .030, high - .030, .14, -.014), (wide + .045, high + .045, .17, -.014), (wide + .060, high + .060, .175, .0)]), "#c3c8c4", "metal")
+    sets.put("skin", band([(wide + .058, high + .058, .175, .0), (1.0, .94, .22, .001), (2.9, 2.3, .01, .02)]), "#f1f0e6", "plain", False)
+    screws = []
+    for p in border(wide + .008, high + .008, .155, 4):
+        screws.append(sets.ball((p[0], -.014, p[1] + 1.2), (.0075, .004, .0075), 8, 12))
+    for q in np.arange(-1.2, 1.21, .075):
+        screws += [sets.ball((q, .0, 1.2 + z), (.006, .004, .006), 6, 10) for z in (-.47, .47)]
+    sets.put("screws", sets.join(*screws), "#9aa19e", "metal")
+    sets.put("seam", sets.join(*(sets.box((2.9, .004, .004), (0, .004, 1.2 + z)) for z in (-.44, .44)), *(sets.box((.004, .004, 1.0), (x, .004, 1.2)) for x in (-.62, .62))), "#8d938f", "plain", False)
+    s.camera((.10, -1.5, 1.265), (.0, 0, 1.213), 50)
+    s.light("key", (-1.3, -1.5, 2.3), (0, 0, 1.2), 62)
+    s.light("fill", (.6, -2, 1.2), (0, 0, 1.2), 15, shadow=False)
+    s.look = type(s.look)(line=1.7 * s.small, exposure=1.5, key_color=(1.0, .95, .86), fill_power=.55)
+    develop = photograph(s, 8)
+
+    def at(t):
+        soft = 15 * s.small * (1 - ease(t, .2, 1.9)) + 5 * s.small * np.sin(np.pi * ease(t, 1.8, 2.5))         # it takes a moment until it is sharp
+        s.after = [lambda img: gaussian_filter(img, (soft, soft, 0)) if soft > .3 else img, develop]
     return at

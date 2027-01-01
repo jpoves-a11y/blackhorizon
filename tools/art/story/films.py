@@ -426,6 +426,7 @@ if __name__ == "__main__":
     import apron  # noqa: F401  the films themselves
     import inserts  # noqa: F401
     import outside  # noqa: F401
+    import radar  # noqa: F401
     import scenes  # noqa: F401
     where, what, rest = Path(sys.argv[1]), sys.argv[2], sys.argv[3:]
     if what == "look":

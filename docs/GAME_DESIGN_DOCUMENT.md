@@ -352,7 +352,7 @@ all the way to one side is enough on each of them, even for somebody who needs a
 
 ### Squadron
 
-The people beside the player are the people of the story. Each has a name, a callsign, a way of speaking, something they are good at and something they
+The people beside the player are the people of the story. Each has one name that everybody uses, a way of speaking, something they are good at and something they
 are afraid of, and a history that the player finds out little by little.
 
 - **They fly along.** In formation, as leaders, as somebody who has to be protected, or in a fight of their own against the same opponents. They go
@@ -410,15 +410,19 @@ challenge, aircraft ferry, test flight, fire-fighting, display flying, explorati
 A prologue, sixteen chapters in five acts and an epilogue, three flights in between that can be refused, and four endings. What happens in them and what stands behind
 it is in the narrative bible; how a chapter is written down is in the document about the language of the story.
 
-| Act | Chapters | Focus |
-| --- | --- | --- |
-| I. First contact | Everybody Saw the Missile · The Lamplighters · Nobody Was There · A Line Painted on the Water | Learning to fly; two tapes that contradict each other |
-| II. Broken shield | Happy Birthday, Everybody · Ninety People and One Thermos · *Slate in the Dark* · Soup at the End of the Runway · Nobody Was Left Behind | A night without power; civilians; what happened in 2026 |
-| III. Ghost protocol | The Airfield That Isn't · *The Third Mercer* · Six · Two Tapes and a Notebook | Finding out who draws the fighters; Kessler; Sokolov |
-| IV. Black horizon | Half of Them Aren't Real · *Spare Parts for the Widow* · The Long Night · Arrest Me After Lunch | Two things to protect and one squadron; Cross says what he knows |
-| V. Final vector | An Unlikely Formation · Nobody Comes Home · Lights On · Six Plus One | Both sides at one table; one man who was left behind; one key |
+On your first day a relief aircraft disappears with fourteen people. Its captain is the father of Noor, the voice that guides you by radio. The country on the other
+shore shows a radar recording on which the one who shoots is you. You have thirty-seven days to find these people and to show that the recording is a lie, or there is war.
 
-It is written like a talkative crime film and built so that nobody gets lost in it:
+| Act | The question | Chapters |
+| --- | --- | --- |
+| I | What happened to the 117? | The Recording · Nothing Ever Happens Here · Not One Suitcase · The Missile Nobody Saw |
+| II | Who is fooling us? | Twenty-Four Candles · Ninety People and Two Goats · *In the Dark* · Without an Engine · The One Who Stayed Behind |
+| III | Who is the black fighter? | Two Tins of Paint · *Ninety-One Seconds* · Hello, Elena · A Letter in a Fish |
+| IV | Whom can you trust? | Twelve Enemies · *Light Bulbs* · The Longest Night · Arrest Me After Lunch |
+| V | How do we bring them home? | Enemies at the Table · The Platform · Lights On · Dinner |
+
+It is written like a talkative crime film and built so that nobody gets lost in it. There is one mystery at a time, each person has one single name, whoever speaks
+of the radar recording shows it, and every chapter answers something and ends with a hook.
 
 | | |
 | --- | --- |
@@ -488,10 +492,10 @@ frames, no fake terminals. Every screen is reachable in two taps from the base m
 **The look of the story.** A printed comic that moves: few colours, heavy black lines, dots in the shadows. All faces, places and films are drawn by the same
 tool from the same bodies, clothes and light, so that they belong together.
 
-- **Portraits.** Twenty-one people. Their lips follow what they say, they blink, look away, and have five moods. What they wear belongs to the story: Cross leaves
-  his grey coat behind when he changes sides, the general comes to dinner in a brown jacket, and after three days alone at a lighthouse Mercer has a beard.
-- **Films.** Eighty-nine scenes of four to fourteen seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
-  that puts a match behind an ear. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
+- **Portraits.** Twenty people. Their lips follow what they say, they blink, look away, and have five moods. What they wear belongs to the story: Cross leaves
+  his grey coat behind when he changes sides, the general comes to dinner in a brown jacket, and the pilot of the black fighter is a mask until he comes home.
+- **Films.** Eighty-nine scenes of four to fourteen seconds, silent pictures with sound added by the game: the radar screen with a pencil ring round what matters, a thumb over a button, a hand
+  that lights the last match. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
 - **Landscapes.** Where a scene is outside, the camera stands in the real world of the game, at that hour and in that weather.
 - **In flight** the camera leaves the cockpit when something matters that one cannot see from there: a ship that goes dark, somebody who turns round, lamps
   that are lit one after the other. It is away for a few seconds, between black bars, and nobody is attacked while one is looking.
@@ -501,7 +505,7 @@ pieces, calm, dark, sad and hopeful, and silence where it matters.
 
 **Language.** English and Spanish from the first milestone on, with the same care. The game follows the language of the phone, and the
 player can switch at any time, also in flight. Every word comes from one table or from the screenplay, where the two languages stand one below the other.
-Everybody in the story speaks both, with subtitles in either.
+The story is read and not heard: there are no recorded voices.
 
 ## 13. Devices
 

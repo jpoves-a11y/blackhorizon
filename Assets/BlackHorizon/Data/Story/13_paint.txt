@@ -302,9 +302,10 @@ picture emptysky
 iris: In the sky, nothing.
 = En el cielo, nada.
 learn film
-picture kitchen
+picture thumb
 mercer, sad: My thumb was already on the button.
 = Yo ya tenía el dedo en el botón.
+picture kitchen
 end
 voss, hard: If somebody can paint a missile on a radar, he can paint two fighters as well.
 = Si alguien puede pintar un misil en un radar, también puede pintar dos cazas.

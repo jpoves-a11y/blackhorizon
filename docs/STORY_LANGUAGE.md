@@ -8,24 +8,24 @@ The files are read by `ScreenplayReader`, told by `Storyteller`, turned into pag
 Unity, in the browser preview and in the tests. Mistakes do not stop the reader: it notes each of them with file and line.
 
 ```text
-chapter beacon 1 2                      a chapter: its name, its act, its number
-title: Nobody Was There                 a line of text, and below it the same in Spanish
-= Allí no había nadie
-when: 4 March 2034
-= 4 de marzo de 2034
-sofar: Flight 117 is gone.              one sentence for whoever has been away for a week
-= El vuelo 117 ha desaparecido.
+chapter nobody 1 2                      a chapter: its name, its act, its number
+title: Not One Suitcase                 a line of text, and below it the same in Spanish
+= Ni una maleta
+when: 4 March 2034. 36 days left.
+= 4 de marzo de 2034. Quedan 36 días.
+sofar: The 117 has disappeared.         one sentence for whoever has been away for a week
+= El 117 ha desaparecido.
 
 scene laundry                           a place to come back to: the game saves here
-look kitchen 8.5 clear                  the view, the hour and the weather behind everything
+look laundry 8.1 afterRain              the view, the hour and the weather behind everything
 music calm
-where: The laundry. Also: the briefing room
-= La lavandería. También: la sala de reuniones
+where: The laundry of the base
+= El lavadero de la base
 picture laundry                         a film, if there is one for this moment
-_: The washing machine cannot be stopped.
-= La lavadora no se puede parar.
-slate, warm: Number twelve: bring a book.
-= Número doce: trae un libro.
+_: Ruth switches on the washing machine. There is nothing in it.
+= Ruth pone la lavadora. Dentro no hay nada.
+ruth, hard: With this noise nobody can hear us.
+= Con este ruido no nos oye nadie.
 ```
 
 ## 1. The rules for every line
@@ -43,17 +43,17 @@ slate, warm: Number twelve: bring a book.
 
 ## 2. What the story remembers
 
-A fact is a name with a whole number: `slate.gone`, `trust.mercer`, `lives`. What nobody has written down is 0. Facts are never declared.
+A fact is a name with a whole number: `iris.gone`, `trust.mercer`, `lives`. What nobody has written down is 0. Facts are never declared.
 
 | | |
 | --- | --- |
-| `set slate.gone = 1` | Writes it down. Also `+=` and `-=`, and the name of another fact instead of a number |
+| `set iris.gone = 1` | Writes it down. Also `+=` and `-=`, and the name of another fact instead of a number |
 | `trust.*`, `respect.*` | Stay between -100 and 100. The player reads them in words, never as a number |
 | `proof.NAME` | Is set by `learn NAME` |
 | `know.*` | What the player has heard in passing, for a line much later |
 | `told.*`, `met.*`, `was.*` | The game itself writes down here which reports, people and consequences have been shown, for the book |
 
-**Conditions** ask about facts: `if trust.mercer >= 10 and not slate.gone or lives > 100`. A name alone asks whether it is anything but 0. `not` stands
+**Conditions** ask about facts: `if trust.mercer >= 10 and not iris.gone or lives > 100`. A name alone asks whether it is anything but 0. `not` stands
 before one name, `and` binds more tightly than `or`. The signs are `=`, `!=`, `<`, `<=`, `>` and `>=`.
 
 ## 3. Blocks that stand for themselves
@@ -62,7 +62,7 @@ They are in `00_people.txt` and `01_places.txt`, and every one but the last two 
 
 | Block | What is in it |
 | --- | --- |
-| `person NAME` | `side` aeris, varkos, spectre or civitas. `trust` and the fact that says how much. `face` and the name of a picture, several with conditions, or `none`; without this line the picture has the name of the person. `name:`, `call:` (the callsign, at most twelve letters), `role:`, `says:` (the sentence under the picture that stands still) and any number of `about:` lines, which fill the page in the book as the story goes on |
+| `person NAME` | `side` aeris, varkos, spectre or civitas. `trust` and the fact that says how much. `face` and the name of a picture, several with conditions, or `none`; without this line the picture has the name of the person. `name:` (the whole name, for the picture that stands still and for the book), `call:` (the short name that stands over everything this person says, on the page and on the display; at most twelve letters), `role:`, `says:` (the sentence under the picture that stands still) and any number of `about:` lines, which fill the page in the book as the story goes on |
 | `proof NAME` | `name:`, `text:` and, for as long as the player does not have it, `missing:` |
 | `ending NAME` | `name:`, `text:` and, until it has been seen, `hint:` |
 | `list FACT` | Words for the values of a fact, from 0 on, each in a line that begins with `- ` |
@@ -87,7 +87,7 @@ conditions. Everything up to the next chapter belongs to it.
 | `NAME: …` | Somebody speaks. Whoever speaks for the first time comes in; there is room for two |
 | `card: …` | Big letters on black |
 | `title` | The title of the chapter, at the moment where it belongs |
-| `meet NAME` | The picture stands still: name, callsign, one sentence. Once for everybody who matters |
+| `meet NAME` | The picture stands still: the whole name, what this person does, one sentence. Once for everybody who matters |
 | `learn PROOF` | A proof, on a page of its own |
 | `choice` | A decision, see below |
 | `if CONDITION` … `else` … `end` | `else` may be left out |
@@ -113,8 +113,8 @@ ask: One contact. It does not answer.
 ~ If it is a bomber, it will be over the town in two minutes.    what hangs on it, shown before one decides
 = Si es un bombardero, estará sobre el pueblo en dos minutos.
 set silent.saved = 1                                 whatever follows from it, as many lines as it takes
-> [trust.slate >= 10] "Slate, you go."               an answer that not everybody has
-= «Pizarra, ve tú.»
+> [trust.iris >= 10] "Iris, you go."                 an answer that not everybody has
+= «Iris, ve tú.»
 locked: She has never flown alone in the dark.       why it cannot be taken. Without this line nobody sees that it exists
 = Nunca ha volado sola a oscuras.
 > Fire.                                              the last answer is open to everybody: it is also the one for those who say nothing
@@ -125,7 +125,7 @@ end
 ## 5. Limits
 
 `ScreenplayTests` measures every text in both languages. A goal has at most 46 letters, a hint 96, a line on the radio 125, a line in a scene 260,
-an answer 100 (in flight 60), a report 190, a callsign 12. Every name that can appear on the display has to be made of letters that its font has.
+an answer 100 (in flight 60), a report 190, a short name 12. Every name that can appear on the display has to be made of letters that its font has.
 
 ## 6. Flights
 

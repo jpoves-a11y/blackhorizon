@@ -918,11 +918,11 @@
   ]
  },
  "Twins": {
-  "vertices": 5902,
+  "vertices": 5958,
   "stride": 36,
   "vertexAt": 5695032,
-  "indices": 10140,
-  "indexAt": 5907504,
+  "indices": 10224,
+  "indexAt": 5909520,
   "low": [
    -10.3,
    9.0,
@@ -937,9 +937,9 @@
  "Vesper": {
   "vertices": 5882,
   "stride": 36,
-  "vertexAt": 5927784,
+  "vertexAt": 5929968,
   "indices": 8016,
-  "indexAt": 6139536,
+  "indexAt": 6141720,
   "low": [
    -26.13,
    -8.0,
@@ -954,9 +954,9 @@
  "Wraith": {
   "vertices": 1627,
   "stride": 36,
-  "vertexAt": 6155568,
+  "vertexAt": 6157752,
   "indices": 3078,
-  "indexAt": 6214140,
+  "indexAt": 6216324,
   "low": [
    -5.35,
    -0.34,

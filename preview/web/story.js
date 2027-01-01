@@ -115,7 +115,7 @@ export class Story {
     if (state[at] !== this.#kind || state[at + 1] !== this.#revision || !this.#page) this.#turn(JSON.parse(this.bridge.StoryPageJson()));
     if (this.films.air !== '') this.sound.setAir(this.films.air ?? this.#page.air);
     if (!this.on) return;
-    const [, , share, dark, gauge, value, frozen, , letters, lips] = state.subarray(at, at + 10), hurry = document.querySelectorAll('#telling .hurry i');
+    const [, , share, dark, gauge, value, frozen, , letters, lips] = this.game.state.subarray(at, at + 10), hurry = document.querySelectorAll('#telling .hurry i');
     if (this.#typed) this.#write(letters);
     if (this.#waits !== this.films.coming) {
       this.#waits = !this.#waits;

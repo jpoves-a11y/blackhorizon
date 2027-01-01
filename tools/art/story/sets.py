@@ -8,7 +8,7 @@ import numpy as np
 
 import ink
 from acting import ease
-from body import about, rotation, unit
+from body import rotation
 from people import CLOTH, LAMP, METAL, PLAIN, ball, grid, join, rgb, tube
 
 WINDOW, FLAME, SCREEN, WATER = 10, 11, 12, 13
@@ -241,32 +241,6 @@ def pot(at, color="#a63d2c", soup="#c7672c", size=1.0, lid=None, name="pot"):
     if lid:
         q, f = join(lathe([(.134, 0), (.128, .010), (.08, .026), (.02, .034), (0, .034)]), ball((0, 0, .050), (.016, .016, .013), 12, 20))
         put(name + " lid", shift((q * size, f), lid[0], lid[1]), color, "shiny")
-
-
-def jar(at, turn=None, full=0.0, jam="#5b1f4a", lid=True, name="jar"):
-    """A jam jar. `full` is how much is left in it, 0..1."""
-    glass = lathe([(0, .002), (.034, .002), (.040, .008), (.040, .082), (.034, .094), (.033, .108), (.0355, .110), (.0355, .106)])
-    if full:
-        put(name + " jam", shift(lathe([(0, .004), (.0345, .004), (.0375, .010), (.0375, .010 + .074 * full), (0, .010 + .074 * full)]), at, turn), jam, "shiny")
-    put(name, shift(glass, at, turn), "#d8e4e2", "glass")
-    q, f = sheet(.052, .040, 10, 6)
-    a = q[:, 0] / .0405
-    q = np.stack((np.sin(a) * .0408, -np.cos(a) * .0408, q[:, 2] + .064), axis=1)
-    put(name + " label", shift((q, f), at, turn), "#efe6cf", "plain")
-    if lid:
-        put(name + " lid", shift(lathe([(.0365, .100), (.0368, .114), (.034, .117), (0, .118)]), at, turn), "#c8402c", "shiny")
-
-
-THERMOS = [(0, 0), (.040, 0), (.043, .004), (.043, .205), (.040, .222), (.034, .234), (.034, .240)]
-
-
-def thermos(at, turn=None, cup=True, color="#2f5e54", name="thermos"):
-    put(name, shift(lathe(THERMOS), at, turn), color, "shiny")
-    put(name + " rings", shift(join(lathe([(.0445, .012), (.0445, .020)]), lathe([(.0445, .196), (.0445, .204)])), at, turn), "#c8ccd0", "metal")
-    if cup:
-        put(name + " cup", shift(lathe([(.0395, .232), (.0400, .290), (.037, .297), (0, .298)]), at, turn), "#c8ccd0", "metal")
-    else:
-        put(name + " mouth", shift(lathe([(.034, .240), (.031, .243), (.028, .238), (.027, .12), (0, .12)]), at, turn), "#1b1f22", "plain")
 
 
 def glass(at, high=.105, r=.034, water=.55, name="glass"):
@@ -627,14 +601,6 @@ def lens(at=(0, 0, 0), turn=0.0, sides=8):
             parts.append(shift(tube(ring, .011, 6, 41), at, m))
         parts.append(shift(tube([(-.19, -.46, -.62), (-.19, -.46, .62)], .012, 8, 4), at, m))
     return join(*parts)
-
-
-def fence(points, high=1.0, r=.02):
-    out = []
-    for a, b in zip(points[:-1], points[1:]):
-        a, b = np.asarray(a, float), np.asarray(b, float)
-        out += [bar(a + (0, 0, z), b + (0, 0, z), r * .8) for z in (high * .5, high)] + [bar(a, a + (0, 0, high), r)]
-    return join(*out)
 
 
 # --- The sea -----------------------------------------------------------------------------------------------------------

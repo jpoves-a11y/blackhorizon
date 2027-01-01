@@ -340,7 +340,7 @@ def strip():
 
 
 def twins():
-    """What is going on there before breakfast: the doors stand open, and before them stands the same aircraft twice, with two tins of paint.
+    """What is going on there before breakfast: the doors stand open, before them stands the same aircraft twice, with two tins of paint, and behind them the 117.
 
     Goes onto the airfield, with the same origin.
     """
@@ -349,6 +349,12 @@ def twins():
     m.wall("left", -12.8, -8.6, 8.6, top, 20.4, "metal", (.012, .014, .017), shade=False)
     for x in (-4.6, 0, 4.6):
         m.quad((x, 12.7, 18.2), (-1, 0, 0), UP, 2.2, .5, "lamp", (1.0, .86, .58))
+    # Behind them stands something long and white with all its windows dark. One sees only the middle of it.
+    dim = (.50, .50, .47)
+    parts = [(0, 17.0, .55, 4.15, dim), (0, 17.0, .55, 1.05, (.26, .27, .28)), (1.8, 5.4, 4.15, 4.6, dim), (-4.9, 1.8, .9, 4.15, (.62, .34, .07)), (1.0, 7.0, .75, 2.0, (.40, .41, .39))]
+    parts += [(x, .55, 2.55, 3.1, WINDOW) for x in (-7.4, -2.8, -1.0, .8, 2.6, 4.4, 6.2)] + [(x, 1.1, 0, 1.1, DARK) for x in (-.2, 2.1)]
+    for k, (x, wide, low, high, tint) in enumerate(parts):
+        m.quad((x, 12.78 - .008 * k, top + (low + high) / 2), (-1, 0, 0), UP, wide, high - low, "metal", tint)
     for x in (-8.6, 8.6):
         m.block(x - .5, x + .5, 12.6, 12.9, top, 20.5, "stripes", None, WHITE, sides="fbl", shade=False)
     put(m, painted("ring", cyan), (-7.6, -1.5, top + 1.72), -90)

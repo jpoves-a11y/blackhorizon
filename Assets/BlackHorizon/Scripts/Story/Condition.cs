@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace BlackHorizon.Story
 {
     /// <summary>
-    /// A question about the facts, as it stands in the screenplay: "trust.mercer >= 10 and not slate.gone or lives > 100".
+    /// A question about the facts, as it stands in the screenplay: "trust.mercer >= 10 and not iris.gone or lives > 100".
     /// "and" binds more tightly than "or". A name alone asks whether it is anything but 0.
     /// </summary>
     public sealed class Condition

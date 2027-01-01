@@ -193,7 +193,7 @@ picture brush
 voss, hard: They need nothing but paint. Then each side believes that it was the other one.
 = Les basta con un poco de pintura. Y cada bando cree que ha sido el otro.
 learn photos
-picture photos
+picture behind
 noor (very quietly | en voz muy baja): And what is that, behind the fighters?
 = ¿Y eso de ahí, detrás de los cazas?
 else
@@ -206,6 +206,7 @@ ruth, sad: I believe you. A judge won't.
 = Yo te creo. Un juez, no.
 changed: You believed the map. They had time to close the doors.
 = Te fiaste del mapa. Les dio tiempo a cerrar las puertas.
+picture behind
 noor (very quietly | en voz muy baja): And what is that, behind the door?
 = ¿Y eso de ahí, detrás de la puerta?
 end
