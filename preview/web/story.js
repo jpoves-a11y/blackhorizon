@@ -410,7 +410,11 @@ export class Story {
     const seen = b.chapters.filter(c => c.seen), chosen = b.chapters.find(c => c.id === this.#chosen) ?? b.chapters.find(c => c.now) ?? seen[seen.length - 1], rows = [];
     let act = 0;
     for (const c of b.chapters) {
-      if (c.act !== act) rows.push(el('p', 'label', t(`story.act${act = c.act}`)));
+      if (c.act !== act) {
+        act = c.act;
+        // What an act asks is only said once one is there: the last question gives away too much.
+        rows.push(el('p', 'label', t(`story.act${act}`)), b.chapters.some(other => other.act === act && other.seen) && el('p', 'asks', t(`story.ask${act}`)));
+      }
       if (c.side && !c.seen) continue;                          // Nobody has to know what they have not found.
       const e = button(c.seen ? '' : 'later', el('small', '', c.number), () => { this.#chosen = c.id; this.book(); });
       e.append(c.seen ? c.title : '· · ·');
@@ -420,7 +424,7 @@ export class Story {
     }
     const page = chosen ? [this.#chart(chosen.marks), el('h3', '', chosen.title), el('p', 'label', chosen.when), list(chosen.changed, 'changed'),
       el('div', 'buttons', button('lead', t('story.goBack'), () => this.tell('back', chosen.id))), el('p', 'note', t('story.goBackNote'))] : [el('p', '', t('story.later'))];
-    return [el('div', 'column', ...rows), el('div', 'column', ...page.filter(Boolean))];
+    return [el('div', 'column', ...rows.filter(Boolean)), el('div', 'column', ...page.filter(Boolean))];
   }
 
   #people(b) {

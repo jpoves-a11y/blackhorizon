@@ -50,5 +50,5 @@ Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and
 
 - Measured only with software rendering in Chromium. Speed on real phones and graphics cards is not measured yet; the picture quality adapts itself to the frame rate.
 - The sounds and the music are synthesised placeholders. They were checked by their spectra, not by ear.
-- Everything together is about 70 MB. Faces, films and the music of the story are fetched one by one when it needs them, so the game begins long before.
+- Everything together is about 85 MB. Faces, films and the music of the story are fetched one by one when it needs them, so the game begins long before.
 - An iPhone that is switched to silent mutes the sound of web pages, except in headphones. `web/sound.js` asks to be treated like music, which is not muted. That has not been heard on a real iPhone yet.

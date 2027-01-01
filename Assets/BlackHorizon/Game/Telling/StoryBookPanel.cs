@@ -136,6 +136,11 @@ namespace BlackHorizon.Game.Telling
                 {
                     act = c.act;
                     list.Add(Make.Text("legend", Texts["story.act" + act]));
+                    // What an act asks is only said once one is there: the last question gives away too much.
+                    if (Array.Exists(b.chapters, other => other.act == act && other.seen))
+                    {
+                        list.Add(Make.Text("act-asks", Texts["story.ask" + act]));
+                    }
                 }
 
                 // Nobody has to know what they have not found.

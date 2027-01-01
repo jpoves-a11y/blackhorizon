@@ -6,14 +6,15 @@ Un juego de aviación militar para iPhone, hecho con Unity 6.3: una campaña con
 Asteria, en el año 2034. El juego completo está diseñado en [`docs`](docs). Hoy se pueden jugar dos cosas, en español o en inglés:
 
 - **La historia**, desde la primera página hasta uno de sus cuatro finales: un prólogo, dieciséis capítulos y un epílogo con veintiún vuelos, contados con
-  voces, caras, vídeos cortos y decisiones que la gente recuerda.
+  caras, vídeos cortos y decisiones que la gente recuerda.
 - **El vuelo libre** con un caza sobre 65 por 65 kilómetros de costa e islas, desde el despegue hasta un aterrizaje con nota, con objetivos y cazas
   enemigos por el camino.
 
 ![Despegue con poscombustión hacia la puesta de sol](docs/pictures/takeoff.jpg)
 
-| ![El cañón contra un caza enemigo, visto desde la cabina sobre la costa](docs/pictures/cockpit.jpg) | ![Dos cazas enemigos sobre el mar al atardecer, con el anillo completo y los botones en verde](docs/pictures/fight.jpg) |
+| ![El cañón contra un caza enemigo, visto desde la cabina entre las islas](docs/pictures/cockpit.jpg) | ![Un caza enemigo sobre el mar al atardecer, con el anillo completo y los botones en verde](docs/pictures/fight.jpg) |
 | --- | --- |
+| ![La grabación del radar con la que empieza todo: dos cazas se acercan al avión de ayuda](docs/pictures/radar.jpg) | ![Noor, en la cocina de la base: «Tú estabas allí. Mírame»](docs/pictures/kitchen.jpg) |
 
 *Imágenes de la [vista previa para el navegador](preview/README.md), que usa el mismo código de vuelo, los mismos modelos y el mismo sombreado
 que el juego.*
@@ -23,8 +24,8 @@ que el juego.*
 | | |
 | --- | --- |
 | **Funciona** | Modelo de vuelo, cuatro formas de pilotar, despegue, aterrizaje, accidentes en los que el avión se rompe por donde se da, cañón, misiles, bombas y bengalas contra objetivos en tierra y en el mar y contra cazas enemigos que llegan por oleadas, con tres niveles de dificultad, daños que se ven y se notan, una pantalla de vuelo sencilla con un minimapa y otra completa, pantallas de cabina, tres cámaras y una vista del suelo para la bomba, día y noche, viento, pista mojada, un primer vuelo guiado que lo enseña todo, dos idiomas |
-| | La historia entera: su guion, veintiún vuelos con gente a tu lado a la que seguir, escoltar y proteger, decisiones con consecuencias, cuatro finales, todas las frases habladas en los dos idiomas, veintiuna personas con caras que hablan, parpadean y cambian de gesto, ochenta y nueve vídeos cortos, música y un libro que lo recuerda todo |
-| **Comprobado con** | 1.530 pruebas automáticas, y en la vista previa |
+| | La historia entera: su guion, veintiún vuelos con gente a tu lado a la que seguir, escoltar y proteger, decisiones con consecuencias, cuatro finales, veinte personas con caras que hablan, parpadean y cambian de gesto, ochenta vídeos cortos, música y un libro que lo recuerda todo |
+| **Comprobado con** | 1.651 pruebas automáticas, y en la vista previa |
 | **Escrito, sin ejecutar todavía** | El proyecto de Unity. Su código compila con Unity 6.3 y sus shaders compilan para Metal, pero no se ha abierto en el editor de Unity ni en un iPhone, porque no había ninguno disponible. En la primera apertura puede aparecer algo por corregir |
 | **Provisional** | Todos los sonidos y la música; el piloto, los árboles, el icono de la app |
 | **Hitos posteriores** | Otros aviones que pilotar, compañeros de escuadrón fuera de la historia, la base explorable, el mundo abierto vivo |

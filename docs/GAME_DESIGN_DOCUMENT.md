@@ -1,7 +1,7 @@
 # Game design document
 
 Operation Black Horizon is a single-player military flight game for iPhone. It has two connected halves: a story of
-sixteen chapters and an open region that keeps changing between them.
+sixteen chapters, with a prologue and an epilogue, and an open region that keeps changing between them.
 
 This document describes the finished game. What exists today, what has been measured and the order of work are in
 [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
@@ -65,7 +65,7 @@ The identity that is ours: information is the enemy's weapon. Displays can lie, 
                  │  hangar · briefing · intel · squadron · training │
                  └───────┬───────────────────────────────┬──────────┘
                          │                               │
-              CAMPAIGN (17 chapters)            OPEN WORLD (Asteria)
+              CAMPAIGN (16 chapters)            OPEN WORLD (Asteria)
               story, decisions, acts            patrols, rescue, transport,
                          │                      exploration, events, races
                          └───────► THEATRE STATE ◄───────┘
@@ -494,7 +494,7 @@ tool from the same bodies, clothes and light, so that they belong together.
 
 - **Portraits.** Twenty people. Their lips follow what they say, they blink, look away, and have five moods. What they wear belongs to the story: Cross leaves
   his grey coat behind when he changes sides, the general comes to dinner in a brown jacket, and the pilot of the black fighter is a mask until he comes home.
-- **Films.** Eighty-nine scenes of four to fourteen seconds, silent pictures with sound added by the game: the radar screen with a pencil ring round what matters, a thumb over a button, a hand
+- **Films.** Eighty scenes of four to fourteen seconds, silent pictures with sound added by the game: the radar screen with a pencil ring round what matters, a thumb over a button, a hand
   that lights the last match. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
 - **Landscapes.** Where a scene is outside, the camera stands in the real world of the game, at that hour and in that weather.
 - **In flight** the camera leaves the cockpit when something matters that one cannot see from there: a ship that goes dark, somebody who turns round, lamps

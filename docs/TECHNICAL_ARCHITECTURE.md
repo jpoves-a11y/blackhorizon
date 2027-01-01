@@ -450,7 +450,7 @@ for ground and trees; meshes and buffers are reused; large uploads are spread ov
 **Counted per frame** at High, with the real renderer and content (see the report for how): 150 to 200 draw calls and 380,000 to
 580,000 triangles. At Low, 70 and 200,000. In frames that refresh the wide shadow map, 15 to 47 more draw calls. That was before the fight,
 which adds up to 16 draw calls and 18,000 triangles to each view, the picture and the mirror image. **Calculated
-memory** for textures on the phone: about 87 MB, and 55 MB more for the twenty-nine sheets of faces, which are all loaded at the start. Loading only those of the
+memory** for textures on the phone: about 87 MB, and 44 MB more for the twenty-eight sheets of faces, which are all loaded at the start. Loading only those of the
 next scene is the first thing to do if memory gets short. Films and music are read from storage while they play. Speed on a phone has not been measured.
 
 ## 13. How the planned modules connect
@@ -474,7 +474,7 @@ they can also be loaded from JSON in headless tests. What the open world has to 
 
 | What | Command | Needs |
 | --- | --- | --- |
-| 1,530 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
+| 1,651 tests of everything below the Unity layer | `dotnet test -c Release tools/dotnet/Tests` | .NET 10 SDK |
 | The same tests, plus 6 that need the Editor | Window > General > Test Runner > EditMode | Unity |
 | Flight test cards: performance of an aircraft as numbers | `dotnet run -c Release --project tools/dotnet/FlightTest` | .NET 10 SDK |
 | Project checks | Black Horizon > Check Project | Unity |

@@ -43,8 +43,8 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Clicks, gear, touchdown, warnings, crash, weapons and explosions | `tools/audio`, synthesised | **Placeholder** | Recordings and designed sounds |
 | Menu theme | `tools/audio`, synthesised sketch | **Placeholder** | A composed and recorded theme |
 | Friends, drones, boats, the platform and the hidden airfield of the story | `tools/art/story_kit.py`, by script | Prototype | An artist's models with the same names and sizes |
-| Faces of twenty-one people on twenty-nine sheets, some with other clothes, each with five moods, seven mouths and three pairs of eyes | `tools/art/story`, drawn by script from a body of our own; the basic mesh is MakeHuman's, CC0 | Prototype | An illustrator's hand in the same format, person by person |
-| Eighty-nine short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
+| Faces of twenty people on twenty-eight sheets, some with other clothes, each with five moods, seven mouths and three pairs of eyes | `tools/art/story`, drawn by script from a body of our own; the basic mesh is MakeHuman's, CC0 | Prototype | An illustrator's hand in the same format, person by person |
+| Eighty short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
 | Four pieces of music, sixteen places, and the small sounds of the story | `tools/audio/build_songs.py`, `build_scenes.py`, synthesised | **Placeholder** | Composed and recorded music, recorded places |
 | Map of the region | `tools/art/story_map.py`, from the region itself | Final by construction | |
 | App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
@@ -198,7 +198,7 @@ stream the music.
 
 Used by milestone 1 at High: 380,000 to 580,000 triangles, 150 to 200 draw calls, 87 MB of textures, 5 MB of sounds. The first two were
 counted with the real renderer before the fight was added, the others calculated from the files. Three quarters of the texture memory belong to the Kestrel and the
-maps of the region, so those are the first place to save if a phone needs it. The story adds 49 MB for the faces of everybody, which are calculated from the files as well;
+maps of the region, so those are the first place to save if a phone needs it. The story adds 44 MB for the faces of everybody, which are calculated from the files as well;
 music and films are read from storage while they play.
 
 | New asset | Triangles, nearest level | Textures |
@@ -249,7 +249,6 @@ For the fight: `Cannon` (a single shot, played twelve times a second) · `Missil
 | Group | Content |
 | --- | --- |
 | **Radio** | Static beds, key clicks, squelch tails |
-| **Actors** | For everybody who speaks: 1,914 lines in each language, 105 minutes in English and 111 in Spanish as they are spoken now. `tools/audio/cast.json` lists who there is, and the [narrative bible](NARRATIVE_BIBLE.md) what each of them is like. A voice that is imitated by a machine only with the written consent of the actor it is based on; the present ones imitate nobody |
 | **Airport** | Ground power units, tugs, distant engines, announcements, rain on a hangar roof |
 | **Weather** | Rain on canopy and concrete, thunder near and far, wind in cables, snow |
 | **Coast** | Surf, gulls, buoys, a lighthouse horn |
@@ -275,5 +274,4 @@ In the order in which players would notice:
 | Blender 5.2 as a Python module | Art scripts, not shipped | GPL; does not extend to the files it writes |
 | NumPy, SciPy, Pillow, ffmpeg | Art and sound scripts, not shipped | BSD, BSD, MIT-CMU, LGPL or GPL |
 | MPFB 2, only its data | Basic mesh and shapes for the people of the story, not shipped | The data CC0; its code, which is not used, GPL |
-| Supertonic 3 | Speaks the lines of the story, not shipped; only what it said is | Model OpenRAIL-M, program MIT |
 | faster-whisper | Listens whether every word can be understood, not shipped | MIT |

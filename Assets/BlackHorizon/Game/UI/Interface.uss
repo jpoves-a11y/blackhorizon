@@ -1216,6 +1216,11 @@
     margin-right: 18px;
 }
 
+.interface .act-asks {
+    margin-bottom: 6px;
+    -unity-font-definition: url("/Assets/BlackHorizon/Art/Fonts/Barlow-Medium.ttf");
+}
+
 .book-page {
     flex-grow: 1;
     flex-shrink: 1;
