@@ -484,7 +484,7 @@ tool from the same bodies, clothes and light, so that they belong together.
 
 - **Portraits.** Twenty-one people. They speak with their lips, blink, look away, and have five moods. What they wear belongs to the story: Cross leaves
   his grey coat behind when he changes sides, the general comes to dinner in a brown jacket, and after three days alone at a lighthouse Mercer has a beard.
-- **Films.** Eighty-six scenes of four to fourteen seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
+- **Films.** Eighty-seven scenes of four to fourteen seconds, silent pictures with sound added by the game: a thumb over a button, two plates for one place, a hand
   that puts a match behind an ear. Each of them shows the one thing that the scene is about, and then goes round quietly for as long as somebody talks.
 - **Landscapes.** Where a scene is outside, the camera stands in the real world of the game, at that hour and in that weather.
 - **In flight** the camera leaves the cockpit when something matters that one cannot see from there: a ship that goes dark, somebody who turns round, lamps

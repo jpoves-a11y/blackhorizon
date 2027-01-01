@@ -2519,9 +2519,9 @@ def four_lamps(s):
 
 
 @film(6.5, loop=4.5)
-def match(s):
+def match(s, who="mercer"):
     """Two hundred and eleven steps. One match. No wind, please."""
-    p = s.who("mercer")
+    p = s.who(who)
     m = sets.Matchbox()
     with sets.Group() as g:
         sets.lay((0, 0, 0), bent=.0016)
@@ -2583,6 +2583,12 @@ def match(s):
     return at
 
 
+@film(6.5, loop=4.5, name="matchbeard")
+def match_beard(s):
+    """The same when he has been waiting at the lighthouse for three days."""
+    return match(s, "mercer_beard")
+
+
 def sparks(at, much, size, count=16, seed=3):
     rng = np.random.default_rng(seed)
     a, r = rng.uniform(-2.6, .4, count), rng.uniform(16, 74, count)
@@ -2631,7 +2637,7 @@ def mercy(s):
     def at(t):
         on = ease(t, .7, .95) * .35 + .65 * ease(t, 1.3, 3.0)
         flicker = 1 + swing(t, 4, (.03, 9, .1), (.02, 13, .4))
-        turn = 0 if t < 1.2 else 45 * ((t - 4) / 4)
+        turn = 11.25 * (t - 4 if t > 3 else -1.9 + max(t - 1.2, 0) ** 2 / 3.6)                     # it starts slowly: it weighs a ton
         g.place(c, rotation(z=turn))
 
         def mix(p):

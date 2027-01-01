@@ -72,7 +72,7 @@ measures the scene, light by light, and the printing is done afterwards, so ligh
 | `ink.py` | The printing press |
 | `portraits.py` | One sheet for each person: five moods with seven mouths and three pairs of eyes each. `python portraits.py <folder> [who …]` draws, about three minutes each, `… <folder> pack` puts them into the project |
 | `sets.py`, `acting.py` | Rooms and things; how people stand, sit, hold, look and breathe |
-| `scenes.py`, `outside.py`, `apron.py`, `inserts.py` | The eighty-six films: a function for each, which says what is where at which moment. Rooms and close looks; flat night pictures of sea, meadow and runway; what happens beside the aircraft; single things in large |
+| `scenes.py`, `outside.py`, `apron.py`, `inserts.py` | The eighty-seven films: a function for each, which says what is where at which moment. Rooms and close looks; flat night pictures of sea, meadow and runway; what happens beside the aircraft; single things in large |
 | `films.py` | Draws and packs them |
 | `sounds.py` | What is heard in each film, and when. The game plays it, the film itself is silent |
 

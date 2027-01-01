@@ -69,7 +69,11 @@ mercer, warm: Two hundred and eleven steps. One match. No wind, please.
 = Doscientos once escalones. Una cerilla. Que no haya viento, por favor.
 _: You hear him go up. At fifty he is counting. At a hundred he is talking to somebody. At two hundred he is quiet.
 = Lo oyes subir. A los cincuenta cuenta. A los cien habla con alguien. A los doscientos se calla.
+if mercer.beard
+picture matchbeard
+else
 picture match
+end
 _: A scratch. Nothing.
 = Un roce. Nada.
 _: Nobody breathes.
