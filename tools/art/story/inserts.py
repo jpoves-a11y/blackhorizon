@@ -316,7 +316,7 @@ def bag(s):
         go = ease(t, 1.5, 2.5)
         loose = ease(t, 1.2, 1.55)
         top = where + np.array((0, -.078, .363)) + np.array((.04, .16, .10)) * go
-        near = t >= 3.4
+        near = t >= 2.7                                                                  # before one wonders what his hand is still doing there
         if near:
             s.camera(c + (.05, -.96, .34), c + (-.03, .03, .176), 41)
             Act(p).stand((9, 9), 0).do()

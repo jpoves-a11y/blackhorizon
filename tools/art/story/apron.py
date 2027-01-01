@@ -522,17 +522,17 @@ def stand_seven(with_ruth):
             v = np.clip((t - cut) / (stops - cut), 0, 1)
             come = 1 - (1 - v) ** 1.9                                                    # it gets slower and slower
             far = 21 * (1 - come)
-            nod = 0 if t < stops - .1 else .9 * np.exp(-(t - stops) * 3.2) * np.sin((t - stops) * 9)
+            nod = 0 if t < stops - .1 else .9 * np.exp(-(t - stops) * 5.5) * np.sin((t - stops) * 9)          # over before the part that goes round
             here = t >= cut or not with_ruth
             g.hide(with_ruth and not here)
             g.place(ahead + (0, far if here else 60, 0), rotation(x=nod))
             lamp = s.spot([ahead + (0, far, 0) + np.array(own((5.5, 0, -.75)))])[0]
-            on = 1 - ease(t, stops + .5, stops + .7)
+            on = 1 - ease(t, stops + .35, stops + .55)
             s.emit = {9: .25 + .75 * on}
             s.after = [glow(lamp, max(lamp[2], 20) * 1.1, (1.0, .92, .70), .8 * on)] if here and on else []
-            oil.hide(t < stops + .6)
+            oil.hide(t < stops + .55)
             fall = (t - stops) % 2 - 1.2
-            if t > stops + .6 and 0 < fall < .5:                                         # one drop every two seconds
+            if t > stops + .55 and 0 < fall < .5:                                         # one drop every two seconds
                 p_ = Over(s.size)
                 a, b = (s.spot([(.10, 8.4, 1.26 - 4.9 * f ** 2)])[0] for f in (max(fall - .05, 0), fall))
                 p_.line([a[:2], b[:2] + (0, 1)], "#101014", max(.035 * a[2], 2 * s.small))
@@ -567,7 +567,7 @@ def stand_seven(with_ruth):
 
 
 film(14, loop=10, name="aside")(stand_seven(True))
-film(11, loop=7, name="seventh")(stand_seven(False))
+film(11, loop=9, name="seventh")(stand_seven(False))
 film(4, name="midnight", stage=True)(night())
 film(12, loop=8, name="car", stage=True)(night(False))
 film(13, loop=9, name="arrival", stage=True)(arrived(True))

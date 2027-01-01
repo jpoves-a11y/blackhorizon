@@ -68,7 +68,7 @@ class Stage:
         scene.cycles.pixel_filter_type = "BOX"
         self.lamps, self.others = [], []
         self.look, self.emit, self.after, self.before = ink.Look(line=1.6 * small), {}, [], None
-        self.dark, self.measured, self.people, self.kept = .30, None, {}, {}
+        self.dark, self.measured, self.shine, self.people, self.kept = .30, None, None, {}, {}
         self.at = f["make"](self)
 
     def light(self, kind, at, to=(0, 0, 0), power=100.0, spot=None, shadow=None, soft=.3):
@@ -212,8 +212,9 @@ class Stage:
         if drawn is not None:               # a film that is drawn flat gives its picture itself
             out = drawn
         else:
-            if self.measured is None or self.ink.CHANGED["yes"]:
-                self.measured = self.measure()
+            shine = [(*at, *to, power) for _, at, to, power, *_ in self.others]
+            if self.measured is None or self.ink.CHANGED["yes"] or shine != self.shine:         # a lamp that goes out moves nothing
+                self.measured, self.shine = self.measure(), shine
             p = dict(self.measured)
             if self.emit:
                 index, emit = np.round(p["index"]), p["emit"].copy()

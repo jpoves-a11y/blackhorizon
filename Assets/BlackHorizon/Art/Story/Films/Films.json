@@ -1,6 +1,7 @@
 { "wide": 1280, "high": 576, "rate": 12, "films": [
   {"name": "arrived", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirWind", "sounds": []},
   {"name": "asleep", "seconds": 5.0, "loop": 0.0, "stage": false, "air": "AirKitchen", "sounds": [{"at": 0, "name": "Snore", "loud": 0.8}]},
+  {"name": "bag", "seconds": 10.0, "loop": 6.0, "stage": false, "air": "AirWind", "sounds": [{"at": 1.02, "name": "BagDown", "loud": 1.0}]},
   {"name": "black", "seconds": 5.0, "loop": 4.0, "stage": false, "air": "AirKitchen", "sounds": []},
   {"name": "blankets", "seconds": 4.0, "loop": 0.0, "stage": false, "air": "AirWasher", "sounds": []},
   {"name": "broom", "seconds": 4.0, "loop": 0.0, "stage": false, "air": "AirRain", "sounds": [{"at": 0.5, "name": "Sweep", "loud": 1.0}, {"at": 2.5, "name": "Sweep", "loud": 1.0}]},
@@ -8,6 +9,7 @@
   {"name": "burning", "seconds": 5.0, "loop": 0.0, "stage": false, "air": "AirFire", "sounds": []},
   {"name": "cake", "seconds": 5.5, "loop": 1.5, "stage": false, "air": "AirKitchen", "sounds": [{"at": 0.5, "name": "Switch", "loud": 1.0}]},
   {"name": "candle", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirCellar", "sounds": []},
+  {"name": "car", "seconds": 12.0, "loop": 8.0, "stage": true, "air": "AirWind", "sounds": [{"at": 1.85, "name": "CarStops", "loud": 1.0}]},
   {"name": "chair", "seconds": 7.0, "loop": 5.0, "stage": false, "air": "AirKitchen", "sounds": [{"at": 1.0, "name": "ChairOut", "loud": 1.0}]},
   {"name": "corner", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirKitchen", "sounds": []},
   {"name": "cornerdawn", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirKitchen", "sounds": []},
@@ -50,6 +52,7 @@
   {"name": "mercer", "seconds": 5.0, "loop": 0.0, "stage": false, "air": "AirKitchen", "sounds": []},
   {"name": "midnight", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirMotor", "sounds": []},
   {"name": "nails", "seconds": 7.5, "loop": 4.5, "stage": false, "air": "AirKitchen", "sounds": [{"at": 1.0, "name": "NailOut", "loud": 1.0}, {"at": 1.55, "name": "Paper", "loud": 1.0}]},
+  {"name": "note", "seconds": 12.0, "loop": 8.0, "stage": false, "air": "AirWind", "sounds": [{"at": 6.45, "name": "Paper", "loud": 1.0}]},
   {"name": "plate", "seconds": 6.0, "loop": 3.0, "stage": false, "air": "AirKitchen", "sounds": [{"at": 1.9, "name": "PlateDown", "loud": 1.0}]},
   {"name": "quay", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirSea", "sounds": []},
   {"name": "radar", "seconds": 9.5, "loop": 6.0, "stage": false, "air": "AirTower", "sounds": [{"at": 0.6, "name": "Signal", "loud": 0.5}, {"at": 4.1, "name": "Signal", "loud": 0.5}, {"at": 5.0, "name": "Vanished", "loud": 1.0}]},

@@ -416,7 +416,7 @@ It is written like a talkative crime film and built so that nobody gets lost in 
 
 | | |
 | --- | --- |
-| **A chapter** | One sentence about what has happened so far, a title, one to three scenes, a briefing with a map, a flight, and what came of it. Ten to twenty minutes |
+| **A chapter** | One sentence about what has happened so far, a title, one to three scenes, a briefing with a map, a flight, and what came of it. About ten minutes, the last ones twenty. All flights together take a simulated player one hour, who never gets lost; all voices, 105 minutes |
 | **A scene** | People talk in front of a drawn place or while a short film shows what it is about. Every line is spoken and can be read. A tap goes on; *Auto* goes on by itself; a whole scene can be skipped |
 | **A decision** | Two or three answers, and under each of them what hangs on it, before one decides. Some have a clock. What is locked says what it would have taken. What was changed is said at once, in one line |
 | **A flight** | One goal at a time in plain words, a hint, an arrow. Identify, search by ear, escort, lead somebody in the dark, glide, hide, take pictures, drop parcels, land between cars. In thirteen of the twenty-one somebody is against one, and only in some of these it is a fight |
