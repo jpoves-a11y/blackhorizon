@@ -4,6 +4,7 @@ using System.Linq;
 using BlackHorizon.Cameras;
 using BlackHorizon.Combat;
 using BlackHorizon.Controls;
+using BlackHorizon.Effects;
 using BlackHorizon.FlightPhysics;
 using BlackHorizon.Gameplay;
 using BlackHorizon.Hud;
@@ -37,6 +38,8 @@ name: The Reef
 = El arrecife
 place north 0,9000,600
 place sea -9000,-4000,0
+shot far -9000,-9300,60 -9000,-9000,10 40 2
+shot near -9000,-9100,20 -9000,-9000,10 30 0
 chapter test 1 1
 title: Test
 = Prueba
@@ -593,6 +596,315 @@ wait 99");
             });
             Assert.That(_session.Lost, Is.False, $"{_session.Position} {_session.CrashCause}");
             Assert.That(_session.Position.x, Is.GreaterThan(-5900));
+        }
+
+        // ---- What the camera shows --------------------------------------------------------------------------------------------------------
+
+        private static readonly Vec3d Far = new Vec3d(-9300, -9000, -60);
+
+        private int Drawn()
+        {
+            var canvas = new VectorCanvas();
+            _session.DrawOverlay(canvas);
+            return canvas.VertexCount;
+        }
+
+        private static void Nothing()
+        {
+        }
+
+        [Test]
+        public void The_camera_leaves_the_aircraft_for_a_few_lines_and_comes_back()
+        {
+            Fly("goal: Fly on\n= Sigue\nwait 1\nlook far\nada: There it is.\n= Ahí está.\nwait 2\nlook near\nwait 1\nlook back\nwait 99");
+            Run(0.8);
+            Assert.That((Mission.Sight, _session.Camera.Mode), Is.EqualTo((MissionSight.Flight, CameraMode.Chase)));
+            Assert.That(Drawn(), Is.Positive);
+            Assert.That(Until(() => Mission.Sight == MissionSight.Film, 0.5), Is.True);
+            Assert.That(_session.Camera.Mode, Is.EqualTo(CameraMode.Scene));
+            Assert.That(Vec3d.Distance(_session.Camera.Pose.position, Far), Is.LessThan(1));
+            Assert.That(_session.Camera.Pose.fovDeg, Is.EqualTo(40));
+            Assert.That(Drawn(), Is.Zero, "no symbols and no buttons");
+            Run(1);
+            Assert.That(Mission.Line, Is.EqualTo("There it is."));
+            Assert.That(Until(() => Vec3d.Distance(_session.Camera.Pose.position, new Vec3d(-9100, -9000, -20)) < 1, 6), Is.True, "the next view");
+            Assert.That(Until(() => Mission.Sight == MissionSight.Flight, 1.2), Is.True);
+            Assert.That(_session.Camera.Mode, Is.EqualTo(CameraMode.Chase));
+            Assert.That(Vec3d.Distance(_session.Camera.Pose.position, _session.Position), Is.LessThan(60));
+            Run(1);
+            Assert.That(Drawn(), Is.Positive);
+        }
+
+        /// <summary>Whoever pulls, fires or looks for another view meanwhile does nothing. A thumb that stays on the joystick steers again afterwards.</summary>
+        [Test]
+        public void Meanwhile_the_aircraft_flies_on_by_itself()
+        {
+            Fly("weapons free\nwait 1\nlook far\nwait 6\nlook back\nwait 99");
+            TouchControls glass = _session.Controls.Touch;
+            ControlWidget stick = glass.Find(WidgetId.Stick);
+            glass.TouchDown(70, glass.Find(WidgetId.Cannon).X, glass.Find(WidgetId.Cannon).Y);
+            Assert.That(Until(() => Mission.Sight == MissionSight.Film, 2, Nothing), Is.True);
+            Assert.That(glass.CannonHeld, Is.False, "whoever was firing has stopped");
+            (int missiles, int flares, int shots) = (Battle.Missiles.Left, Battle.Flares.Left, _events.Count(e => e.cue == SessionCue.CannonShot));
+            Vec3d at = _session.Position;
+            double track = _pilot.See.track;
+            glass.TouchDown(71, stick.X, stick.Y);
+            glass.TouchMove(71, stick.X + 50, stick.Y + 50);
+            int frame = 0;
+            bool over = Until(() => Mission.Sight == MissionSight.Flight, 7, () =>
+            {
+                WidgetId id = new[] { WidgetId.Missile, WidgetId.Flares, WidgetId.Cannon, WidgetId.Bomb, WidgetId.Camera }[frame++ / 9 % 5];
+                if (frame % 9 == 1)
+                {
+                    glass.TouchDown(100 + frame, glass.Find(id).X, glass.Find(id).Y);
+                }
+                else if (frame % 9 == 5)
+                {
+                    glass.TouchUp(96 + frame);
+                }
+
+                _session.Use(ControlCommand.LaunchMissile);
+                _session.NextView();
+                Assert.That(Math.Abs(_session.Position.z - at.z), Is.LessThan(40), "it holds its height");
+            });
+            Assert.That(over, Is.True);
+            Assert.That(SimMath.WrapPi(_pilot.See.track - track), Is.Zero.Within(0.05), "and its course");
+            Assert.That(Vec3d.Distance(_session.Position, at), Is.GreaterThan(900));
+            Assert.That((Battle.Missiles.Left, Battle.Flares.Left, _events.Count(e => e.cue == SessionCue.CannonShot)), Is.EqualTo((missiles, flares, shots)));
+            Assert.That((Battle.Bombs.Left, _session.Camera.Mode), Is.EqualTo((Battle.Bombs.Most, CameraMode.Chase)));
+            Until(() => false, 2, Nothing);
+            Assert.That(Math.Abs(SimMath.WrapPi(_pilot.See.track - track)), Is.GreaterThan(0.2), "the thumb has never let go");
+        }
+
+        [Test]
+        public void Nobody_does_any_harm_to_somebody_who_cannot_see_it()
+        {
+            int Hits() => _events.Count(e => e.cue == SessionCue.AircraftHit);
+            const string Before = "clock 90\nenemies 3 wraith behind tough 9\nwait 15\n";
+            Fly(Before + "wait 12\nwait 99");
+            _session.Combat.Battle.Difficulty = Difficulty.Hard;
+            Run(15);
+            int hits = Hits();
+            Run(12);
+            Assert.That(Hits(), Is.GreaterThan(hits), "usually they do");
+
+            Fly(Before + "look far\nwait 12\nlook back\nwait 99");
+            _session.Combat.Battle.Difficulty = Difficulty.Hard;
+            Assert.That(Until(() => Mission.Sight == MissionSight.Film, 16), Is.True);
+            double clock = Mission.GaugeValue;
+            hits = Hits();
+            Run(0.05);
+            Assert.That(Until(() => Mission.Sight == MissionSight.Flight, 13, () => Assert.That(Battle.Danger.incoming, Is.False)), Is.True);
+            Assert.That(Hits(), Is.EqualTo(hits));
+            Assert.That(Mission.GaugeValue, Is.EqualTo(clock).Within(0.05), "the clock has waited");
+            Run(1);
+            Assert.That(Mission.GaugeValue, Is.EqualTo(clock - 1).Within(0.1));
+        }
+
+        [Test]
+        public void A_photograph_stands_still()
+        {
+            Fly("add ada kestrel beside you 30,60,5\nwait 1\nlook photo near\nada: Look.\n= Mira.\nwait 1\nlook back\nwait 99");
+            Assert.That(Until(() => Mission.Sight == MissionSight.Photo, 2), Is.True);
+            Run(0.1);
+            Vec3d at = _session.Position, hers = Who("ada").position, camera = _session.Camera.Pose.position;
+            Run(2);
+            Assert.That((_session.Position, Who("ada").position, _session.Camera.Pose.position), Is.EqualTo((at, hers, camera)));
+            Assert.That(Mission.Line, Is.EqualTo("Look."));
+            Assert.That(Drawn(), Is.Zero);
+            Assert.That(Until(() => Mission.Sight == MissionSight.Flight, 3), Is.True);
+            Run(1);
+            Assert.That(Vec3d.Distance(_session.Position, at), Is.GreaterThan(100));
+            Assert.That(AwayFrom("ada"), Is.EqualTo(Vec3d.Distance(at, hers)).Within(15), "nobody has been left behind");
+        }
+
+        [TestCase("bo", 120, 200, 60)]
+        [TestCase("you", 60, -14, 5)]
+        public void The_camera_can_fly_along_with_somebody(string whom, double ahead, double right, double up)
+        {
+            Fly($"add bo kestrel at reef+900,0,700 90 400\nwait 1\nlook along {whom} {ahead},{right},{up} 50\nwait 5\nlook back\nwait 99");
+            Assert.That(Until(() => Mission.Sight == MissionSight.Film, 2), Is.True);
+            Assert.That(_session.Camera.Pose.fovDeg, Is.EqualTo(50));
+            double far = new Vec3d(ahead, right, up).Magnitude;
+            bool over = Until(() => Mission.Sight == MissionSight.Flight, 6, () =>
+            {
+                Vec3d place = whom == "you" ? _session.Position : Who(whom).position, eye = _session.Camera.Pose.position;
+                if (Mission.Sight == MissionSight.Film && _session.Camera.Mode == CameraMode.Scene)
+                {
+                    Assert.That(Vec3d.Distance(eye, place), Is.EqualTo(far).Within(6));
+                    Assert.That(Vec3d.Dot(_session.Camera.Pose.attitude.Rotate(new Vec3d(1, 0, 0)), (place - eye).Normalized), Is.GreaterThan(0.995));
+                }
+            });
+            Assert.That(over, Is.True);
+        }
+
+        [Test]
+        public void Whoever_speaks_finishes_first_and_everything_else_waits()
+        {
+            Fly("on 1\nbo: Wait for me.\n= Espérame.\nwait 2\nbo: Done.\n= Ya.\nend\nwait 1.5\nlook far\nada: There.\n= Ahí.\nwait 2\nlook back\nwait 99");
+            var heard = new List<string>();
+            void Listen()
+            {
+                Hold();
+                string line = $"{Mission.Sight} {Mission.Line}";
+                if (Mission.Line.Length > 0 && !heard.Contains(line))
+                {
+                    heard.Add(line);
+                }
+            }
+
+            Run(1.8);
+            Assert.That((Mission.Sight, Mission.Line), Is.EqualTo((MissionSight.Flight, "Wait for me.")), "the view waits for the end of the line");
+            Until(() => false, 12, Listen);
+            Assert.That(heard, Is.EqualTo(new[] { "Flight Wait for me.", "Film There.", "Flight Done." }));
+        }
+
+        [Test]
+        public void A_flight_that_ends_meanwhile_leaves_nothing_behind()
+        {
+            void Check(MissionState state)
+            {
+                Assert.That(Mission.State, Is.EqualTo(state));
+                Assert.That(Mission.Sight, Is.EqualTo(MissionSight.Flight));
+                Assert.That(_session.Camera.Mode, Is.Not.EqualTo(CameraMode.Scene));
+                Assert.That(_session.Controls.Touch.Resting, Is.False);
+            }
+
+            Fly("wait 1\nlook far\nwait 1");
+            Until(() => Mission.State == MissionState.Done, 4);
+            Mission.Leave();
+            Check(MissionState.None);
+            Fly("wait 1\nlook far\nwait 1\nfail: Over.\n= Se acabó.");
+            Until(() => Mission.State == MissionState.Failed, 4);
+            Check(MissionState.Failed);
+            Fly("wait 1\nlook far\nwait 9\nlook back\nwait 99");
+            Until(() => Mission.Sight == MissionSight.Film, 4);
+            Mission.Retry();
+            Check(MissionState.Flying);
+            Until(() => Mission.Sight == MissionSight.Film, 4);
+            _session.Aircraft.Hit(AirframePart.Fuselage, 9, CrashCause.Missile, _session.Position);
+            Run(2);
+            Assert.That(Mission.Sight, Is.EqualTo(MissionSight.Flight));
+            Assert.That(_session.Camera.Mode, Is.EqualTo(CameraMode.Wreck));
+            Assert.That(Vec3d.Distance(_session.Camera.Pose.position, _session.Position), Is.LessThan(400), "the wreck, and not the view from before");
+        }
+
+        [Test]
+        public void The_ground_gets_ready_where_the_camera_will_stand()
+        {
+            Fly("task reach reef 1\nwait done or 2\nif test.never\nlook near\nelse\nada: Well.\n= Bueno.\nlook far\nend\nwait 2\nlook back\nwait done or 60\nlook near");
+            Run(0.5);
+            Assert.That(_session.AlsoNear(out Vec3d place), Is.True);
+            Assert.That(Vec3d.Distance(place, Far), Is.LessThan(1));
+            Assert.That(Until(() => Mission.Sight == MissionSight.Film, 6), Is.True);
+            Assert.That(_session.AlsoNear(out place), Is.True);
+            Assert.That(place, Is.EqualTo(_session.Position), "and now the aircraft is far away from the view");
+            Assert.That(Until(() => Mission.Sight == MissionSight.Flight, 3), Is.True);
+            Run(0.5);
+            Assert.That(_session.AlsoNear(out place), Is.True, "the next one, for as long as it may take");
+            Assert.That(Vec3d.Distance(place, new Vec3d(-9100, -9000, -20)), Is.LessThan(1));
+        }
+
+        [Test]
+        public void A_place_can_burn()
+        {
+            Fly("burn sea 2 6\nwait 99");
+            Run(3);
+            Assert.That(_session.Trails.Combat.Fire(0, out Vec3d at), Is.GreaterThan(0.5));
+            Assert.That(at, Is.EqualTo(new Vec3d(-4000, -9000, 0)));
+            Run(4);
+            Assert.That(_session.Trails.Combat.Fire(0, out _), Is.Zero);
+        }
+
+        [Test]
+        public void A_fire_travels_with_the_ship_that_burns()
+        {
+            Fly("add bo ferry at reef 90 14\nwait 1\nburn bo 1.5 60\nwait 99");
+            Run(2);
+            Vec3d before = Who("bo").position;
+            Assert.That(_session.Trails.Combat.Fire(0, out Vec3d at), Is.GreaterThan(0.5));
+            Assert.That(Vec3d.Distance(at, before), Is.LessThan(40));
+            Assert.That(at.z, Is.LessThan(-4), "on its deck");
+            Run(15);
+            Assert.That(Vec3d.Distance(Who("bo").position, before), Is.GreaterThan(45));
+            _session.Trails.Combat.Fire(0, out at);
+            Assert.That(Vec3d.Distance(at, Who("bo").position), Is.LessThan(40));
+        }
+
+        [Test]
+        public void An_explosion_high_up_throws_up_neither_earth_nor_water()
+        {
+            Fly("wait 99");
+            var drawn = new PuffInstance[PuffField.Capacity];
+            int Puffs(bool high)
+            {
+                _session.Trails.Puffs.Clear();
+                _session.Trails.Combat.Boom(new Vec3d(-9000, -9000, -30), 3, water: true, high);
+                Run(0.1);
+                return _session.Trails.WritePuffs(drawn, Vec3d.Zero, Vec3d.Zero);
+            }
+
+            int low = Puffs(false), up = Puffs(true);
+            Assert.That(up, Is.InRange(1, low - 1));
+        }
+
+        [Test]
+        public void Lights_can_go_out_and_come_on_one_by_one()
+        {
+            int Burning()
+            {
+                Run(0.3);
+                return _session.Combat.Lights.Count;
+            }
+
+            Fly("sky 23 clear\nadd ada kestrel beside you 60,-80,5\nadd bo korshun beside you 60,80,5\nlights off all\nwait 1\nlights on bo\nwait 1\nlights on all\nwait 1\nlights off ada\nwait 99");
+            int none = Burning();
+            Run(1);
+            int one = Burning();
+            Run(1);
+            int both = Burning();
+            Run(1);
+            Assert.That((one > none, both > one, Burning()), Is.EqualTo((true, true, one)));
+            Fly("lights on nobody\nwait 1", start: false);
+            Assert.That(Mission.Rehearse(_teller, _teller.Play.Steps.First(s => s.Kind == StepKind.Flight)), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void A_picture_of_the_night_can_be_lighter_than_the_eye_would_see_it()
+        {
+            Fly("sky 22 clear\nwait 1\nlook along you 30,5,2 50 2\nwait 1\nlook far\nwait 1\nlook along you 30,5,2 50 2\nwait 1\nlook back\nwait 99");
+            Run(0.5);
+            double usual = _session.Sky.State.exposure;
+            Run(1);
+            Assert.That(_session.Sky.State.exposure, Is.EqualTo(2 * usual).Within(2).Percent);
+            Run(1);
+            Assert.That(_session.Sky.State.exposure, Is.EqualTo(usual).Within(2).Percent, "the next picture says nothing about it");
+            Run(2);
+            Assert.That(Mission.Sight, Is.EqualTo(MissionSight.Flight));
+            Assert.That(_session.Sky.State.exposure, Is.EqualTo(usual).Within(2).Percent);
+        }
+
+        [Test]
+        public void Nobody_sits_in_the_aircraft_that_stands_in_a_scene()
+        {
+            bool Lit() => _session.Lamps.Beam > 0 || _session.Lamps.Lamps.Any(l => l.r + l.g + l.b > 0);
+
+            Fly("sky 23 clear\nwait 99");
+            Run(0.5);
+            Assert.That(Lit(), Is.True);
+            Mission.Close();
+            _session.ShowScene(_teller.Play.View("far"), 23, WeatherKind.Clear);
+            Run(0.5);
+            Assert.That(Lit(), Is.False);
+        }
+
+        [TestCase("look nowhere")]
+        [TestCase("look photo nowhere")]
+        [TestCase("look along nobody 1,2,3")]
+        public void A_view_that_does_not_exist_is_found_before_anybody_flies(string line)
+        {
+            Fly("wait 1\n" + line + "\nwait 1", start: false);
+            Assert.That(Mission.Rehearse(_teller, _teller.Play.Steps.First(s => s.Kind == StepKind.Flight)), Has.Count.EqualTo(1));
         }
 
         [Test]

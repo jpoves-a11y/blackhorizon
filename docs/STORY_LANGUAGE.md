@@ -67,8 +67,8 @@ They are in `00_people.txt` and `01_places.txt`, and every one but the last two 
 | `proof NAME` | `name:`, `text:` and, for as long as the player does not have it, `missing:` |
 | `ending NAME` | `name:`, `text:` and, until it has been seen, `hint:` |
 | `list FACT` | Words for the values of a fact, from 0 on, each in a line that begins with `- ` |
-| `place NAME east,north,height` | In metres from the middle of the runway. A line `name:` below it is shown when the arrow points there |
-| `shot NAME east,north,height east,north,height degrees drift` | A view: from where, to where, how wide, and how fast it wanders |
+| `place NAME east,north,height` | In metres from the middle of the runway, and above the sea, not above the ground. A line `name:` below it is shown when the arrow points there |
+| `shot NAME east,north,height east,north,height degrees drift` | A view: from where, to where, how wide, and how fast it wanders. One more number makes it lighter than the eye would see it, for pictures of the night |
 
 ## 4. Chapters and scenes
 
@@ -159,6 +159,7 @@ A flight goes down its lines, and stops only where it waits.
 | `fail: …` | It is over, and this is why |
 | `cut` | It ends at once, in black |
 | `fade out SECONDS`, `fade in SECONDS` | |
+| `look …`, `look back` | The camera leaves the aircraft for a few lines, see below |
 
 **Conditions of a flight.** `task`, `wait` and `on` are followed by one of these, or by several with `or` between them. Distances are in metres.
 
@@ -183,6 +184,19 @@ A flight goes down its lines, and stops only where it waits.
 | `fact NAME` | A fact holds |
 | `done` | The task is done |
 
+**What the camera shows.** From the cockpit one does not see everything that matters. So the camera may leave the aircraft for a few lines, and `look back`
+brings it home. The aircraft flies on by itself meanwhile, nobody harms it, clocks stand still, and the glass is empty. Three to twelve seconds are enough.
+
+| Word | What is to be seen |
+| --- | --- |
+| `look VIEW` | One of the views from `01_places.txt`, between black bars like in the cinema |
+| `look photo VIEW` | The same as a photograph with a white edge. Nothing moves in it |
+| `look along SOMEBODY ahead,right,up` | The camera flies beside one of the cast, or `you`, and looks at them. The width of the view in degrees and the light may follow |
+
+Between `look` and `look back` there are only lines, `music`, `sound`, `set`, `wait` with a number of seconds, and what one is supposed to see: `boom`, `burn`,
+`smoke`, `lights`, `lamps`, `gone` and the like. Nobody is told to do anything there. A test measures how long each of them takes in both languages, and another
+one looks for earth and trees in front of every view.
+
 **The stage**
 
 | Word | What it means |
@@ -193,7 +207,8 @@ A flight goes down its lines, and stops only where it waits.
 | `lamps off GROUP …`, `lamps on GROUP …` | `field`, `houses`, `tom`, `widow`, `drunk`, `mercy`, `cars`, `vesper`, or `all` |
 | `hide METRES` | Whoever flies higher than this above the ground for a few seconds is seen. `hide off` |
 | `alarm SECONDS` | The display shows a missile that is not there. `alarm 0` |
-| `flash`, `boom PLACE size`, `wreck PLACE` | A photograph; an explosion; the target at this place is destroyed |
+| `flash`, `boom PLACE size`, `wreck PLACE` | A photograph; an explosion, at a place or at somebody; the target at this place is destroyed |
+| `burn PLACE size seconds` | A fire. On somebody who moves it goes along, and on a ship it burns on the deck |
 | `mend` | The player's aircraft is whole again |
 | `home` | All opponents turn round |
 
@@ -211,6 +226,7 @@ A flight goes down its lines, and stops only where it waits.
 | `fight NAME ahead,right,up` | Helps against the opponents and comes back to the player's side |
 | `land NAME`, `leave NAME`, `still NAME`, `down NAME`, `gone NAME` | Lands at Calder, flies away, stops, goes down, is not there any more |
 | `smoke NAME 0.6`, `hurt NAME 0.3`, `heal NAME` | |
+| `lights off NAME …`, `lights on NAME …` | The lights of their aircraft, or of `all` |
 | `guard NAME`, `unguard NAME` | Opponents may go for it, and a bar shows how it is |
 | `named NAME`, `named NAME off` | Whether its name is shown |
 | `hostile NAME tough 1 gives 0` | Becomes an opponent, with its name |

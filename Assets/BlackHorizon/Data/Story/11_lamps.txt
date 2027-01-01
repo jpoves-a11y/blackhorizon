@@ -148,7 +148,7 @@ goal: Follow Voss to the lighthouses
 = Sigue a Voss por los faros
 hint: Push the joystick towards her. When you let go, you keep your course.
 = Lleva el joystick hacia ella. Si lo sueltas, mantienes el rumbo.
-lead voss 300 tom+-60,90,260 widow+80,-120,330 drunk+120,-100,360
+lead voss 300 tom+-60,90,218 widow+80,-120,232 drunk+120,-100,258
 mark voss
 noor, warm: Two in the air. All my clocks are happy.
 = Dos en el aire. Aquí todo en orden.
@@ -178,7 +178,7 @@ voss, warm: The light wanders. Sailors learned to walk with it.
 = La luz se le va. Los marineros aprendieron a irse con ella.
 wait reach drunk 1500 or 60
 checkpoint
-lead voss 260 -13600,1200,520 -12400,-2600,520 mercy+-160,120,340
+lead voss 260 -13600,1200,520 -12400,-2600,520 mercy+-160,120,234
 wait 7
 voss, hard: Now a lesson. Somebody is behind you. What do you do?
 = Ahora, una lección. Llevas a alguien detrás. ¿Qué haces?
@@ -194,7 +194,7 @@ hint: Keep your thumb on BRAKE until she shoots past you.
 point brake
 task brake
 wait done
-route voss 640 you^4200,150,60 mercy+-160,120,340
+route voss 640 you^4200,150,60 mercy+-160,120,234
 point none
 wait 2.4
 voss, warm: And now? Who is behind whom?
@@ -213,7 +213,7 @@ goal: Follow Voss to the last lighthouse
 = Sigue a Voss hasta el último faro
 hint: The arrow always points to her.
 = La flecha siempre te dice dónde está.
-lead voss 300 mercy+-160,120,320 -9800,-3600,420
+lead voss 300 mercy+-160,120,214 -9800,-3600,420
 mark voss
 wait 4
 voss: That's Mercy. After her there is only sea.

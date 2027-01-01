@@ -33,6 +33,7 @@ namespace BlackHorizon.Game.Telling
         private readonly PortraitStage _people;
         private readonly PageView _pages;
         private readonly FlightWords _words;
+        private readonly SightFrame _frame = new SightFrame();
         private readonly VisualElement _telling;
         private readonly VisualElement _darkness;
         private readonly VisualElement _bar;
@@ -52,6 +53,7 @@ namespace BlackHorizon.Game.Telling
             _voices = new VoiceLibrary(content);
             _telling = document.Q("telling");
             _films = new FilmPlayer(content, holder, _telling.Q("films"), sound.Film);
+            _telling.Q("sight").Add(_frame);
             VisualElement people = _telling.Q("people");
             people.Add(Make.Fill(new Shade(true, (0, 0), (0.3f, 0), (0.66f, 0.55f), (0.96f, 0.9f), (1, 0.9f)), "people-shade"));
             _people = new PortraitStage(people, faces);
@@ -89,6 +91,7 @@ namespace BlackHorizon.Game.Telling
             _news.style.top = top + 0.19f * size.y;
             _pages.Place(size, screen, scale);
             _words.Place(size, scale);
+            _frame.Place(size.y);
         }
 
         /// <summary>Call once per frame, after the story has gone on.</summary>
@@ -120,6 +123,7 @@ namespace BlackHorizon.Game.Telling
             if (kind == PageKind.Flight)
             {
                 _words.Update(dt, lips);
+                _frame.Update(dt);
             }
 
             _darkness.style.opacity = kind == PageKind.Flight ? (float)_flow.Session.Story.Dark : 0;
@@ -168,10 +172,12 @@ namespace BlackHorizon.Game.Telling
             if (flying)
             {
                 _words.Show(p);
+                _frame.Show((MissionSight)p.sight);
             }
             else
             {
                 _words.Clear();
+                _frame.PutAway();
             }
 
             _telling.EnableInClassList("with-people", kind == PageKind.Talk || kind == PageKind.Choice || kind == PageKind.Brief || kind == PageKind.Failed);

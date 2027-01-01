@@ -83,6 +83,21 @@ namespace BlackHorizon.World
 
         public SkyState State { get; private set; }
 
+        private double _brightness = 1;
+
+        /// <summary>
+        /// How much brighter the picture is than the eye sees it: whoever photographs something in the shade opens the lens. 1 in flight.
+        /// </summary>
+        public double Brightness
+        {
+            get => _brightness;
+            set
+            {
+                _brightness = value;
+                Update(0);
+            }
+        }
+
         public SkyClock()
         {
             Update(0);
@@ -105,6 +120,7 @@ namespace BlackHorizon.World
             Vec3d moon = new Vec3d(-0.52, 0.34, -0.78).Normalized;
             s.lightDirection = elevation > -4 ? new Vec3d(sun.x, sun.y, Math.Min(sun.z, -0.035)).Normalized : moon;
             s.haze = 3.0 / (Math.Max(1, VisibilityKm) * 1000);
+            s.exposure *= _brightness;
             State = s;
         }
 

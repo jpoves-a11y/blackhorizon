@@ -12,7 +12,8 @@ namespace BlackHorizon.Gameplay
     /// </summary>
     public sealed class CombatLights
     {
-        public const int Most = AirframeWounds.Most + Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads + 4 * MissionCast.Most;
+        public const int Most = AirframeWounds.Most + Battle.MostRockets + Battle.MostSparks + 6 + 3 * FighterSet.Most + MostHeads + 4 * MissionCast.Most
+            + CombatEffects.MostFires;
         /// <summary>Streaks that glow at their head. Seen from behind there is little more of them to see.</summary>
         private const int MostHeads = 30;
         private const float AllAround = -10;
@@ -27,12 +28,14 @@ namespace BlackHorizon.Gameplay
         public int Count { get; private set; }
 
         /// <param name="wounds">What burns on the aircraft of the player.</param>
+        /// <param name="effects">What burns on the ground.</param>
         /// <param name="sinceShot">Seconds since the last shot of the cannon.</param>
         /// <param name="muzzle">Where that shot left the aircraft.</param>
-        /// <param name="player">Where the player is. Fighters far from there are drawn bigger than they are, and their lights with them.</param>
+        /// <param name="player">Where the player is.</param>
+        /// <param name="eye">From where one looks at the others: those far from there are drawn bigger than they are, and their lights with them.</param>
         /// <param name="cast">Everybody else in a flight of the story, or nothing.</param>
-        public void Update(Battle battle, AirframeWounds wounds, double time, double sinceShot, in Vec3d muzzle, in Vec3d player, in Quatd attitude,
-            MissionCast cast)
+        public void Update(Battle battle, AirframeWounds wounds, CombatEffects effects, double time, double sinceShot, in Vec3d muzzle, in Vec3d player, in Quatd attitude,
+            in Vec3d eye, MissionCast cast)
         {
             Count = 0;
             for (int i = 0; i < AirframeWounds.Most; i++)
@@ -41,6 +44,15 @@ namespace BlackHorizon.Gameplay
                 if (fire > 0.02)
                 {
                     Add(player + attitude.Rotate(wounds[i].place), 0.2 + 0.2 * fire, 15 * fire, 5.5 * fire, 1.3 * fire);
+                }
+            }
+
+            for (int i = 0; i < CombatEffects.MostFires; i++)
+            {
+                double fire = effects.Fire(i, out Vec3d at) * (0.82 + 0.18 * Math.Sin(time * 23 + 2.1 * i));
+                if (fire > 0.02)
+                {
+                    Add(at + new Vec3d(0, 0, -2 * fire), 2.2 * fire, 48, 20, 5.5);
                 }
             }
 
@@ -79,12 +91,12 @@ namespace BlackHorizon.Gameplay
 
             for (int i = 0; i < FighterSet.Most; i++)
             {
-                Shine(battle, i, time, player);
+                Shine(battle, i, time, eye);
             }
 
             for (int i = 0; cast != null && i < MissionCast.Most; i++)
             {
-                Shine(cast[i], i, time, player);
+                Shine(cast[i], i, time, eye);
             }
 
             for (int i = 0, heads = 0; i < battle.Streaks.Length && heads < MostHeads; i++)
@@ -99,7 +111,7 @@ namespace BlackHorizon.Gameplay
         }
 
         // Two engines that glow, a red light on the nose while it aims, and fire once it has been shot down.
-        private void Shine(Battle battle, int index, double time, in Vec3d player)
+        private void Shine(Battle battle, int index, double time, in Vec3d eye)
         {
             Fighter f = battle.Fighters[index];
             if (!f.There)
@@ -107,7 +119,7 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
-            double flicker = 0.85 + 0.15 * Math.Sin(time * 61 + 2 * index), size = CombatModels.Enlarged(Vec3d.Distance(f.position, player));
+            double flicker = 0.85 + 0.15 * Math.Sin(time * 61 + 2 * index), size = CombatModels.Enlarged(Vec3d.Distance(f.position, eye));
             if (!f.Flies)
             {
                 Add(f.position, 2.4 * size, 52 * flicker, 22 * flicker, 6 * flicker);
@@ -126,7 +138,7 @@ namespace BlackHorizon.Gameplay
         }
 
         // Red on the left wing, green on the right one, a white flash on the tail, and the engine.
-        private void Shine(in CastMember m, int index, double time, in Vec3d player)
+        private void Shine(in CastMember m, int index, double time, in Vec3d eye)
         {
             if (!m.there || m.ghost)
             {
@@ -150,7 +162,12 @@ namespace BlackHorizon.Gameplay
                 return;
             }
 
-            double size = CombatModels.Enlarged(Vec3d.Distance(m.position, player)), c = Math.Cos(m.heading), s = Math.Sin(m.heading);
+            if (m.dark)
+            {
+                return;
+            }
+
+            double size = CombatModels.Enlarged(Vec3d.Distance(m.position, eye)), c = Math.Cos(m.heading), s = Math.Sin(m.heading);
             double half = (m.Heavy ? 14.5 : 4.7) * size * Math.Cos(m.bank), tail = (m.Heavy ? 11.8 : 6.6) * size;
             double dip = (m.Heavy ? 14.5 : 4.7) * size * Math.Sin(m.bank), wing = m.Heavy ? 2.3 * size : 0;
             Add(m.position + new Vec3d(s * half, -c * half, -dip - wing), 0.34 * size, 26, 2, 1);

@@ -126,18 +126,25 @@ namespace BlackHorizon.World
             return true;
         }
 
-        /// <summary>Open places in the woods of the two islands without a village: centre east, centre north, radius (m).</summary>
+        /// <summary>
+        /// Open places in the woods: centre east, centre north, radius (m). First those of the two islands without a village, then the meadow
+        /// beside Mercy with the old strip, and the last one is for the mast in the hills that is on no map.
+        /// </summary>
         private static readonly double[,] Clearings =
         {
             { -11405, -5115, 34 }, { -11140, -4990, 32 }, { -11235, -5265, 28 }, { -10850, -3505, 44 }, { -11035, -3410, 28 }, { -11380, -5890, 44 },
             { -6555, -9435, 34 }, { -6495, -9605, 32 }, { -6315, -9705, 28 }, { -5940, -10140, 44 },
+            { -11212, -4955, 36 }, { -11170, -4912, 36 }, { -11127, -4870, 36 }, { -11085, -4827, 36 }, { -11042, -4785, 36 }, { -11000, -4742, 36 },
+            { -10958, -4700, 36 }, { -11078, -4891, 24 },
+            { 8690, -7811, 50 },
         };
 
         /// <summary>Whether a place is kept free of trees.</summary>
         public static bool Cleared(double north, double east)
         {
             // Nearly every question is about somewhere else.
-            if (east < -11500 || east > -5850 || north < -10250 || north > -3350)
+            bool islands = east > -11500 && east < -5850 && north > -10250 && north < -3350, hills = east > 8600 && east < 8800 && north > -7900 && north < -7700;
+            if (!islands && !hills)
             {
                 return false;
             }
@@ -170,7 +177,8 @@ namespace BlackHorizon.World
         /// <summary>All buildings outside the base, plus the lighthouses. Heights are already on the ground.</summary>
         public List<PropPlacement> BuildSettlements()
         {
-            var props = new List<PropPlacement>(420);
+            // The shed beside Mercy, where the first aircraft of the squadron stood.
+            var props = new List<PropPlacement>(420) { new PropPlacement(PropKind.Barn, -4891, -11078, 45) };
             for (int s = 0; s < Settlements.GetLength(0); s++)
             {
                 double ce = Settlements[s, 0], cn = Settlements[s, 1], radius = Settlements[s, 2], street = Settlements[s, 4];

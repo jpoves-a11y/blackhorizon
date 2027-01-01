@@ -91,7 +91,7 @@ namespace BlackHorizon.Gameplay
         internal static bool InTheSea(CombatModel model) => model == CombatModel.Vesper || model == CombatModel.Strip || model == CombatModel.Twins;
 
         /// <summary>
-        /// How many times its size a fighter is drawn at this distance from the player. Where one fights it, it would be a dot on the screen of a
+        /// How many times its size a fighter is drawn at this distance from whoever looks at it. Where one fights it, it would be a dot on the screen of a
         /// phone. It still gets smaller the farther away it is, only not as fast. The rules know nothing of this.
         /// </summary>
         public static double Enlarged(double away) => SimMath.Clamp(Math.Sqrt(away / AsItIs), 1, Largest);
@@ -101,9 +101,9 @@ namespace BlackHorizon.Gameplay
             => look == FighterLook.Wraith ? CombatModel.Wraith : look == FighterLook.Drone ? CombatModel.Drone
                 : look == FighterLook.Kestrel ? CombatModel.Kestrel : CombatModel.Fighter;
 
-        /// <param name="player">Where the player is, or was last.</param>
+        /// <param name="eye">Where the player is, or was last, or the camera of the story when it is somewhere else.</param>
         /// <param name="cast">Everybody else in a flight of the story, or nothing.</param>
-        internal void Update(Battle battle, in Vec3d player, MissionCast cast)
+        internal void Update(Battle battle, in Vec3d eye, MissionCast cast)
         {
             Count = 0;
             Array.Clear(_counts, 0, Kinds);
@@ -117,7 +117,7 @@ namespace BlackHorizon.Gameplay
             for (int i = 0; i < FighterSet.Most; i++)
             {
                 Fighter f = battle.Fighters[i];
-                double size = Enlarged(Vec3d.Distance(f.position, player));
+                double size = Enlarged(Vec3d.Distance(f.position, eye));
                 if (f.Flies || f.There && f.look != FighterLook.Korshun)
                 {
                     Add(Of(f.look), f.position, f.heading, f.climb + NoseUp + NoseUpTurning * Math.Abs(f.turning), f.bank, size);
@@ -136,7 +136,7 @@ namespace BlackHorizon.Gameplay
                 {
                     bool flies = m.Flies || m.order == CastOrder.Fall;
                     Add(m.model, m.position, m.heading, m.climb + (flies ? NoseUp + NoseUpTurning * Math.Abs(m.turning) : 0), m.bank,
-                        flies || m.model == CombatModel.Raft ? Enlarged(Vec3d.Distance(m.position, player)) : 1);
+                        flies || m.model == CombatModel.Raft ? Enlarged(Vec3d.Distance(m.position, eye)) : 1);
                 }
             }
 

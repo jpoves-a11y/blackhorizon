@@ -188,12 +188,13 @@ end
         private Campaign _campaign;
         private int _saved;
 
-        private void Create(CampaignSave save = null, string language = "en")
+        /// <param name="story">Another story than the usual one.</param>
+        private void Create(CampaignSave save = null, string language = "en", string story = Story)
         {
             _session = new FlightSession(TestData.LoadAircraft("kestrel"), new ControlSettings { scheme = ControlScheme.Arcade }, new PilotLog(), Terrain,
                 TestData.LoadWeapons()) { Texts = TestData.Texts(language) };
             _session.SetLayout(ScreenLayout.Phone);
-            Screenplay play = ScreenplayReader.Read(new[] { "small" }, new[] { Story }, out string[] problems);
+            Screenplay play = ScreenplayReader.Read(new[] { "small" }, new[] { story }, out string[] problems);
             Assert.That(problems, Is.Empty);
             _campaign = new Campaign(_session, play, save ?? new CampaignSave(), TestData.Texts(language));
             _saved = 0;
@@ -353,6 +354,23 @@ end
             Assert.That(_campaign.Show().text, Is.EqualTo("Home."));
             Assert.That(_campaign.Facts.Is("left") && _campaign.Facts.Is("flown"), Is.True);
             Assert.That(_session.Story.State, Is.EqualTo(MissionState.None));
+        }
+
+        [TestCase("look far", MissionSight.Film)]
+        [TestCase("look photo far", MissionSight.Photo)]
+        public void Nobody_is_told_to_do_anything_while_the_camera_is_elsewhere(string look, MissionSight sight)
+        {
+            const string Before = "set proud = 1\nend\n";
+            Assert.That(Story, Does.Contain(Before));
+            Create(story: Story.Replace(Before, Before + look + "\nada: There.\n= Ahí.\nlook back\n"));
+            _campaign.Begin();
+            ReadUpTo(PageKind.Flight, 0);
+            Run(0.5);
+            StoryPage page = _campaign.Show();
+            Assert.That((page.sight, page.goal, page.text), Is.EqualTo(((int)sight, "", "There.")));
+            Run(4);
+            page = _campaign.Show();
+            Assert.That((page.sight, page.goal), Is.EqualTo((0, "Fly on.")));
         }
 
         [Test]

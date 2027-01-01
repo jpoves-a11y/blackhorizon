@@ -55,6 +55,7 @@ namespace BlackHorizon.Controls
         private readonly ControlWidget _flares;
 
         private ScreenLayout _layout;
+        private bool _resting;
         private double _stickHomeX;
         private double _stickHomeY;
         private double _throttleTouchY;
@@ -99,6 +100,26 @@ namespace BlackHorizon.Controls
 
         /// <summary>While true, touches move the controls instead of operating them.</summary>
         public bool Editing { get; private set; }
+
+        /// <summary>
+        /// There is nothing to do for a moment. No button reacts, and whoever holds one has let go of it. Only the thumb on the joystick is
+        /// followed, so that it steers again as soon as this is over.
+        /// </summary>
+        public bool Resting
+        {
+            get => _resting;
+            set
+            {
+                _resting = value;
+                foreach (ControlWidget w in _widgets)
+                {
+                    if (value && w.Held && w != _stick)
+                    {
+                        ReleaseWidget(w);
+                    }
+                }
+            }
+        }
 
         public event Action<ControlCommand> CommandRaised;
         public event Action<HapticCue> HapticRequested;
@@ -259,6 +280,11 @@ namespace BlackHorizon.Controls
                     _dragY = y;
                 }
 
+                return;
+            }
+
+            if (hit != null && _resting)
+            {
                 return;
             }
 

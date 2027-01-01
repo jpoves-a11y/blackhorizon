@@ -60,6 +60,7 @@ start 700,-1300,1050 140 560
 map by base exchange
 weapons off
 add voss kestrel beside you 230,60,20
+add horizon radar at relay 236
 brief: Something in the hills is transmitting. It is on no map. Find it by its sound.
 = En las colinas hay algo que emite. No sale en ningún mapa. Encuéntralo por el sonido.
 fly
@@ -76,8 +77,11 @@ voss: When I began, everybody on this coast knew every mast by name. Now they al
 wait done
 checkpoint
 flash
+look photo plate
 voss, hard: There. A mast. Freshly painted. Who paints a mast that doesn't exist?
 = Ahí. Una antena. Recién pintada. ¿Quién pinta una antena que no existe?
+look back
+wait 0.6
 display off
 wait 1.2
 display on

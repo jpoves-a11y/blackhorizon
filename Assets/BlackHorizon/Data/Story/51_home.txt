@@ -52,7 +52,8 @@ _: It is very good. Ruth looks at the empty tin, and then at you. She says nothi
 end
 
 scene match
-look mole 17 clear
+look townsea 17 clear
+picture quay
 where: The harbour
 = El puerto
 _: The fisherman's boat is lying at the quay. He wants a signature.
@@ -416,12 +417,16 @@ brandt, hard: Eighteen on board. Where is Six?
 end
 kessler, warm: Go! If I let go, the doors close. Tell the girl with the list: number seven.
 = ¡Marchaos! Si la suelto, se cierran las puertas. Decidle a la chica de la lista: número siete.
-wait 1.5
-boom vesper 3.4
+wait 1
+look vesperfar
+wait 1
+boom vesper+0,0,-40 5
+burn vesper+0,0,-40 2.4 600
 music sad
 wait 3
 sokolov, sad: The lower deck.
 = La cubierta de abajo.
+look back
 _: Nobody says "good news".
 = Nadie dice «la buena noticia».
 set kessler.gone = 1
@@ -530,7 +535,8 @@ wait 3
 end
 
 scene strip
-look mercysea 20.6 clear
+look meadow 20.6 clear
+picture meadownight
 music calm
 where: The old strip beside Mercy
 = La pista vieja, junto a la Misericordia
@@ -538,6 +544,7 @@ _: A meadow, a shed, a lighthouse without a light. It was the first runway that 
 = Un prado, un cobertizo y un faro sin luz. Fue la primera pista del escuadrón. Las ovejas no se levantan hasta el último momento.
 voss, hard: No fire. Somebody might see it.
 = Sin fuego. Alguien podría verlo.
+picture meadow
 if slate.gone
 _: Somebody puts a torch into the grass. They all sit down round it, as if it were a fire.
 = Alguien clava una linterna en la hierba. Se sientan todos alrededor, como si fuera una hoguera.
@@ -650,7 +657,7 @@ _: A key, made of two halves that are screwed together. It is as long as a match
 = Una llave, hecha de dos mitades enroscadas. Es del tamaño de una cerilla.
 _: You open Mercer's box. It fits.
 = Abres la caja de Mercer. Cabe.
-picture off
+picture meadow
 mercer, warm: Of course it fits. I measured it.
 = Claro que cabe. La medí yo.
 if kessler.gone

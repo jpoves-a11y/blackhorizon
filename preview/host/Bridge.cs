@@ -574,7 +574,7 @@ namespace BlackHorizon.Preview
                 State[StoryAt + 3] = (float)m.Dark;
                 State[StoryAt + 4] = (int)m.Gauge;
                 State[StoryAt + 5] = (float)m.GaugeValue;
-                State[StoryAt + 6] = m.Frozen ? 1 : 0;
+                State[StoryAt + 6] = m.Introduced != null ? 1 : 0;
                 State[StoryAt + 7] = _storySaves;
                 Narration n = _campaign.Narration;
                 State[StoryAt + 8] = n.Letters;

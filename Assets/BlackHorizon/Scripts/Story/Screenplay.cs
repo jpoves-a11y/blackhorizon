@@ -100,6 +100,8 @@ namespace BlackHorizon.Story
         public double Fov = 40;
         /// <summary>How far the camera travels to the right while one looks, metres per second.</summary>
         public double Drift;
+        /// <summary>How much brighter the picture is than the eye would see it, for something that lies in the shade.</summary>
+        public double Light = 1;
     }
 
     public sealed class Chapter

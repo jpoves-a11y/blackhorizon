@@ -11,7 +11,8 @@ sofar: Without the key nobody can switch anything on. That is what everybody bel
 = Sin la llave, nadie puede encender nada. Eso es lo que creen todos.
 
 scene blanket
-look mercysea 4.7 clear
+look meadow 4.7 clear
+picture meadownight
 music off
 where: Beside Mercy
 = Junto a la Misericordia
@@ -22,7 +23,7 @@ _: Then somebody wipes the table.
 = Entonces alguien limpia la mesa.
 _: First the town goes. Then the ships on the line, from south to north, as if somebody were pulling a blanket over them.
 = Primero desaparece el pueblo. Luego, los barcos de la raya, de sur a norte, como si alguien les echara una manta por encima.
-picture off
+picture meadowdark
 if kessler.gone
 sokolov, sad: That is what it looked like. In the winter.
 = Así fue. Aquel invierno.
@@ -81,7 +82,7 @@ _: And then Mercy opens her eye.
 = Y entonces la Misericordia abre el ojo.
 mercer, wide: NOW I KNOW WHEN! MUM! I KNOW WHEN!
 = ¡YA SÉ CUÁNDO! ¡MAMÁ! ¡YA SÉ CUÁNDO!
-picture off
+picture meadowlit
 _: Down in the meadow a general of the other side takes off his cap.
 = Abajo, en el prado, un general del otro bando se quita la gorra.
 brenner, warm: I've mended engine two. With a table-tennis bat. What is everybody waiting for?
@@ -107,6 +108,7 @@ if reed.back
 add reed wraith beside you -540,20,60
 end
 add white drover beside you -1100,20,40
+lights off all
 brief: No radio, no display. Four lamps, and then home. The others can only see yours.
 = Sin radio y sin pantalla. Cuatro faros, y luego a casa. Los demás solo ven tu luz.
 fly
@@ -120,10 +122,20 @@ set at.drunk = 1
 end
 _: No arrow. No numbers. In front of you it is black, and somewhere in it is the sea.
 = Ni flecha ni números. Delante todo es negro, y en algún sitio está el mar.
-_: Behind you a lamp goes on. Then another one. Then all of them.
-= Detrás de ti se enciende una luz. Luego otra. Luego todas.
+look along you 40,3,-6 42 2.6
+wait 0.5
+lights on voss
+_: Behind you a lamp goes on.
+= Detrás de ti se enciende una luz.
+lights on sokolov
+_: Then another one.
+= Luego otra.
+lights on all
+_: Then all of them.
+= Luego todas.
 _: They can't see where you are flying. They only see that you are.
 = No ven adónde vas. Solo ven que vas.
+look back
 if lamps.fed
 wait 6 or fact at.drunk
 else
@@ -141,7 +153,7 @@ wait fact at.drunk or 75
 if not at.drunk
 _: Voss flies past you and shows you her lamp.
 = Voss te adelanta y te enseña su luz.
-lead voss 230 drunk+0,0,260
+lead voss 230 drunk+0,0,158
 hint: Follow Voss's lamp.
 = Sigue la luz de Voss.
 wait fact at.drunk or 120
@@ -172,7 +184,7 @@ _: For thirty years she kept the light on for somebody. Tonight it's for you.
 = Durante treinta años dejó la luz encendida para alguien. Esta noche es para ti.
 wait fact at.widow or 60
 if not at.widow
-lead voss 230 widow+0,0,260
+lead voss 230 widow+0,0,162
 hint: Follow Voss's lamp.
 = Sigue la luz de Voss.
 wait fact at.widow or 100

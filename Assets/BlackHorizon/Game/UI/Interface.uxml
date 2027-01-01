@@ -7,6 +7,7 @@
         <!-- The story lies right over the picture, and every menu over the story. It has units of its own, 400 from top to bottom on a phone. -->
         <ui:VisualElement name="telling" class="telling" picking-mode="Ignore">
             <ui:VisualElement name="films" class="cover" picking-mode="Ignore" />
+            <ui:VisualElement name="sight" class="cover" picking-mode="Ignore" />
             <ui:VisualElement name="darkness" class="cover darkness" picking-mode="Ignore" />
             <ui:VisualElement name="people" class="cover people" picking-mode="Ignore" />
             <ui:VisualElement name="wish-place" class="wish-place" picking-mode="Ignore" />

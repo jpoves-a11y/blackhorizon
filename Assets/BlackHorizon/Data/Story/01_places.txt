@@ -1,31 +1,33 @@
-// Places: east,north,height in metres from the middle of the runway. A place with a name shows it when the arrow points there.
+// Places: east,north,height in metres from the middle of the runway and above the sea, not above the ground. A place with a name shows it when the
+// arrow points there. Of the lighthouses it is the lamp.
 
-place tom -2650,700,40
+place tom -2650,700,82
 name: Old Tom
 = Viejo Tomás
-place widow -8250,2900,60
+place widow -8250,2900,158
 name: The Widow
 = La Viuda
-place drunk -12600,5500,60
+place drunk -12600,5500,162
 name: The Drunk
 = El Borracho
-place mercy -11000,-4700,60
+place mercy -11000,-4700,166
 name: Mercy
 = Misericordia
 place base 0,0,30
 name: Calder
 ==
-place town 2900,4250,60
+place town 2900,4250,120
 name: The town
 = El pueblo
 place harbour 900,4550,10
 name: The harbour
 = El puerto
-place exchange 3700,2700,30
+place exchange 3700,2700,130
 name: The Exchange
 = La central
+// Over the hills, where one looks for the first mast, and where it stands. The other two are on the islands.
 place mast 8200,-8000,1300
-// The other two masts, on the islands.
+place relay 8700,-7800,338
 place tall -11405,-5115,190
 name: Weather station
 = Estación meteorológica
@@ -40,7 +42,7 @@ place bend3 8600,8300,120
 place bend4 10300,10550,120
 place bend5 12400,11850,120
 place bend6 14900,11240,120
-place strip 15755,11685,9
+place strip 15752,11689,9
 name: The birds
 = Los pájaros
 place zhelan -19000,-9600,60
@@ -69,16 +71,16 @@ shot hut -1420,58,31.5 -1180,-20,30 48 0.2
 shot laundry 236,420,31 262,480,34 44 -0.2
 
 // Around it.
-shot tomshore -2480,520,34 -2652,704,38 40 0.3
-shot widowsea -8600,2560,40 -8250,2900,70 38 0.8
-shot drunksea -12950,5180,40 -12600,5500,70 38 0.8
-shot mercysea -11380,-5040,46 -11000,-4700,72 36 0.8
-shot windows 3500,3500,170 2850,4250,50 40 1.5
-shot mole 2100,2500,60 2900,4100,60 34 1
+shot meadow -11184,-4926,143.4 -10983,-4717,153 27 0.25 1.8
+shot windows 3500,3500,176 2850,4250,112 40 1.5
+shot townsea -300,5000,60 2900,4250,116 26 1
 shot sea -5200,-300,26 -9000,200,30 40 0.6
-shot lineview -24300,-600,90 -30000,1200,40 40 1.5
-shot vesperfar -27900,-6700,60 -29000,-6000,42 36 1.2
-shot vespernear -28880,-6150,18 -29000,-6000,48 52 0.4
-shot fjord 1500,8300,220 7000,9300,120 46 2
-shot hills 6000,-7600,420 9000,-9800,420 44 1.5
-shot sky -3000,1200,900 -9000,3000,700 50 4
+shot vesperfar -28420,-6350,26 -29000,-6000,46 31 1.2
+
+// What cannot be seen from the aircraft. The last number makes the picture brighter than the eye would see it.
+shot plate 8670,-7830,335.6 8700,-7801,337.6 32 0 1.5
+shot tanks -640,-130,44 -815,495,52 30 1 1.8
+shot roof 2480,3540,340 2877,4262,108 27 1.5 2.2
+shot behindtown 2560,5010,176 3580,2900,142 26 1 1.8
+shot piles 15607,11739,62 15744,11691,12 34 0 1.6
+shot birds 15768,11728,24 15755,11692,9 24 0 1.9

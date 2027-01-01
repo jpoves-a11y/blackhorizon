@@ -15,7 +15,7 @@ namespace BlackHorizon.Tests
 
         private static string Place(string language, string file) => Path.Combine(TestData.Root, Folder, language, file);
 
-        private static VoiceIndex Index(string language) => TestData.Read<VoiceIndex>(File.ReadAllText(Place(language, "Voices.json")));
+        internal static VoiceIndex Index(string language) => TestData.Read<VoiceIndex>(File.ReadAllText(Place(language, "Voices.json")));
 
         // What Campaign and Mission want to be heard, and who says it. Nobody stands for the narrator.
         private static IEnumerable<(string who, Phrase text)> Said(Screenplay play)

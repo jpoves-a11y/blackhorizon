@@ -160,12 +160,15 @@ mark none
 enemies 2 wraith ahead at ferry
 fight slate
 wait clear or 110
-boom exchange 3
-gone wire
 set exchange.gone = 1
 set lives += 400
+look behindtown
+wait 0.7
+boom exchange 8
+gone wire
 _: Behind the town the sky turns red for a moment. Then it is dark again, and no telephone on this coast has a tone any more.
 = Detrás del pueblo el cielo se pone rojo. Luego vuelve la oscuridad, y en toda la costa no hay un teléfono que dé tono.
+look back
 noor, sad: The Exchange has gone. The woman on the night shift is standing in the street in her slippers. She's swearing.
 = Hemos perdido la central. La mujer del turno de noche está en la calle, en zapatillas. Está jurando.
 changed: You chose the ferries. Two governments can no longer telephone each other.
@@ -193,12 +196,16 @@ set trust.slate += 8
 changed: You gave Slate the ferries. She brought all four hundred through, by counting.
 = Le dejaste los ferris a Pizarra. Salvó a los cuatrocientos, contando.
 else
+look along second 150,110,26 44 1.7
+wait 0.7
 boom second 2.6
+burn second 1.5 300
 smoke second 0.9
 hurt second 0.4
 ferry: The second one is on fire! We're turning round! We need light, does anybody have light?
 = ¡El segundo está ardiendo! ¡Damos la vuelta! ¡Necesitamos luz! ¿Alguien tiene luz?
-wait 2
+look back
+wait 1
 noor, sad: Three hundred and thirty-seven are on the quay. Sixty-three aren't.
 = En el muelle hay trescientos treinta y siete. Faltan sesenta y tres.
 set ferry.hit = 1

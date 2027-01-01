@@ -117,6 +117,8 @@ namespace BlackHorizon.Gameplay
         public bool route;
         /// <summary>The player may do without this flight.</summary>
         public bool skip;
+        /// <summary>In flight, the place of a <see cref="MissionSight"/>: 0 the flight itself, 1 a film between black bars, 2 a photograph.</summary>
+        public int sight;
         /// <summary>In flight: what to do, how, and what one may do as well.</summary>
         public string goal = "";
         public string hint = "";

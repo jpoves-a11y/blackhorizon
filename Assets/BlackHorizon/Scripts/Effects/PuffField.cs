@@ -21,6 +21,8 @@ namespace BlackHorizon.Effects
         Flame,
         /// <summary>A bit of its skin that a hit has torn off.</summary>
         Scrap,
+        /// <summary>Smoke that rises out of flames. They light it from below, which one sees at night.</summary>
+        Reek,
     }
 
     /// <summary>One soft sprite as the GPU reads it: 32 bytes, position east-up-north from the render origin.</summary>
@@ -64,6 +66,7 @@ namespace BlackHorizon.Effects
             new Behaviour { life = 0.75, startSize = 0.8, endSize = 4.2, drag = 1.3, rise = 0.8, alpha = 0.52, shade = 0.07 },
             new Behaviour { life = 0.33, startSize = 0.60, endSize = 1.35, drag = 1.6, rise = 0.8, alpha = 0.85, shade = 0.06, heat = 0.70 },
             new Behaviour { life = 1.8, startSize = 0.24, endSize = 0.16, drag = 0.35, rise = -9.8, alpha = 1.00, shade = 0.16 },
+            new Behaviour { life = 9.0, startSize = 5.0, endSize = 26.0, drag = 0.7, rise = 8.5, alpha = 0.70, shade = 0.10, heat = 0.34 },
         };
 
         /// <summary>What comes out of the aircraft itself fades before it reaches the camera behind it: nobody wants to fly blind.</summary>
@@ -188,7 +191,7 @@ namespace BlackHorizon.Effects
                 o.size = (float)size;
                 o.spin = p.spin;
                 o.heat = (float)(b.heat * (1 - SimMath.SmoothStep(0.05, 0.75, t)));
-                o.alpha = (float)(b.alpha * fade * (p.kind < PuffKind.Fume ? 1 : Shown(p, size, camera, way)));
+                o.alpha = (float)(b.alpha * fade * (p.kind >= PuffKind.Fume && p.kind <= PuffKind.Scrap ? Shown(p, size, camera, way) : 1));
                 o.shade = (float)b.shade;
             }
 

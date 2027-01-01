@@ -150,10 +150,13 @@ goal: Climb out behind Mercer
 hint: Throttle up, and pull the joystick towards you.
 = Dale potencia y tira del joystick hacia ti.
 mark mercer
+look photo piles
 _: A runway on piles. In front of the hangar two fighters, wing to wing.
 = Una pista sobre pilotes. Delante del hangar, dos cazas, ala con ala.
+look photo birds
 _: One carries our emblem. The other one carries the star of VARKOS. A man is holding a brush.
 = Uno lleva nuestro emblema. El otro, la estrella de VARKOS. Un hombre tiene una brocha en la mano.
+look back
 voice: The same aircraft, two tins of paint. There is no cheaper war.
 = El mismo avión y dos botes de pintura. No hay guerra más barata.
 voice: You can talk now. They've seen you.

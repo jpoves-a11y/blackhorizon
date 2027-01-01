@@ -239,10 +239,11 @@ namespace BlackHorizon.Story
             Line line = _lines[_next++];
             var shot = new Shot { Id = words.Length > 1 ? words[1] : "" };
             bool fits = words.Length >= 4 && Numbers(words[2], out shot.From) && shot.From.Length == 3 && Numbers(words[3], out shot.At) && shot.At.Length == 3;
-            fits = fits && (words.Length < 5 || Number(words[4], out shot.Fov)) && (words.Length < 6 || Number(words[5], out shot.Drift));
+            fits = fits && (words.Length < 5 || Number(words[4], out shot.Fov)) && (words.Length < 6 || Number(words[5], out shot.Drift))
+                && (words.Length < 7 || Number(words[6], out shot.Light));
             if (!fits)
             {
-                Wrong(line, "a view is written as: shot name east,north,height east,north,height degrees drift");
+                Wrong(line, "a view is written as: shot name east,north,height east,north,height degrees drift light");
                 return;
             }
 

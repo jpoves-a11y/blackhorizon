@@ -193,11 +193,14 @@ namespace BlackHorizon.Gameplay
         private void Restore(int at)
         {
             Step look = null, picture = null, music = null;
+            int flown = _chapter.Start;
             for (int i = _chapter.Start; i < at; i++)
             {
                 Step step = Play.Steps[i];
-                picture = step.Kind == StepKind.Picture ? step : step.Kind == StepKind.Look || step.Kind == StepKind.Flight ? null : picture;
-                look = step.Kind == StepKind.Look ? step : look;
+                // What the camera has shown in the air is not where the next scene plays.
+                flown = step.Kind == StepKind.Flight ? step.To : flown;
+                picture = step.Kind == StepKind.Picture ? step : step.Kind == StepKind.Look || i < flown ? null : picture;
+                look = step.Kind == StepKind.Look && i >= flown ? step : look;
                 music = step.Kind == StepKind.Music ? step : music;
             }
 
@@ -268,7 +271,7 @@ namespace BlackHorizon.Gameplay
                         _stage.Clear();
                         Write(step.Label);
                         break;
-                    case StepKind.Look:
+                    case StepKind.Look when _walk == null:
                         Look(step.Words);
                         break;
                     case StepKind.Picture:
@@ -753,10 +756,15 @@ namespace BlackHorizon.Gameplay
 
         private void ShowFlight(StoryPage page)
         {
-            page.goal = _mission.Goal;
-            page.hint = _mission.Hint;
-            page.extra = _mission.Extra;
-            page.done = _mission.TaskDone;
+            page.sight = (int)_mission.Sight;
+            if (_mission.Sight == MissionSight.Flight)
+            {
+                page.goal = _mission.Goal;
+                page.hint = _mission.Hint;
+                page.extra = _mission.Extra;
+                page.done = _mission.TaskDone;
+            }
+
             if (_mission.Introduced != null)
             {
                 Introduce(page, _mission.Introduced);

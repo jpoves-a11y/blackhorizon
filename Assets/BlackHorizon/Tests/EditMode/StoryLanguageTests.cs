@@ -239,6 +239,46 @@ end
             Assert.That((teller.Facts["trust.ada"], teller.Facts["respect.bo"], teller.Facts["lives"]), Is.EqualTo((100, -100, 5000)));
         }
 
+        [Test]
+        public void A_view_drifts_and_may_be_lighter()
+        {
+            Screenplay play = Play("shot a 1,2,3 4,5,6 40 0.5\nshot b 1,2,3 4,5,6 40 0.5 1.8\n");
+            Assert.That(play.View("a").From, Is.EqualTo(new[] { 1.0, 2, 3 }));
+            Assert.That((play.View("a").Fov, play.View("a").Drift, play.View("a").Light), Is.EqualTo((40.0, 0.5, 1.0)));
+            Assert.That(play.View("b").Light, Is.EqualTo(1.8));
+        }
+
+        /// <summary>Whoever plays the story can see what is coming and get it ready, without going on.</summary>
+        [TestCase(0, "near")]
+        [TestCase(1, "far")]
+        public void One_can_look_ahead(int brave, string next)
+        {
+            Screenplay play = Play(@"
+shot near 1,2,3 4,5,6 40 0
+shot far 1,2,3 4,5,6 40 0
+chapter a 1 1
+title: A
+= A
+_: One.
+= Uno.
+if brave
+look far
+else
+look near
+end
+_: Two.
+= Dos.
+look far
+");
+            var teller = new Storyteller(play, new Facts { ["brave"] = brave });
+            var strand = new Strand(play.Chapters[0].Start, play.Chapters[0].End);
+            int at = strand.At;
+            Assert.That(teller.Ahead(strand, StepKind.Look, s => false).Words, Is.EqualTo(new[] { next }));
+            Assert.That(teller.Ahead(strand, StepKind.Look, s => s.Kind == StepKind.Say), Is.Null, "somebody speaks before it");
+            Assert.That(teller.Ahead(strand, StepKind.Flight, s => false), Is.Null);
+            Assert.That(strand.At, Is.EqualTo(at));
+        }
+
         [TestCase("_: Hello.", "outside of every chapter")]
         [TestCase("chapter a 1 1\n_: Hello.", "Spanish")]
         [TestCase("chapter a 1\n", "chapter name act number")]

@@ -114,9 +114,10 @@ namespace BlackHorizon.Gameplay
 
         internal void Show(double dt)
         {
-            Vec3d player = _session.Position;
-            Lights.Update(Battle, _session.Trails.Wounds, _time, _sinceShot, _muzzle, player, _session.Attitude, _session.Story?.Cast);
-            Models.Update(Battle, player, _session.Story?.Cast);
+            Mission story = _session.Story;
+            Vec3d eye = story == null || story.Sight == MissionSight.Flight ? _session.Position : _session.Camera.Pose.position;
+            Lights.Update(Battle, _session.Trails.Wounds, _effects, _time, _sinceShot, _muzzle, _session.Position, _session.Attitude, eye, story?.Cast);
+            Models.Update(Battle, eye, story?.Cast);
             TouchControls touch = _session.Controls.Touch;
             Stock(touch, WidgetId.Cannon, Battle.Cannon, Battle.Cannon.Share, Battle.Aim.CannonReaches);
             Stock(touch, WidgetId.Missile, Battle.Missiles, Battle.Missiles.Refill, Battle.Aim.Full);
@@ -265,7 +266,8 @@ namespace BlackHorizon.Gameplay
 
         internal void Explode(in Vec3d at, double size)
         {
-            _effects.Boom(at, size, OnWater(at));
+            double above = -at.z - Math.Max(0, _session.Ground.Elevation(at.x, at.y));
+            _effects.Boom(at, size, OnWater(at), above > 3 + 3 * size);
             double away = Vec3d.Distance(at, _session.Ear);
             Shake = Math.Max(Shake, SimMath.Clamp(size * 90 / Math.Max(60, away), 0, 0.8));
             _session.Raise(SessionCue.Explosion, size, at);

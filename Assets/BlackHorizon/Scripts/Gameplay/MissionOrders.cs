@@ -169,8 +169,18 @@ namespace BlackHorizon.Gameplay
                     _session.Raise(SessionCue.Photo);
                     break;
                 case "boom":
-                    _session.Combat?.Explode(At(who), Number(words, 2, 1.6));
+                    _session.Combat?.Explode(member >= 0 ? Cast[member].Deck : At(who), Number(words, 2, 1.6));
                     break;
+                case "burn":
+                {
+                    int fire = _session.Trails.Combat?.Kindle(member >= 0 ? Cast[member].Deck : At(who), Number(words, 2, 1), Number(words, 3, 60)) ?? 0;
+                    if (member >= 0)
+                    {
+                        Cast.Member(member).fire = fire;
+                    }
+
+                    break;
+                }
                 case "wreck":
                     if (Battle != null && Battle.Targets.Nearest(At(who)) is int target && target >= 0)
                     {
@@ -199,6 +209,9 @@ namespace BlackHorizon.Gameplay
                 case "lamps":
                     Switch(words);
                     Apply();
+                    break;
+                case "lights":
+                    Lights(words, at);
                     break;
                 case "add":
                     Add(words, at);
@@ -454,6 +467,24 @@ namespace BlackHorizon.Gameplay
                 }
 
                 _stage.dark = off ? _stage.dark | bits : _stage.dark & ~bits;
+            }
+        }
+
+        // lights off|on all|somebody…: what they carry on their wings and tails.
+        private void Lights(string[] words, string at)
+        {
+            for (int i = 2; i < words.Length; i++)
+            {
+                int index = Cast.Find(words[i]);
+                if (index < 0 && words[i] != "all")
+                {
+                    throw new FormatException($"{at}: there is nobody called \"{words[i]}\" who could have lights");
+                }
+
+                for (int k = index < 0 ? 0 : index; k < (index < 0 ? MissionCast.Most : index + 1); k++)
+                {
+                    Cast.Member(k).dark = words[1] == "off";
+                }
             }
         }
 

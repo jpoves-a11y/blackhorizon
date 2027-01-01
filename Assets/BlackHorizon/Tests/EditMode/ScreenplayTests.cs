@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -151,6 +152,116 @@ namespace BlackHorizon.Tests
                     }
                 }
             }
+        }
+
+        // ---- Places and views ------------------------------------------------------------------------------------------------------------
+
+        private static double Ground(double north, double east) => Math.Max(0, Terrain.Height(north, east));
+
+        /// <summary>Under the grass nobody would see a fire, and the arrow would point into the earth.</summary>
+        [Test]
+        public void Every_place_lies_above_the_ground()
+        {
+            foreach (Place p in Play.Places)
+            {
+                Assert.That(p.Height - Ground(p.North, p.East), Is.GreaterThan(1.5), p.Id);
+            }
+        }
+
+        [Test]
+        public void Nothing_stands_in_front_of_a_view()
+        {
+            var scenery = new SceneryScatter(Terrain);
+            string[] shown = Play.Steps.Where(s => s.Kind == StepKind.Look).SelectMany(s => s.Words).ToArray();
+            foreach (Shot s in Play.Shots)
+            {
+                Assert.That(shown, Does.Contain(s.Id), "nobody ever sees it");
+                double east = s.At[0] - s.From[0], north = s.At[1] - s.From[1], up = s.At[2] - s.From[2], far = Math.Sqrt(east * east + north * north);
+                // What one looks at may stand in the grass, and a tree far away hides little.
+                for (double way = 0; way < 0.92 * far; way += 6)
+                {
+                    double e = s.From[0] + east * way / far, n = s.From[1] + north * way / far, height = s.From[2] + up * way / far;
+                    Assert.That(height - Ground(n, e), Is.GreaterThan(1.2), $"{s.Id}: the ground after {way:0} m");
+                    int cx = (int)Math.Floor(e / SceneryScatter.CellSize), cz = (int)Math.Floor(n / SceneryScatter.CellSize);
+                    for (int cell = 0; cell < 9 && way < Math.Min(400, 0.7 * far); cell++)
+                    {
+                        if (scenery.TryTree(cx + cell % 3 - 1, cz + cell / 3 - 1, out Tree tree))
+                        {
+                            double away = Math.Sqrt((tree.East - e) * (tree.East - e) + (tree.North - n) * (tree.North - n));
+                            Assert.That(away > 0.4 * tree.Height || height > tree.Ground + tree.Height, $"{s.Id}: a tree after {way:0} m");
+                        }
+                    }
+                }
+            }
+        }
+
+        private static readonly string[] Meanwhile = { "wait", "boom", "burn", "smoke", "gone", "hurt", "lights", "lamps", "add", "route" };
+
+        /// <summary>The camera may leave the cockpit for a moment. Nobody is told to do anything meanwhile, and it is back before they are missed.</summary>
+        [TestCaseSource(nameof(Languages))]
+        public void The_camera_soon_comes_back_to_the_aircraft(string language)
+        {
+            var voices = new Voices(VoiceTests.Index(language));
+            int looks = 0;
+            bool flying = false;
+            double seconds = -1;
+            string from = "";
+            foreach (Step s in Play.Steps)
+            {
+                flying = s.Kind == StepKind.Flight || flying && s.Kind != StepKind.FlightEnd;
+                bool back = s.Kind == StepKind.Look && s.Words[0] == "back";
+                if (flying && s.Kind == StepKind.Look && !back)
+                {
+                    looks += seconds < 0 ? 1 : 0;
+                    from = seconds < 0 ? s.At : from;
+                    seconds = Math.Max(0, seconds);
+                }
+                else if (back)
+                {
+                    Assert.That(seconds, Is.InRange(2.5, 15), from);
+                    seconds = -1;
+                }
+                else if (seconds >= 0 && s.Kind == StepKind.Say)
+                {
+                    seconds += voices.Seconds(Voices.Id(s.Who ?? Voices.Narrator, s.Text.In(TextTable.English)));
+                }
+                else if (seconds >= 0 && s.Kind == StepKind.Do)
+                {
+                    Assert.That(Meanwhile, Does.Contain(s.Words[0]), s.At);
+                    Assert.That(s.Words[0] != "wait" || s.Words.Length == 2, s.At + ": for how long?");
+                    seconds += s.Words[0] == "wait" ? double.Parse(s.Words[1], CultureInfo.InvariantCulture) : 0;
+                }
+                else if (seconds >= 0)
+                {
+                    Assert.That(s.Kind == StepKind.Music || s.Kind == StepKind.Sound || s.Kind == StepKind.Set, $"{s.At}: the player cannot see the cockpit since {from}");
+                }
+            }
+
+            Assert.That(seconds, Is.Negative, from);
+            Assert.That(looks, Is.GreaterThanOrEqualTo(5));
+        }
+
+        /// <summary>What blows up or burns on the land is neither under the grass nor somewhere in the sky.</summary>
+        [Test]
+        public void Whatever_burns_can_be_seen()
+        {
+            int fires = 0;
+            foreach (Step s in Play.Steps.Where(s => s.Kind == StepKind.Do && (s.Words[0] == "boom" || s.Words[0] == "burn")))
+            {
+                Match m = Regex.Match(s.Words[1], @"^([a-z]\w*)?\+?(?:(-?[\d.]+),(-?[\d.]+),(-?[\d.]+))?$");
+                Place near = Play.Where(m.Groups[1].Value);
+                if (near == null && m.Groups[1].Length > 0)
+                {
+                    continue;
+                }
+
+                double At(int group) => m.Groups[group].Length > 0 ? double.Parse(m.Groups[group].Value, CultureInfo.InvariantCulture) : 0;
+                double east = (near?.East ?? 0) + At(2), north = (near?.North ?? 0) + At(3), height = (near?.Height ?? 0) + At(4);
+                Assert.That(height - Ground(north, east), Is.InRange(0, 90), s.At);
+                fires++;
+            }
+
+            Assert.That(fires, Is.GreaterThanOrEqualTo(8));
         }
 
         // ---- The flights ---------------------------------------------------------------------------------------------------------------

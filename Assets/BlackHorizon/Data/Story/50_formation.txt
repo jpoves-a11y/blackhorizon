@@ -440,7 +440,7 @@ wreck small
 else
 wreck tall
 end
-boom mast 3
+boom relay 3
 on done
 set mast.down = 1
 end

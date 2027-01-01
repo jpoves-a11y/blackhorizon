@@ -142,7 +142,7 @@ namespace BlackHorizon.Gameplay
         internal Voices Voices { get; set; }
         /// <summary>Somebody new is there. Everything stands still until the player has read who that is.</summary>
         public Person Introduced => _meeting == null ? null : _teller.Play.Who(_meeting.meets.Who);
-        public bool Frozen => _meeting != null;
+        public bool Frozen => _meeting != null || Sight == MissionSight.Photo;
         /// <summary>What the player has to decide now, or nothing.</summary>
         public Step Choice => _choosing?.choice;
         public double SecondsToChoose => _choosing == null ? 0 : Math.Max(0, Limit(_choosing.choice) - _chosenIn);
@@ -344,6 +344,7 @@ namespace BlackHorizon.Gameplay
 
         private void Forget()
         {
+            LookBack();
             _courses.Clear();
             _events.Clear();
             _task = null;
@@ -391,6 +392,7 @@ namespace BlackHorizon.Gameplay
         {
             if (State == MissionState.Flying)
             {
+                LookBack();
                 State = MissionState.Failed;
                 Failure = why;
                 Failures++;
@@ -447,7 +449,12 @@ namespace BlackHorizon.Gameplay
                     ref readonly CastMember m = ref Cast[i];
                     if (m.there && m.smoke > 0.05)
                     {
-                        _session.Trails.Combat?.Trail(m.position - m.Forward * (m.Heavy ? 8 : 6), m.velocity, m.smoke);
+                        _session.Trails.Combat?.Trail(m.Deck, m.velocity, m.smoke);
+                    }
+
+                    if (m.there && m.fire > 0)
+                    {
+                        _session.Trails.Combat?.Carry(m.fire, m.Deck);
                     }
                 }
             }
@@ -477,6 +484,7 @@ namespace BlackHorizon.Gameplay
 
             if (_session.Lost)
             {
+                LookBack();
                 Pace = 1;
                 if (_session.Over)
                 {
@@ -499,6 +507,13 @@ namespace BlackHorizon.Gameplay
 
             Pace = SimMath.Damp(Pace, _choosing != null ? SlowMotion : 1, PaceChange, real);
             Dark = SimMath.MoveTowards(Dark, _darkGoal, _darkSpeed * real);
+            if (_looking != null)
+            {
+                GoOnLooking(real);
+                End();
+                return;
+            }
+
             Measure(dt);
             if (_choosing != null)
             {
@@ -535,6 +550,11 @@ namespace BlackHorizon.Gameplay
             }
 
             Advance(_main, dt);
+            End();
+        }
+
+        private void End()
+        {
             if (_main.over && State == MissionState.Flying)
             {
                 State = MissionState.Done;
@@ -583,6 +603,13 @@ namespace BlackHorizon.Gameplay
                     return;
                 }
 
+                if (step.Kind == StepKind.Look && (_speaking != null || _choosing != null))
+                {
+                    // Whoever speaks finishes first, and so does whoever decides.
+                    Storyteller.Go(course.strand, course.strand.At - 1);
+                    return;
+                }
+
                 Do(course, step);
             }
         }
@@ -620,6 +647,9 @@ namespace BlackHorizon.Gameplay
                     break;
                 case StepKind.Do:
                     Order(course, step.Words, step.At);
+                    break;
+                case StepKind.Look:
+                    Look(course, step.Words, step.At);
                     break;
                 case StepKind.Meet:
                     Noted?.Invoke(step);
@@ -665,6 +695,10 @@ namespace BlackHorizon.Gameplay
                     if (step.Kind == StepKind.On)
                     {
                         Fulfilled(Watches(step.Words), 0);
+                    }
+                    else if (step.Kind == StepKind.Look)
+                    {
+                        Look(new Course(), step.Words, step.At);
                     }
                     else if (step.Kind == StepKind.Do && word != "fly" && word != "cut" && !IsPlan(step.Words))
                     {
@@ -716,6 +750,11 @@ namespace BlackHorizon.Gameplay
             for (int i = _courses.Count; i >= 0; i--)
             {
                 Course c = i > 0 ? _courses[i - 1] : _main;
+                if (_looking != null && c != _looking)
+                {
+                    continue;
+                }
+
                 if (c.says != null)
                 {
                     _speaking = c;

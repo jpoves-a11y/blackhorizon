@@ -137,6 +137,15 @@ dd { text-align: right; font-weight: 500; }
 .spectre { --side: #ccd6da; }
 .civitas { --side: #ff8d50; }
 #fade { inset: 0; background: #000; opacity: 0; }
+/* In flight the story may show something else: between the bars of a cinema, or on paper as a photograph. Both are there at once; the bars slide away. */
+#sight { inset: 0; border: 0 solid #000; transition: border-width .3s ease-in; }
+[data-sight="1"] #sight { border-width: var(--bar) 0; transition: none; }
+[data-sight="2"] #sight { border: 1.7cqh solid #e9e6dc; border-radius: 2.4cqh; outline: 3cqh solid #e9e6dc; transition: none; }
+/* Nobody needs the controls meanwhile, so the words go down to where they hide the least. They stay there until they have faded. */
+#radio[data-sight="1"] { left: 50% !important; bottom: calc(var(--bar) + 2.2cqh) !important; width: 58cqw !important; }
+#radio[data-sight="2"] { left: 50% !important; bottom: 4.4cqh !important; width: 58cqw !important; }
+[data-sight="2"] #sight::before { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash .45s ease-out; }
+@keyframes flash { from { opacity: 1; } }
 
 /* Films lie over the live view. They are as wide as the picture of an old cinema: on a phone they fill it, on other screens they get bars. */
 #picture { inset: 0; overflow: hidden; isolation: isolate; }

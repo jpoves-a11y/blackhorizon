@@ -73,6 +73,46 @@ namespace BlackHorizon.Story
             return null;
         }
 
+        /// <summary>
+        /// The next step of this kind, as things are now, unless something comes before it that ends the search. The strand stays where it is, and
+        /// nothing is changed by looking.
+        /// </summary>
+        public Step Ahead(Strand strand, StepKind kind, Predicate<Step> ends)
+        {
+            int at = strand.at;
+            for (int i = 0; i < 1000 && at < strand.end; i++)
+            {
+                Step step = Play.Steps[at++];
+                bool holds = step.When == null || step.When.Holds(Facts);
+                switch (step.Kind)
+                {
+                    case StepKind.Jump:
+                        at = step.To;
+                        break;
+                    case StepKind.Unless:
+                        at = step.When != null && holds ? at : step.To;
+                        break;
+                    case StepKind.On:
+                        at = step.To;
+                        break;
+                    default:
+                        if (holds && step.Kind == kind)
+                        {
+                            return step;
+                        }
+
+                        if (holds && ends(step))
+                        {
+                            return null;
+                        }
+
+                        break;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>Goes on with an answer to a choice.</summary>
         public void Choose(Strand strand, Step choice, int answer) => strand.at = choice.Answers[answer].Start;
 

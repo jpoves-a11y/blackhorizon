@@ -43,6 +43,8 @@ namespace BlackHorizon.Game.Telling
         private float _there;
         private float _fresh;
         private bool _says;
+        /// <summary>What was to be seen when the words on the radio began. They stay where that put them until they have faded.</summary>
+        private MissionSight _sight;
         private Vector2 _size;
         private float _scale = 1;
 
@@ -89,6 +91,7 @@ namespace BlackHorizon.Game.Telling
             if (_says && said != _said)
             {
                 _said = said;
+                _sight = (MissionSight)p.sight;
                 Say(p);
             }
 
@@ -160,13 +163,22 @@ namespace BlackHorizon.Game.Telling
             Make.Fill(_box, "", _face, Make.Box("radio-words", Make.Text("radio-name", p.name), Make.Text("radio-text", p.text)));
         }
 
-        // Between the controls for the two thumbs, and under the readings. The buttons for the weapons come and go.
+        // Between the controls for the two thumbs, and under the readings. The buttons for the weapons come and go. While the story shows something
+        // else, nobody needs them, and the words go down to where they hide the least.
         private void Fit()
         {
             FreeSpace free = _flow.Session.Free;
             float left = (float)free.messageLeft / _scale, right = (float)free.messageRight / _scale, bottom = (float)free.messageBottom / _scale;
             float between = right - left - 12, middle = 0.5f * (left + right);
-            Put(_radio, middle, Mathf.Min(RadioShare * _size.x, between), bottom);
+            if (_sight == MissionSight.Flight)
+            {
+                Put(_radio, middle, Mathf.Min(RadioShare * _size.x, between), bottom);
+            }
+            else
+            {
+                Put(_radio, 0.5f * _size.x, RadioShare * _size.x, SightFrame.Bottom(_sight, _size.y));
+            }
+
             Put(_asked, middle, Mathf.Min(QuestionShare * _size.x, Mathf.Max(between, LeastForQuestion)), bottom);
             _wish.style.top = _size.y - (float)free.Wishes / _scale;
         }

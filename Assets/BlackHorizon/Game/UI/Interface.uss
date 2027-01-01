@@ -482,6 +482,28 @@
     opacity: 0;
 }
 
+/* In flight the story may show something else: between the bars of a cinema, or on paper as a photograph. See Telling/SightFrame.cs. */
+.sight-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: #000000;
+}
+
+.sight-paper {
+    position: absolute;
+    border-color: #E9E6DC;
+}
+
+.sight-flash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: #FFFFFF;
+}
+
 /* The people in the scene. How they move while they breathe and speak comes from Telling/PortraitView.cs. */
 .people {
     overflow: hidden;

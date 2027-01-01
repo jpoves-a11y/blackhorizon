@@ -503,6 +503,7 @@ namespace BlackHorizon.Gameplay
             }
 
             SetConditions(hour, weather);
+            Sky.Brightness = shot?.Light ?? 1;
             if (shot == null)
             {
                 Camera.SetMode(CameraMode.Orbit);
@@ -510,6 +511,31 @@ namespace BlackHorizon.Gameplay
             }
 
             Camera.Stage(new Vec3d(shot.From[1], shot.From[0], -shot.From[2]), new Vec3d(shot.At[1], shot.At[0], -shot.At[2]), shot.Fov, shot.Drift);
+        }
+
+        /// <summary>
+        /// The story cuts to something that cannot be seen from the aircraft. That flies on by itself meanwhile, nobody does it any harm, and
+        /// nothing on the glass does anything.
+        /// </summary>
+        internal void Show(in Vec3d from, in Vec3d at, double fovDeg, double drift, double light)
+        {
+            Combat?.Bombing.Cancel(said: false);
+            Combat?.Battle.LetOff();
+            Controls.Touch.Resting = true;
+            Camera.Stage(from, at, fovDeg, drift);
+            Sky.Brightness = light;
+            _hudOpacity = 0;
+        }
+
+        /// <summary>Back to the view the player flies with.</summary>
+        internal void ShowFlight()
+        {
+            Controls.Touch.Resting = false;
+            Sky.Brightness = 1;
+            if (Camera.Mode == CameraMode.Scene)
+            {
+                Camera.Return();
+            }
         }
 
         /// <summary>Everything is whole and loaded again, without a landing.</summary>
@@ -598,8 +624,8 @@ namespace BlackHorizon.Gameplay
             Combat?.Update(new PlayerState
             {
                 flying = Fighting,
-                cannon = Controls.Touch.CannonHeld || input.hardware.cannon,
-                peaceful = Guide.Teaching,
+                cannon = (Controls.Touch.CannonHeld || input.hardware.cannon) && !LooksAway,
+                peaceful = Guide.Teaching || LooksAway,
                 landing = Controls.GearDown,
                 braking = Controls.Braking,
                 falling = Controls.Arcade.Falling,
@@ -652,7 +678,8 @@ namespace BlackHorizon.Gameplay
             View = new CameraView(Camera.Pose, _layout.width, _layout.height);
             CloudDrift += Aircraft.Wind.MeanWind(1800) * dt;
             Sky.Update(dt);
-            Lamps.Update(Position, Attitude, Effects.Strobe, Aircraft.Telemetry.gear, Sky.State.lamps, 0);
+            // In a scene nobody sits in the aircraft, and its lamps are out.
+            Lamps.Update(Position, Attitude, Effects.Strobe, Aircraft.Telemetry.gear, Sky.State.lamps, Story.State == MissionState.None ? uint.MaxValue : 0);
             _hudOpacity = 0;
         }
 
@@ -662,8 +689,11 @@ namespace BlackHorizon.Gameplay
         /// <summary>The player looks down through the view of the bomb, and the aircraft flies by itself.</summary>
         private bool Aiming => Combat != null && Combat.Bombing.Open;
 
+        /// <summary>The story shows the player something else, and the aircraft flies by itself as well.</summary>
+        private bool LooksAway => Story.Sight != MissionSight.Flight;
+
         /// <summary>Whoever is about to land or falls out of the sky has other worries.</summary>
-        private bool MayAim => Fighting && !Controls.GearDown && !Controls.GearWaiting && !(Controls.ArcadeActive && Controls.Arcade.Falling);
+        private bool MayAim => Fighting && !LooksAway && !Controls.GearDown && !Controls.GearWaiting && !(Controls.ArcadeActive && Controls.Arcade.Falling);
 
         /// <summary>
         /// Where the player hears from: where the view is, or with the aircraft while the view of the bomb is open. Nobody
@@ -679,13 +709,20 @@ namespace BlackHorizon.Gameplay
 
         /// <summary>
         /// A second place, besides the one the view is at, where ground and trees should be ready: the aircraft while the view of the bomb
-        /// is open, and the place of that view as soon as the fence has come near a target. False when there is none.
+        /// is open or the story shows something else, and the place of such a view as soon as the fence has come near a target or the story is
+        /// about to get there. False when there is none.
         /// </summary>
         public bool AlsoNear(out Vec3d place)
         {
             place = Position;
-            if (Camera.Mode == CameraMode.Bomb)
+            if (Camera.Mode == CameraMode.Bomb || LooksAway)
             {
+                return true;
+            }
+
+            if (Story.LooksSoon(out Vec3d shown))
+            {
+                place = shown;
                 return true;
             }
 
@@ -711,7 +748,7 @@ namespace BlackHorizon.Gameplay
                 damage = Aircraft.Damage,
                 gravity = input.gravity,
                 hardware = input.hardware,
-                aiming = Aiming,
+                aiming = Aiming || LooksAway,
                 aimTurn = Aiming ? Combat.Bombing.Turn : 0,
             };
             bool wheels = Controls.GearDown;
@@ -745,7 +782,7 @@ namespace BlackHorizon.Gameplay
             FeelDamage();
             bool falling = Controls.ArcadeActive && Controls.Arcade.Falling;
             _lastFall = falling ? _time : _lastFall;
-            bool guarded = Aiming || Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
+            bool guarded = Aiming || LooksAway || Controls.ArcadeActive && (Controls.Settings.groundGuard || Controls.LandsItself);
             Warnings.Update(Aircraft.State, t, guarded ? null : Ground, Controls.ArcadeActive, falling, dt);
             Warning raised = Warnings.Active & ~_lastWarnings;
             _lastWarnings = Warnings.Active;
@@ -843,6 +880,7 @@ namespace BlackHorizon.Gameplay
         private CameraSubject Subject()
         {
             FlightTelemetry t = Aircraft.Telemetry;
+            double shake = Combat?.Shake ?? 0;
             return new CameraSubject
             {
                 position = Position,
@@ -851,8 +889,9 @@ namespace BlackHorizon.Gameplay
                 loadFactor = t.loadFactor,
                 lateralG = t.lateralG,
                 axialG = t.axialG,
-                shake = SimMath.Clamp01(t.buffet + (t.weightOnWheels ? 0.25 * SimMath.SmoothStep(20, 160, t.groundSpeedKnots) : 0)
-                    + 0.12 * t.afterburner + (Combat?.Shake ?? 0)),
+                // Whoever stands somewhere else only feels what blows up there.
+                shake = LooksAway ? shake : SimMath.Clamp01(t.buffet + (t.weightOnWheels ? 0.25 * SimMath.SmoothStep(20, 160, t.groundSpeedKnots) : 0)
+                    + 0.12 * t.afterburner + shake),
                 pilotEye = Aircraft.Config.geometry.pilotEye,
                 calm = Controls.ArcadeActive,
                 turning = Controls.ArcadeActive ? Controls.Arcade.Turning : 0,
@@ -933,7 +972,7 @@ namespace BlackHorizon.Gameplay
             {
                 Combat.Bombing.Cancel(said: true);
             }
-            else
+            else if (!LooksAway)
             {
                 Camera.Next();
             }
@@ -942,6 +981,11 @@ namespace BlackHorizon.Gameplay
         /// <summary>Launches a missile, drops a bomb or drops flares. A key does the same as the button on the glass.</summary>
         public void Use(ControlCommand weapon)
         {
+            if (LooksAway)
+            {
+                return;
+            }
+
             switch (weapon)
             {
                 case ControlCommand.LaunchMissile: Combat?.Battle.PressMissile(); break;
@@ -956,6 +1000,11 @@ namespace BlackHorizon.Gameplay
         /// </summary>
         public void ToggleGear()
         {
+            if (LooksAway)
+            {
+                return;
+            }
+
             FlightTelemetry t = Aircraft.Telemetry;
             bool tooFast = !Controls.GearDown && t.calibratedKnots > Aircraft.Config.gear.maxExtendSpeedKnots;
             if (_lost || t.weightOnWheels || tooFast && !Controls.ArcadeActive)

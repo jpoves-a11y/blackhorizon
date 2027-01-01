@@ -67,7 +67,7 @@ namespace BlackHorizon.Cameras
                 return;
             }
 
-            bool aimed = Mode == CameraMode.Bomb, seen = Pose.fovDeg > 0;
+            bool aimed = Mode == CameraMode.Bomb, away = aimed || Mode == CameraMode.Scene, seen = Pose.fovDeg > 0;
             // Nobody glides in through the canopy: back into the cockpit it is a cut. Whoever turns back halfway has only half the way.
             _glide = seen && (mode == CameraMode.Bomb || aimed && (mode == CameraMode.Chase || mode == CameraMode.Flyby)) ? GlideSeconds - _glide : 0;
             _from = Pose;
@@ -82,8 +82,8 @@ namespace BlackHorizon.Cameras
             switch (mode)
             {
                 case CameraMode.Wreck:
-                    // From the mark of a bomb it would be a long way to the wreck.
-                    _wreck.From = aimed ? default : Pose;
+                    // From the mark of a bomb, or from what the story was showing, it would be a long way to the wreck.
+                    _wreck.From = away ? default : Pose;
                     _rig = _wreck;
                     break;
                 case CameraMode.Bomb: _rig = _bomb; break;
@@ -128,7 +128,14 @@ namespace BlackHorizon.Cameras
             _glide = 0;
         }
 
-        /// <summary>From the mark of the bomb back to the view the player flies with.</summary>
+        /// <summary>The camera of a scene goes along with somebody, without a cut.</summary>
+        public void Carry(in Vec3d from, in Vec3d at)
+        {
+            _scene.From = from;
+            _scene.At = at;
+        }
+
+        /// <summary>From the mark of the bomb, or from what the story has shown, back to the view the player flies with.</summary>
         public void Return() => SetMode(_inFlight);
 
         /// <summary>Finger travel in points. Dragging right looks right.</summary>

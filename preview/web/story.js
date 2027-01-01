@@ -183,6 +183,7 @@ export class Story {
       this.show(this.flying ? 'flight' : 'scene');
     }
     this.#radio(p);
+    $('telling').dataset.sight = this.flying ? p.sight : 0;
     const introduced = this.flying && p.last, look = this.flying ? (introduced ? MEET : NONE) : this.#kind;
     const key = [look, p.title, p.who, p.name, p.text, p.where, p.lines.length, p.last].join('|');
     if (box.dataset.key === key && look !== NONE) {
@@ -317,6 +318,7 @@ export class Story {
     $('radio').classList.toggle('show', says);
     if (says && $('radio').dataset.text !== p.who + p.text) {
       $('radio').dataset.text = p.who + p.text;
+      $('radio').dataset.sight = p.sight;
       $('radio').className = `show ${p.side}`;
       if (!this.faces.has(p.portrait)) this.#single = null;
       $('radio').replaceChildren(...[this.#face(p, true), el('div', '', p.name && el('b', '', p.name), el('p', '', p.text))].filter(Boolean));

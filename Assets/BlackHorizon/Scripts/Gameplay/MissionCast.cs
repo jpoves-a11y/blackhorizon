@@ -62,6 +62,10 @@ namespace BlackHorizon.Gameplay
         public bool ghost;
         /// <summary>0..1, how badly it smokes.</summary>
         public double smoke;
+        /// <summary>What burns on it: a fire of <see cref="Effects.CombatEffects"/>, or 0.</summary>
+        public int fire;
+        /// <summary>Its lights are switched off.</summary>
+        public bool dark;
         /// <summary>It has come to the last of its places, or it stands on the runway.</summary>
         public bool arrived;
         public double turning;
@@ -74,6 +78,8 @@ namespace BlackHorizon.Gameplay
         public bool Heavy => model == CombatModel.Drover || Swims;
         public bool Flies => there && !ghost && !Swims && order != CastOrder.Still && order != CastOrder.Fall && !(order == CastOrder.Land && arrived);
         public Vec3d Forward => new Vec3d(Math.Cos(heading) * Math.Cos(climb), Math.Sin(heading) * Math.Cos(climb), -Math.Sin(climb));
+        /// <summary>Where it burns when it burns: on the deck of a ship, and behind the middle of an aircraft.</summary>
+        public Vec3d Deck => Swims ? position - Forward * 9 + new Vec3d(0, 0, -0.7 * CastWalls.Height(model)) : position - Forward * (Heavy ? 8 : 6);
     }
 
     /// <summary>Where the player is and goes, as far as it matters to the others.</summary>

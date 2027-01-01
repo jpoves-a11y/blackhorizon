@@ -16,6 +16,8 @@ namespace BlackHorizon.Combat
         /// <summary>Whether a missile was dodged is settled this long before it arrives, so that one sees it fly past.</summary>
         private const double Settled = 0.35;
         private const double PastSeconds = 1.1;
+        /// <summary>At least so fast, metres per second.</summary>
+        private const double PastPace = 250;
         /// <summary>Who turns faster than this, degrees per second, is hard to hit for a gun.</summary>
         private const double Turning = 10;
         private const double GunShotEvery = 0.1;
@@ -661,10 +663,31 @@ namespace BlackHorizon.Combat
             if (!player.flying || r.Left < Settled && (r.gentle || r.turned >= DodgeDeg))
             {
                 double pace = Vec3d.Distance(r.curve.from, player.position) / r.seconds;
-                SendPast(ref r, RocketFate.Dodged, r.position + r.heading * (Math.Max(250, pace) * PastSeconds), PastSeconds);
+                SendPast(ref r, RocketFate.Dodged, r.position + r.heading * (Math.Max(PastPace, pace) * PastSeconds), PastSeconds);
                 if (player.flying && !r.gentle)
                 {
                     Raise(BattleEventKind.Dodged, r.position, Weapon.Missile);
+                }
+            }
+        }
+
+        /// <summary>Whatever is on its way to the player flies past. Nobody is hit while they cannot see what comes.</summary>
+        public void LetOff()
+        {
+            for (int i = 0; i < Rockets.Length; i++)
+            {
+                ref Rocket r = ref Rockets[i];
+                if (r.Live && r.atPlayer && r.fate == RocketFate.OnItsWay)
+                {
+                    SendPast(ref r, RocketFate.Dodged, r.position + r.heading * (PastPace * PastSeconds), PastSeconds);
+                }
+            }
+
+            for (int i = 0; i < Streaks.Length; i++)
+            {
+                if (Streaks[i].atPlayer)
+                {
+                    Streaks[i] = default;
                 }
             }
         }
