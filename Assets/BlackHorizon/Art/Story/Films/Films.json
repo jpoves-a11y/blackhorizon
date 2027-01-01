@@ -1,6 +1,7 @@
 { "wide": 1280, "high": 576, "rate": 12, "films": [
   {"name": "arrival", "seconds": 13.0, "loop": 9.0, "stage": true, "air": "AirWind", "sounds": [{"at": 3.75, "name": "Goats", "loud": 0.8}]},
   {"name": "arrived", "seconds": 4.0, "loop": 0.0, "stage": true, "air": "AirWind", "sounds": []},
+  {"name": "aside", "seconds": 14.0, "loop": 10.0, "stage": false, "air": "AirWind", "sounds": [{"at": 0.5, "name": "Sweep", "loud": 1.0}, {"at": 2.5, "name": "Sweep", "loud": 1.0}, {"at": 4.0, "name": "RollsIn", "loud": 1.0}, {"at": 11.1, "name": "Drop", "loud": 0.5}, {"at": 13.1, "name": "Drop", "loud": 0.5}]},
   {"name": "asleep", "seconds": 5.0, "loop": 0.0, "stage": false, "air": "AirKitchen", "sounds": [{"at": 0, "name": "Snore", "loud": 0.8}]},
   {"name": "bag", "seconds": 10.0, "loop": 6.0, "stage": false, "air": "AirWind", "sounds": [{"at": 1.02, "name": "BagDown", "loud": 1.0}]},
   {"name": "black", "seconds": 5.0, "loop": 4.0, "stage": false, "air": "AirKitchen", "sounds": []},

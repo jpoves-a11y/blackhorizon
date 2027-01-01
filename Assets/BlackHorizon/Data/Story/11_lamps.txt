@@ -77,8 +77,8 @@ set you.helmet = 3
 = El amarillo. Ya que estamos.
 set you.helmet = 4
 end
-ruth: It'll have scratches by Friday.
-= El viernes ya tendrá arañazos.
+ruth: It'll have scratches by Monday.
+= El lunes ya tendrá arañazos.
 look wing 16.8 clear
 voss: You're early.
 = Llegas pronto.

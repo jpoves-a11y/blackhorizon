@@ -898,6 +898,25 @@ wait 99");
             Assert.That(Lit(), Is.False);
         }
 
+        [Test]
+        public void A_scene_without_power_is_dark_until_the_next_one()
+        {
+            Fly("wait 99");
+            Mission.Close();
+            Shot far = _teller.Play.View("far");
+            (bool, bool) Burning() => (_session.LampGroups.Burns(LampGroup.Houses) && _session.LampPower > 0.5, _session.LampGroups.Burns(LampGroup.Field));
+
+            _session.ShowScene(far, 21, WeatherKind.Clear);
+            Run(0.1);
+            Assert.That(Burning(), Is.EqualTo((true, true)));
+            _session.ShowScene(far, 21, WeatherKind.Clear, dark: true);
+            Run(0.1);
+            Assert.That(Burning(), Is.EqualTo((false, false)));
+            _session.ShowScene(far, 21, WeatherKind.Clear);
+            Run(0.1);
+            Assert.That(Burning(), Is.EqualTo((true, true)), "the power is back");
+        }
+
         [TestCase("look nowhere")]
         [TestCase("look photo nowhere")]
         [TestCase("look along nobody 1,2,3")]

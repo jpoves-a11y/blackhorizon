@@ -43,7 +43,7 @@ voss, hard (very quietly | en voz muy baja): Slate. Don't blow them out.
 = Pizarra. No las soples.
 
 scene engines
-look towerfar 21.1 clear
+look towerfar 21.1 clear dark
 music dark
 where: The stairs of the tower
 = La escalera de la torre
@@ -273,7 +273,7 @@ wait 2
 end
 
 scene page
-look tower 23.5 clear
+look tower 23.5 clear dark
 music dark
 where: The tower. One candle
 = La torre. Una vela
@@ -288,7 +288,7 @@ _: Below it stands the name of whoever did it. The name is Cross, A.
 = Debajo pone el nombre de quien lo ha hecho. El nombre es Cross, A.
 noor: At 21:04 he was standing beside me with a plate of cake.
 = A las 21:04 lo tenía al lado, con un plato de tarta.
-picture tower
+picture towercandle
 _: There is a knock at the door. He always knocks.
 = Llaman a la puerta. Él siempre llama.
 cross: Good evening. I believe that a printer has printed something.

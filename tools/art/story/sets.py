@@ -547,8 +547,8 @@ def shirt(at, color="#c9c2ae", seed=0, wide=.50, high=.66, sleeves=True, phase=0
 
 # --- Tower, hut, lighthouse --------------------------------------------------------------------------------------------
 
-def tower(hour="night", lamps=True):
-    """The control room: a desk along the windows, a radio, a screen, and the old printer."""
+def tower(hour="night", lamps=True, on=True):
+    """The control room: a desk along the windows, a radio and a screen, which are dark when they are not `on`."""
     s, c = boards(5.2, 4.4, 12, .03, "#6a5a48", (0, -.4, -.015))
     put("floor", s, c, "wood", False)
     y1, h = 1.8, 2.5
@@ -557,11 +557,11 @@ def tower(hour="night", lamps=True):
     sky(hour, 14.0, 5.0, (0, y1 + 3.0, 1.35), sea=.432, lamps=lamps, apart=9.0)
     put("desk", join(box((4.6, .62, .04), (0, 1.45, .74)), box((4.5, .03, .70), (0, 1.72, .37)), *(box((.05, .58, .72), (x, 1.45, .36)) for x in (-2.25, -.9, .9, 2.25))), "#8b7a5f", "wood", False)
     put("radio", soft((.46, .26, .22), (-1.15, 1.52, .87), power=.12), "#47555a", "shiny")
-    put("radio dial", join(shift(disc(.060, (0, 0, 0)), (-1.27, 1.385, .88), rotation(x=90)), ), "#e8c77a", "lamp")
+    put("radio dial", join(shift(disc(.060, (0, 0, 0)), (-1.27, 1.385, .88), rotation(x=90)), ), "#e8c77a" if on else "#7d745c", "lamp" if on else "plain")
     put("radio knobs", join(*(shift(lathe([(.018, 0), (.016, .02), (0, .022)], (0, 0, 0), None, 20), (-1.12 + k * .06, 1.388, .85 + (k % 2) * .05), rotation(x=90)) for k in range(4))), "#c8ccd0", "metal")
     put("microphone", join(tube([(-.78, 1.42, .76), (-.78, 1.42, .90), (-.80, 1.36, .98)], .006), ball((-.805, 1.345, 1.0), (.024, .030, .024), 12, 20), lathe([(.06, 0), (.055, .014), (0, .016)], (-.78, 1.42, .76))), "#2b3135", "metal")
     put("set", soft((.52, .46, .44), (-.15, 1.50, .98), turn=rotation(z=0), power=.16), "#4d5a5e", "shiny")
-    put("set screen", shift(ball((0, 0, 0), (.165, .165, .02), 14, 48), (-.15, 1.275, .99), rotation(x=90)), "#0d2622", "screen")
+    put("set screen", shift(ball((0, 0, 0), (.165, .165, .02), 14, 48), (-.15, 1.275, .99), rotation(x=90)), "#0d2622" if on else "#131c1c", "screen" if on else "shiny")
 
 
 def printer(at=(.95, 1.45, .76), out=.10, turn=-14, lines=9, name="printer"):

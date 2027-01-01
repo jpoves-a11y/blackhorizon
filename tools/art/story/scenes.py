@@ -604,37 +604,55 @@ def cake(s):
     return at
 
 
-@film(6, loop=3)
+@film(8, loop=4)
 def printer(s):
-    """The old printer writes down everything that is typed."""
-    sets.tower("dark", lamps=False)
+    """At four minutes past nine the old printer writes by itself, and then nothing has any power. Later somebody reads it by a candle."""
+    sets.tower("dark", lamps=False, on=False)
     outs = np.linspace(.035, .22, 9)
     pages = []
     for k, out in enumerate(outs):
         with sets.Group() as g:
             sets.printer(out=out, name=f"printer {k}")
         pages.append(g)
-    q, top = sets.candle((.42, 1.36, .762), .13, .011, "#efe6cf")
-    sets.put("candle", q, "#efe6cf", "plain")
-    sets.put("saucer", sets.lathe([(0, 0), (.05, .001), (.065, .012), (.062, .013), (.05, .004), (0, .004)], (.42, 1.36, .760)), "#5f8f9c", "china")
+    with sets.Group() as candle:
+        top = on_the_desk()
     pen = sets.bar((.60, 1.22, .766), (.73, 1.27, .766), .0038)
     sets.put("pencil", pen, "#e9b52c", "plain")
     s.camera((.28, .42, 1.30), (.70, 1.55, .87), 40)
     s.light("key", top + np.array((0, -.01, .035)), power=5.5)
     s.light("key", top + np.array((.10, -.3, .25)), power=2.0, shadow=False)
-    s.light("rim", (2.3, 1.6, 1.9), (.9, 1.4, .8), 14)
+    s.light("rim", (.10, .75, 2.1), (.85, 1.45, .8), 40, 90, soft=.35)                # the lamp over the desk, as long as there is power
+    s.light("rim", (.9, .2, 1.6), power=9, shadow=False)
     s.light("fill", (0, -1, 2.0), (.6, 1.4, .8), 9, shadow=False)
-    s.look = type(s.look)(line=1.7 * s.small, exposure=2.2, key_color=(1.0, .86, .58), shadow=(.09, .11, .19), fill_power=.4)
     flame = s.spot([top])
 
     def at(t):
-        n = min(int(t / 2.4 * len(outs)), len(outs) - 1)
+        n = min(int(t / 2.5 * len(outs)), len(outs) - 1)
         for k, g in enumerate(pages):
             g.hide(k != n)
-        f = 1 + swing(t, 3, (.05, 4, .1), (.035, 7, .5), (.02, 11, .8))
-        s.look.exposure = 2.2 * f
-        s.after = [glow(flame[0] - (0, 14, 0), 250 * s.small, (1.0, .66, .28), .42 * f), flames(t, 3, flame, flame[:, 2] * .050)]
+        on = 1.0 if t < 2.75 else .3 if t < 2.84 else 0.0
+        lit = ease(t, 3.4, 4.0)
+        candle.hide(t < 3.3)
+        f = 1 + swing(t, 4, (.05, 5, .1), (.035, 9, .5), (.02, 13, .8))
+
+        def mix(p):
+            light = p["light"].copy()
+            light[..., 0] = p["light"][..., 0] * lit * f + p["light"][..., 1] * on
+            light[..., 1] = 0
+            light[..., 2] = p["light"][..., 2] * (.40 + .60 * max(on, lit))
+            return dict(p, light=light)
+        s.before = mix
+        s.look = type(s.look)(line=1.7 * s.small, exposure=2.2, key_color=(1.0, .86, .58) if t > 3 else (1.0, .93, .78), shadow=(.09, .11, .19), fill_power=.4)
+        s.after = [glow(flame[0] - (0, 14, 0), 250 * s.small, (1.0, .66, .28), .42 * f * lit), flames(t, 4, flame, flame[:, 2] * .050 * lit)] if lit > 0 else []
     return at
+
+
+def on_the_desk():
+    """The candle in the tower, beside the printer. Gives the place of its flame."""
+    q, top = sets.candle((.42, 1.36, .762), .13, .011, "#efe6cf")
+    sets.put("candle", q, "#efe6cf", "plain")
+    sets.put("saucer", sets.lathe([(0, 0), (.05, .001), (.065, .012), (.062, .013), (.05, .004), (0, .004)], (.42, 1.36, .760)), "#5f8f9c", "china")
+    return top
 
 
 @film(5)
@@ -1003,11 +1021,11 @@ def left(s):
 
 # --- Act three ---------------------------------------------------------------------------------------------------------
 
-def looking_out(hour, storm=False):
-    """The tower, by day or by night."""
+def looking_out(hour):
+    """The tower, by day or by night, or by the light of a candle, when nothing works that has a plug."""
     def make(s):
-        night = hour in ("night", "storm")
-        sets.tower(hour, lamps=hour == "night")
+        night, dead = hour in ("night", "storm"), hour == "candle"
+        sets.tower("dark" if dead else hour, lamps=hour == "night", on=not dead)
         sets.printer(out=.05)
         sets.put("cup", sets.lathe([(0, 0), (.036, 0), (.040, .09), (.036, .09), (.033, .008), (0, .008)], (.52, 1.30, .76)), "#c4452d", "china")
         sets.put("list", sets.box((.21, .29, .002), (.27, 1.28, .762), rotation(z=12)), "#efe9d8", "plain", False)
@@ -1018,12 +1036,26 @@ def looking_out(hour, storm=False):
             s.light("key", (-.9, .9, 1.65), (-.6, 1.5, .8), 15)
             s.light("key", (-.15, 1.05, 1.0), power=4, shadow=False)
             s.light("fill", (0, -2, 2), (0, 1, 1), 22, shadow=False)
+        elif dead:
+            top = on_the_desk()
+            s.light("key", top + np.array((0, -.02, .05)), power=16)
+            s.light("key", top + np.array((0, -.45, .35)), power=7, shadow=False)
+            s.light("fill", (0, -2, 2), (0, 1, 1), 14, shadow=False)
         else:
             s.sun("key", (.9, -1.1, -.75), 4.4)
             s.light("key", (0, -.6, 1.9), power=30, shadow=False)
             s.light("fill", (0, -2, 2), (0, 1, 1), 60, shadow=False)
-        s.light("rim", (0, 1.7, 2.1), (0, .8, .7), 26)
+        s.light("rim", (0, 1.7, 2.1), (0, .8, .7), 9 if dead else 26)
         s.look = type(s.look)(line=1.6 * s.small, exposure=1.5 if night else 1.1, key_color=(1.0, .88, .66) if night else (1, 1, 1), accent=(.45, .85, 1.0))
+        if dead:
+            s.look = type(s.look)(line=1.6 * s.small, exposure=1.8, key_color=(1.0, .82, .50), accent=(.50, .62, .95), shadow=(.09, .11, .19), fill_power=.5)
+            flame = s.spot([top])
+
+            def by_candle(t):
+                f = 1 + swing(t, 4, (.05, 5, .1), (.035, 9, .5), (.02, 13, .8))
+                s.look.exposure = 1.8 * f
+                s.after = [glow(flame[0] - (0, 8, 0), 230 * s.small, (1.0, .66, .28), .42 * f), flames(t, 4, flame, flame[:, 2] * .085)]
+            return by_candle
         screen = s.spot([(-.15, 1.255, .99)])[0]
 
         def at(t):
@@ -1052,6 +1084,7 @@ def sweep(t, period, at, r, color=(.45, .95, .80)):
 film(4, name="tower", stage=True)(looking_out("night"))
 film(4, name="towerday", stage=True)(looking_out("day"))
 film(4, name="towerstorm", stage=True)(looking_out("storm"))
+film(4, name="towercandle", stage=True)(looking_out("candle"))
 
 
 STAR = [(np.sin(a) * r, np.cos(a) * r) for a, r in zip(np.radians(np.arange(0, 360, 36)), [1, .42] * 5)]
@@ -2064,8 +2097,11 @@ def darned(s):
     return at
 
 
-def flat_sock(at, turn=None, color="#8b8f92", name="sock"):
-    """The same sock without a foot in it, lying on its side: heel at the origin, toes to +x, the leg to +y; the hole is darned in blue."""
+def flat_sock(at, turn=None, color="#8b8f92", name="sock", darn=True, over=None):
+    """
+    The same sock without a foot in it, lying on its side: heel at the origin, toes to +x, the leg to +y; the hole is darned in blue.
+    `over` is an edge (y, z) that it hangs over when it has been turned upright.
+    """
     path = np.array([(-.012, .235), (-.010, .17), (-.004, .10), (.002, .050), (.022, .012), (.062, -.006), (.115, -.010), (.165, -.012), (.205, -.012)], float)
     n, m = 150, 72
     t, k = np.linspace(0, len(path) - 1, n), np.arange(len(path))
@@ -2101,7 +2137,13 @@ def flat_sock(at, turn=None, color="#8b8f92", name="sock"):
     dark = np.hypot(p[..., 0] - .004, p[..., 1] + .004) < .046
     toe = v[:, None] > .87
     paint = np.where((dark | toe)[..., None], paint * .80, paint)
-    sets.put(name, sets.shift((p.reshape(-1, 3), sets.grid(p, True)), at, turn), paint.reshape(-1, 3), "cloth")
+    q, f = sets.shift((p.reshape(-1, 3), sets.grid(p, True)), at, turn)
+    if over:
+        high, off = np.clip(q[:, 2] - over[1], 0, None), over[0] - q[:, 1]
+        q = np.where((high > 0)[:, None], np.stack((q[:, 0], over[0] + high, over[1] + off), axis=1), q)
+    sets.put(name, (q, f), paint.reshape(-1, 3), "cloth")
+    if not darn:
+        return
     # The darn: threads one way, and others that go over and under them.
     middle, r, gap = np.array((.158, -.008)), .0225, .0040
     top = lambda x, y: float(p[np.argmin(np.hypot(p[..., 0] - x, p[..., 1] - y).min(axis=1)), :, 2].max())
@@ -2664,6 +2706,26 @@ def mercy(s):
             v = np.clip(total, 0, 1.2) * on * .40 * ease(r, 30 * s.small, 150 * s.small)
             return img + (1 - np.clip(img, 0, 1)) * v[..., None] * np.array((1.0, .86, .55))
         s.after = [beams, glow(here, 260 * s.small, (1.0, .82, .46), .85 * on * flicker)]
+    return at
+
+
+@film(7, loop=3)
+def laundrysock(s):
+    """Behind the washing machine hangs what everybody takes for the fuse box, and over it the General's sock."""
+    sets.laundry("noon", line=False)
+    edge = np.array((.385, 1.815, 1.064))
+    with sets.Group() as g:
+        flat_sock((0, -.012, -.129), rotation(x=90) @ rotation(z=-7), "#a4a8ab", darn=False, over=(0, 0))
+    s.sun("key", (.75, -1.25, -1.05), 3.0)
+    s.light("key", (-.45, .40, 2.0), (.42, 1.8, .95), 46, soft=.25)
+    s.light("key", (.1, .2, 1.5), power=14, shadow=False)
+    s.light("fill", (0, -1, 2.0), (.4, 1.8, 1), 26, shadow=False)
+    s.look = type(s.look)(line=1.8 * s.small, exposure=1.35, key_color=(1.0, .96, .86))
+
+    def at(t):
+        near = ease(t, .3, 3.9)
+        s.camera((.02 + .12 * near, .05 + .55 * near, 1.46 - .12 * near), (.40 + .03 * near, 1.80, .94 + .045 * near), 40 + 12 * near)
+        g.place(edge, rotation(x=swing(t, 3, (1.3, 1, 0), (.5, 2, .3))))                # there is a draught
     return at
 
 

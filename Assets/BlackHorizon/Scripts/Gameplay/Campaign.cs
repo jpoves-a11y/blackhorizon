@@ -377,7 +377,7 @@ namespace BlackHorizon.Gameplay
             Shot shot = words.Length > 0 ? Play.View(words[0]) : null;
             double hour = words.Length > 1 && double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double h) ? h : _session.Sky.Hour;
             WeatherKind weather = words.Length > 2 && Enum.TryParse(words[2], true, out WeatherKind w) ? w : WeatherKind.Clear;
-            _session.ShowScene(shot, hour, weather);
+            _session.ShowScene(shot, hour, weather, dark: words.Length > 3 && words[3] == "dark");
             _air = Air(hour, weather);
         }
 

@@ -215,7 +215,7 @@ voss, hard: And the lock?
 = ¿Y la cerradura?
 reave, warm: There are two. One is in Zhelan, in the cloakroom of the Philharmonic. The other one is with you. Behind the washing machine.
 = Hay dos. Una está en Zhelan, en el guardarropa de la Filarmónica. La otra la tienen ustedes. Detrás de la lavadora.
-picture laundry
+picture laundrysock
 _: Everybody turns round. Through the open door you can see the washing machine, and behind it a grey box. The General's sock is drying on it.
 = Todos se dan la vuelta. Por la puerta se ve la lavadora y, detrás, una caja gris. Encima se está secando el calcetín del general.
 ruth, wide: I thought that was the fuse box.

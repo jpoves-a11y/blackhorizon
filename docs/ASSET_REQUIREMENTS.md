@@ -46,7 +46,7 @@ Quality: **final** can ship if it also looks right on a phone, **prototype** is 
 | Faces of twenty-one people on twenty-nine sheets, some with other clothes, each with five moods, seven mouths and three pairs of eyes | `tools/art/story`, drawn by script from a body of our own; the basic mesh is MakeHuman's, CC0 | Prototype | An illustrator's hand in the same format, person by person |
 | Eighty-seven short films | `tools/art/story`, by script | Prototype | The same scenes drawn by an animator; the list of what is heard in them stays |
 | Voices of everybody, in English and Spanish: 1,914 lines each | `tools/audio/voices.py`, synthetic (Supertonic 3, OpenRAIL-M licence) | **Placeholder** | Actors. A line is found by its person and its words, so they can take over one by one |
-| Four pieces of music, seventeen places, and the small sounds of the story | `tools/audio/build_songs.py`, `build_scenes.py`, synthesised | **Placeholder** | Composed and recorded music, recorded places |
+| Four pieces of music, sixteen places, and the small sounds of the story | `tools/audio/build_songs.py`, `build_scenes.py`, synthesised | **Placeholder** | Composed and recorded music, recorded places |
 | Map of the region | `tools/art/story_map.py`, from the region itself | Final by construction | |
 | App icon | Rendered from the game's own model | Placeholder | A designed icon in light, dark and tinted versions |
 | Typefaces Barlow, B612 Mono | SIL Open Font License | Final | |

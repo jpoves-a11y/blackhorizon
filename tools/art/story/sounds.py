@@ -9,14 +9,13 @@ SOUNDS  (second, name) or (second, name, loudness). A moment that lies in the pa
 AIR = {
     "AirKitchen": "kitchen kitchenday kitchendawn corner cornerday cornerdawn matchbox plate jam mercer cake thermos flask salting kessler glasses black fighters doorway "
                   "letter oneplate twoplates saltbread forks asleep stew ladle eleven sock darned nails halves chair freezer",
-    "AirCellar": "laundry laundrydawn candle photos standing lock",
+    "AirCellar": "laundry laundrydawn laundrysock candle photos standing lock",
     "AirWasher": "washing drum blankets",
     "AirHut": "hut",
     "AirStove": "hutnight",
     "AirTower": "tower towerday radar radarours lightsback sign",
     "AirRain": "towerstorm broom",
     "AirCabin": "thumb hands twenty",
-    "AirPrinter": "printer",
     "AirWind": "empty brush scarecrow crow tin key mercy meadow meadownight meadowdark meadowlit arrival arrived car bag note aside seventh",
     "AirMotor": "midnight",
     "AirProjector": "footage",
@@ -24,7 +23,7 @@ AIR = {
     "AirConcert": "radio",
     "AirChatter": "phone",
     "AirFire": "burning",
-    "": "watch",
+    "": "watch printer towercandle",                     # a tower in which nothing hums
 }
 
 SOUNDS = {
@@ -65,6 +64,7 @@ SOUNDS = {
     "freezer": [(1.1, "FishMoves")],
     "watch": [(0, "Tries")],
     "twenty": [(0, "Tries"), (2.95, "Ticks")],
+    "printer": [(0, "Prints"), (2.75, "Switch"), (3.2, "MatchLit", .6)],
     "lightsback": [(.25, "Switch", .8), (1.6, "Switch", .4), (2.95, "Switch", .25)],
     "seventh": [(1.2, "RollsIn"), (8.3, "Drop", .5), (10.3, "Drop", .5)],
     "aside": [(.5, "Sweep"), (2.5, "Sweep"), (4.0, "RollsIn"), (11.1, "Drop", .5), (13.1, "Drop", .5)],

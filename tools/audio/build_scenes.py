@@ -302,6 +302,18 @@ def wipe(s=3.0):
     return a
 
 
+def prints(lines=9, line=2.5 / 9):
+    """Two needles write a page, line by line, and nobody is sitting there."""
+    s = lines * line + .2
+    a, t = .06 * noise(s, (1.0, band(200, 1200))), time(s)
+    buzz = np.maximum(np.sin(TAU * 190 * t), 0) ** 4 * (.7 + .3 * np.sign(np.sin(TAU * 31 * t))) * (t % line < line * .70) * (t < lines * line)
+    a += filtered(buzz, lambda q: np.exp(-((q - 1500) / 700) ** 2) + .5 * np.exp(-((q - 3300) / 900) ** 2)) * 4.5
+    for k in range(lines):
+        put(a, clack(240, .1), (k + .72) * line, .40)
+        put(a, scratch(.05), (k + .80) * line, .12)
+    return a * np.minimum(1, (s - t) / .15)
+
+
 def scratch(s):
     t = time(s)
     return noise(s, (1.0, band(1900, 8800, 9, 9))) * (.55 + .45 * np.maximum(noise(s, (1.0, band(60, 420))), -1)) * np.sin(np.pi * t / s) ** .5
@@ -566,18 +578,6 @@ def projector(s=6.0):
     return a
 
 
-def printer(s=6.0):
-    """Two needles, line by line."""
-    a, t = .25 * noise(s, (1.0, band(200, 1200))), time(s)
-    line = (t % 1.0)
-    buzz = np.maximum(np.sin(TAU * 190 * t), 0) ** 4 * (.7 + .3 * np.sign(np.sin(TAU * 11 * t))) * (line < .72)
-    a += filtered(np.tile(buzz, 1), lambda q: np.exp(-((q - 1500) / 700) ** 2) + .5 * np.exp(-((q - 3300) / 900) ** 2)) * 4.5
-    for k in range(int(s)):
-        put(a, clack(240, .1), k + .74, 1.4, wrap=True)
-        put(a, scratch(.12), k + .84, .35, wrap=True)
-    return a
-
-
 def chatter(s=6.0):
     """A voice in a receiver that somebody holds away from her ear: angry, small, and without a single word."""
     t = time(s)
@@ -623,11 +623,11 @@ SHOTS = {
     "Sweep": (sweep, .22), "Brush": (brush, .16), "Salting": (salting, .22), "Pen": (pen, .16), "Paper": (paper, .24), "Wings": (wings, .34), "Caw": (caw, .30), "Frightened": (frightened, .38), "Fork": (fork, .24),
     "Snore": (snore, .20), "Drop": (drop, .26), "LadleFlies": (ladle_flies, .30), "Splat": (splat, .46), "LadleLands": (ladle_lands, .48), "Knock": (knock, .26), "NailOut": (nail_out, .40),
     "KeyDrop": (key_drop, .30), "KeyClick": (key_click, .30), "Wipe": (wipe, .20), "Strike": (strike, .30), "MatchLit": (match_lit, .44), "Awake": (awake, .46), "LockTurn": (lock_turn, .46), "ChairOut": (chair_out, .40),
-    "Tries": (tries, .13), "Ticks": (ticks, .22), "Goats": (goats, .30), "CarStops": (car_stops, .40), "RollsIn": (rolls_in, .22), "BagDown": (bag_down, .42), "FishMoves": (fish_moves, .36),
+    "Tries": (tries, .13), "Ticks": (ticks, .22), "Prints": (prints, .20), "Goats": (goats, .30), "CarStops": (car_stops, .40), "RollsIn": (rolls_in, .22), "BagDown": (bag_down, .42), "FishMoves": (fish_moves, .36),
 }
 PLACES = {
     "AirCabin": (lambda: kit.cabin(6.0), .022), "AirCellar": (cellar, .020), "AirKitchen": (kitchen, .020), "AirRain": (rain, .050), "AirHut": (hut, .042), "AirStove": (stove, .026), "AirFire": (fire, .050), "AirSea": (sea, .055), "AirWasher": (washer, .050), "AirTower": (tower, .020),
-    "AirField": (field, .026), "AirWind": (wind_outside, .036), "AirPrinter": (printer, .045), "AirChatter": (chatter, .045), "AirConcert": (concert, .075),
+    "AirField": (field, .026), "AirWind": (wind_outside, .036), "AirChatter": (chatter, .045), "AirConcert": (concert, .075),
     "AirMotor": (motor, .036), "AirProjector": (projector, .030),
 }
 

@@ -486,7 +486,7 @@ def footage(s):
         for a, b in ((270, 96), (1010, 96), (270, 452), (1010, 452)):
             sx, sy = np.sign(640 - a), np.sign(274 - b)
             d.line([(a * k, (b + sy * 30) * k), (a * k, b * k), ((a + sx * 30) * k, b * k)], fill=238, width=int(3 * k))
-        digits(d, (300 * k, 410 * k), f"17:47:{int(11 + t):02d}", 24 * k, 238)
+        digits(d, (300 * k, 410 * k), f"17:52:{int(41 + t):02d}", 24 * k, 238)
         img = img.filter(ImageFilter.GaussianBlur(1.1 * k))
         d = ImageDraw.Draw(img)
         for a, b, r, when in dust:

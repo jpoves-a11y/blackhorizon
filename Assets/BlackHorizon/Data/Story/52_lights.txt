@@ -246,14 +246,14 @@ lamps on Cars
 _: Then a car. Then another one.
 = Luego, un coche. Luego, otro.
 _: The baker. Both teachers. The undertaker.
-= El panadero. Los dos maestros. El de la funeraria.
+= El panadero. Las dos maestras. El de la funeraria.
 wait done or 60
 fade out 2.5
 wait 3
 end
 
 scene plug
-look laundry 5.5 clear
+look laundry 5.5 clear dark
 music off
 where: The laundry
 = El lavadero

@@ -495,7 +495,8 @@ namespace BlackHorizon.Gameplay
         /// A scene of the story. The world goes on as always, the aircraft stands on the apron, and the camera looks at what the scene is about.
         /// </summary>
         /// <param name="shot">Where the camera stands, or nothing to walk around the aircraft.</param>
-        public void ShowScene(Story.Shot shot, double hour, WeatherKind weather)
+        /// <param name="dark">Without power: no lamp burns and no window is lit, until the next scene.</param>
+        public void ShowScene(Story.Shot shot, double hour, WeatherKind weather, bool dark = false)
         {
             if (!Plan.story || Plan.start != StartPoint.Apron || Plan.placed || Plan.weather != weather)
             {
@@ -503,6 +504,7 @@ namespace BlackHorizon.Gameplay
             }
 
             SetConditions(hour, weather);
+            LampGroups.Dark = dark ? LampGroups.All : LampGroups.Usual;
             Sky.Brightness = shot?.Light ?? 1;
             if (shot == null)
             {

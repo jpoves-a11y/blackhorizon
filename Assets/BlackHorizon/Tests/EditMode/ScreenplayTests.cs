@@ -195,6 +195,31 @@ namespace BlackHorizon.Tests
             }
         }
 
+        /// <summary>A word that nobody knows would show the wrong place, hour or weather without a complaint.</summary>
+        [Test]
+        public void Every_landscape_behind_a_scene_says_where_and_when_it_is()
+        {
+            bool flying = false;
+            int dark = 0;
+            foreach (Step s in Play.Steps)
+            {
+                flying = s.Kind == StepKind.Flight || flying && s.Kind != StepKind.FlightEnd;
+                if (s.Kind != StepKind.Look || flying)
+                {
+                    continue;
+                }
+
+                Assert.That(s.Words, Has.Length.InRange(3, 4), s.At);
+                Assert.That(Play.View(s.Words[0]), Is.Not.Null, s.At);
+                Assert.That(double.Parse(s.Words[1], CultureInfo.InvariantCulture), Is.InRange(0, 24), s.At);
+                Assert.That(Enum.TryParse(s.Words[2], true, out WeatherKind _), $"{s.At}: {s.Words[2]}");
+                Assert.That(s.Words.Skip(3), Is.Empty.Or.EqualTo(new[] { "dark" }), s.At);
+                dark += s.Words.Length - 3;
+            }
+
+            Assert.That(dark, Is.GreaterThanOrEqualTo(3), "the evening of the birthday and the morning of the lamps");
+        }
+
         private static readonly string[] Meanwhile = { "wait", "boom", "burn", "smoke", "gone", "hurt", "lights", "lamps", "add", "route" };
 
         /// <summary>The camera may leave the cockpit for a moment. Nobody is told to do anything meanwhile, and it is back before they are missed.</summary>

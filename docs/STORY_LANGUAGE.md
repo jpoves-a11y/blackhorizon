@@ -79,7 +79,7 @@ conditions. Everything up to the next chapter belongs to it.
 | --- | --- |
 | `scene NAME` | A place to come back to, and to jump to. The stage is empty. The campaign is saved here |
 | `where: …` | The line in the corner that says where we are |
-| `look VIEW hour weather` | The landscape behind the page, drawn by the game itself. Clears the film. Weather is `clear`, `breezy`, `afterrain` or `storm` |
+| `look VIEW hour weather` | The landscape behind the page, drawn by the game itself. Clears the film. Weather is `clear`, `breezy`, `afterrain` or `storm`. `dark` behind it is a place without power: no lamp burns, no window is lit |
 | `picture FILM` | A film behind the people who talk, or without them, see below. `picture off` goes back to the landscape |
 | `watch FILM` | A film that fills a page of its own, without any words |
 | `music calm`, `dark`, `sad`, `hope` or `off` | Goes on until it is changed |
