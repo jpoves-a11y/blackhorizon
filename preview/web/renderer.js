@@ -17,8 +17,8 @@ const PROPS = ['ControlTower', 'Hangar', 'MaintenanceHangar', 'SquadronBuilding'
 
 // Order of CombatModel in Gameplay/CombatModels.cs, and which of them cast a shadow: those that stay where they are.
 const FIGHT = ['Missile', 'Bomb', 'Radar', 'Launcher', 'Gun', 'Depot', 'Boat', 'RadarWreck', 'LauncherWreck', 'GunWreck', 'DepotWreck', 'BoatWreck',
-  'Fighter', 'FighterWreck', 'FighterWing', 'Kestrel', 'Drover', 'Wraith', 'Drone', 'Raft', 'Ferry', 'Vesper'];
-const STANDS = name => /^(Radar|Launcher|Gun|Depot|Vesper)/.test(name);
+  'Fighter', 'FighterWreck', 'FighterWing', 'Kestrel', 'Drover', 'Wraith', 'Drone', 'Raft', 'Ferry', 'Vesper', 'Strip', 'Twins'];
+const STANDS = name => /^(Radar|Launcher|Gun|Depot|Vesper|Strip|Twins)/.test(name);
 
 /** What each quality step costs. The governor in the C# core walks down this list when frames take too long. */
 const LEVELS = [

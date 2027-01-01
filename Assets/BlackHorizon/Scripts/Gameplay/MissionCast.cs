@@ -133,6 +133,8 @@ namespace BlackHorizon.Gameplay
         public int Down { get; private set; } = -1;
         /// <summary>A ghost that the player has just seen through, or -1.</summary>
         public int Vanished { get; private set; } = -1;
+        /// <summary>Metres from the sea to the top of the highest thing that one can fly into, or 0.</summary>
+        internal double Tallest { get; private set; }
 
         internal ref CastMember Member(int index) => ref _members[index];
 
@@ -140,6 +142,7 @@ namespace BlackHorizon.Gameplay
         {
             Array.Clear(_members, 0, Most);
             Down = Vanished = -1;
+            Tallest = 0;
         }
 
         internal void CopyFrom(MissionCast other)
@@ -223,9 +226,22 @@ namespace BlackHorizon.Gameplay
             return m.health <= 0;
         }
 
+        /// <summary>Adds what an aircraft could fly into around a place: a platform, a runway on piles, a ship.</summary>
+        internal void Gather(double north, double east, double reach, ObstacleList into)
+        {
+            for (int i = 0; i < Most && Tallest > 0; i++)
+            {
+                if (_members[i].there && !_members[i].ghost)
+                {
+                    CastWalls.Gather(_members[i], north, east, reach, into);
+                }
+            }
+        }
+
         internal void Update(in Company you, IGroundModel ground, Battle battle, double dt)
         {
             Down = Vanished = -1;
+            Tallest = 0;
             for (int i = 0; i < Most; i++)
             {
                 ref CastMember m = ref _members[i];
@@ -234,6 +250,7 @@ namespace BlackHorizon.Gameplay
                     continue;
                 }
 
+                Tallest = Math.Max(Tallest, CastWalls.Height(m.model));
                 m.clock += dt;
                 if (m.ghost && you.flying && Vec3d.Distance(m.position, you.position) < SeenThrough)
                 {

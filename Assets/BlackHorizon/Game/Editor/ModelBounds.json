@@ -49,6 +49,8 @@
   {"file": "Art/Combat/CombatKit.fbx", "name": "Radar", "low": {"x": -4.5, "y": 0.0, "z": -4.5}, "high": {"x": 4.5, "y": 12.059, "z": 5.305}},
   {"file": "Art/Combat/CombatKit.fbx", "name": "RadarWreck", "low": {"x": -7.651, "y": -0.534, "z": -6.524}, "high": {"x": 4.526, "y": 6.394, "z": 6.791}},
   {"file": "Art/Combat/CombatKit.fbx", "name": "Raft", "low": {"x": -1.79, "y": -0.04, "z": -1.79}, "high": {"x": 1.79, "y": 2.5, "z": 1.79}},
+  {"file": "Art/Combat/CombatKit.fbx", "name": "Strip", "low": {"x": -62.0, "y": -10.0, "z": -330.0}, "high": {"x": 34.0, "y": 41.0, "z": 230.0}},
+  {"file": "Art/Combat/CombatKit.fbx", "name": "Twins", "low": {"x": -10.3, "y": 9.0, "z": -12.95}, "high": {"x": 12.9, "y": 20.5, "z": 28.0}},
   {"file": "Art/Combat/CombatKit.fbx", "name": "Vesper", "low": {"x": -26.13, "y": -8.0, "z": -45.5}, "high": {"x": 26.347, "y": 97.0, "z": 47.291}},
   {"file": "Art/Combat/CombatKit.fbx", "name": "Wraith", "low": {"x": -5.35, "y": -0.34, "z": -6.95}, "high": {"x": 5.35, "y": 2.465, "z": 8.8}}
 ]}

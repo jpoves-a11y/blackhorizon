@@ -44,6 +44,7 @@ namespace BlackHorizon.Gameplay
         {
             { "kestrel", CombatModel.Kestrel }, { "korshun", CombatModel.Fighter }, { "wraith", CombatModel.Wraith }, { "drover", CombatModel.Drover },
             { "drone", CombatModel.Drone }, { "raft", CombatModel.Raft }, { "ferry", CombatModel.Ferry }, { "vesper", CombatModel.Vesper },
+            { "strip", CombatModel.Strip }, { "twins", CombatModel.Twins },
             { "boat", CombatModel.Boat }, { "radar", CombatModel.Radar }, { "launcher", CombatModel.Launcher }, { "depot", CombatModel.Depot },
         };
 
@@ -341,7 +342,7 @@ namespace BlackHorizon.Gameplay
             }
             else if (words[3] != "on")
             {
-                m.position.z = m.Swims || model == CombatModel.Vesper ? 0 : -Math.Max(0, _session.Ground.Elevation(place.x, place.y));
+                m.position.z = m.Swims || CombatModels.InTheSea(model) ? 0 : -Math.Max(0, _session.Ground.Elevation(place.x, place.y));
             }
         }
 

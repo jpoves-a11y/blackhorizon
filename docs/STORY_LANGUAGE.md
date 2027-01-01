@@ -215,7 +215,9 @@ A flight goes down its lines, and stops only where it waits.
 | `named NAME`, `named NAME off` | Whether its name is shown |
 | `hostile NAME tough 1 gives 0` | Becomes an opponent, with its name |
 
-The models are `kestrel`, `korshun`, `wraith`, `drover`, `drone`, `raft`, `ferry`, `boat`, `vesper`, `radar`, `launcher` and `depot`.
+The models are `kestrel`, `korshun`, `wraith`, `drover`, `drone`, `raft`, `ferry`, `boat`, `vesper`, `strip`, `twins`, `radar`, `launcher` and `depot`.
+`strip` is the airfield on piles at the end of the fjord, with its doors shut, and `twins` is what stands on it in the morning: the doors open, and the
+same aircraft twice. Nobody flies through a ferry, a platform or an airfield: what the big models are made of is listed in `Gameplay/CastWalls.cs`.
 
 **Opponents**
 

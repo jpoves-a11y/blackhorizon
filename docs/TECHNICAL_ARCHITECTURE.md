@@ -149,7 +149,8 @@ nothing: it is a game of circles, clocks and chances.
 - **Numbers** stand in `Data/Combat/weapons.json`. `WeaponsConfig` says what each one means and notices when one is missing.
 - **`CombatDirector`** connects it with the flight. Buttons go in; smoke, sounds, damage through `AircraftSimulation.Hit`, words for the display
   and the shaking of the camera come out. `CombatModels` and `CombatLights` list what has to be drawn, for both front ends.
-- **Targets** are obstacles as well (`FlightObstacles`), so one can fly into them. No tree grows where one stands.
+- **Targets** are obstacles as well (`FlightObstacles`), so one can fly into them. No tree grows where one stands. So is what the story builds into the
+  sea: a platform, an airfield on piles, a ferry (`CastWalls`).
 - **The bomb** has a mark on the ground, `BombMark`, and a fence that the mark cannot leave: a circle around a place a little ahead of the aircraft, which
   goes along with it. While the button is held, `BombAim` in `Gameplay` gives the joystick to the mark, lets the aircraft fly on level behind the ground
   guard, whatever the scheme, and sends the camera above the fence. The mark is pushed about like a piece on a board, keeps its place in the fence when

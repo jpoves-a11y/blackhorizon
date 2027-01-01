@@ -67,6 +67,8 @@ start -4200,7750,190 84 540
 map mouth bend1 bend2 bend3 bend4 bend5 bend6 strip
 weapons free
 add mercer kestrel beside you 260,60,-20
+add runway strip at strip 57.5
+add twins twins at strip 57.5
 brief: No radio, no lights, no height. There is a bird sanctuary at the end of the fjord. Take a photograph of the birds.
 = Sin radio, sin luces y sin altura. Al final del fiordo hay una reserva de aves. Haz una foto de los pájaros.
 fly

@@ -329,6 +329,7 @@ namespace BlackHorizon.Gameplay
             Guide.StepReached += step => Raise(SessionCue.GuideStep, (double)step);
             _glass = DefaultGlass(aircraft.geometry.pilotEye);
             Story = new Mission(this);
+            obstacles.Cast = Story.Cast;
             if (weapons != null)
             {
                 Combat = new CombatDirector(this, weapons);

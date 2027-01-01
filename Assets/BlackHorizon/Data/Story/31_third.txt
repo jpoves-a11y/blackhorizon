@@ -14,6 +14,7 @@ start -3300,7800,240 86 720
 map mouth bend1 bend2 bend3 bend4 bend5 bend6 strip
 weapons off
 add mercer kestrel beside you -90,70,10
+add runway strip at strip 57.5
 brief: From the mouth of the fjord to its end in less than one minute thirty-one. You fly in front. He says that he needs somebody to look at.
 = Desde la boca del fiordo hasta el final en menos de un minuto treinta y uno. Tú vas delante. Dice que necesita a alguien a quien mirar.
 fly
@@ -22,6 +23,8 @@ goal: Fly to the mouth of the fjord
 hint: Throttle up. It starts there.
 = Dale potencia. Empieza ahí.
 task reach mouth 800
+noor: The runway at the end is empty. They packed up at noon. You have the fjord to yourselves.
+= La pista del final está vacía. Recogieron a mediodía. Tenéis el fiordo para vosotros.
 mercer, warm: His name is Paul. He's the one on the right. With the teeth.
 = Se llama Paul. Es el de la derecha. El de los dientes.
 wait done

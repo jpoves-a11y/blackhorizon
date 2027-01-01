@@ -1,4 +1,4 @@
-"""What only the story needs: friends in the air, the aircraft without marks, drones, a raft, a ferry, and the platform Vesper.
+"""What only the story needs: friends in the air, the aircraft without marks, drones, a raft, a ferry, the platform Vesper, and a hidden airfield.
 
 Made up for this game like everything else here. Each is one mesh with the surfaces of the buildings (`surface_tiles.py`), seen from fifty metres
 or more. Axes as for the aircraft: x forward, y right, h up. Aircraft have their origin in the middle; whatever swims or stands has it at the
@@ -19,6 +19,8 @@ GREY, PALE, CYAN = (.40, .45, .49), (.60, .65, .68), (.10, .56, .66)
 GRAPHITE, COAL, SLIT = (.060, .064, .070), (.035, .037, .041), (.75, .85, 1.0)
 CLOTH, SUNNY, WINDOW = (.93, .93, .90), (.97, .56, .10), (.02, .035, .045)
 RUST, OLD, DECK = (.45, .21, .12), (.62, .58, .48), (.33, .34, .34)
+# Metres from the sea to the top of the airfield on piles.
+QUAY = 9.0
 
 
 def planar(q, tile=2.0):
@@ -78,11 +80,12 @@ CANARD = Foil((5.3, .80, .16), (4.1, 2.75, .30), (1.7, .7), (.05, .04), (0, -.06
 LEANING = Foil((-3.1, 1.02, .34), (-5.6, 2.55, 2.45), (3.1, 1.25), (.045, .04), (0, .80, -.60))
 
 
-def wraith():
+def wraith(top=GRAPHITE, below=COAL, band=None):
     """The aircraft without marks. The wings point forward: nobody who has seen that outline once takes it for another."""
     m = Airframe()
+    edge = COAL if top == GRAPHITE else below
     # An edge runs all the way round the body, as if it had been folded from two sheets.
-    m.shell([ring(x, 0, h, w, up, down, square=1.35, sides=16) for x, h, w, up, down in SHAPE], lambda c: c * [1, 0, 0] + [0, 0, .1], GRAPHITE, COAL)
+    m.shell([ring(x, 0, h, w, up, down, square=1.35, sides=16) for x, h, w, up, down in SHAPE], lambda c: c * [1, 0, 0] + [0, 0, .1], top, below)
     glass = [(6.3, .42, .02, .02), (5.8, .52, .25, .22), (5.0, .66, .35, .36), (4.0, .74, .36, .40), (3.0, .80, .27, .28), (2.1, .84, .03, .03)]
     m.shell([ring(x, 0, h, w, t, .1, square=1.7, sides=14)[:8] for x, h, w, t in glass], lambda c: c * [1, 0, 0] + [0, 0, .5], (.012, .012, .016))
     for side in (1, -1):
@@ -91,11 +94,11 @@ def wraith():
         lip = np.array([(3.0, .55, .70), (3.0, 1.12, .52), (2.7, 1.12, .92), (2.7, .60, 1.04)]) * mirror
         back = np.array([(-1.6, .40, .62), (-1.6, 1.24, .42), (-1.6, 1.18, .56), (-1.6, .46, .72)]) * mirror
         for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
-            m.plate([lip[a], lip[b], back[a], back[b]], tint=GRAPHITE)
+            m.plate([lip[a], lip[b], back[a], back[b]], tint=top)
         m.plate([lip[0] - [.05, 0, 0], lip[1] - [.05, 0, 0], lip[3] - [.05, 0, 0], lip[2] - [.05, 0, 0]], tint=(.006, .006, .007))
-        m.skin(SWEPT, side, [(.86, GRAPHITE), (1, COAL)])
-        m.skin(CANARD, side, [(1, GRAPHITE)])
-        m.skin(LEANING, side, [(.9, GRAPHITE), (1, COAL)])
+        m.skin(SWEPT, side, [(.86, top), (1, edge)])
+        m.skin(CANARD, side, [(1, top)])
+        m.skin(LEANING, side, [(.55, top), (.85, band), (1, top)] if band else [(.9, top), (1, edge)])
         # The engine shows as a thin pale slit.
         c = np.array([-6.86, .50 * side, .07])
         m.plate([c + [0, -.40, -.10], c + [0, .40, -.10], c + [0, -.40, .10], c + [0, .40, .10]], tint=SLIT)
@@ -260,4 +263,122 @@ def vesper():
     return m
 
 
-MODELS = {"Kestrel": kestrel, "Drover": drover, "Wraith": wraith, "Drone": drone, "Raft": raft, "Ferry": ferry, "Vesper": vesper}
+def put(m, model, at, turn):
+    """Another model inside this one, turned to the right by so many degrees."""
+    a = math.radians(turn)
+    spin = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+    for q in model.patches:
+        q.p = q.p @ spin.T + np.asarray(at, float)
+        m.add(q)
+
+
+def painted(ring_or_star, paint):
+    """The aircraft without marks, on its wheels, with a coat of grey and the marks of whoever is to blame today."""
+    m = wraith((.50, .54, .56), (.40, .43, .45), paint)
+    for x, y, r in ((5.2, 0, .24), (-1.7, 1.25, .36), (-1.7, -1.25, .36)):
+        m.rod((x, y, -.2), (x, y, -1.45), .08, tint=(.8, .8, .78), sides=5)
+        m.turned((x, y - .13, r - 1.72), [(0, 0.0), (0, r), (.26, r), (.26, 0.0)], "metal", 10, (.06, .06, .065), axis=(0, 1, 0), repeat=1)
+    for y in (3.04, -3.04):
+        at = np.array([-.65, y, .20])
+        if ring_or_star == "ring":
+            m.turned(at, [(0, .96), (.01, .62)], "metal", 20, paint, repeat=1)
+            m.turned(at, [(0, .27), (.01, 0.0)], "metal", 10, paint, repeat=1)
+        else:
+            a, r = np.radians(np.arange(0, 361, 36)), np.array([1.05, .44] * 5 + [1.05])
+            out = at + np.stack([np.cos(a) * r, np.sin(a) * r, np.zeros(11)], axis=1)
+            m.add(planar(Patch(np.stack([np.repeat(at[None], 11, axis=0), out]), facing=UP, material=surface("metal", paint))))
+    return m
+
+
+def strip():
+    """The airfield that is on no map: a runway on piles at the end of the fjord, and two steel doors in the rock.
+
+    The origin is the sea below the place in front of the doors. The runway goes by on its left, and on its right is the rock.
+    """
+    m = Kit()
+    old, tar, pale, rock = (.55, .55, .52), (.15, .16, .17), (.88, .88, .84), (.43, .43, .39)
+    top, x0, x1 = QUAY, -330, 230
+    # The runway with its edges, and a square of concrete before the doors.
+    m.block(x0, x1, -62, -12, 7.4, top, "concrete", None, old, bottom=True, shade=False)
+    for y0, y1, tint in ((-62, -54, old), (-54, -20, tar), (-20, -12, old)):
+        m.quad(((x0 + x1) / 2, (y0 + y1) / 2, top), (0, 1, 0), (1, 0, 0), y1 - y0, x1 - x0, "concrete", tint)
+    m.block(-62, 62, -12, 14, 7.4, top, "concrete", "concrete", old, old, bottom=True, sides="fbr", shade=False)
+    for x in np.arange(x0 + 10, x1, 30):
+        for y in (-56, -37, -18):
+            m.turned((x, y, -10), [(0, 1.05), (17.4, 1.05)], "concrete", 6, (.42, .42, .39), repeat=2)
+        m.block(x - .8, x + .8, -60, -14, 6.2, 7.4, "concrete", None, (.42, .42, .39), bottom=True, shade=False)
+    for x in (-54, -18, 18, 54):
+        m.turned((x, 2, -10), [(0, 1.05), (17.4, 1.05)], "concrete", 6, (.42, .42, .39), repeat=2)
+    # Paint on the runway. It is the only thing here that is put on afresh every year.
+    mark = top + .08
+    for x in np.arange(x0 + 62, x1 - 50, 36):
+        m.quad((x, -37, mark), (0, 1, 0), (1, 0, 0), .9, 18, "metal", pale)
+    for y in (-52.6, -21.4):
+        m.quad(((x0 + x1) / 2, y, mark), (0, 1, 0), (1, 0, 0), .9, x1 - x0 - 8, "metal", pale)
+    for x in (x0 + 20, x1 - 20):
+        for y in (-50, -46.4, -42.8, -39.2, -34.8, -31.2, -27.6, -24):
+            m.quad((x, y, mark), (0, 1, 0), (1, 0, 0), 1.7, 22, "metal", pale)
+    for x in (-7.6, 7.6):
+        m.quad((x, -14.6, mark), (0, 1, 0), (1, 0, 0), 11.4, .5, "metal", (.90, .66, .12))
+    # A front of concrete before the rock, green with age on top, and the two doors.
+    for a, b in ((-34, -24), (24, 34)):
+        m.block(a, b, 12, 34, -6, 25, "concrete", None, rock, sides="fbl", shade=False)
+    m.block(-24, 24, 12, 34, 20.5, 25, "concrete", None, rock, bottom=True, sides="l", shade=False)
+    m.quad((0, 23, 25), (0, 1, 0), (1, 0, 0), 22, 68, "concrete", (.25, .28, .20))
+    for a, b, edge in ((-24, 0, -1), (0, 24, 0)):
+        m.block(a, b, 13.0, 13.5, top, 20.5, "shutter", None, (.40, .44, .46), sides="l", fit=True, shade=False)
+        m.block(edge, edge + 1, 12.9, 13.0, top, 20.5, "stripes", None, WHITE, sides="fbl", shade=False)
+    # Boxes that came over the sea, and a mast.
+    for x, h, tint in ((-52, 0, (.42, .20, .12)), (-38.4, 0, (.20, .30, .33)), (-46, 2.7, (.47, .43, .30))):
+        m.block(x - 6, x + 6, 6.5, 9.0, top + h, top + h + 2.6, "corrugated", "metal", tint, tint, shade=False)
+    levels = np.linspace(top, 41, 6)
+    for i, (a, b) in enumerate(zip(levels[:-1], levels[1:])):
+        m.rod((54, 9, a), (54, 9, b), .42 - .05 * i, tint=(.70, .16, .09) if i % 2 == 0 else pale, sides=6, r1=.37 - .05 * i)
+    for h, wide in ((30, 2.6), (35, 1.9), (39, 1.2)):
+        m.rod((54 - wide, 9, h), (54 + wide, 9, h), .09, tint=DARK, sides=4)
+    return m
+
+
+def twins():
+    """What is going on there before breakfast: the doors stand open, and before them stands the same aircraft twice, with two tins of paint.
+
+    Goes onto the airfield, with the same origin.
+    """
+    m, top, amber, cyan = Kit(), QUAY, (.93, .58, .07), (.28, .70, .84)
+    # The gap between the doors is as dark as the rock behind it, but for a few lamps.
+    m.wall("left", -12.8, -8.6, 8.6, top, 20.4, "metal", (.012, .014, .017), shade=False)
+    for x in (-4.6, 0, 4.6):
+        m.quad((x, 12.7, 18.2), (-1, 0, 0), UP, 2.2, .5, "lamp", (1.0, .86, .58))
+    for x in (-8.6, 8.6):
+        m.block(x - .5, x + .5, 12.6, 12.9, top, 20.5, "stripes", None, WHITE, sides="fbl", shade=False)
+    put(m, painted("ring", cyan), (-7.6, -1.5, top + 1.72), -90)
+    put(m, painted("star", amber), (7.6, -1.5, top + 1.72), -90)
+    m.block(-1.5, 1.5, 2.2, 3.8, top + .35, top + .55, "metal", "metal", DARK, DARK, bottom=True, shade=False)
+    for x, tint in ((-.72, cyan), (.72, amber)):
+        m.turned((x, 3.0, top + .55), [(0, .55), (1.15, .55), (1.15, .46), (1.02, .46)], "metal", 10, (.66, .68, .69), repeat=1)
+        m.turned((x, 3.0, top + 1.6), [(0, .46), (.01, 0.0)], "metal", 10, tint, repeat=1)
+    for x in (-1.1, 1.1):
+        for y in (2.35, 3.65):
+            m.turned((x, y - .08, top + .2), [(0, 0.0), (0, .2), (.16, .2), (.16, 0.0)], "metal", 8, DARK, axis=(0, 1, 0), repeat=1)
+    # The man with the brush stands on a box behind a wing.
+    at = np.array([10.7, 1.45, top + .6])
+    m.block(at[0] - .9, at[0] + .9, .95, 1.95, top, at[2], "metal", "metal", (.45, .33, .20), (.50, .38, .24), shade=False)
+    cloth, skin = (.16, .19, .22), (.66, .46, .34)
+    for s in (-.13, .13):
+        m.rod(at + [s, 0, 0], at + [s * .8, 0, .88], .085, tint=cloth, sides=6)
+    m.oblique(at + [0, -.03, 1.17], (.44, .26, .62), np.eye(3), tint=cloth)
+    m.turned(at + [0, -.05, 1.50], [(0, 0.0), (.05, .10), (.15, .125), (.25, .10), (.30, 0.0)], "metal", 8, skin, repeat=1)
+    m.rod(at + [-.27, -.02, 1.42], at + [-.40, -.50, 1.24], .05, tint=cloth, sides=5)
+    m.rod(at + [-.40, -.50, 1.24], at + [-.42, -.95, 1.30], .02, tint=(.70, .22, .17), sides=4)
+    m.rod(at + [.27, 0, 1.42], at + [.34, -.06, .86], .05, tint=cloth, sides=5)
+    # A tractor.
+    m.block(24, 28, -3.2, -1.0, top + .5, top + 1.5, "metal", "metal", (.90, .66, .12), (.90, .66, .12), bottom=True, shade=False)
+    m.block(24.1, 25.6, -3.0, -1.2, top + 1.5, top + 2.5, "metal", "metal", DARK, (.90, .66, .12), shade=False)
+    for x in (24.9, 27.3):
+        for y in (-3.35, -1.05):
+            m.turned((x, y, top + .5), [(0, 0.0), (0, .5), (.2, .5), (.2, 0.0)], "metal", 10, DARK, axis=(0, 1, 0), repeat=1)
+    return m
+
+
+MODELS = {"Kestrel": kestrel, "Drover": drover, "Wraith": wraith, "Drone": drone, "Raft": raft, "Ferry": ferry, "Vesper": vesper, "Strip": strip,
+          "Twins": twins}

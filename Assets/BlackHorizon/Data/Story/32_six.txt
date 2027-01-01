@@ -5,8 +5,8 @@ title: Six
 = Seis
 when: 25 March 2034
 = 25 de marzo de 2034
-sofar: On a hidden airfield false fighters are being painted, one as ours and one as theirs. A stranger on the squadron's old channel wants to resign.
-= En un aeródromo escondido pintan cazas falsos, uno como los nuestros y otro como los suyos. Una desconocida, en el viejo canal del escuadrón, quiere dimitir.
+sofar: On a hidden airfield false fighters were being painted, one as ours and one as theirs. A stranger on the squadron's old channel wants to resign.
+= En un aeródromo escondido pintaban cazas falsos, uno como los nuestros y otro como los suyos. Una desconocida, en el viejo canal del escuadrón, quiere dimitir.
 
 scene call
 look tower 16.2 clear

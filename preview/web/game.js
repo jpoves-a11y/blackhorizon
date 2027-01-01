@@ -1,7 +1,7 @@
 // Starts the C# core (compiled to WebAssembly) and gives the page typed views of its memory.
 
 // Sizes of the shared arrays, as in preview/host/Bridge.cs.
-const PUFFS = 512, TRAIL_VERTICES = 4508, TRAILS = 30, FIGHT_MODELS = 48, FIGHT_KINDS = 22, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
+const PUFFS = 512, TRAIL_VERTICES = 4508, TRAILS = 30, FIGHT_MODELS = 48, FIGHT_KINDS = 24, EVENTS = 64, EVENT_SIZE = 8, PIECES = 24, PIECE_HEAD = 16, BONES = 12 * 40;
 
 /** Where each value sits in the state block that preview/host/Bridge.cs writes once per frame. `body` counts from the eye. */
 export const AT = {

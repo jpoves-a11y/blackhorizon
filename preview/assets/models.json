@@ -900,12 +900,46 @@
    1.79
   ]
  },
+ "Strip": {
+  "vertices": 2508,
+  "stride": 36,
+  "vertexAt": 5597268,
+  "indices": 3738,
+  "indexAt": 5687556,
+  "low": [
+   -62.0,
+   -10.0,
+   -330.0
+  ],
+  "high": [
+   34.0,
+   41.0,
+   230.0
+  ]
+ },
+ "Twins": {
+  "vertices": 5902,
+  "stride": 36,
+  "vertexAt": 5695032,
+  "indices": 10140,
+  "indexAt": 5907504,
+  "low": [
+   -10.3,
+   9.0,
+   -12.95
+  ],
+  "high": [
+   12.9,
+   20.5,
+   28.0
+  ]
+ },
  "Vesper": {
   "vertices": 5882,
   "stride": 36,
-  "vertexAt": 5597268,
+  "vertexAt": 5927784,
   "indices": 8016,
-  "indexAt": 5809020,
+  "indexAt": 6139536,
   "low": [
    -26.13,
    -8.0,
@@ -920,9 +954,9 @@
  "Wraith": {
   "vertices": 1627,
   "stride": 36,
-  "vertexAt": 5825052,
+  "vertexAt": 6155568,
   "indices": 3078,
-  "indexAt": 5883624,
+  "indexAt": 6214140,
   "low": [
    -5.35,
    -0.34,

@@ -40,7 +40,7 @@ place bend3 8600,8300,120
 place bend4 10300,10550,120
 place bend5 12400,11850,120
 place bend6 14900,11240,120
-place strip 15900,11780,9
+place strip 15755,11685,9
 name: The birds
 = Los pájaros
 place zhelan -19000,-9600,60

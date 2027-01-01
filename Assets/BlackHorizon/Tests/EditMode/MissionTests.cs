@@ -530,6 +530,71 @@ wait 99");
             Assert.That(-Who("bo").position.z, Is.EqualTo(0).Within(0.01), "the bottom of the sea is no place to stand");
         }
 
+        [TestCase("ferry", "Ferry")]
+        [TestCase("vesper", "Vesper")]
+        [TestCase("strip", "Strip")]
+        [TestCase("twins", "Twins")]
+        public void Walls_are_where_the_eye_sees_them(string word, string model)
+        {
+            Fly($"add thing {word} at 0,-9000 0\nwait 9");
+            Run(0.1);
+            var walls = new ObstacleList();
+            _session.Aircraft.Obstacles.Gather(-9000, 0, 700, walls);
+            Assert.That(walls.Count, Is.GreaterThan(1));
+            TestData.Model seen = TestData.Bounds(model);
+            double highest = 0;
+            for (int i = 0; i < walls.Count; i++)
+            {
+                Obstacle w = walls[i];
+                string what = $"{model}, box {i}";
+                Assert.That(w.north + 9000 - w.halfLength, Is.GreaterThan(seen.low.z - 0.6), what);
+                Assert.That(w.north + 9000 + w.halfLength, Is.LessThan(seen.high.z + 0.6), what);
+                Assert.That(w.east - w.halfWidth, Is.GreaterThan(seen.low.x - 0.6), what);
+                Assert.That(w.east + w.halfWidth, Is.LessThan(seen.high.x + 0.6), what);
+                Assert.That(w.bottom, Is.GreaterThan(seen.low.y - 0.1), what);
+                Assert.That(w.top, Is.LessThan(seen.high.y + 0.1), what);
+                highest = Math.Max(highest, w.top);
+            }
+
+            Assert.That(_session.Aircraft.Obstacles.Tallest, Is.GreaterThanOrEqualTo(highest), "or its top would never be looked at");
+            _session.Aircraft.Obstacles.Gather(-9000, 2000, 50, walls);
+            int before = walls.Count;
+            _session.Aircraft.Obstacles.Gather(-9000, 2000, 50, walls);
+            Assert.That(walls.Count, Is.EqualTo(before), "nothing of it is out at sea");
+        }
+
+        [TestCase("vesper", 60, CrashCause.Building)]
+        [TestCase("vesper", 27, CrashCause.Building)]
+        [TestCase("strip", 20, CrashCause.Building)]
+        [TestCase("ferry", 13, CrashCause.Ship)]
+        public void What_the_story_builds_cannot_be_flown_through(string word, double height, CrashCause cause)
+        {
+            // From the left, so that the airfield shows its doors and the ship its side.
+            Fly($"add thing {word} at 0,-9000 270\nwait 60");
+            _session.Controls.Settings.groundGuard = false;
+            Put(new Vec3d(-9200, 0, -height));
+            Until(() => _session.Phase == SessionPhase.Crashed || _session.Lost, 3, () => _pilot.HoldPath((height + _session.Position.z) * 0.01, 0));
+            Assert.That(_session.Phase == SessionPhase.Crashed || _session.Lost, $"{word}: {_session.Position}");
+            Assert.That(Math.Abs(_session.Position.x + 9000), Is.LessThan(70), "right there");
+            Assert.That(_session.CrashCause, Is.EqualTo(cause));
+        }
+
+        [Test]
+        public void One_can_fly_over_the_airfield_and_between_the_legs_of_the_platform()
+        {
+            Fly("add runway strip at 0,-9000 270\nadd twins twins at 0,-9000 270\nadd gas vesper at 0,-6000 0\nwait 60");
+            _session.Controls.Settings.groundGuard = false;
+            Put(new Vec3d(-9900, 0, -52));
+            double lower = 52;
+            Until(() => _session.Position.x > -5900, 25, () =>
+            {
+                lower = _session.Position.x > -8600 ? 13 : 52;
+                _pilot.HoldPath((lower + _session.Position.z) * 0.01, 0);
+            });
+            Assert.That(_session.Lost, Is.False, $"{_session.Position} {_session.CrashCause}");
+            Assert.That(_session.Position.x, Is.GreaterThan(-5900));
+        }
+
         [Test]
         public void An_opponent_with_a_name_can_calm_down_where_it_is()
         {

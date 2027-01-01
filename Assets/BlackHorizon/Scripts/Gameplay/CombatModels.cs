@@ -36,6 +36,10 @@ namespace BlackHorizon.Gameplay
         Ferry,
         /// <summary>An old platform for gas, right on the line.</summary>
         Vesper,
+        /// <summary>The airfield on piles at the end of the fjord, with its doors shut.</summary>
+        Strip,
+        /// <summary>What stands on it in the morning, before the open doors: the same aircraft twice, and two tins of paint.</summary>
+        Twins,
     }
 
     /// <summary>One model in the world.</summary>
@@ -56,7 +60,7 @@ namespace BlackHorizon.Gameplay
     public sealed class CombatModels
     {
         public const int Most = 48;
-        public const int Kinds = (int)CombatModel.Vesper + 1;
+        public const int Kinds = (int)CombatModel.Twins + 1;
         /// <summary>Seconds that a wing is seen after it has come off. It tumbles and falls faster and faster.</summary>
         private const double WingSeen = 9;
         /// <summary>Where its middle was when it was still on, metres to the left.</summary>
@@ -81,7 +85,10 @@ namespace BlackHorizon.Gameplay
 
         /// <summary>Things that stay where they are, so that their shadows only have to be drawn once.</summary>
         public static bool Stands(CombatModel model)
-            => model >= CombatModel.Radar && model <= CombatModel.DepotWreck && model != CombatModel.Boat || model == CombatModel.Vesper;
+            => model >= CombatModel.Radar && model <= CombatModel.DepotWreck && model != CombatModel.Boat || InTheSea(model);
+
+        /// <summary>It was built into the water, and its model begins at the water line.</summary>
+        internal static bool InTheSea(CombatModel model) => model == CombatModel.Vesper || model == CombatModel.Strip || model == CombatModel.Twins;
 
         /// <summary>
         /// How many times its size a fighter is drawn at this distance from the player. Where one fights it, it would be a dot on the screen of a

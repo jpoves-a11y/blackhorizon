@@ -59,7 +59,7 @@ surfaces of the buildings.
 
 `RigTests` in the Unity project checks that wheels, control surfaces and displays of the exported rig agree with the simulation.
 
-The friends, drones, boats and the platform of the story are in `story_kit.py` and go into `CombatKit.fbx` as well.
+The friends, drones, boats, the platform and the hidden airfield of the story are in `story_kit.py` and go into `CombatKit.fbx` as well.
 
 ## The people and the films of the story
 
