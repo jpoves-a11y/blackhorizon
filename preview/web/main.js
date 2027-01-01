@@ -9,6 +9,7 @@ import { Sound } from './sound.js';
 import { Input } from './input.js';
 import { Fingers } from './fingers.js';
 import { Story } from './story.js';
+import { Keeper } from './keeper.js';
 import { Faces } from './portrait.js';
 import { useTexts, speak, t, number, language } from './texts.js';
 
@@ -27,6 +28,7 @@ const QUALITIES = ['automatic', 'low', 'medium', 'high', 'ultra'];
 const LEVEL = { 1: 3, 2: 2, 3: 1, 4: 0 };                       // Renderer level for each fixed quality.
 
 let bridge, game, renderer, settings, story, files;
+const keeper = new Keeper(SAVE, () => { if (bridge && story) story.told(keeper.state); });
 let screenName = 'loading', back = null, plan = { start: 0, hour: 17, weather: 0, guided: false };
 let turned = false, unit = 1, size = { w: 0, h: 0 }, box = { left: 0, top: 0 };
 let last = 0, clock = 0, due = null, lesson = 0;
@@ -103,16 +105,10 @@ function hint(text) {
 
 // --- Saving ----------------------------------------------------------------------------------------------------------------------
 
-function load() {
-  try { return JSON.parse(localStorage.getItem(SAVE)) ?? {}; } catch { return {}; }
-}
-
 /** Everything that has to be there again next time. */
 const all = () => ({ settings: bridge.SettingsJson(), log: bridge.LogJson(), story: story ? bridge.StorySaveJson() : '' });
 
-function save() {
-  try { localStorage.setItem(SAVE, JSON.stringify(all())); } catch { /* private window: nothing is kept */ }
-}
+function save() { keeper.save(); }
 
 // --- Language ------------------------------------------------------------------------------------------------------------------
 
@@ -169,6 +165,7 @@ function menu() {
   backdrop(0);
   repaint();
   show('menu');
+  keeper.settle();
 }
 
 // --- The story -----------------------------------------------------------------------------------------------------------------------
@@ -192,6 +189,7 @@ function library() {
   back = 'menu';
   story.open();
   show('book');
+  keeper.settle();
 }
 
 function fly(start, guided) {
@@ -447,6 +445,7 @@ function wire() {
   }
   document.addEventListener('visibilitychange', () => {
     sound.suspend(document.hidden);
+    if (document.hidden) save();
     if (document.hidden && (screenName === 'flight' || screenName === 'scene')) pause();
     last = 0;
   });
@@ -544,7 +543,7 @@ const frame = () => new Promise(requestAnimationFrame);
 async function boot(kept = {}) {
   try {
     layout();
-    const saved = kept.settings ? kept : load();
+    const found = keeper.open(kept), saved = keeper.record();
     files = await Files.open(share => { $('progress').style.width = `${share * 100}%`; });
     const texts = await files.text('data/texts.json');
     useTexts(texts);
@@ -559,7 +558,7 @@ async function boot(kept = {}) {
     const [aircraft, rig, weapons] = await Promise.all(['kestrel', 'kestrel_rig', 'weapons'].map(name => files.text(`data/${name}.json`)));
     const [textures, models, blob, core] = await Promise.all([
       loadTextures(renderer.gl, files), files.json('art/models.json'), files.raw('art/models.txt'),
-      startGame({ aircraft, rig, texts, weapons, settings: saved.settings ?? '', log: saved.log ?? '', onProgress: files.group('runtime/') }),
+      startGame({ aircraft, rig, texts, weapons, kept: found, onProgress: files.group('runtime/') }),
       sound.load(files),
       ...['400 1em Barlow', '500 1em Barlow', '600 1em "Barlow Condensed"'].map(face => document.fonts.load(face).catch(() => {})),
     ]);
@@ -575,11 +574,19 @@ async function boot(kept = {}) {
     layout();
     if (kept.plan) plan = kept.plan;
     setLanguage(settings.language);
-    const { names, texts: lines } = await screenplay, wrong = bridge.LoadStory(names, lines, saved.story ?? '');
+    const { names, texts: lines } = await screenplay, wrong = bridge.LoadStory(names, lines, (await found).story ?? '');
     if (wrong) console.error(wrong);
     story = new Story({
       game, sound, faces: new Faces(await faces), films: await films, show: tell, keep: save,
       goesOn: () => settings.autoPages, setGoesOn: on => { settings.autoPages = on; apply(); },
+    });
+    story.told(keeper.state);
+    keeper.begin(all, other => {
+      if (story.on || !['loading', 'menu', 'book'].includes(screenName)) return false;
+      bridge.LoadStory(names, lines, other);
+      repaint();
+      if (screenName === 'book') story.book();
+      return true;
     });
     story.place(unit, size.h);
     wire();
@@ -587,8 +594,8 @@ async function boot(kept = {}) {
     backdrop(0);
     bridge.Frame(0, 0, 0, 0, 0, 0, 0, 0, false, false, false);
     for (let i = 0; i < 240 && renderer.stream(24); i++) await frame();
-    window.claude?.hot?.snapshot?.(() => ({ ...all(), plan, flying: !story.on && (screenName === 'flight' || screenName === 'pause') }));
-    window.preview = { game, renderer, sound, story, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
+    window.claude?.hot?.snapshot?.(() => ({ ...keeper.record(), plan, flying: !story.on && (screenName === 'flight' || screenName === 'pause') }));
+    window.preview = { game, renderer, sound, story, keeper, AT, fly, menu, pause, setLanguage, find, get screen() { return screenName; } };   // For check.js and the console.
     requestAnimationFrame(tick);
     await frame();
     await frame();

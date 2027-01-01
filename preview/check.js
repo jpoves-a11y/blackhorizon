@@ -27,12 +27,81 @@ function serve() {
   return new Promise(done => server.listen(0, '127.0.0.1', () => done(server)));
 }
 
+/** The account of a player as claude.ai offers it to a page: one document, which every phone that is signed in reads and writes. */
+class Account {
+  saved = null;
+  writes = 0;
+  /** Whether phones that ask get no answer. */
+  silent = false;
+
+  async signIn(context) {
+    await context.exposeFunction('accountGet', async () => { if (this.silent) await new Promise(() => {}); return this.saved; });
+    await context.exposeFunction('accountSet', data => { this.saved = data; this.writes++; });
+    await context.addInitScript(() => {
+      const snap = data => ({ exists: !!data, data: () => data ?? undefined, metadata: { fromCache: false, hasPendingWrites: false } });
+      const doc = path => {
+        if (path !== 'data/users/somebody/save') throw new TypeError(path);
+        return { onSnapshot: next => { next({ ...snap(null), metadata: { fromCache: true } }); window.answer = d => next(snap(d)); window.accountGet().then(window.answer); }, set: data => window.accountSet(JSON.parse(JSON.stringify(data))) };
+      };
+      window.claude = { use: async name => ({ db: { doc }, user: { id: async () => 'somebody' } })[name] ?? null };
+    });
+  }
+
+  get story() { return JSON.parse(this.saved?.story || '{}'); }
+}
+
+/** Progress has to outlive the storage of a browser, which a phone empties after some days. */
+async function progress(browser, url, report) {
+  const account = new Account(), size = PHONES['small phone'], check = (what, run) => run().then(() => report(what), e => report(what, e.message));
+  const standing = phone => phone.page.evaluate(() => [window.preview.keeper.state, document.getElementById('standing').textContent]);
+  const away = async phone => { await phone.page.evaluate(() => { window.preview.story.leave(); window.preview.menu(); }); await wait(300); };
+  await check('the story is written to the account of the player', async () => {
+    const phone = await Phone.open(browser, url, size, account);
+    expect('something was written before anything happened', account.writes === 0);
+    await phone.tell('soup/broom');
+    await away(phone);
+    expect(`in the account: ${JSON.stringify(account.saved)?.slice(0, 120)}`, account.story.chapter === 'soup' && account.story.begun);
+    expect(`it takes ${JSON.stringify(account.saved).length} letters`, JSON.stringify(account.saved).length < 200000);
+    await phone.page.context().close();
+  });
+  const first = JSON.stringify(account.saved);
+  await check('another phone, or one whose browser was emptied, finds the story again', async () => {
+    const phone = await Phone.open(browser, url, size, account), [state, where] = await standing(phone);
+    expect(`state ${state}, standing "${where}"`, state === 'account' && where);
+    expect('it was overwritten', JSON.stringify(account.saved) === first);
+    await phone.page.context().close();
+  });
+  await check('an account that answers late is not overwritten with a story that has only begun', async () => {
+    const far = account.story;
+    far.beginnings = ['prologue', 'lamps', 'soup'].map(chapter => ({ chapter, names: [], values: [] }));
+    account.saved = { ...account.saved, stamp: 'other phone', story: JSON.stringify(far) };
+    account.silent = true;
+    const phone = await Phone.open(browser, url, size, account);
+    expect('it did not begin without the account', (await standing(phone))[0] === 'asking' && !(await standing(phone))[1]);
+    await phone.page.evaluate(() => window.preview.story.begin());
+    await phone.until(() => window.preview.story.on, 'new story');
+    expect('something was written before the account had answered', account.saved.stamp === 'other phone');
+    account.silent = false;
+    await phone.page.evaluate(async () => window.answer(await window.accountGet()));
+    await wait(300);
+    await away(phone);
+    expect(`in the account: ${account.saved.story.slice(0, 120)}`, account.story.chapter === 'soup' && account.story.beginnings.length === 3);
+    expect('the phone did not take it over', (await phone.page.evaluate(() => JSON.parse(window.preview.game.bridge.StorySaveJson()).chapter)) === 'soup');
+    await phone.page.evaluate(() => window.preview.story.begin());
+    await wait(300);
+    await away(phone);
+    expect('whoever begins again on purpose does not get a new story', account.story.chapter === 'prologue');
+    await phone.page.context().close();
+  });
+}
+
 /** One phone with the game on it, and as many fingers as wanted. */
 class Phone {
-  static async open(browser, url, [width, height]) {
+  static async open(browser, url, [width, height], account) {
     const phone = new Phone();
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'es-ES', userAgent: IPHONE });
     await context.addInitScript(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } }));
+    if (account) await account.signIn(context);
     phone.page = await context.newPage();
     phone.problems = [];
     phone.fingers = new Map();
@@ -683,6 +752,10 @@ const CHECKS = {
     for (const [what, check] of Object.entries(CHECKS)) await check(phone).then(() => report(what), e => report(what, e.message));
     report('nothing went wrong in the page', phone.problems.join('; '));
   }));
+  await progress(browser, `http://127.0.0.1:${server.address().port}/`, (what, problem) => {
+    failed += problem ? 1 : 0;
+    console.log(`${problem ? 'FAILED' : 'ok    '} account: ${what}${problem ? ` (${problem})` : ''}`);
+  });
   await browser.close();
   server.close();
   process.exitCode = failed ? 1 : 0;

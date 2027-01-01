@@ -23,14 +23,15 @@ export const CUES = ['click', 'throttleGate', 'throttleGateThrough', 'gearMoving
   'weaponRefused', 'explosion', 'targetDestroyed', 'targeted', 'missileComing', 'dodged', 'aircraftHit', 'rearmed', 'fightersComing', 'flyBy', 'skyClear',
   'radio', 'vanished', 'photo', 'signal', 'parcelLanded'];
 
-export async function startGame({ aircraft, rig, texts, weapons, settings, log, onProgress }) {
+export async function startGame({ aircraft, rig, texts, weapons, kept, onProgress }) {
   const { dotnet } = await import('./runtime/dotnet.js');
   const runtime = await dotnet.withDiagnosticTracing(false)
     .withModuleConfig({ onDownloadResourceProgress: (done, total) => onProgress?.(done / Math.max(1, total)) }).create();
   const config = runtime.getConfig();
   const exports = await runtime.getAssemblyExports(config.mainAssemblyName);
   const bridge = exports.BlackHorizon.Preview.Bridge;
-  bridge.Create(aircraft, rig, texts, weapons, settings, log);
+  const { settings, log } = await kept;                     // The account may take longer than everything else.
+  bridge.Create(aircraft, rig, texts, weapons, settings ?? '', log ?? '');
   const [state, chunk, chunkIndices, lists, puffs, trails, trailCounts, events, , , bulk, pieces, fightLamps, fightModels, fightCounts] = bridge.Addresses();
   // WebAssembly memory can move when it grows, so views are made when they are needed.
   const view = (address, length, heap) => heap.subarray(address / heap.BYTES_PER_ELEMENT, address / heap.BYTES_PER_ELEMENT + length);

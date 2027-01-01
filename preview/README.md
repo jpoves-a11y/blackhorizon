@@ -36,6 +36,7 @@ and going on another day. It takes about a minute and needs Playwright with its 
 
 - `host/Bridge.cs`: the only C# made for the page. Passes numbers in and out of `FlightSession`; holds no rules of the game.
 - `web/story.js`: the pages of the story and its book. `web/portrait.js`: a face that speaks and blinks. `web/films.js`: the films behind the words.
+- `web/keeper.js`: keeps progress in the browser and, on claude.ai, in the account of whoever plays (the page declares `db` and `user` for that).
 - `web/main.js`: screens, saving, frame loop. `web/game.js`: calls into the core. `web/fingers.js`: fingers and mouse. `web/input.js`: keyboard, gamepad, tilt. `web/sound.js`: sound. `web/texts.js`: the words.
 - `web/shaders.js`: a short prelude of macros that lets GLSL ES 3.00 compile the shared HLSL library, and one entry point per material.
 - `web/renderer.js`, `web/gl.js`, `web/assets.js`: the renderer and its loaders.
@@ -48,6 +49,7 @@ Tilt needs a motion sensor and, on iPhone, a page the browser trusts (https) and
 
 ## Limits
 
+- Opened anywhere but on claude.ai, or without signing in, progress is kept only in the browser, which may delete it after some days.
 - Measured only with software rendering in Chromium. Speed on real phones and graphics cards is not measured yet; the picture quality adapts itself to the frame rate.
 - The sounds and the music are synthesised placeholders. They were checked by their spectra, not by ear.
 - Everything together is about 85 MB. Faces, films and the music of the story are fetched one by one when it needs them, so the game begins long before.

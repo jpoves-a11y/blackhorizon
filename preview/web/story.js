@@ -37,6 +37,7 @@ export class Story {
   #still = 0;
   #saves = 0;
   #tab = 'story';
+  #kept = 'asking';
   #chosen = null;
   #held = false;
   #waits = false;
@@ -395,7 +396,18 @@ export class Story {
     return b.begun ? `${b.chapter}. ${b.title}` : '';
   }
 
+  /** Where the story is kept: 'account', 'browser', 'nowhere', or 'asking' while that is not known. */
+  told(state) {
+    this.#kept = state;
+    const line = document.querySelector('#bookbody .kept');
+    if (line) line.textContent = t(`kept.${state}`);
+  }
+
   #front(b) {
+    return [...this.#standingPage(b), el('p', 'note kept', t(`kept.${this.#kept}`))];
+  }
+
+  #standingPage(b) {
     if (this.#chosen === 'again') {
       return [el('p', '', t('story.againSure')), el('div', 'buttons', button('lead', t('story.again'), () => this.begin()), button('', t('menu.back'), () => this.open()))];
     }

@@ -350,5 +350,9 @@
   { "key": "story.lastPlace", "en": "Back to the last safe place", "es": "Volver al último punto seguro" },
   { "key": "story.tap", "en": "Tap to go on", "es": "Toca para seguir" },
   { "key": "story.menu", "en": "Menu", "es": "Menú" },
+  { "key": "kept.asking", "en": "Looking for your progress in your account…", "es": "Buscando tu progreso en tu cuenta…" },
+  { "key": "kept.account", "en": "Your progress is kept in your Claude account, also for other devices.", "es": "Tu progreso se guarda en tu cuenta de Claude, también para otros dispositivos." },
+  { "key": "kept.browser", "en": "Your progress is kept only in this browser, which may delete it after some days. Sign in to Claude to keep it.", "es": "Tu progreso se guarda solo en este navegador, que puede borrarlo a los pocos días. Entra con tu cuenta de Claude para conservarlo." },
+  { "key": "kept.nowhere", "en": "Your progress cannot be kept here. It ends when you close the page.", "es": "Aquí no se puede guardar tu progreso. Se perderá al cerrar la página." },
   { "key": "story.auto", "en": "Auto", "es": "Auto" }
 ] }
