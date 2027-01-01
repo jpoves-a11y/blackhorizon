@@ -5,7 +5,8 @@
     python3 tools/art/story/films.py <folder> pack [name ...]                            puts what has been drawn into the project
 
 A film first runs from its beginning to `loop`, and from there it goes round and round until the page is turned. Where nothing
-moves but steam, light or rain, the scene is measured once and only printed anew, so such a film takes a minute. The films are
+moves but steam, light or rain, the scene is measured once and only printed anew, so such a film takes a minute. Otherwise only the
+parts of the picture are measured again in which something has changed, and the whole of it when the camera moves. The films are
 silent: what is to be heard, and when, stands in sounds.py and is written into the list beside them.
 """
 
@@ -20,6 +21,8 @@ import sounds
 
 HOME = Path(__file__).resolve().parents[3] / "Assets/BlackHorizon/Art/Story/Films"
 WIDE, HIGH, RATE = 1280, 576, 12
+CELL, SMALL = 32, 25                    # what has changed is measured anew in squares of so many points; a picture of so many percent shows where that is
+NEAR = 8                                # and so many points of that one around it, because the edge of a shadow may move by less than one of them
 FILMS = {}
 
 
@@ -65,7 +68,7 @@ class Stage:
         scene.cycles.pixel_filter_type = "BOX"
         self.lamps, self.others = [], []
         self.look, self.emit, self.after, self.before = ink.Look(line=1.6 * small), {}, [], None
-        self.dark, self.measured, self.people = .30, None, {}
+        self.dark, self.measured, self.people, self.kept = .30, None, {}, {}
         self.at = f["make"](self)
 
     def light(self, kind, at, to=(0, 0, 0), power=100.0, spot=None, shadow=None, soft=.3):
@@ -93,19 +96,47 @@ class Stage:
                 lamp.hide_render = True
             for lamp in self.lamps[:1]:
                 lamp.hide_render = False
-            p["glass"] = self.ink.shoot()
+            p["glass"] = self.shot("glass", self.ink.GLASS)
         return p
+
+    def shot(self, key, only=None):
+        """
+        The measurements of the scene as it stands now. They are kept under `key`, and the next time only those squares are measured anew
+        in which a small picture shows a difference; with `only`, those that have things with this index in them or close by.
+        """
+        from scipy.ndimage import binary_dilation
+        small = self.ink.shoot(percent=SMALL)
+        full, before = self.kept.get(key, (None, None))
+        if full is not None:
+            other = self.ink.differs(before, small)
+            if only:
+                other &= binary_dilation((np.round(small["index"]) == only) | (np.round(before["index"]) == only), iterations=CELL * SMALL // 100)
+            h, w = full["depth"].shape
+            y, x = np.nonzero(binary_dilation(other, iterations=NEAR))
+            cells = np.zeros((-(-h // CELL), -(-w // CELL)), bool)
+            cells[y * 100 // SMALL // CELL, x * 100 // SMALL // CELL] = True
+            parts = self.ink.boxes(cells, cells.size // 36) if cells.mean() < .7 else [(0, 0, *cells.shape[::-1])]
+            if sum((r - l) * (b - t) for l, t, r, b in parts) > .85 * cells.size:
+                full = None
+            else:
+                for l, t, r, b in parts:
+                    l, t, r, b = l * CELL, t * CELL, min(r * CELL, w), min(b * CELL, h)
+                    # Half a point more keeps Blender from cutting one off. It counts from below, so up and down it is half a point less.
+                    part = self.ink.shoot(((l + .5) / w, max(t - .5, 0) / h, min((r + .5) / w, 1), (b - .5) / h))
+                    for k, v in part.items():
+                        full[k][t:b, l:r] = v
+        if full is None:
+            full = self.ink.shoot()
+        self.kept[key] = full, small
+        return full
 
     def lit(self):
         p = None
-        for lamp in self.lamps or [None]:
+        for i, lamp in enumerate(self.lamps or [None]):
             for other in self.lamps:
                 other.hide_render = other is not lamp
-            q = self.ink.shoot()
-            if p is None:
-                p = q
-            else:
-                p["light"], p["gloss"] = p["light"] + q["light"], p["gloss"] + q["gloss"]
+            q = self.shot(i)
+            p = {**q, "light": q["light"] + 0, "gloss": q["gloss"] + 0} if p is None else {**p, "light": p["light"] + q["light"], "gloss": p["gloss"] + q["gloss"]}
         n = p["normal"]
         for kind, at, to, power, spot, soft in self.others:
             way = at.astype(np.float32) - p["place"]

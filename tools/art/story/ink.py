@@ -229,11 +229,12 @@ def move_strands(obj, paths):
     obj.data.update_tag()
 
 
-def shoot(border=None):
-    """Renders, and gives the measurements as arrays. `border` is (left, top, right, bottom) in shares of the picture."""
+def shoot(border=None, percent=100):
+    """Renders, and gives the measurements as arrays. `border` is (left, top, right, bottom) in shares of the picture, `percent` its size."""
     import OpenEXR
     s = bpy.context.scene
     CHANGED["yes"] = False
+    s.render.resolution_percentage = percent
     s.render.use_border = s.render.use_crop_to_border = border is not None
     if border:
         s.render.border_min_x, s.render.border_max_x = border[0], border[2]
@@ -252,6 +253,37 @@ def shoot(border=None):
     more = {"place": three("Position", "XYZ")} if "Position.X" in at else {}
     return {**more, "light": three("Diffuse Direct"), "color": three("Diffuse Color"), "gloss": three("Glossy Direct") * three("Glossy Color"), "emit": three("Emission"), "normal": three("Normal", "XYZ"),
             "depth": at["Depth.Z"], "index": at["Material Index.X"], "alpha": at["Combined.A"]}
+
+
+def differs(a, b):
+    """Where two measurements are not the same. There is no chance in them: where nothing has happened, they give the same numbers."""
+    other = np.zeros(a["depth"].shape, bool)
+    for k in a:
+        d = a[k] != b[k]
+        other |= d.any(axis=-1) if d.ndim == 3 else d
+    return other
+
+
+def boxes(cells, call):
+    """Rectangles (left, top, right, bottom) that cover all marked cells of a grid. Each costs as much as `call` cells more, so near ones are joined."""
+    left, found = cells.copy(), []
+    for y, x in np.argwhere(cells):
+        if left[y, x]:
+            r, b = x + 1, y + 1
+            while r < cells.shape[1] and left[y, r]:
+                r += 1
+            while b < cells.shape[0] and left[b, x:r].all():
+                b += 1
+            left[y:b, x:r] = False
+            found.append((x, y, r, b))
+    size = lambda a: (a[2] - a[0]) * (a[3] - a[1])
+    both = lambda a, b: (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+    while len(found) > 1:
+        gain, i, j = max((size(a) + size(b) + call - size(both(a, b)), i, j) for i, a in enumerate(found) for j, b in enumerate(found[:i]))
+        if gain <= 0:
+            break
+        found = [f for k, f in enumerate(found) if k not in (i, j)] + [both(found[i], found[j])]
+    return found
 
 
 # --- Printing ----------------------------------------------------------------------------------------------------------
